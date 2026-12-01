@@ -16,8 +16,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a2119;font-family:var(--body);font-weight:600;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-#vp{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3b2f24,#17110c)}
-#stage{width:1600px;height:900px;position:relative;overflow:hidden;transform-origin:center center;flex:none;
+#vp{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3b2f24,#17110c)}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;margin:-450px 0 0 -800px;overflow:hidden;transform-origin:center center;
   background:var(--paper);
   background-image:linear-gradient(rgba(14,107,107,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(14,107,107,.055) 1px,transparent 1px);
   background-size:32px 32px;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -385,10 +385,10 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   if(!SR)mic.style.display='none';else mic.onclick=function(){var r=new SR();r.lang='ar-SA';r.interimResults=false;mic.classList.add('rec');E.stop();r.onresult=function(e){var t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value=''};r.onend=function(){mic.classList.remove('rec')};r.onerror=function(){mic.classList.remove('rec');E.toast('تعذّر سماع السؤال؛ اكتبه بدلًا من ذلك.')};try{r.start()}catch(e){mic.classList.remove('rec')}};
   $('#bFs').onclick=function(){var d=D.documentElement;if(!D.fullscreenElement&&!D.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(D.exitFullscreen||D.webkitExitFullscreen||function(){}).call(D)}};
   D.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(IDX+1);if(e.key==='ArrowRight')go(IDX-1)});
-  window.addEventListener('resize',fit);fit();
+  window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});if(window.ResizeObserver)new ResizeObserver(fit).observe(D.documentElement);fit();[100,400,1000,2000].forEach(function(t){setTimeout(fit,t)});
   addMsg('g','مرحبًا! أنا <b>جيو</b>، مرشدكم في '+L.short+'. أستطيع أن <b>أشرح</b> كل شاشة، وأن <b>أسألكم</b> بأسمائكم، وأن <b>أجيب</b> عن أسئلتكم من محتوى الدرس. اكتب سؤالك أو اضغط 🎤.');
   var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
-function fit(){var s=$('#stage'),k=Math.min(innerWidth/1600,innerHeight/900);s.style.transform='scale('+k+')'}
+function fit(){var s=$('#stage');if(!s)return;var W=D.documentElement.clientWidth||innerWidth,H=D.documentElement.clientHeight||innerHeight;if(!W||!H)return;var k=Math.min(W/1600,H/900);s.style.transform='scale('+k+')'}
 function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
   SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();
   $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
