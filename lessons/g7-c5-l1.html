@@ -1,0 +1,740 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0e6b6b"><title>المعادن – جواهر الأرض · الفصل الخامس</title><script src="../tools/tts-shim.js"></script><script src="../tools/gradeview.js"></script><style>@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(../assets/15a5836d9b4088c0.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(../assets/3fdd599eb7926b93.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url(../assets/3fdd599eb7926b93.woff2) format("woff2")}
+@font-face{font-family:"Baloo Bhaijaan 2";font-weight:600;font-display:swap;src:url(../assets/42db99155c9a947e.woff2) format("woff2")}
+/* بعثة الجيولوجي — هوية الفصل الخامس الجديدة: دفتر ميداني فاتح، تركوازي وطيني */
+:root{
+  --paper:#f6efe2;--paper2:#efe5d2;--card:#fffdf8;--ink:#231a12;--ink2:#5a4a3a;--mute:#8a7764;
+  --line:#e2d4bc;--line2:#cdb999;
+  --tq:#0e6b6b;--tq2:#138f8f;--tq3:#d8efec;--tc:#c4502f;--tc2:#e46d48;--tc3:#fbe3d9;
+  --gd:#d99a14;--gd3:#fbefd0;--ok:#1d8a4e;--ok3:#dcf3e5;--no:#c8333a;--no3:#fbe0e1;
+  --vi:#5b4bb7;--vi3:#e7e3fa;
+  --disp:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --r:18px;--sh:0 2px 0 rgba(90,60,30,.08),0 8px 22px rgba(90,60,30,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a2119;font-family:var(--body);font-weight:600;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#vp{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3b2f24,#17110c)}
+#stage{width:1600px;height:900px;position:relative;overflow:hidden;transform-origin:center center;flex:none;
+  background:var(--paper);
+  background-image:linear-gradient(rgba(14,107,107,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(14,107,107,.055) 1px,transparent 1px);
+  background-size:32px 32px;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.num{font-variant-numeric:tabular-nums}
+
+/* الشريط العلوي */
+#top{position:absolute;top:0;inset-inline:0;height:76px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--tq);color:#fff;box-shadow:0 3px 0 var(--gd)}
+#top .logo{width:50px;height:50px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}
+#top .logo svg{width:38px;height:38px}
+#top .tt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+#top .tt b{font-family:var(--disp);font-size:27px;font-weight:600}
+#top .tt small{font-size:15px;opacity:.85;font-weight:600}
+#gchips{display:flex;gap:8px;margin-inline-start:auto;align-items:center}
+.gc{height:40px;min-width:40px;padding:0 12px;border-radius:20px;border:2px solid rgba(255,255,255,.5);color:#fff;font-family:var(--body);font-weight:700;font-size:18px;display:flex;align-items:center;gap:6px;opacity:.6;transition:.25s}
+.gc.on{opacity:1;background:var(--gd);border-color:var(--gd);color:#231a12;transform:scale(1.06)}
+.gc.done{opacity:1;border-color:#9ff0c4}
+.gc.done::after{content:'✓';font-size:15px;color:#9ff0c4}
+.gc.on.done::after{color:#0b5f33}
+#prog{margin-inline-end:76px;font-family:var(--body);font-size:20px;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:12px}
+
+/* منطقة الشاشة */
+#main{position:absolute;top:90px;bottom:92px;inset-inline:0;padding:0 34px}
+.scr{position:absolute;inset:0 34px;display:flex;flex-direction:column;gap:12px;opacity:0;pointer-events:none;transform:translateX(-30px);transition:opacity .35s,transform .35s}
+.scr.on{opacity:1;pointer-events:auto;transform:none}
+.sh{display:flex;flex-direction:column;gap:4px;flex:none}
+.shm{display:flex;gap:8px;align-items:center}
+.gb{background:var(--gd);color:#231a12;font-family:var(--disp);font-size:17px;padding:3px 12px;border-radius:10px}
+.gb.ex{background:var(--vi3);color:var(--vi)}
+.pg{background:var(--tq3);color:var(--tq);font-size:16px;padding:3px 12px;border-radius:10px}
+.stp{background:var(--tc3);color:var(--tc);font-size:16px;padding:3px 12px;border-radius:10px}
+.sh h1{margin:0;font-family:var(--disp);font-weight:600;font-size:44px;line-height:1.15;color:var(--tq)}
+.gq{margin:0;font-size:22px;color:var(--tc);display:flex;gap:8px;align-items:center}
+.gq::before{content:'سؤال المحطة:';background:var(--tc);color:#fff;font-size:16px;padding:2px 10px;border-radius:8px;flex:none}
+.body{flex:1;min-height:0;display:flex;gap:16px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.row{display:flex;gap:12px;min-width:0}
+.grow{flex:1;min-width:0;min-height:0}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 20px;min-width:0}
+.card h3{margin:0 0 8px;font-family:var(--disp);font-weight:600;font-size:26px;color:var(--tq);line-height:1.2}
+.card p,.card li{font-size:21px;line-height:1.65;margin:0}
+.card ul{margin:0;padding-inline-start:22px}
+.card.t{border-color:var(--tq2);border-width:2px}
+.card.o{background:var(--tc3);border-color:#f0b9a5}
+.card.g{background:var(--gd3);border-color:#efd18a}
+.card.k{background:var(--tq3);border-color:#a9dcd5}
+.k1{color:var(--tc);font-weight:700}
+.k2{color:var(--tq);font-weight:700}
+b,strong{font-weight:700}
+mark{background:#ffe7a3;color:inherit;padding:0 4px;border-radius:5px}
+.def{background:var(--card);border-inline-start:8px solid var(--tq);border-radius:14px;padding:12px 18px;font-size:22px;line-height:1.6;box-shadow:var(--sh)}
+.def b:first-child{color:var(--tq)}
+.hint{font-size:17px;color:var(--mute);margin:0}
+.fig{border-radius:14px;overflow:hidden;background:#ddd;position:relative}
+.fig img{width:100%;height:100%;object-fit:cover;display:block}
+.fig figcaption,.fig .cap{position:absolute;bottom:0;inset-inline:0;background:rgba(35,26,18,.72);color:#fff;font-size:16px;padding:4px 10px;text-align:center}
+
+/* الأزرار */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:14px;background:var(--tq);color:#fff;font-size:20px;font-weight:700;box-shadow:0 4px 0 #084848;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #084848}
+.btn.o{background:var(--tc);box-shadow:0 4px 0 #8c3219}
+.btn.g{background:var(--gd);color:#231a12;box-shadow:0 4px 0 #a06f08}
+.btn.w{background:#fff;color:var(--tq);border:2px solid var(--line2);box-shadow:0 4px 0 var(--line2)}
+.btn.sm{height:42px;font-size:18px;padding:0 14px;border-radius:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.sel{outline:4px solid var(--gd);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:48px;padding:6px 16px;border-radius:14px;background:#fff;border:2px solid var(--line2);font-size:20px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.chip.sel{background:var(--gd3);border-color:var(--gd);transform:scale(1.05)}
+.chip.ok{background:var(--ok3);border-color:var(--ok);color:#0b5f33}
+.chip.no{background:var(--no3);border-color:var(--no);color:#8e1d22}
+.chip.used{opacity:.35;pointer-events:none}
+
+/* أسئلة الاختيار */
+.q{display:flex;flex-direction:column;gap:10px}
+.q .qt{font-size:24px;font-weight:700;line-height:1.45}
+.q .qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q .qo.c1{grid-template-columns:1fr}
+.qb{min-height:56px;padding:8px 16px;border-radius:14px;background:#fff;border:2px solid var(--line2);font-size:21px;font-weight:700;text-align:start;display:flex;align-items:center;gap:10px;line-height:1.35}
+.qb i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--tq3);color:var(--tq);display:grid;place-items:center;flex:none;font-family:var(--disp)}
+.qb.ok{background:var(--ok3);border-color:var(--ok)}
+.qb.ok i{background:var(--ok);color:#fff}
+.qb.no{background:var(--no3);border-color:var(--no)}
+.qb.no i{background:var(--no);color:#fff}
+.q.done .qb{pointer-events:none}
+.qx{display:none;font-size:19px;line-height:1.6;padding:10px 14px;border-radius:12px;background:var(--tq3);color:#0b4b4b}
+.q.done .qx{display:block}
+.qx b{color:var(--tq)}
+
+/* الشريط السفلي */
+#bot{position:absolute;bottom:0;inset-inline:0;height:84px;display:flex;align-items:center;gap:10px;padding:0 24px;background:#fffaf0;border-top:2px solid var(--line)}
+#bot .sp{flex:1}
+#bot .ib{width:52px;height:52px;border-radius:14px;background:#fff;border:2px solid var(--line2);font-size:22px;display:grid;place-items:center;box-shadow:0 3px 0 var(--line2)}
+#chk{background:var(--gd);color:#231a12;box-shadow:0 4px 0 #a06f08}
+
+/* المساعد */
+#geoFab{position:absolute;left:14px;top:4px;width:68px;height:68px;border-radius:50%;background:#fff;border:4px solid var(--tq);box-shadow:0 8px 22px rgba(0,0,0,.25);z-index:40;padding:0;overflow:hidden;transition:transform .2s}
+#geoFab:hover{transform:scale(1.04)}
+#geoFab .nm{display:none}
+#geoFab.talk{border-color:var(--tc);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,80,47,.45)}50%{box-shadow:0 0 0 14px rgba(196,80,47,0)}}
+#geoBub{position:absolute;left:20px;top:88px;max-width:620px;background:#fff;border:3px solid var(--tq);border-radius:4px 20px 20px 20px;padding:12px 18px;font-size:21px;line-height:1.6;box-shadow:var(--sh);z-index:41;display:none}
+#geoBub.on{display:block;animation:pop .25s}
+#geoBub .x{position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;background:var(--tc);color:#fff;font-size:16px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+#geoPan{position:absolute;left:0;top:76px;bottom:84px;width:520px;background:#fffdf8;border-inline-end:3px solid var(--tq);z-index:45;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .3s;box-shadow:12px 0 30px rgba(0,0,0,.18)}
+#geoPan.on{transform:none}
+.gph{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--tq3);border-bottom:2px solid #a9dcd5}
+.gph .av{width:76px;height:76px;border-radius:50%;background:#fff;border:3px solid var(--tq);overflow:hidden;flex:none}
+.gph b{font-family:var(--disp);font-size:26px;color:var(--tq);display:block;line-height:1.1}
+.gph small{font-size:15px;color:var(--ink2)}
+.gph .x{margin-inline-start:auto;width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--line2);font-size:20px}
+.gpa{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px;border-bottom:2px solid var(--line)}
+.gpa .btn{height:48px;font-size:17px;padding:0 8px}
+.gpl{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;font-size:19px;line-height:1.6}
+.msg.g{background:var(--tq3);border:2px solid #a9dcd5;align-self:flex-start;border-top-right-radius:4px}
+.msg.u{background:var(--gd3);border:2px solid #efd18a;align-self:flex-end;border-top-left-radius:4px}
+.msg .who{display:block;font-size:14px;color:var(--mute)}
+.msg .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.msg .opts button{background:#fff;border:2px solid var(--line2);border-radius:12px;padding:6px 12px;text-align:start;font-size:18px;font-weight:700}
+.msg .opts button.ok{background:var(--ok3);border-color:var(--ok)}
+.msg .opts button.no{background:var(--no3);border-color:var(--no)}
+.gps{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:2px solid var(--line);flex:none}
+.gps button{flex:none;background:#fff;border:2px solid #a9dcd5;color:var(--tq);border-radius:20px;padding:4px 12px;font-size:16px;font-weight:700;white-space:nowrap}
+.gpi{display:flex;gap:8px;padding:10px 12px;border-top:2px solid var(--line);flex:none}
+.gpi input{flex:1;min-width:0;height:52px;border-radius:14px;border:2px solid var(--line2);padding:0 14px;font:inherit;font-size:19px;background:#fff;color:var(--ink)}
+.gpi .ib{width:52px;height:52px;border-radius:14px;background:var(--tq);color:#fff;font-size:22px;flex:none}
+.gpi .ib.rec{background:var(--tc);animation:pulse 1s infinite}
+.geo-mouth{transition:d .08s}
+
+/* النوافذ */
+.mod{position:absolute;inset:0;background:rgba(35,26,18,.55);z-index:60;display:none;align-items:center;justify-content:center}
+.mod.on{display:flex}
+.mbox{background:var(--card);border-radius:24px;border:3px solid var(--tq);width:1000px;max-height:740px;padding:22px 26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 70px rgba(0,0,0,.4);animation:pop .25s}
+.mbox h2{margin:0;font-family:var(--disp);font-weight:600;font-size:32px;color:var(--tq);display:flex;align-items:center;gap:10px}
+.mbox .mf{display:flex;gap:10px;justify-content:flex-end}
+.menu-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:auto;min-height:0}
+.menu-g button{text-align:start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center}
+.menu-g button.cur{border-color:var(--tc);background:var(--tc3)}
+.menu-g button .n{font-family:var(--disp);color:var(--tq);min-width:28px}
+.stu{font-family:var(--disp);font-size:64px;color:var(--tc);text-align:center;min-height:100px;display:grid;place-items:center;line-height:1.2}
+.cls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* المختبر */
+.lab{background:#1f2b2b;border-radius:var(--r);border:3px solid var(--tq);position:relative;overflow:hidden;color:#eaf6f4}
+.lab.lt{background:#fff;color:var(--ink);border-color:var(--line2)}
+.lab svg{display:block;width:100%;height:100%}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-size:19px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:36px;accent-color:var(--tc)}
+.res{font-size:22px;line-height:1.55;padding:12px 16px;border-radius:14px;background:var(--gd3);border:2px solid #efd18a;min-height:60px}
+.res.ok{background:var(--ok3);border-color:#9fd9b6}
+.res.no{background:var(--no3);border-color:#f0b0b3}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{height:48px;padding:0 18px;border-radius:14px 14px 4px 4px;background:#fff;color:var(--ink);border:2px solid var(--line2);font-size:19px;font-weight:700}
+.tab.on{background:var(--tq);color:#fff;border-color:var(--tq)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:20px}
+.tbl th{background:var(--tq);color:#fff;padding:8px 10px;font-family:var(--disp);font-weight:600;font-size:21px}
+.tbl th:first-child{border-radius:0 12px 12px 0}.tbl th:last-child{border-radius:12px 0 0 12px}
+.tbl td{background:#fff;padding:8px 10px;text-align:center;border-top:2px solid var(--line);border-bottom:2px solid var(--line);line-height:1.4}
+.tbl td:first-child{border-inline-start:2px solid var(--line);border-radius:0 12px 12px 0;font-weight:700;color:var(--tq)}
+.tbl td:last-child{border-inline-end:2px solid var(--line);border-radius:12px 0 0 12px}
+.slot{min-height:44px;border:2px dashed var(--line2);border-radius:10px;display:flex;align-items:center;justify-content:center;padding:4px 8px;cursor:pointer;background:#fffaf0}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--ok3)}
+.slot.no{border-style:solid;border-color:var(--no);background:var(--no3)}
+.bin{border:3px dashed var(--line2);border-radius:16px;background:#fffaf0;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0;cursor:pointer}
+.bin h4{margin:0;font-family:var(--disp);font-weight:600;font-size:23px;color:var(--tq);text-align:center}
+.bin .in{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center}
+.bin.hot{border-color:var(--gd);background:var(--gd3)}
+.flip{perspective:900px;cursor:pointer}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 14px;border:2px solid var(--line2)}
+.flip .ff{background:#fff}
+.flip .ff b{font-family:var(--disp);font-weight:600;font-size:26px;color:var(--tq)}
+.flip .fb{background:var(--tq);color:#fff;transform:rotateY(180deg);font-size:18px;line-height:1.55}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step .sn{width:36px;height:36px;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;font-family:var(--disp);font-size:20px;flex:none}
+.rv{opacity:0;transform:translateY(8px);transition:.35s;pointer-events:none}
+.rv.on{opacity:1;transform:none;pointer-events:auto}
+.bar{height:22px;border-radius:11px;background:var(--paper2);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tq2),var(--tq));border-radius:11px;transition:width .6s}
+.toast{position:absolute;top:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 22px;border-radius:14px;font-size:20px;z-index:80;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@keyframes rise{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.stb{background:var(--vi);color:#fff;font-size:16px;padding:3px 12px;border-radius:10px;display:inline-flex;gap:6px;align-items:center}
+.stb::before{content:'🎯 استراتيجية:'}
+.plan{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:18px}
+.plan th{background:var(--vi);color:#fff;padding:7px 10px;font-family:var(--disp);font-weight:600}
+.plan td{background:#fff;padding:6px 10px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);line-height:1.4}
+.plan td:first-child{color:var(--tq);font-weight:700}
+
+#geoFab{border-width:3px;border-color:#fff}
+.plan .stb::before{content:none}.plan .stb{white-space:nowrap}
+</style></head><body><script>window.IMG={"m_halite": "../assets/d7af771383ec03e6.webp", "m_garnet": "../assets/06ab0cd50aa0d57c.webp", "m_pyrite": "../assets/3efaea8b13cfa6a3.webp", "r_granite": "../assets/a0353b79cb0eb896.webp", "r_layers": "../assets/1b94dca68fe1de16.webp", "u_glass": "../assets/3e390422c0266d4d.webp", "u_pencil": "../assets/a9195d0c98edc5d8.webp", "m_mica": "../assets/92d3fb186205ef09.webp", "m_calcite": "../assets/976c3be8d4d73964.webp", "m_streak": "../assets/68e1af4ab3a6765c.webp", "m_quartz": "../assets/a48e01e10dbd1624.webp", "r_volcano": "../assets/326bc821fa20dfaa.webp", "r_marble": "../assets/6af7c0fbcc195188.webp", "r_basalt": "../assets/dda4138663ac9c8a.webp", "r_rhyolite": "../assets/818b8d1fd622a019.webp", "f_trilobite": "../assets/868ad71c0b1d7abc.webp", "r_sandstone": "../assets/6da1a0d9ba3b9092.webp", "r_conglom": "../assets/48caa41f672d43bc.webp", "r_shale": "../assets/74ccdc5d26e32e26.webp", "r_siltstone": "../assets/fe310613616c2065.webp", "f_mammoth": "../assets/797976bca205a178.webp", "r_meta": "../assets/737e0143cc355f91.webp", "r_slate": "../assets/134c8866fad95b48.webp", "r_cycle": "../assets/54ceae1eb5de8818.webp", "u_shuttle": "../assets/f204dd80d5828137.webp", "lab_kids": "../assets/1f3ce7b455407a94.webp"};</script><script>/* محرك «بعثة الجيولوجي» + المساعد الافتراضي «جيو» — الفصل الخامس: الصخور والمعادن */
+(function(){
+"use strict";
+var D=document,AR='٠١٢٣٤٥٦٧٨٩';
+var E=window.E={};
+var $=E.$=function(s,r){return (r||D).querySelector(s)};
+var $$=E.$$=function(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))};
+var n=E.n=function(x){return String(x).replace(/\d/g,function(d){return AR[d]})};
+var h=E.h=function(s){var t=D.createElement('template');t.innerHTML=String(s).trim();return t.content.firstChild};
+E.shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a};
+E.img=function(k,st,cap){var I=window.IMG||{};return '<figure class="fig" style="margin:0;'+(st||'')+'">'+(I[k]?'<img src="'+I[k]+'" alt="">':'')+(cap?'<figcaption>'+cap+'</figcaption>':'')+'</figure>'};
+
+/* ===== الأصوات ===== */
+var AC=null;function tone(f,d,t,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.08;o.connect(g);g.connect(AC.destination);var s=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d)}catch(e){}}
+E.sfx={pop:function(){tone(660,.08,'triangle')},ok:function(){tone(660,.12,'triangle');setTimeout(function(){tone(990,.18,'triangle')},110)},no:function(){tone(200,.25,'sawtooth',.05)},tick:function(){tone(1200,.03,'square',.03)},win:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){tone(f,.2,'triangle')},i*120)})}};
+E.toast=function(m){var t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2300)};
+
+/* ===== كشوف الطلاب الموحّدة (durus-classes) — فصول الصف الأول المتوسط فقط ===== */
+var RK='durus-classes';
+function rosterAll(){try{var s=JSON.parse(localStorage.getItem(RK)||'null');if(s&&s.classes)return s}catch(e){}return null}
+function kz(k){return String(k).replace(/\s/g,'').replace(/\d/g,function(d){return AR[d]})}
+E.classes=function(){var R=rosterAll();if(!R)return {};var o={};Object.keys(R.classes).forEach(function(k){var z=kz(k);if(/\/١$/.test(z)&&(R.classes[k]||[]).length)o[k]=R.classes[k]});return o};
+var CUR=null;try{CUR=localStorage.getItem('g7c5-cls')}catch(e){}
+E.curClass=function(){var C=E.classes(),ks=Object.keys(C).sort(function(a,b){return kz(a)<kz(b)?-1:1});if(CUR&&C[CUR])return CUR;return ks[0]||null};
+E.setClass=function(k){CUR=k;try{localStorage.setItem('g7c5-cls',k)}catch(e){}};
+var lastPick=[];
+E.pick=function(){var k=E.curClass();if(!k)return null;var L=E.classes()[k].filter(function(x){return lastPick.indexOf(x)<0});if(!L.length){lastPick=[];L=E.classes()[k]}var s=L[Math.floor(Math.random()*L.length)];lastPick.push(s);return {cls:k,name:s}};
+E.star=function(p){if(!p)return;try{var R=rosterAll();if(!R)return;R.stars=R.stars||{};var key=p.cls+'|'+p.name;R.stars[key]=(R.stars[key]||0)+1;localStorage.setItem(RK,JSON.stringify(R))}catch(e){}};
+function clsLabel(k){return 'الفصل '+kz(k)}
+
+/* ===== المكوّنات ===== */
+/* رأس الشاشة: الهدف، الصفحة، الاستراتيجية، العنوان، سؤال المحطة */
+E.head=function(o,s){var g=o.goal?LS.goals.filter(function(x){return x.id===o.goal})[0]:null;
+  return '<div class="sh"><div class="shm">'+(g?'<span class="gb">الهدف '+n(g.no)+'</span>':(o.tag?'<span class="gb ex">'+o.tag+'</span>':''))+(o.page?'<span class="pg">'+o.page+'</span>':'')+(o.st?'<button class="stb" data-st>'+o.st.n+'</button>':'')+'</div><h1>'+o.title+'</h1>'+(o.gq?'<p class="gq">'+o.gq+'</p>':'')+'</div>'};
+/* سؤال اختيار من متعدد */
+E.mcq=function(el,q,cb){var L='أبجد';var c=q.cols||((q.o.join('').length>70)?1:2);
+  el.innerHTML='<div class="q"><div class="qt">'+q.q+'</div><div class="qo'+(c===1?' c1':'')+'">'+q.o.map(function(t,i){return '<button class="qb" data-i="'+i+'"><i>'+L[i]+'</i><span>'+t+'</span></button>'}).join('')+'</div><div class="qx"></div></div>';
+  var w=$('.q',el);$$('.qb',el).forEach(function(b){b.onclick=function(){var i=+b.dataset.i,ok=i===q.a;b.classList.add(ok?'ok':'no');if(!ok){$$('.qb',el)[q.a].classList.add('ok');E.sfx.no()}else E.sfx.ok();w.classList.add('done');$('.qx',el).innerHTML=(ok?'<b>✔ إجابة صحيحة.</b> ':'<b>الإجابة الصحيحة: '+q.o[q.a]+'.</b> ')+(q.x||'');if(q.goal)E.mark(q.goal,ok);cb&&cb(ok)}})};
+/* الفرز: المس البطاقة ثم المس صندوقها */
+E.sorter=function(el,o){var sel=null,done=0;
+  el.innerHTML='<div class="col" style="height:100%"><div class="chips" data-bank style="justify-content:center">'+E.shuffle(o.items.map(function(x,i){return i})).map(function(i){return '<button class="chip" data-i="'+i+'">'+o.items[i][0]+'</button>'}).join('')+'</div><div class="row grow" style="gap:12px">'+o.bins.map(function(b,i){return '<div class="bin grow" data-b="'+i+'"><h4>'+b+'</h4><div class="in"></div></div>'}).join('')+'</div><p class="res" data-r style="min-height:0;padding:8px 14px;font-size:19px">'+(o.hint||'المس البطاقة، ثم المس الصندوق المناسب لها.')+'</p></div>';
+  $$('[data-bank] .chip',el).forEach(function(c){c.onclick=function(){$$('[data-bank] .chip',el).forEach(function(z){z.classList.remove('sel')});sel=c;c.classList.add('sel');E.sfx.pop()}});
+  $$('.bin',el).forEach(function(b){b.onclick=function(){if(!sel)return;var it=o.items[+sel.dataset.i],r=$('[data-r]',el);
+    if(it[1]===+b.dataset.b){var k=h('<span class="chip ok">'+it[0]+'</span>');$('.in',b).appendChild(k);sel.classList.add('used');sel.classList.remove('sel');E.sfx.ok();done++;r.className='res ok';r.innerHTML='✔ '+(it[2]||'صحيح.');
+      if(done===o.items.length){r.innerHTML='🎉 '+(o.done||'أحسنتم! صنّفتم البطاقات كلها تصنيفًا صحيحًا.');E.sfx.win();o.onDone&&o.onDone()}}
+    else{sel.classList.add('shake');setTimeout(function(){sel&&sel.classList.remove('shake')},350);E.sfx.no();r.className='res no';r.innerHTML='✗ ليس هنا. '+(it[3]||'فكّر مرة أخرى.')}
+    sel=sel&&sel.classList.contains('used')?null:sel}});
+};
+/* الترتيب: المس العناصر بالترتيب الصحيح */
+E.orderer=function(el,o){var seq=[];
+  el.innerHTML='<div class="col" style="gap:10px"><div class="chips" data-bank>'+E.shuffle(o.items.map(function(x,i){return i})).map(function(i){return '<button class="chip" data-i="'+i+'">'+o.items[i]+'</button>'}).join('')+'</div><div class="chips" data-seq style="min-height:52px;padding:6px;border:2px dashed var(--line2);border-radius:14px;background:#fffaf0"></div><div class="row"><button class="btn sm w" data-z>↺ من جديد</button></div><p class="res" data-r style="padding:8px 14px;font-size:19px">'+(o.hint||'المس البطاقات بالترتيب الصحيح.')+'</p></div>';
+  var bank=$('[data-bank]',el),sq=$('[data-seq]',el),r=$('[data-r]',el);
+  $$('.chip',bank).forEach(function(c){c.onclick=function(){var i=+c.dataset.i;if(i!==seq.length){c.classList.add('shake');setTimeout(function(){c.classList.remove('shake')},350);E.sfx.no();r.className='res no';r.innerHTML='✗ ليس هذا دوره. '+(o.why||'');return}seq.push(i);c.classList.add('used');sq.appendChild(h('<span class="chip ok">'+n(seq.length)+') '+o.items[i]+'</span>'));E.sfx.ok();r.className='res ok';r.innerHTML='✔ صحيح.';if(seq.length===o.items.length){r.innerHTML='🎉 '+(o.done||'ترتيب صحيح!');E.sfx.win();o.onDone&&o.onDone()}}});
+  $('[data-z]',el).onclick=function(){E.orderer(el,o)}};
+/* جدول بخانات تُملأ بالمس (اختيار من بطاقات) */
+E.fillTable=function(el,o){var sel=null;
+  el.innerHTML='<div class="col" style="height:100%;gap:10px"><table class="tbl"><tr>'+o.head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+o.rows.map(function(r,ri){return '<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(c,ci){return '<td><div class="slot" data-k="'+ri+'-'+ci+'"></div></td>'}).join('')+'</tr>'}).join('')+'</table><div class="chips" data-bank style="justify-content:center"></div><p class="res" data-r style="padding:8px 14px;font-size:19px">المس بطاقة، ثم المس خانتها في الجدول.</p></div>';
+  var cells=[];o.rows.forEach(function(r,ri){r.slice(1).forEach(function(c,ci){cells.push([ri+'-'+ci,c])})});
+  var bank=$('[data-bank]',el),r=$('[data-r]',el),left=cells.length;
+  E.shuffle(cells).forEach(function(c){var b=h('<button class="chip">'+c[1]+'</button>');b._k=c[0];bank.appendChild(b);b.onclick=function(){$$('.chip',bank).forEach(function(z){z.classList.remove('sel')});sel=b;b.classList.add('sel');E.sfx.pop()}});
+  $$('.slot',el).forEach(function(s){s.onclick=function(){if(!sel||s.classList.contains('ok'))return;
+    var right=o.rows[+s.dataset.k.split('-')[0]][+s.dataset.k.split('-')[1]+1];
+    if(sel.textContent===right){s.textContent=right;s.classList.add('ok');sel.classList.add('used');sel=null;E.sfx.ok();left--;r.className='res ok';r.innerHTML=left?'✔ صحيح.':'🎉 '+(o.done||'اكتمل الجدول!');if(!left){E.sfx.win();o.onDone&&o.onDone()}}
+    else{s.classList.add('no');setTimeout(function(){s.classList.remove('no')},500);E.sfx.no();r.className='res no';r.innerHTML='✗ ليست هذه خانتها.'}}})};
+/* بطاقات تُقلب */
+E.flips=function(el,items,cols,hgt){el.innerHTML='<div style="display:grid;grid-template-columns:repeat('+(cols||4)+',1fr);gap:12px">'+items.map(function(v){return '<div class="flip" style="height:'+(hgt||120)+'px"><div class="fi"><div class="ff"><b>'+v[0]+'</b>'+(v[2]?'<small style="color:var(--mute);font-size:15px">'+v[2]+'</small>':'')+'</div><div class="fb">'+v[1]+'</div></div></div>'}).join('')+'</div>';
+  $$('.flip',el).forEach(function(f){f.onclick=function(){f.classList.toggle('on');E.sfx.pop()}})};
+/* عناصر تظهر بالتتابع عبر زر «كشف» */
+E.reveal=function(sc){var r=$$('.rv:not(.on)',sc);if(r.length){r[0].classList.add('on');E.sfx.pop();return true}return false};
+
+/* ===== تتبّع تحقق الأهداف ===== */
+var GM={};E.mark=function(g,ok){var m=GM[g]=GM[g]||[0,0];m[1]++;if(ok)m[0]++;drawChips()};
+E.goalStats=function(){return GM};
+
+/* ===== المساعد الافتراضي «جيو» ===== */
+var GEO_SVG=function(id){return '<svg viewBox="0 0 120 120" width="100%" height="100%"><defs><clipPath id="gc'+id+'"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#gc'+id+')"><rect width="120" height="120" fill="#d8efec"/>'+
+ '<path d="M14 120c4-26 22-36 46-36s42 10 46 36z" fill="#c4502f"/><path d="M48 86l12 14 12-14" fill="#fff"/><rect x="52" y="74" width="16" height="14" fill="#e9b48f"/>'+
+ '<ellipse cx="60" cy="58" rx="27" ry="30" fill="#f2c39c"/><ellipse cx="33" cy="60" rx="5" ry="8" fill="#e9b48f"/><ellipse cx="87" cy="60" rx="5" ry="8" fill="#e9b48f"/>'+
+ '<path d="M30 46c0-20 14-30 30-30s30 10 30 30z" fill="#d99a14"/><rect x="26" y="42" width="68" height="8" rx="4" fill="#b67f0c"/><circle cx="60" cy="30" r="7" fill="#fff6c9" stroke="#b67f0c" stroke-width="2"/>'+
+ '<g class="geo-eyes"><circle cx="49" cy="60" r="4" fill="#231a12"/><circle cx="71" cy="60" r="4" fill="#231a12"/><circle cx="50.5" cy="58.5" r="1.3" fill="#fff"/><circle cx="72.5" cy="58.5" r="1.3" fill="#fff"/></g>'+
+ '<path d="M42 52q7-4 13 0M65 52q7-4 13 0" stroke="#7a5230" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+ '<path class="geo-m" d="M50 74q10 7 20 0" stroke="#7a2a1a" stroke-width="3" fill="#7a2a1a" stroke-linecap="round"/>'+
+ '<circle cx="42" cy="70" r="4" fill="#f0a98a" opacity=".6"/><circle cx="78" cy="70" r="4" fill="#f0a98a" opacity=".6"/></g></svg>'};
+var MOUTH=['M50 74q10 7 20 0','M50 73q10 12 20 0','M51 72q9 16 18 0','M50 74q10 4 20 0'];
+var talkT=null;function mouth(on){clearInterval(talkT);var ms=$$('.geo-m');$('#geoFab').classList.toggle('talk',on);if(!on){ms.forEach(function(m){m.setAttribute('d',MOUTH[0])});return}var i=0;talkT=setInterval(function(){i=(i+1+Math.floor(Math.random()*2))%MOUTH.length;ms.forEach(function(m){m.setAttribute('d',MOUTH[i])})},130)}
+setInterval(function(){$$('.geo-eyes').forEach(function(e){e.style.transform='scaleY(.1)';e.style.transformOrigin='60px 60px';setTimeout(function(){e.style.transform=''},140)})},4200);
+
+/* الصوت العربي */
+var SS=window.speechSynthesis,VO=null,MUTE=false;
+function pickVoice(){if(!SS)return;var v=SS.getVoices().filter(function(x){return /^ar/i.test(x.lang)});VO=v.filter(function(x){return /SA/i.test(x.lang)})[0]||v[0]||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
+function clean(t){return String(t).replace(/<[^>]+>/g,' ').replace(/[←→↺✔✗🎉]/g,' ').replace(/\s+/g,' ').trim()}
+var Q=[],speaking=false,sayTok=0;
+E.stop=function(){sayTok++;Q=[];if(SS)SS.cancel();speaking=false;mouth(false)};
+E.say=function(text,opt){opt=opt||{};E.stop();var tok=sayTok;var parts=clean(text).replace(/([\.؟\?!:])\s+/g,'$1\u0001').split('\u0001').filter(Boolean);
+  var bub=$('#geoBub'),pan=$('#geoPan').classList.contains('on');
+  function show(p){if(!pan&&!opt.silentBubble){bub.querySelector('span').innerHTML=p;bub.classList.add('on')}}
+  if(!SS||!VO||MUTE){mouth(true);var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);opt.end&&opt.end();return}show(parts[i]);var d=Math.max(1800,parts[i].length*75);i++;setTimeout(nx,d)})();
+    if(SS&&!VO&&!MUTE&&!E._warned){E._warned=1;E.toast('لا يتوفر صوت عربي على هذا الجهاز؛ سيظهر الشرح مكتوبًا.')}return}
+  var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);speaking=false;opt.end&&opt.end();return}var u=new SpeechSynthesisUtterance(parts[i]);u.voice=VO;u.lang=VO.lang;u.rate=.95;u.pitch=1.05;show(parts[i]);u.onstart=function(){mouth(true)};u.onend=function(){i++;nx()};u.onerror=function(){i++;nx()};speaking=true;SS.speak(u)})()};
+
+/* قاعدة المعرفة والبحث */
+function nrm(s){return String(s).replace(/<[^>]+>/g,' ').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-يa-z0-9\s]/gi,' ').replace(/\s+/g,' ').trim()}
+var STOP=' ما ماذا من في على عن الى او ثم مع هذا هذه ذلك تلك التي الذي الذين هو هي هل لو يا ان انه كل بعض اي ايش وش شو اشرح اشرحلي عرف وضح يعني معني لي لنا انا انت جيو استاذ لو سمحت ممكن قل لي قول تكون يكون كان عند حتي ليش كم متي اين لماذا كيف ماهو ماهي وما شنو '.split(' ').reduce(function(o,w){if(w)o[w]=1;return o},{});
+function stem(w){if(w.length>4)w=w.replace(/^(وال|بال|كال|فال|لل)/,'');if(w.length>3)w=w.replace(/^ال/,'');if(w.length>4)w=w.replace(/^[وفبل]/,'');if(w.length>4)w=w.replace(/(ات|ون|ين|ها|هم|يه)$/,'');if(w.length>3)w=w.replace(/[هي]$/,'');return w}
+function toks(s){return nrm(s).split(' ').filter(function(w){return w&&!STOP[w]}).map(stem).filter(function(w){return w.length>1})}
+var KB=[],DF={};
+E.buildKB=function(){KB=[];var add=function(q,a,sid,extra){KB.push({q:q,a:a,sid:sid,t:toks(q+' '+(extra||''))})};
+  LS.screens.forEach(function(s,i){(s.faq||[]).forEach(function(f){add(f[0],f[1],i,f[2])})});
+  LS.screens.forEach(function(s,i){(s.checks||[]).forEach(function(c){add(c.q.replace(/<[^>]+>/g,''),'الإجابة: '+c.o[c.a]+'. '+(c.x||''),i)})});
+  (LS.vocab||[]).forEach(function(v){add('ما '+v[0]+'؟',v[0]+': '+v[1],null,v[0]+' '+v[0]+' تعريف مفهوم')});
+  DF={};KB.forEach(function(k){var u={};k.t.forEach(function(w){u[w]=1});Object.keys(u).forEach(function(w){DF[w]=(DF[w]||0)+1})})};
+function sim(a,b){if(a===b)return 1;if(a.length>=4&&b.length>=4&&(a.indexOf(b)===0||b.indexOf(a)===0))return .7;return 0}
+E.answer=function(q){var qt=toks(q);if(!qt.length)return null;var N=KB.length,best=null,bs=0,second=[];
+  KB.forEach(function(k){var s=0,cov=0;qt.forEach(function(w){var m=0,mw=null;k.t.forEach(function(x){var v=sim(w,x);if(v>m){m=v;mw=x}});if(m){s+=m*Math.log(1+N/(DF[mw]||1));cov+=m}});cov=cov/qt.length;s=s/Math.sqrt(k.t.length+2);if(cov<(qt.length>1?.6:.99))s*=.3;if(k.sid===IDX)s*=1.15;k._s=s;if(s>bs){bs=s;best=k}});
+  var ranked=KB.slice().sort(function(a,b){return b._s-a._s});
+  return {best:bs>0.9?best:null,score:bs,alts:ranked.slice(0,4).filter(function(k){return k._s>0.3})}};
+
+function addMsg(who,html,opts){var l=$('#geoLog'),m=h('<div class="msg '+(who==='g'?'g':'u')+'"><span class="who">'+(who==='g'?'جيو':'الطالب')+'</span><div>'+html+'</div></div>');l.appendChild(m);l.scrollTop=l.scrollHeight;return m}
+function ask(text){text=String(text||'').trim();if(!text)return;addMsg('u',E.esc(text));var r=E.answer(text);
+  if(r&&r.best){addMsg('g',r.best.a+(r.best.sid!=null&&r.best.sid!==IDX?'<br><small style="color:var(--mute)">📍 تجد هذا في: '+LS.screens[r.best.sid].title+'</small>':''));E.say(r.best.a)}
+  else{var al=(r&&r.alts||[]).slice(0,3);var m=addMsg('g','سؤال جميل! لم أجد إجابته في درسنا اليوم، فلن أخمّن. اسأل معلمك عنه، أو جرّب أحد هذه الأسئلة:'+(al.length?'<div class="opts">'+al.map(function(k,i){return '<button data-i="'+i+'">'+k.q+'</button>'}).join('')+'</div>':''));
+    $$('.opts button',m).forEach(function(b){b.onclick=function(){ask(al[+b.dataset.i].q)}});E.say('سؤال جميل! لم أجد إجابته في درسنا اليوم، فلن أخمّن. اسأل معلمك عنه.')}}
+E.esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+/* جيو يسأل طالبًا */
+function geoAsk(){var s=LS.screens[IDX],pool=(s.checks||[]).slice();if(!pool.length){LS.screens.forEach(function(x){(x.checks||[]).forEach(function(c){pool.push(c)})})}var q=pool[Math.floor(Math.random()*pool.length)];
+  var p=E.pick();var who=p?('يا '+p.name.split(' ')[0]+' ('+clsLabel(p.cls)+')، '):'';
+  var m=addMsg('g','<b>'+(p?'🙋 '+p.name+'<br>':'')+'</b>'+q.q+'<div class="opts">'+q.o.map(function(t,i){return '<button data-i="'+i+'">'+'أبجد'[i]+') '+t+'</button>'}).join('')+'</div>');
+  E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+': '+clean(t)}).join('. '));
+  $$('.opts button',m).forEach(function(b){b.onclick=function(){if(m._d)return;m._d=1;var i=+b.dataset.i,ok=i===q.a;b.classList.add(ok?'ok':'no');$$('.opts button',m)[q.a].classList.add('ok');if(q.goal)E.mark(q.goal,ok);
+    var fb=ok?((p?'أحسنت يا '+p.name.split(' ')[0]+'! ':'أحسنت! ')+'إجابة صحيحة. '):('الإجابة الصحيحة: '+q.o[q.a]+'. ');if(ok){E.sfx.ok();E.star(p)}else E.sfx.no();
+    addMsg('g',fb+(q.x||''));E.say(fb+(q.x||''))}})}
+E.openGeo=function(on){var p=$('#geoPan');p.classList.toggle('on',on==null?!p.classList.contains('on'):on);$('#geoBub').classList.remove('on');if(p.classList.contains('on'))drawSug()};
+function drawSug(){var s=LS.screens[IDX],qs=(s.faq||[]).map(function(f){return f[0]}).slice(0,6);$('#geoSug').innerHTML=qs.map(function(q){return '<button>'+q+'</button>'}).join('');$$('#geoSug button').forEach(function(b){b.onclick=function(){ask(b.textContent)}})}
+E.explain=function(){var s=LS.screens[IDX];if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);E.say(s.say)};
+
+/* ===== بناء الواجهة ===== */
+var LS,IDX=0,SC=[],API=[];
+E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
+  D.body.innerHTML='<div id="vp"><div id="stage">'+
+  '<header id="top"><div class="logo">'+L.logo+'</div><div class="tt"><b>'+L.title+'</b><small>'+L.sub+'</small></div><div id="gchips">'+L.goals.map(function(g){return '<span class="gc" data-g="'+g.id+'" title="'+g.t+'">الهدف '+n(g.no)+'</span>'}).join('')+'</div><span id="prog" class="num"></span></header>'+
+  '<main id="main"></main>'+
+  '<footer id="bot"><button class="btn w sm" id="bMenu">☰ القائمة</button><button class="ib" id="bFs" title="ملء الشاشة">⛶</button><button class="ib" id="bStu" title="اختيار طالب">🎲</button><span class="sp"></span>'+
+  '<button class="btn sm" id="bExp">🔊 جيو يشرح</button><button class="btn sm g" id="chk">✔ تحقّق من فهمك</button><button class="btn sm o" id="bRev">💡 كشف</button><span class="sp"></span><button class="btn w" id="bPrev">→ السابق</button><button class="btn" id="bNext">التالي ←</button></footer>'+
+  '<button id="geoFab" title="المساعد جيو">'+GEO_SVG('f')+'<span class="nm">جيو</span></button>'+
+  '<div id="geoBub"><button class="x">✕</button><span></span></div>'+
+  '<aside id="geoPan"><div class="gph"><div class="av">'+GEO_SVG('p')+'</div><div><b>المرشد جيو</b><small>مساعدك في درس '+L.short+' · يشرح ويسأل ويجيب</small></div><button class="x" id="geoX">✕</button></div>'+
+  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 جيو يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+
+  '<div class="gpl" id="geoLog"></div><div class="gps" id="geoSug"></div>'+
+  '<div class="gpi"><input id="geoIn" placeholder="اكتب سؤالك عن الدرس…"><button class="ib" id="geoMic" title="اسأل بصوتك">🎤</button><button class="ib" id="geoGo">➤</button></div></aside>'+
+  '<div class="mod" id="mod"><div class="mbox"></div></div><div class="toast" id="toast"></div>'+
+  '</div></div>';
+  var M=$('#main');
+  L.screens.forEach(function(s,i){var el=h('<section class="scr" data-i="'+i+'"></section>');M.appendChild(el);SC.push(el);
+    (s.checks||[]).forEach(function(c){if(!c.goal)c.goal=s.goal});
+    el.innerHTML=E.head(s);var b=h('<div class="body"></div>');el.appendChild(b);API[i]=s.build(b,el,s)||{};
+    var sb=$('[data-st]',el);if(sb)sb.onclick=function(){stModal(s.st)}});
+  E.buildKB();
+  $('#bNext').onclick=function(){go(IDX+1)};$('#bPrev').onclick=function(){go(IDX-1)};
+  $('#bRev').onclick=function(){var a=API[IDX];if(a.reveal&&a.reveal())return;if(E.reveal(SC[IDX]))return;E.toast('لا يوجد ما يُكشف في هذه الشاشة.')};
+  $('#chk').onclick=checkModal;$('#bMenu').onclick=menu;$('#bStu').onclick=stuModal;
+  $('#bExp').onclick=E.explain;$('#gExp').onclick=E.explain;$('#gAsk').onclick=geoAsk;
+  $('#geoFab').onclick=function(){E.openGeo()};$('#geoX').onclick=function(){E.openGeo(false)};
+  $('#geoBub .x').onclick=function(){E.stop();$('#geoBub').classList.remove('on')};
+  $('#gMute').onclick=function(){MUTE=!MUTE;this.textContent=MUTE?'🔊 تشغيل الصوت':'🔈 صامت';if(MUTE&&SS)SS.cancel()};
+  var inp=$('#geoIn');$('#geoGo').onclick=function(){ask(inp.value);inp.value=''};inp.onkeydown=function(e){if(e.key==='Enter'){ask(inp.value);inp.value=''}};
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#geoMic');
+  if(!SR)mic.style.display='none';else mic.onclick=function(){var r=new SR();r.lang='ar-SA';r.interimResults=false;mic.classList.add('rec');E.stop();r.onresult=function(e){var t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value=''};r.onend=function(){mic.classList.remove('rec')};r.onerror=function(){mic.classList.remove('rec');E.toast('تعذّر سماع السؤال؛ اكتبه بدلًا من ذلك.')};try{r.start()}catch(e){mic.classList.remove('rec')}};
+  $('#bFs').onclick=function(){var d=D.documentElement;if(!D.fullscreenElement&&!D.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(D.exitFullscreen||D.webkitExitFullscreen||function(){}).call(D)}};
+  D.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(IDX+1);if(e.key==='ArrowRight')go(IDX-1)});
+  window.addEventListener('resize',fit);fit();
+  addMsg('g','مرحبًا! أنا <b>جيو</b>، مرشدكم في '+L.short+'. أستطيع أن <b>أشرح</b> كل شاشة، وأن <b>أسألكم</b> بأسمائكم، وأن <b>أجيب</b> عن أسئلتكم من محتوى الدرس. اكتب سؤالك أو اضغط 🎤.');
+  var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
+function fit(){var s=$('#stage'),k=Math.min(innerWidth/1600,innerHeight/900);s.style.transform='scale('+k+')'}
+function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
+  SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();
+  $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
+  var s=LS.screens[i];$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
+  drawChips();if($('#geoPan').classList.contains('on'))drawSug();try{history.replaceState(null,'','#s'+i)}catch(e){}}
+function drawChips(){if(!LS)return;var g=LS.screens[IDX]&&LS.screens[IDX].goal;$$('.gc').forEach(function(c){c.classList.toggle('on',c.dataset.g===g);var m=GM[c.dataset.g];c.classList.toggle('done',!!(m&&m[0]>0))})}
+E.go=go;
+function modal(html,wide){var m=$('#mod'),b=$('.mbox',m);b.style.width=(wide||1000)+'px';b.innerHTML=html;m.classList.add('on');m.onclick=function(e){if(e.target===m)close()};$$('[data-close]',b).forEach(function(x){x.onclick=close});return b}
+function close(){$('#mod').classList.remove('on')}
+E.modal=modal;E.close=close;
+function checkModal(){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
+  function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cq"></div><div class="mf"><button class="btn w sm" id="cqS">🔊 جيو يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
+    E.mcq($('#cq',b),q,function(){$('#cqN',b).style.display=''});$('#cqN',b).onclick=function(){k++;if(k<qs.length)show();else close()};
+    $('#cqS',b).onclick=function(){E.say(clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+': '+clean(t)}).join('. '),{silentBubble:true})}}
+  show()}
+function menu(){var b=modal('<h2>☰ شاشات الدرس</h2><div class="menu-g">'+LS.screens.map(function(s,i){var g=s.goal?LS.goals.filter(function(x){return x.id===s.goal})[0]:null;return '<button data-i="'+i+'" class="'+(i===IDX?'cur':'')+'"><span class="n">'+n(i+1)+'</span><span>'+s.title.replace(/<[^>]+>/g,'')+(g?' <small style="color:var(--tc)">· هـ'+n(g.no)+'</small>':'')+'</span></button>'}).join('')+'</div><div class="mf"><button class="btn w sm" data-close>إغلاق</button></div>',1300);
+  $$('.menu-g button',b).forEach(function(x){x.onclick=function(){close();go(+x.dataset.i)}})}
+function stModal(st){modal('<h2>🎯 الاستراتيجية: '+st.n+'</h2><div class="card k"><h3>خطوات التنفيذ</h3><ol style="margin:0;padding-inline-start:26px">'+st.steps.map(function(x){return '<li style="font-size:21px;line-height:1.7">'+x+'</li>'}).join('')+'</ol></div><div class="row"><div class="card grow"><h3>مهارة التفكير</h3><p>'+st.skill+'</p></div><div class="card grow"><h3>أداة التقويم</h3><p>'+st.tool+'</p></div></div><div class="mf"><button class="btn sm" data-close>حسنًا</button></div>')}
+E.stModal=stModal;
+function stuModal(){var C=E.classes(),ks=Object.keys(C).sort(function(a,b){return kz(a)<kz(b)?-1:1});
+  if(!ks.length){modal('<h2>🎲 اختيار طالب</h2><p style="font-size:22px;line-height:1.7">لا توجد كشوف طلاب محفوظة على هذا الجهاز. افتح منصة الدروس وحمّل كشوف الفصول من «كشف الطلاب الموحّد»، ثم عُد إلى الدرس.</p><div class="mf"><button class="btn sm" data-close>حسنًا</button></div>');return}
+  var b=modal('<h2>🎲 من يجيب؟</h2><div class="cls">'+ks.map(function(k){return '<button class="chip'+(k===E.curClass()?' sel':'')+'" data-k="'+k+'">'+clsLabel(k)+'</button>'}).join('')+'</div><div class="stu" id="stuN">—</div><div class="mf"><button class="btn w sm" data-close>إغلاق</button><button class="btn sm o" id="stuS">⭐ نجمة</button><button class="btn g" id="stuGo">🎲 اختر طالبًا</button></div>');
+  var cur=null;$$('.cls .chip',b).forEach(function(c){c.onclick=function(){E.setClass(c.dataset.k);$$('.cls .chip',b).forEach(function(z){z.classList.toggle('sel',z===c)})}});
+  $('#stuGo',b).onclick=function(){var t=0,el=$('#stuN',b),L=C[E.curClass()];var iv=setInterval(function(){el.textContent=L[Math.floor(Math.random()*L.length)];E.sfx.tick();if(++t>14){clearInterval(iv);cur=E.pick();el.textContent=cur.name;E.sfx.ok()}},70)};
+  $('#stuS',b).onclick=function(){if(cur){E.star(cur);E.toast('⭐ نجمة لـ'+cur.name)}}}
+})();
+</script><script>/* أدوات مشتركة لدرسَي الفصل الخامس */
+(function(){
+var E=window.E,$=E.$,$$=E.$$,n=E.n,h=E.h;
+function mix(a,c,k){var p=function(x,i){return parseInt(x.substr(1+i*2,2),16)};var r=[0,1,2].map(function(i){return Math.round(p(a,i)+(p(c,i)-p(a,i))*k).toString(16).padStart(2,'0')});return '#'+r.join('')}
+E.mix=mix;
+/* رسم صخرة/عينة بلون وحبيبات */
+E.rock=function(o){o=o||{};var c=o.c||'#9a8f84',s=o.s||[],seed=o.seed||3,w=o.w||200,hh=o.h||150;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  var pts=[],N=11;for(var i=0;i<N;i++){var a=i/N*Math.PI*2,r=.78+rnd()*.22;pts.push((w/2+Math.cos(a)*w*.46*r).toFixed(1)+','+(hh/2+Math.sin(a)*hh*.44*r).toFixed(1))}
+  var g='';s.forEach(function(sp){for(var k=0;k<sp[1];k++){var x=w*.18+rnd()*w*.64,y=hh*.2+rnd()*hh*.6,z=sp[2]*(.6+rnd()*.8);g+=(sp[3]==='c'?'<circle cx="'+x+'" cy="'+y+'" r="'+z/2+'" fill="'+sp[0]+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+z+'" height="'+z*.8+'" fill="'+sp[0]+'" transform="rotate('+(rnd()*90)+' '+x+' '+y+')"/>')}});
+  return '<svg viewBox="0 0 '+w+' '+hh+'" width="100%" height="100%"><defs><clipPath id="rk'+o.id+'"><polygon points="'+pts.join(' ')+'"/></clipPath><linearGradient id="rg'+o.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs><polygon points="'+pts.join(' ')+'" fill="'+c+'"/><g clip-path="url(#rk'+o.id+')">'+g+(o.extra||'')+'</g><polygon points="'+pts.join(' ')+'" fill="url(#rg'+o.id+')" stroke="rgba(0,0,0,.35)" stroke-width="2"/></svg>'};
+/* شاشة الأهداف والمفردات */
+E.goalsScreen=function(L){return {id:'goals',title:'أهداف الدرس ومعايير النجاح',tag:'الأهداف',page:L.pages,gq:'ماذا سأتعلم؟ وكيف أعرف أنني تعلّمت؟',
+  say:'هذه أهداف درسنا كما وردت في الكتاب. وتحت كل هدف معايير النجاح: عبارات تبدأ بـ أستطيع أن. في نهاية الدرس سنعود إليها، ويقيّم كل منكم نفسه. وفي الأسفل المفردات الجديدة؛ المسوا البطاقة لرؤية معناها.',
+  faq:[['ما أهداف الدرس؟',L.goals.map(function(g,i){return 'الهدف '+n(i+1)+': '+g.t}).join(' ')],['ما معايير النجاح؟','معايير النجاح عبارات تبيّن ما يجب أن تستطيع فعله في نهاية الدرس، مثل: '+L.goals[0].crit[0]+'.']],
+  build:function(b){b.style.flexDirection='column';
+    b.innerHTML='<div style="display:grid;grid-template-columns:repeat('+(L.goals.length>3?3:L.goals.length)+',1fr);gap:10px">'+L.goals.map(function(g,i){return '<div class="card t" style="padding:'+(L.goals.length>3?'8px 12px':'12px 16px')+'"><h3 style="font-size:'+(L.goals.length>3?19:23)+'px;display:flex;gap:8px;margin-bottom:4px"><span class="gb" style="flex:none">الهدف '+n(i+1)+'</span><span>'+g.t+'</span></h3><ul style="padding-inline-start:20px">'+g.crit.map(function(c){return '<li style="font-size:'+(L.goals.length>3?17:20)+'px;line-height:1.55">'+c+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'+
+     '<div class="card" style="padding:12px 16px"><h3 style="font-size:23px">📖 المفردات الجديدة <small class="hint">· المس البطاقة لرؤية المعنى</small></h3><div data-v></div></div>';
+    E.flips($('[data-v]',b),L.vocab,L.vocabCols||6,L.vocabH||92);$$('.flip .fb',b).forEach(function(x){x.style.fontSize=(L.vocabFs||17)+'px'})}}};
+/* خطة الدرس والاستراتيجيات — تُولَّد من الشاشات */
+E.planScreen=function(L){return {id:'plan',title:'خطة الدرس والاستراتيجيات',tag:'للمعلم',gq:'ما الاستراتيجية في كل محطة؟ وأي هدف تخدم؟ وكيف نقيس تحققه؟',
+  say:'هذه خطة الدرس: لكل محطة استراتيجية تناسب موضوعها، وهدف تخدمه، وأداة تقويم تقيس تحققه.',
+  faq:[['ما الاستراتيجيات المستخدمة في الدرس؟',L.screens.filter(function(s){return s.st}).map(function(s){return s.st.n}).filter(function(v,i,a){return a.indexOf(v)===i}).join('، ')]],
+  build:function(b){var rows=L.screens.filter(function(s){return s.st});var g=function(id){var x=L.goals.filter(function(z){return z.id===id})[0];return x?'هـ'+n(x.no||L.goals.indexOf(x)+1):'—'};
+    b.innerHTML='<div class="grow" style="min-height:0"><table class="plan"><tr><th>المحطة</th><th>الاستراتيجية</th><th>الهدف</th><th>مهارة التفكير</th><th>أداة التقويم</th></tr>'+rows.map(function(s){return '<tr><td>'+s.title.replace(/<[^>]+>/g,'')+'</td><td><button class="stb" style="font-size:15px" data-sid="'+L.screens.indexOf(s)+'">'+s.st.n+'</button></td><td style="text-align:center">'+g(s.goal)+'</td><td>'+s.st.skill+'</td><td>'+s.st.tool+'</td></tr>'}).join('')+'</table></div>';
+    var fs=rows.length>14?14:16;$$('.plan td',b).forEach(function(t){t.style.fontSize=fs+'px';t.style.padding=(rows.length>14?'1px 8px':'4px 8px');t.style.lineHeight='1.25'});$$('.plan .stb',b).forEach(function(t){t.style.fontSize=(fs-1)+'px';t.style.padding='1px 8px'});$$('.plan th',b).forEach(function(t){t.style.padding='4px 8px';t.style.fontSize='17px'});
+    $$('[data-sid]',b).forEach(function(x){x.onclick=function(){E.stModal(L.screens[+x.dataset.sid].st)}})}}};
+/* التقويم الختامي بالأهداف + أسئلة الكتاب */
+E.evalScreen=function(L,o){return {id:'eval',title:'التقويم الختامي: هل تحققت الأهداف؟',tag:'التقويم',page:o.page,gq:'أجب عن أسئلة كل هدف، وراقب مؤشر تحقّقه.',
+  st:{n:'التقويم البنائي بالأهداف (الرؤوس المرقّمة)',steps:['تُرقَّم أفراد كل مجموعة من ١ إلى ٦.','يُعرض سؤال مرتبط بهدف محدد، وتتشاور المجموعة ٣٠ ثانية.','يختار المعلم أو «جيو» رقمًا أو اسمًا فيجيب صاحبه نيابة عن مجموعته.','يتابع الجميع مؤشر تحقق كل هدف، ويُعاد شرح الهدف الذي لم يتحقق.'],skill:'التذكّر والتطبيق والتفسير',tool:'مؤشر تحقق الأهداف + أسئلة الكتاب'},
+  say:'وصلنا إلى التقويم الختامي. كل سؤال مرتبط بهدف من أهداف الدرس، وعلى اليسار مؤشر يبيّن نسبة تحقق كل هدف عند الفصل. وفي التبويب الثاني أسئلة الكتاب: اختبر نفسك.',
+  faq:[],
+  build:function(b){var qs=[];L.goals.forEach(function(g){o.qs.filter(function(q){return q.goal===g.id}).forEach(function(q){qs.push(q)})});var k=0;
+    b.innerHTML='<div class="col grow" style="flex:2.3"><div class="tabs"><button class="tab on" data-t="0">✔ أسئلة الأهداف ('+n(qs.length)+')</button><button class="tab" data-t="1">📖 اختبر نفسك (الكتاب)</button></div><div class="card grow" data-p0 style="display:flex;flex-direction:column;gap:10px"><div class="row" style="align-items:center"><span class="gb" data-g></span><span class="hint" data-c></span><span class="grow"></span><button class="btn sm w" data-pv>→</button><button class="btn sm w" data-nx>←</button></div><div data-q class="grow"></div></div><div class="card grow" data-p1 style="display:none;flex-direction:column;gap:10px"><div class="row" style="align-items:center"><span class="pg" data-bn></span><span class="grow"></span><button class="btn sm w" data-bp>→</button><button class="btn sm w" data-bx>←</button></div><div class="qt" data-bq style="font-size:26px;line-height:1.5"></div><button class="btn g" data-ba style="align-self:flex-start">💡 إظهار الإجابة</button><div class="def rv" data-bans style="font-size:22px"></div></div></div>'+
+     '<div class="card col" style="flex:1"><h3>📊 مؤشر تحقق الأهداف</h3>'+L.goals.map(function(g,i){return '<div><div style="font-size:17px;line-height:1.4;margin-bottom:4px"><b class="k2">هـ'+n(i+1)+'</b> '+g.t+'</div><div class="bar"><i data-m="'+g.id+'" style="width:0"></i></div><small class="hint" data-mt="'+g.id+'">لم يُقس بعد</small></div>'}).join('')+'</div>';
+    function draw(){var q=qs[k],g=L.goals.filter(function(x){return x.id===q.goal})[0];$('[data-g]',b).textContent='الهدف '+n(L.goals.indexOf(g)+1);$('[data-c]',b).textContent='السؤال '+n(k+1)+' من '+n(qs.length);E.mcq($('[data-q]',b),q,meter)}
+    function meter(){var S=E.goalStats();L.goals.forEach(function(g){var m=S[g.id];var p=m?Math.round(m[0]/m[1]*100):0;$('[data-m="'+g.id+'"]',b).style.width=p+'%';$('[data-mt="'+g.id+'"]',b).textContent=m?(n(p)+'٪ · '+n(m[0])+' صحيحة من '+n(m[1])+(p>=75?' · تحقق ✔':' · يحتاج دعمًا')):'لم يُقس بعد'})}
+    $('[data-nx]',b).onclick=function(){if(k<qs.length-1){k++;draw()}};$('[data-pv]',b).onclick=function(){if(k>0){k--;draw()}};
+    var bk=o.book,j=0;function bd(){$('[data-bn]',b).textContent=bk[j][2]+' · '+n(j+1)+' / '+n(bk.length);$('[data-bq]',b).innerHTML=bk[j][0];var a=$('[data-bans]',b);a.innerHTML=bk[j][1];a.classList.remove('on')}
+    $('[data-ba]',b).onclick=function(){$('[data-bans]',b).classList.toggle('on')};$('[data-bx]',b).onclick=function(){if(j<bk.length-1){j++;bd()}};$('[data-bp]',b).onclick=function(){if(j>0){j--;bd()}};
+    $$('.tab',b).forEach(function(t){t.onclick=function(){$$('.tab',b).forEach(function(z){z.classList.toggle('on',z===t)});$('[data-p0]',b).style.display=t.dataset.t==='0'?'flex':'none';$('[data-p1]',b).style.display=t.dataset.t==='1'?'flex':'none'}});
+    draw();bd();return {enter:meter,reveal:function(){var a=$('[data-bans]',b);if($('[data-p1]',b).style.display!=='none'&&!a.classList.contains('on')){a.classList.add('on');return true}return false}}}}};
+/* الخلاصة + التقييم الذاتي + بطاقة الخروج */
+E.sumScreen=function(L,o){return {id:'sum',title:'الخلاصة وبطاقة الخروج',tag:'الختام',page:o.page,gq:'ماذا تعلّمت؟ وهل حققت معايير النجاح؟',
+  st:{n:'بطاقة الخروج ٣-٢-١ وإشارة المرور',steps:['تُعرض الخلاصة قسمًا قسمًا بزر «كشف».','يقيّم كل طالب نفسه في كل معيار نجاح: 🟢 أستطيع، 🟡 أحتاج تدريبًا، 🔴 لم أفهم.','يكتب الطالب على بطاقة الخروج: ٣ أشياء تعلّمها، ٢ يريد معرفة المزيد عنهما، ١ سؤال ما زال لديه.','يجمع المعلم البطاقات ويبني عليها بداية الحصة القادمة.'],skill:'ما وراء المعرفة (التأمل الذاتي)',tool:'إشارة المرور + بطاقة الخروج'},
+  say:'لنلخّص درسنا. اضغطوا كشف لإظهار أقسام الخلاصة واحدًا تلو الآخر. ثم قيّموا أنفسكم في معايير النجاح بإشارة المرور، واكتبوا بطاقة الخروج: ثلاثة أشياء تعلمتموها، وشيئين تريدون معرفة المزيد عنهما، وسؤالًا واحدًا ما زال لديكم.',
+  faq:o.faq||[],
+  build:function(b){var crit=[];L.goals.forEach(function(g,i){g.crit.forEach(function(c){crit.push([i,c])})});
+    b.innerHTML='<div class="col grow" style="flex:1.5"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+o.sec.map(function(s,i){return '<div class="card" style="padding:10px 14px"><h3 style="font-size:22px">'+s[0]+'</h3><ul>'+s[1].map(function(x){return '<li style="font-size:17.5px;line-height:1.55">'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'+(o.hw?'<div class="card o rv" style="padding:10px 14px"><h3 style="font-size:22px">📝 الواجب</h3><p style="font-size:17.5px;line-height:1.55">'+o.hw+'</p></div>':'')+'</div>'+
+    '<div class="col" style="flex:1"><div class="card" style="padding:10px 14px"><h3 style="font-size:22px">🚦 قيّم نفسك</h3><div class="col" style="gap:5px">'+crit.map(function(c,i){return '<div class="row" style="align-items:center;gap:6px"><span style="flex:1;font-size:'+(crit.length>8?14:16)+'px;line-height:1.3"><b class="k2">هـ'+n(c[0]+1)+'</b> '+c[1]+'</span><button class="tl" data-c="g">🟢</button><button class="tl" data-c="y">🟡</button><button class="tl" data-c="r">🔴</button></div>'}).join('')+'</div></div>'+
+    '<div class="card g" style="padding:8px 14px"><h3 style="font-size:20px;margin-bottom:2px">🎟 بطاقة الخروج</h3><p style="font-size:16px;line-height:1.45"><b>٣</b> أشياء تعلّمتها اليوم.<br><b>٢</b> أريد معرفة المزيد عنهما.<br><b>١</b> سؤال ما زال لديّ (اسأل «جيو» عنه!).</p></div></div>';
+    $$('.tl',b).forEach(function(t){t.style.cssText='width:'+(crit.length>8?28:34)+'px;height:'+(crit.length>8?28:34)+'px;border-radius:50%;font-size:'+(crit.length>8?14:17)+'px;opacity:.35;flex:none';t.onclick=function(){$$('.tl',t.parentNode).forEach(function(z){z.style.opacity=.35});t.style.opacity=1;E.sfx.pop()}})}}};
+})();
+</script><script>/* الدرس الأول: المعادن — جواهر الأرض (ص ١٣٦–١٤٢) */
+(function(){
+var E=window.E,$=E.$,$$=E.$$,n=E.n,h=E.h,img=E.img,mix=E.mix;
+var L={id:'g7c5l1',short:'المعادن',title:'المعادن – جواهر الأرض',sub:'العلوم · الأول المتوسط · الفصل الخامس: الصخور والمعادن · الدرس الأول',pages:'ص ١٣٦–١٤٢',
+ logo:'<svg viewBox="0 0 64 64"><path d="M14 24l10-11h16l10 11-18 28z" fill="#0e6b6b"/><path d="M14 24h36M24 13l8 39M40 13l-8 39M24 13l-4 11 12 28 12-28-4-11" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></svg>',
+ goals:[
+  {id:'h1',t:'يحدّد الطالب الفرق بين المعدن والصخر.',crit:['أستطيع أن أطبّق شروط المعدن على أي مادة لأقرّر: معدن أم لا.','أستطيع أن أفرّق بين المعدن والصخر مع ذكر مثال.','أستطيع أن أذكر طرائق تشكّل المعادن الثلاث.']},
+  {id:'h2',t:'يصف الطالب الخصائص المستخدمة في تحديد المعادن.',crit:['أستطيع أن أصف الشكل البلوري والانفصام والمكسر واللون والمخدش والبريق والقساوة.','أستطيع أن أستخدم مقياس موهس لتحديد قساوة معدن.','أستطيع أن أتعرّف معدنًا مجهولًا من نتائج اختباراته.']}],
+ vocab:[['المعدن','مادة صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة بشكل منتظم ومتكرر، ولها تركيب كيميائي محدد.'],['الصخر','مادة صلبة تتكوّن من معدن واحد أو أكثر.'],['البلورة','مادة صلبة ذراتها مرتبة بشكل منتظم ومتكرر.'],['الانفصام','تكسّر المعدن إلى قطع ذات سطوح ناعمة منتظمة عاكسة للضوء.'],['المكسر','تكسّر المعدن إلى قطع ذات سطوح خشنة أو منحنية.'],['المخدش','لون مسحوق المعدن الناتج عن حكّه بلوح الخدش.'],['البريق','كيفية انعكاس الضوء عن سطح المعدن، ويُسمّى اللمعان.'],['القساوة','مقاومة المعدن للخدش، وتقاس بمقياس موهس.'],['الحجر الكريم','معدن نادر قابل للقص والصقل، مظهره جميل يجعله مثاليًّا لصناعة الحلي.'],['الخام','معدن يحوي ما يكفي من مادة مفيدة يمكن بيعها وتحقيق أرباح منها.']],
+ vocabCols:5,vocabH:118,vocabFs:18,screens:[]};
+var S=function(o){L.screens.push(o)};
+var Q=function(q,o,a,x){return {q:q,o:o,a:a,x:x}};
+
+/* ٠ الافتتاحية */
+S({id:'cover',title:'المعادن – جواهر الأرض',tag:'الدرس الأول',page:'ص ١٣٦',gq:'كيف نعرف أن مادة ما معدن؟ وكيف نميّز معدنًا من آخر؟',
+ say:'مرحبًا أيها الجيولوجيون الصغار! أنا جيو، وسأرافقكم في درس المعادن. الفكرة الرئيسة: المعادن مواد صلبة غير عضوية توجد في الطبيعة، ولكل معدن خصائص فيزيائية تميّزه. وسؤال درسنا الكبير: كيف نعرف أن مادة ما معدن؟ وكيف نميّز معدنًا من آخر؟',
+ faq:[['ما الفكرة الرئيسة للدرس؟','المعادن مواد صلبة غير عضوية توجد في الطبيعة، ولكل معدن خصائص فيزيائية تميّزه.'],['لماذا ندرس المعادن؟','لأن المعادن مواد أساسية يستخدمها الإنسان في أغراض مختلفة؛ فكثير من المنتجات التي نصادفها كل يوم مصنوعة من معادن.','اهمية اهميه']],
+ build:function(b){b.innerHTML='<div class="col grow" style="flex:1.25;justify-content:center;gap:16px"><div class="def" style="font-size:27px"><b>الفكرة الرئيسة:</b> المعادن مواد صلبة غير عضوية توجد في الطبيعة، ولكل معدن خصائص فيزيائية تميّزه.</div><div class="card g"><h3>💡 الأهمية</h3><p>المعادن مواد أساسية يستخدمها الإنسان في أغراض مختلفة؛ تستخدم كل يوم أشياء مصنوعة منها، وتمشي فوق الصخور دون أن تنتبه.</p></div><div class="card k"><h3>🗺 مسار البعثة اليوم</h3><div class="chips"><span class="chip">١ ما المعدن؟</span><span class="chip">٢ كيف يتشكّل؟</span><span class="chip">٣ خصائص المعادن</span><span class="chip">٤ المعادن الشائعة واستخداماتها</span><span class="chip">٥ لغز المعدن المجهول</span></div></div></div>'+
+  '<div class="grow" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+img('m_pyrite','','البيريت')+img('m_quartz','','الكوارتز')+img('m_garnet','','الجارنت')+img('m_halite','','الهاليت')+'</div>'}});
+S(E.goalsScreen(L));
+var PLAN=E.planScreen(L);S(PLAN);
+
+/* ٣ التهيئة: توقّع */
+var PRED={};var SAMP=[['m_garnet','الجارنت',1],['m_pyrite','البيريت',1],['r_granite','الجرانيت',0],['r_layers','صخور طبقية',0]];
+S({id:'prior',title:'تأمّل… أيّ هذه العينات معادن؟ وأيّها صخور؟',tag:'التهيئة',page:'ص ١٣٦',gq:'ماذا تتوقع: هل كل ما نجده في الطبيعة من مواد صلبة معادن؟',
+ st:{n:'توقّع، لاحظ، فسّر',steps:['توقّع: يصنّف كل طالب العينات الأربع (معدن/صخر) قبل الشرح، ويكتب سبب توقعه في دفتر العلوم.','لاحظ: ندرس شروط المعدن ونختبرها في المحطة التالية.','فسّر: نعود إلى التوقعات في محطة «المعدن والصخر» ونفسّر سبب صحتها أو خطئها.'],skill:'التنبؤ وبناء الفرضيات',tool:'مقارنة التوقع بالنتيجة'},
+ say:'تأمّلوا هذه العينات الأربع. قبل أن نتعلم شيئًا، توقّعوا: أيّها معادن وأيّها صخور؟ المسوا كل عينة لتغيير توقعكم، وسنعود إلى توقعاتكم بعد قليل لنرى من كان محقًّا.',
+ faq:[['هل المعدن والصخر شيء واحد؟','لا. الصخر مادة صلبة تتكوّن من معدن واحد أو أكثر، أما المعدن فمادة صلبة غير عضوية توجد في الطبيعة ذراتها مرتبة بانتظام ولها تركيب كيميائي محدد. سنكتشف ذلك معًا في المحطتين التاليتين.']],
+ build:function(b){b.innerHTML='<div class="grow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">'+SAMP.map(function(s,i){return '<button class="card col" data-i="'+i+'" style="padding:10px;gap:8px;align-items:stretch">'+img(s[0],'height:300px',s[1])+'<span class="chip" style="justify-content:center" data-p>المس لتتوقع</span></button>'}).join('')+'</div><div class="card k" style="flex:none"><p>📓 <b>دفتر العلوم:</b> اكتب أسماء ثلاثة أشياء تستخدمها يوميًّا تعتقد أنها مصنوعة من المعادن، وسبب توقعك لكل عينة.</p></div>';
+  b.style.flexDirection='column';
+  $$('[data-i]',b).forEach(function(c){c.onclick=function(){var i=c.dataset.i,v=PRED[i];v=v===undefined?1:(v===1?0:1);PRED[i]=v;var p=$('[data-p]',c);p.textContent=v?'💎 توقّعي: معدن':'🪨 توقّعي: صخر';p.className='chip sel';E.sfx.pop()}})}});
+
+/* ٤ ما المعدن؟ فاحص الشروط */
+var COND=['صلبة','غير عضوية','توجد في الطبيعة','ذراتها مرتبة بشكل منتظم ومتكرر','لها تركيب كيميائي محدد'];
+var MAT=[
+ {n:'الكوارتز',im:'m_quartz',r:[1,1,1,1,1],why:['','','','','سليكا نقية (SiO₂).'],v:'معدن ✔: تحققت الشروط الخمسة.'},
+ {n:'الهاليت',im:'m_halite',r:[1,1,1,1,1],why:['','','','أيونات الصوديوم والكلور مرتبة في بلورة مكعبة.',''],v:'معدن ✔ (الملح الصخري): تحققت الشروط الخمسة.'},
+ {n:'البيريت',im:'m_pyrite',r:[1,1,1,1,1],why:['','','','ذرات الحديد والكبريت مرتبة بانتظام.',''],v:'معدن ✔: تحققت الشروط الخمسة.'},
+ {n:'بلّورة السكر',im:null,r:[1,0],why:['','السكر مادة عضوية مصدرها النبات.'],v:'ليست معدنًا ✗: اختلّ شرط «غير عضوية».'},
+ {n:'الزجاج',im:'u_glass',r:[1,1,0],why:['','','يصنعه الإنسان، وذراته غير مرتبة.'],v:'ليس معدنًا ✗: اختلّ شرط «توجد في الطبيعة».'},
+ {n:'الجرانيت',im:'r_granite',r:[1,1,1,0],why:['','','','يتكوّن من عدة معادن مختلفة، فليس مادة واحدة ذات ذرات مرتبة وتركيب محدد.'],v:'ليس معدنًا ✗: إنه صخر يتكوّن من عدة معادن.'}];
+S({id:'what',title:'ما المعدن؟ مختبر فحص الشروط',goal:'h1',page:'ص ١٣٦',gq:'ما الشروط التي يجب أن تتحقق في المادة لكي تُعدّ معدنًا؟',
+ st:{n:'الاستقصاء الموجّه',steps:['نقرأ تعريف المعدن ونستخرج منه خمسة شروط.','تختار كل مجموعة مادة، وتتوقع: معدن أم لا؟','نشغّل الفاحص فيختبر الشروط واحدًا تلو الآخر.','نستنتج القاعدة: إذا اختلّ شرط واحد فالمادة ليست معدنًا.'],skill:'التطبيق والاستنتاج',tool:'سؤال تحقّق + نتائج الفاحص'},
+ say:'المعدن مادة صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة بشكل منتظم ومتكرر، ولها تركيب كيميائي محدد. إذن هناك خمسة شروط. اختاروا مادة من الأعلى، ثم اضغطوا ابدأ الفحص، ولاحظوا: يكفي أن يختل شرط واحد لتصبح المادة غير معدن.',
+ faq:[['ما المعدن؟','المعدن مادة صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة بشكل منتظم ومتكرر، ولها تركيب كيميائي محدد.','تعريف'],['ما شروط المعدن؟','خمسة شروط: أن يكون صلبًا، غير عضوي، يوجد في الطبيعة، ذراته مرتبة بشكل منتظم ومتكرر، وله تركيب كيميائي محدد.'],['ما معنى غير عضوي؟','غير عضوي: لم ينشأ من نبات أو حيوان.'],['هل السكر معدن؟','لا؛ لأن السكر مادة عضوية مصدرها النبات، والمعدن مادة غير عضوية.','بلوره'],['هل الملح معدن؟','نعم؛ الملح الصخري يتكوّن من معدن الهاليت، وتتحقق فيه شروط المعدن الخمسة.','هاليت'],['هل الزجاج معدن؟','لا؛ لأن الزجاج يصنعه الإنسان وذراته غير مرتبة، والمعدن يوجد في الطبيعة وذراته مرتبة بانتظام.'],['كم عدد المعادن المعروفة؟','يوجد أكثر من ٤٠٠٠ معدن معروف في الطبيعة.']],
+ checks:[Q('أيّ المواد التالية يُعدّ معدنًا؟',['بلّورة السكر','الزجاج','الهاليت','الجرانيت'],2,'الهاليت تتحقق فيه الشروط الخمسة. السكر عضوي، والزجاج يصنعه الإنسان، والجرانيت صخر.'),Q('لماذا لا تُعدّ بلّورة السكر معدنًا؟',['لأنها ليست صلبة','لأنها مادة عضوية مصدرها النبات','لأنها لا توجد في الطبيعة أبدًا','لأن ذراتها غير مرتبة'],1,'من شروط المعدن أن يكون غير عضوي، والسكر مصدره النبات.'),Q('المادة التي يصنعها الإنسان، مثل الزجاج، لا تُعدّ معدنًا لأنها:',['ليست صلبة','عضوية','لا توجد في الطبيعة','لها لون واحد'],2,'من شروط المعدن أن يوجد في الطبيعة.')],
+ build:function(b){var cur=null;
+  b.innerHTML='<div class="col grow" style="flex:1"><div class="def"><b>المعدن:</b> مادة <mark>صلبة</mark> <mark>غير عضوية</mark> <mark>توجد في الطبيعة</mark>، <mark>ذراتها مرتبة بشكل منتظم ومتكرر</mark>، و<mark>لها تركيب كيميائي محدد</mark>.</div><div class="card"><h3>اختر مادة لفحصها</h3><div class="chips" data-m>'+MAT.map(function(m,i){return '<button class="chip" data-i="'+i+'">'+m.n+'</button>'}).join('')+'</div></div><div class="card k"><p>🔑 <b>القاعدة:</b> إذا اختلّ شرط واحد فقط، فالمادة <b>ليست معدنًا</b>.</p><p class="hint" style="margin-top:4px">غير عضوي: لم ينشأ من نبات أو حيوان · يوجد أكثر من ٤٠٠٠ معدن معروف.</p></div></div>'+
+   '<div class="lab lt grow" style="flex:1.25;padding:16px;display:flex;flex-direction:column;gap:10px"><div class="row" style="align-items:center;gap:14px"><div data-pic style="width:150px;height:110px;border-radius:12px;background:var(--paper2);display:grid;place-items:center;font-size:44px;overflow:hidden">🔬</div><div class="col grow"><b style="font-family:var(--disp);font-size:30px;color:var(--tq)" data-nm>فاحص المعادن</b><span class="hint">اختر مادة، ثم اضغط «ابدأ الفحص».</span></div><button class="btn o" data-go disabled>▶ ابدأ الفحص</button></div><div class="col" data-list style="gap:8px">'+COND.map(function(c,i){return '<div class="row" data-c="'+i+'" style="align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper);border:2px solid var(--line);gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;flex:none" data-s>'+n(i+1)+'</span><b style="font-size:20px;flex:none">'+c+'</b><span class="hint" data-w style="font-size:16px"></span></div>'}).join('')+'</div><div class="res" data-v>النتيجة تظهر هنا.</div></div>';
+  $$('[data-m] .chip',b).forEach(function(c){c.onclick=function(){$$('[data-m] .chip',b).forEach(function(z){z.classList.remove('sel')});c.classList.add('sel');cur=MAT[+c.dataset.i];$('[data-nm]',b).textContent=cur.n;$('[data-pic]',b).innerHTML=cur.im?img(cur.im,'width:150px;height:110px'):'🍬';$('[data-go]',b).disabled=false;reset();E.sfx.pop()}});
+  function reset(){$$('[data-c]',b).forEach(function(r,i){r.style.background='var(--paper)';r.style.borderColor='var(--line)';r.style.opacity=1;$('[data-s]',r).textContent=n(i+1);$('[data-w]',r).textContent=''});var v=$('[data-v]',b);v.className='res';v.textContent='النتيجة تظهر هنا.'}
+  $('[data-go]',b).onclick=function(){if(!cur)return;reset();var m=cur,i=0;this.disabled=true;var btn=this;
+   (function nx(){if(m!==cur)return;if(i>=m.r.length){$$('[data-c]',b).forEach(function(r,j){if(j>=m.r.length){r.style.opacity=.35;$('[data-w]',r).textContent='لا حاجة لفحصه'}});var v=$('[data-v]',b);var ok=m.r.every(Boolean)&&m.r.length===5;v.className='res '+(ok?'ok':'no');v.innerHTML='<b>'+m.v+'</b>';ok?E.sfx.win():E.sfx.no();btn.disabled=false;return}
+    var r=$$('[data-c]',b)[i],good=m.r[i];r.style.background=good?'var(--ok3)':'var(--no3)';r.style.borderColor=good?'var(--ok)':'var(--no)';$('[data-s]',r).textContent=good?'✔':'✗';$('[data-w]',r).textContent=m.why[i]||'';good?E.sfx.tick():E.sfx.no();i++;setTimeout(nx,650)})()}}});
+
+/* ٥ المعدن والصخر: نموذج فراير + العودة إلى التوقع */
+S({id:'rock',title:'المعدن والصخر: ما الفرق؟',goal:'h1',page:'ص ١٣٦',gq:'ما الفرق بين المعدن والصخر؟',
+ st:{n:'نموذج فراير',steps:['يقسم الطالب ورقته إلى أربعة مربعات حول كلمة «المعدن».','التعريف ← الخصائص (الشروط) ← أمثلة ← لا أمثلة.','نكشف المربعات بالتتابع، ونقارن بالصخر.','نعود إلى توقعات التهيئة ونفسّرها.'],skill:'التصنيف والمقارنة',tool:'نموذج فراير مكتمل + مقارنة التوقع'},
+ say:'لنرتّب ما تعلّمناه في نموذج فراير. والفرق المهم: الصخر مادة صلبة تتكوّن من معدن واحد أو أكثر. فالجارنت والبيريت معادن، أما الجرانيت والصخور الطبقية فصخور. اضغطوا قارن توقعاتي لتروا من كان محقًّا.',
+ faq:[['ما الفرق بين المعدن والصخر؟','المعدن مادة صلبة غير عضوية توجد في الطبيعة ذراتها مرتبة بانتظام ولها تركيب كيميائي محدد، أما الصخر فمادة صلبة تتكوّن من معدن واحد أو أكثر.','فرق'],['ما الصخر؟','الصخر مادة صلبة تتكوّن من معدن واحد أو أكثر.','تعريف'],['هل الجرانيت معدن؟','لا، الجرانيت صخر؛ لأنه يتكوّن من عدة معادن.']],
+ checks:[Q('ما الفرق بين المعدن والصخر؟',['الصخر يتكوّن من معدن واحد أو أكثر','المعدن يتكوّن من عدة صخور','لا فرق بينهما','الصخر سائل والمعدن صلب'],0,'الصخر مادة صلبة تتكوّن من معدن واحد أو أكثر.'),Q('أيّ العينات التالية صخر؟',['البيريت','الجارنت','الجرانيت','الهاليت'],2,'الجرانيت صخر يتكوّن من عدة معادن.')],
+ build:function(b){var F=[['📘 التعريف','مادة صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة بشكل منتظم ومتكرر، ولها تركيب كيميائي محدد.'],['✅ الخصائص (الشروط)','صلبة · غير عضوية · توجد في الطبيعة · ذرات مرتبة بانتظام · تركيب كيميائي محدد'],['💎 أمثلة','الكوارتز، الهاليت، البيريت، الجارنت'],['🚫 لا أمثلة','السكر (عضوي)، الزجاج (يصنعه الإنسان)، الجرانيت (صخر)']];
+  b.innerHTML='<div class="grow" style="flex:1.3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;position:relative">'+F.map(function(f,i){return '<div class="card" style="display:flex;flex-direction:column;justify-content:center;cursor:pointer;overflow:hidden" data-fq><h3>'+f[0]+'</h3><p class="rv">'+f[1]+'</p></div>'}).join('')+'<div style="position:absolute;inset:0;margin:auto;width:160px;height:76px;border-radius:40px;background:var(--tq);color:#fff;display:grid;place-items:center;font-family:var(--disp);font-size:30px;box-shadow:var(--sh)">المعدن</div></div>'+
+  '<div class="col grow" style="flex:1"><div class="def" style="border-color:var(--tc)"><b style="color:var(--tc)">الصخر:</b> مادة صلبة تتكوّن من <b>معدن واحد أو أكثر</b>.</div><div class="card col" style="gap:8px;flex:1"><h3>🔁 عُد إلى توقعك</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" data-r>'+SAMP.map(function(s,i){return '<div class="col" style="gap:4px">'+img(s[0],'height:96px',s[1])+'<span class="chip" style="justify-content:center;font-size:16px;min-height:38px" data-a="'+i+'">؟</span></div>'}).join('')+'</div><button class="btn g sm" data-cmp>قارن توقعاتي بالإجابة</button><p class="hint" data-sc></p></div></div>';
+  $$('[data-fq]',b).forEach(function(c){c.onclick=function(){$('.rv',c).classList.add('on');E.sfx.pop()}});
+  $('[data-cmp]',b).onclick=function(){var ok=0,cnt=0;SAMP.forEach(function(s,i){var c=$('[data-a="'+i+'"]',b);var p=PRED[i];c.textContent=(s[2]?'معدن':'صخر')+(p===undefined?'':(p===s[2]?' ✔':' ✗'));c.className='chip '+(p===undefined?'':(p===s[2]?'ok':'no'));if(p!==undefined){cnt++;if(p===s[2])ok++}});$('[data-sc]',b).textContent=cnt?('توقعات صحيحة: '+n(ok)+' من '+n(cnt)+'. الجارنت والبيريت معادن، والجرانيت والصخور الطبقية صخور.'):'الجارنت والبيريت معادن، والجرانيت والصخور الطبقية صخور.';E.sfx.ok()}}});
+
+/* ٦ كيف تتشكّل المعادن؟ */
+S({id:'form',title:'كيف تتشكّل المعادن؟',goal:'h1',page:'ص ١٣٦–١٣٧',gq:'ما الطرائق الثلاث التي تتشكّل بها المعادن؟',
+ st:{n:'التعلم بالاكتشاف',steps:['تُقسَّم المجموعات على ثلاث تجارب: تبريد الصهارة، التبخّر، الترسيب.','تنفّذ كل مجموعة تجربتها في المختبر الافتراضي وتسجّل ما لاحظته.','تعرض كل مجموعة طريقتها ومثالها من الكتاب على بقية الفصل.'],skill:'الملاحظة والاستنتاج',tool:'سؤال تحقّق + جدول الملاحظات'},
+ say:'تتشكّل المعادن بثلاث طرائق: تبريد الصهارة، والتبخّر، والترسيب. في التبويب الأول برّدوا الصهارة ببطء وبسرعة. وفي الثاني سخّنوا ماء البحر ليتبخّر. وفي الثالث أضيفوا المادة إلى الماء حتى تفيض عن قدرته على حملها.',
+ faq:[['كيف تتشكّل المعادن؟','بثلاث طرائق: التبريد البطيء للصهارة في باطن الأرض، والتبخّر مثل بلورات الملح والجبس من ماء البحر، والترسيب مثل عقيدات المنجنيز.','طرائق طرق'],['ما عقيدات المنجنيز؟','رواسب بلورية كروية من معدن المنجنيز تتشكّل بالترسيب، وتغطي مساحات شاسعة من قيعان المحيطات، وتصل أقطارها إلى ٢٥ سم.','عقيدات منجنيز'],['ماذا يتكوّن عند تبخّر ماء البحر؟','تتشكّل بلورات الملح، ومعادن أخرى منها الجبس.'],['ما الترسيب؟','يحمل الماء كمية محددة من المواد الذائبة، وما يفيض عنها يترسّب مادة صلبة.'],['ماذا يحدث إذا بردت الصهارة ببطء؟','في التبريد البطيء للصهارة في باطن الأرض تتّحد الذرات بطريقة منتظمة فتتكوّن أنواع خاصة من المعادن، وتكون البلورات كبيرة.']],
+ checks:[Q('ما الطرائق الثلاث لتشكّل المعادن؟',['تبريد الصهارة، والتبخّر، والترسيب','الانصهار، والتجوية، والتعرية','الضغط، والتلاحم، والحرارة','التكسّر، والخدش، واللمعان'],0,'تتشكّل المعادن بتبريد الصهارة، أو من المحاليل بالتبخّر أو الترسيب.'),Q('عند تبخّر ماء البحر تتشكّل بلورات:',['الكوارتز والفلسبار','الملح والجبس','الألماس','المنجنيز'],1,'عند تبخّر ماء البحر تتشكّل بلورات الملح ومعادن أخرى منها الجبس.'),Q('عقيدات المنجنيز في قيعان المحيطات مثال على تشكّل المعادن بطريقة:',['تبريد الصهارة','التبخّر','الترسيب','الانفصام'],2,'تتشكّل بالترسيب حين تفيض المواد الذائبة عن قدرة الماء على حملها.')],
+ build:function(b){b.style.flexDirection='column';
+  b.innerHTML='<div class="tabs"><button class="tab on" data-t="0">١) تبريد الصهارة</button><button class="tab" data-t="1">٢) التبخّر</button><button class="tab" data-t="2">٣) الترسيب</button></div><div class="row grow" style="gap:14px"><div class="lab lt grow" style="flex:1.6" data-lab></div><div class="col" style="flex:1"><div class="card k grow" data-txt></div><div class="res" data-res>نفّذ التجربة ولاحظ.</div></div></div>';
+  var T=[
+   {txt:'<h3>تبريد الصهارة</h3><p><b>التبريد البطيء</b> للصهارة في باطن الأرض: تتّحد الذرات بطريقة منتظمة فتتكوّن أنواع خاصة من المعادن.</p><p>وإذا وصل الصهير إلى السطح (<b>لابة</b>) وبرد <b>بسرعة</b> تكوّن نوع آخر.</p>',lab:'<svg viewBox="0 0 800 420"><text x="600" y="40" text-anchor="middle" font-size="24" fill="#0e6b6b" font-weight="700">(أ) تبريد بطيء: داخل الأرض</text><text x="200" y="40" text-anchor="middle" font-size="24" fill="#c4502f" font-weight="700">(ب) تبريد سريع: على السطح</text><rect x="490" y="70" width="220" height="250" rx="16" fill="#e8dcc6" stroke="#8a7764" stroke-width="3"/><rect x="90" y="70" width="220" height="250" rx="16" fill="#d6ecf5" stroke="#5c8fa8" stroke-width="3"/><text x="600" y="345" text-anchor="middle" font-size="18" fill="#5a4a3a">صندوق عازل</text><text x="200" y="345" text-anchor="middle" font-size="18" fill="#5a4a3a">ماء مثلّج</text><rect x="520" y="110" width="160" height="190" rx="10" fill="#ff7a2f" data-ca/><rect x="120" y="110" width="160" height="190" rx="10" fill="#ff7a2f" data-cb/><g data-xa></g><g data-xb></g></svg>',btn:'❄ برّد الكأسين',run:function(L,R){var A=$('[data-ca]',L),B=$('[data-cb]',L),xa=$('[data-xa]',L),xb=$('[data-xb]',L);xa.innerHTML='';xb.innerHTML='';var t0=performance.now();
+     (function f(){var k=Math.min(1,(performance.now()-t0)/3500);B.setAttribute('fill',mix('#ff7a2f','#5d5560',Math.min(1,k*3)));A.setAttribute('fill',mix('#ff7a2f','#8d8278',k));if(k<1)requestAnimationFrame(f);else{
+      var s='';for(var i=0;i<7;i++){var x=535+(i%3)*48+(i>5?24:0),y=125+Math.floor(i/3)*60;s+='<rect x="'+x+'" y="'+y+'" width="40" height="40" fill="'+['#f1e9df','#c9b8a6','#e7c1b0'][i%3]+'" stroke="#5a4a3a" transform="rotate('+(i*13)+' '+(x+20)+' '+(y+20)+')"/>'}xa.innerHTML=s;
+      var s2='';for(var j=0;j<160;j++){var x2=125+Math.random()*148,y2=115+Math.random()*178;s2+='<rect x="'+x2+'" y="'+y2+'" width="4" height="4" fill="'+(j%2?'#bdb3aa':'#2d2a2e')+'"/>'}xb.innerHTML=s2;R.className='res ok';R.innerHTML='<b>البطيء ← بلورات كبيرة منتظمة · السريع ← بلورات صغيرة جدًّا.</b> الصهارة تبرد ببطء في باطن الأرض، واللابة تبرد بسرعة على السطح.';E.sfx.ok()}})()}},
+   {txt:'<h3>التبخّر</h3><p>عند <b>تبخّر ماء البحر</b> تتشكّل بلورات <b>الملح</b>، ومعادن أخرى منها <b>الجبس</b>.</p><p class="hint">في الطبيعة: قيعان البحار القديمة المتبخرة.</p>',lab:'<svg viewBox="0 0 800 420"><rect x="170" y="330" width="460" height="40" rx="10" fill="#555"/><text x="400" y="358" text-anchor="middle" fill="#fff" font-size="20">سخّان كهربائي</text><g data-fire opacity="0"><path d="M250 330q10-30 20 0M330 330q10-30 20 0M410 330q10-30 20 0M490 330q10-30 20 0" stroke="#ff8a00" stroke-width="6" fill="none"/></g><path d="M190 230h420l-30 100h-360z" fill="#f2f2f2" stroke="#8a7764" stroke-width="3"/><path d="M205 240h390l-26 86h-338z" fill="#7cc4e4" data-w/><g data-salt></g><g data-st opacity="0"><path d="M300 200q-15-30 0-60q15-30 0-60M400 200q-15-30 0-60q15-30 0-60M500 200q-15-30 0-60q15-30 0-60" stroke="#9fb7c4" stroke-width="5" fill="none"/></g><text x="400" y="225" text-anchor="middle" font-size="20" fill="#5a4a3a">ماء البحر في طبق تبخير</text></svg>',btn:'🔥 سخّن ماء البحر',run:function(L,R){var w=$('[data-w]',L),s=$('[data-salt]',L);s.innerHTML='';$('[data-fire]',L).setAttribute('opacity',1);$('[data-st]',L).setAttribute('opacity',1);var t0=performance.now(),k0=0;
+     (function f(){var k=Math.min(1,(performance.now()-t0)/4000);var top=240+86*k;w.setAttribute('d','M'+(205+26*k*.3)+' '+top+'h'+(390-52*k*.3)+'l-'+(26-26*k*.3)+' '+(326-top)+'h-'+(338-10*k)+'z');if(k-k0>.07){k0=k;var x=230+Math.random()*320;s.innerHTML+='<rect x="'+x+'" y="'+(305-Math.random()*18)+'" width="14" height="14" fill="#fff" stroke="#8a7764"/>'}if(k<1)requestAnimationFrame(f);else{$('[data-fire]',L).setAttribute('opacity',0);$('[data-st]',L).setAttribute('opacity',0);R.className='res ok';R.innerHTML='<b>تبخّر الماء فتبلورت مكعبات الملح في الطبق.</b> وهكذا تتشكّل بلورات الملح والجبس من ماء البحر.';E.sfx.ok()}})()}},
+   {txt:'<h3>الترسيب</h3><p>يحمل الماء <b>كمية محددة</b> من المواد الذائبة، وما <b>يفيض</b> عنها يترسّب مادة صلبة.</p><p>مثال: <b>عُقيدات المنجنيز</b> في قيعان المحيطات، وتصل أقطارها إلى ٢٥ سم.</p>',lab:'<svg viewBox="0 0 800 420"><path d="M250 70v280q0 30 30 30h240q30 0 30-30V70" fill="#e7f4fa" stroke="#5c8fa8" stroke-width="4"/><rect x="254" y="120" width="292" height="256" fill="#9fd3ea" opacity=".7"/><line x1="230" y1="200" x2="570" y2="200" stroke="#c4502f" stroke-width="3" stroke-dasharray="10 6"/><text x="575" y="195" text-anchor="end" font-size="18" fill="#c4502f">ما يستطيع الماء حمله</text><rect x="600" y="230" width="40" height="150" rx="8" fill="#eee" stroke="#8a7764"/><rect x="604" y="376" width="32" height="0" fill="#0e6b6b" data-lv/><text x="620" y="400" text-anchor="middle" font-size="16" fill="#5a4a3a">المضاف</text><g data-ppt></g><text x="400" y="60" text-anchor="middle" font-size="20" fill="#5a4a3a" data-msg>ماء + مادة ذائبة</text></svg>',btn:'🥄 أضف ملعقة',run:function(L,R,st){st.k=(st.k||0)+1;var k=st.k;$('[data-lv]',L).setAttribute('height',Math.min(146,k*24));$('[data-lv]',L).setAttribute('y',376-Math.min(146,k*24));
+     if(k<=4){$('[data-msg]',L).textContent='ذابت الملعقة '+n(k)+' واختفت في الماء';R.className='res';R.innerHTML='تذوب المادة وتختفي في الماء… أضف المزيد.';E.sfx.pop()}else{var p=$('[data-ppt]',L);for(var i=0;i<6;i++){p.innerHTML+='<circle cx="'+(275+Math.random()*250)+'" cy="'+(360-Math.random()*14)+'" r="'+(6+Math.random()*7)+'" fill="#3b3b44"/>'}$('[data-msg]',L).textContent='فاضت المادة عن قدرة الماء… فترسّبت';R.className='res ok';R.innerHTML='<b>فاضت المادة عن قدرة الماء فترسّبت مادة صلبة.</b> هكذا تتكوّن عُقيدات المنجنيز في قيعان المحيطات.';E.sfx.ok()}}}];
+  var st={};function show(i){st={};var t=T[i];$('[data-txt]',b).innerHTML=t.txt;var lab=$('[data-lab]',b);lab.innerHTML=t.lab+'<div style="position:absolute;bottom:12px;inset-inline:0;display:flex;justify-content:center;gap:10px"><button class="btn o" data-run>'+t.btn+'</button><button class="btn w sm" data-rs>↺</button></div>';var R=$('[data-res]',b);R.className='res';R.textContent='نفّذ التجربة ولاحظ.';$('[data-run]',lab).onclick=function(){t.run(lab,R,st)};$('[data-rs]',lab).onclick=function(){show(i)}}
+  $$('.tab',b).forEach(function(x){x.onclick=function(){$$('.tab',b).forEach(function(z){z.classList.toggle('on',z===x)});show(+x.dataset.t)}});show(0)}});
+
+
+/* ٧ أدلة تشكّل المعدن */
+S({id:'evid',title:'أدلة تشكّل المعدن: كن جيولوجيًّا!',goal:'h1',page:'ص ١٣٧',gq:'ماذا يخبرنا مظهر بلورات المعدن عن طريقة تكوّنه؟',
+ st:{n:'فكّر بصوت عالٍ (قراءة الأدلة)',steps:['يعرض المعلم العينة ويفكر بصوت عالٍ: «ألاحظ… هذا يدل على…».','تتأمل المجموعات كل عينة: حجم البلورات وكيف تنتظم معًا.','تختار المجموعة الدليل المناسب وتبرّر اختيارها.'],skill:'الاستدلال من الأدلة',tool:'مطابقة العينة بدليلها'},
+ say:'يستطيع الجيولوجي أن يعرف كيف تكوّن المعدن من مظهره. لاحظوا أمرين: حجم البلورات، وكيف تنتظم معًا. المسوا كل عينة، ثم اختاروا ماذا تدل عليه.',
+ faq:[['ماذا يدل وجود بلورات كبيرة مرتبطة معًا بإحكام؟','دليل على تكوّن الصخر نتيجة تبريد بطيء للصهارة.'],['ماذا تعني البلورات الكبيرة المكتملة الشكل؟','أن المعدن توافر له حيز كافٍ لينمو داخله، كما يحدث في فجوة داخل الصخور.','مكتمله'],['كيف تكوّن تجمع بلورات الفلوريت؟','تكوّن من محلول مشبع بمعادن ذائبة فيه.','فلوريت'],['ماذا نلاحظ لمعرفة كيف تشكّل المعدن؟','نلاحظ حجم البلورات، وكيف تنتظم معًا.']],
+ checks:[Q('ماذا يدل وجود بلورات معدنية كبيرة مرتبطة معًا بإحكام في صخر؟',['تبريد بطيء للصهارة','تبخّر سريع للماء','تبريد سريع للابة على السطح','ضغط الرسوبيات'],0,'البلورات الكبيرة المرتبطة بإحكام دليل على تبريد بطيء للصهارة.'),Q('لمعرفة كيف تشكّل معدن نلاحظ:',['لونه ورائحته','حجم البلورات وكيف تنتظم معًا','وزنه فقط','مكان شرائه'],1,'نلاحظ حجم البلورات وكيف تنتظم معًا.')],
+ build:function(b){var SM=[['العينة ١: صخر ببلورات متداخلة','بلورات معدنية كبيرة مرتبطة معًا بإحكام',0,{c:'#b9aa98',s:[['#efe6da',9,34],['#7b6f66',7,30],['#d9a99a',6,30]],seed:5}],['العينة ٢: فجوة داخل صخر','بلورات كبيرة مكتملة الشكل داخل فجوة',1,{c:'#8c8177',s:[],seed:9,extra:'<ellipse cx="100" cy="75" rx="58" ry="40" fill="#3c3530"/><path d="M62 92l10-34 10 34zM82 98l12-46 12 46zM104 96l10-38 10 38zM124 92l8-28 8 28z" fill="#e8f1f8" stroke="#9fb4c4" stroke-width="2"/>'}],['العينة ٣: تجمّع الفلوريت (الشكل ٢)','تجمّع بلورات تكوّن من سائل غني بالمعادن',2,{c:'#9c8fb8',s:[['#c7b3f0',10,26],['#7d63c4',8,24]],seed:2}]];
+  var EV=['تبريد بطيء للصهارة','توافر حيز كافٍ لينمو المعدن','محلول مشبع بمعادن ذائبة'];
+  b.innerHTML='<div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'+SM.map(function(s,i){s[3].id='ev'+i;return '<div class="card col" style="gap:8px"><h3 style="font-size:22px">'+s[0]+'</h3><div style="height:190px;background:var(--paper);border-radius:14px;padding:8px">'+E.rock(s[3])+'</div><p class="hint">🔎 '+s[1]+'</p><b style="font-size:18px">ماذا يدل؟</b><div class="col" style="gap:6px" data-o="'+i+'">'+EV.map(function(e,j){return '<button class="qb" style="min-height:46px;font-size:18px" data-j="'+j+'">'+e+'</button>'}).join('')+'</div></div>'}).join('')+'</div>';
+  $$('[data-o]',b).forEach(function(g){var i=+g.dataset.o;$$('.qb',g).forEach(function(x){x.onclick=function(){if(g._d)return;var ok=+x.dataset.j===SM[i][2];x.classList.add(ok?'ok':'no');if(ok){g._d=1;E.sfx.ok();$$('.qb',g).forEach(function(z){if(z!==x)z.style.opacity=.35})}else E.sfx.no()}})})}});
+
+/* ٨ خصائص المعادن + الشكل البلوري */
+var CR={'h':{n:'الهاليت (الملح الصخري)',d:'بلورة <b>مكعبة</b>: ستة أوجه مربعة متساوية متعامدة.',a:['أيونات الصوديوم','أيونات الكلور'],c:['#7e57c2','#43a047']},'p':{n:'البيريت (الشكل ٣)',d:'بلورة <b>سداسية الأوجه (مكعبة)</b> ذات لمعان فلزي ذهبي، وعلى أوجهها خطوط دقيقة.',a:['ذرات الحديد','ذرات الكبريت'],c:['#8d6e63','#fbc02d']},'q':{n:'الكوارتز',d:'بلورة على شكل <b>منشور سداسي</b> ينتهي بهرم سداسي.',a:['ذرات السيليكون','ذرات الأكسجين'],c:['#546e7a','#e53935']}};
+function crystal(k){if(k==='q')return '<svg viewBox="0 0 300 300"><path d="M150 20l50 50v150l-50 60-50-60V70z" fill="#e3eef6" stroke="#7d97ab" stroke-width="3"/><path d="M150 20l50 50h-100zM100 70h100v150h-100z" fill="#f5fafd" stroke="#7d97ab" stroke-width="3" opacity=".8"/><path d="M150 20v50M150 70v150" stroke="#9fb4c4" stroke-width="2"/></svg>';
+  var top=k==='p'?'#e7c64a':'#f4f4f4',side=k==='p'?'#c9a630':'#dedede',fr=k==='p'?'#b38f1f':'#cfcfcf',st=k==='p'?'#7a6010':'#a8a8a8';var lines=k==='p'?[0,1,2,3,4,5].map(function(i){return '<path d="M'+(70+i*18)+' '+(118+i*0)+'l0 120" stroke="#9c7c18" stroke-width="1.5" opacity=".6"/>'}).join(''):'';
+  return '<svg viewBox="0 0 300 300"><path d="M60 110l90-50 90 50-90 50z" fill="'+top+'" stroke="'+st+'" stroke-width="3"/><path d="M60 110v120l90 50V160z" fill="'+fr+'" stroke="'+st+'" stroke-width="3"/><path d="M240 110v120l-90 50V160z" fill="'+side+'" stroke="'+st+'" stroke-width="3"/>'+lines+'</svg>'}
+function lattice(k){var c=CR[k].c,s='';for(var y=0;y<6;y++)for(var x=0;x<7;x++){s+='<circle cx="'+(40+x*36)+'" cy="'+(50+y*36)+'" r="'+((x+y)%2?11:15)+'" fill="'+c[(x+y)%2]+'"/>'}return '<svg viewBox="0 0 300 280">'+s+'</svg>'}
+S({id:'crystal',title:'خصائص المعادن: الشكل البلوري',goal:'h2',page:'ص ١٣٧',gq:'ما الذي يميّز البلورات عن غيرها من المواد الصلبة؟',
+ st:{n:'التشبيه (المماثلة)',steps:['يطرح المعلم تشبيه الكتاب: كيف تميّز صديقك بين حشد من الناس؟','يربط الطلاب سمات الوجه بخصائص المعدن.','نستكشف الشكل البلوري وترتيب الذرات في ثلاثة معادن.'],skill:'الربط والتشبيه',tool:'سؤال تحقّق'},
+ say:'إذا لمحت صديقك بين حشد من الناس فقد لا تتأكد منه إلا برؤية وجهه، أي بسمات تميّزه. وكذلك نميّز كل معدن بخصائصه. أول خاصية: الشكل البلوري. جميع المعادن تتركّب من ذرات مرتبة بشكل منتظم ومتكرر، وتسمّى المادة الصلبة التي تحوي ذرات بهذا الشكل بلورات. اختاروا معدنًا، واضغطوا أظهر ترتيب الذرات.',
+ faq:[['ما البلورة؟','مادة صلبة تحوي ذرات مرتبة بشكل منتظم ومتكرر، وتحوي أحيانًا سطوحًا ملساء تسمّى السطوح البلورية.','بلوره'],['ما خصائص المعادن؟','الشكل البلوري، والانفصام والمكسر، واللون، والمخدش، والبريق (اللمعان)، والقساوة، وبعضها له خواص غير عادية كالمغناطيسية والتفاعل مع الأحماض.','خواص صفات'],['ما شكل بلورة الهاليت؟','بلورة مكعبة: ستة أوجه مربعة متساوية متعامدة.','ملح'],['ما شكل بلورة الكوارتز؟','منشور سداسي ينتهي بهرم سداسي.'],['لماذا يسمى البيريت الذهب الزائف؟','لأن لونه أصفر لامع يشبه لون الذهب الحقيقي.','ذهب مغفلين'],['ما السطوح البلورية؟','سطوح ملساء تحويها البلورات أحيانًا.']],
+ checks:[Q('ما الذي يميّز البلورات عن غيرها من المواد الصلبة؟',['لونها اللامع','ذراتها مرتبة بشكل منتظم ومتكرر','قساوتها العالية دائمًا','أنها شفافة'],1,'جميع المعادن تتركّب من ذرات مرتبة بشكل منتظم ومتكرر، وتسمّى بلورات.'),Q('بلورة الهاليت (الملح الصخري) شكلها:',['منشور سداسي','مكعب','كروي','صفائح رقيقة'],1,'بلورة الهاليت مكعبة: ستة أوجه مربعة متساوية متعامدة.')],
+ build:function(b){var k='h',at=false;
+  b.innerHTML='<div class="col" style="flex:1"><div class="card g"><h3>🧑‍🤝‍🧑 تشبيه من الكتاب</h3><p>إذا لمحت صديقك بين حشد من الناس فقد لا تتأكد منه إلا برؤية وجهه، أي من <b>سمات تميّزه</b>. كذلك نميّز كل معدن من غيره <b>بخصائصه</b>.</p></div><div class="card"><h3>خصائص نتعرّف بها المعادن</h3><div class="chips"><span class="chip sel">١ الشكل البلوري</span><span class="chip">٢ الانفصام والمكسر</span><span class="chip">٣ اللون</span><span class="chip">٤ المخدش والبريق</span><span class="chip">٥ القساوة</span></div></div><div class="def"><b>البلورة:</b> مادة صلبة ذراتها <b>مرتبة بشكل منتظم ومتكرر</b>، وقد تحوي سطوحًا ملساء تسمّى <b>السطوح البلورية</b>.</div></div>'+
+   '<div class="lab lt" style="flex:1.2;padding:14px;display:flex;flex-direction:column;gap:10px"><div class="tabs">'+Object.keys(CR).map(function(x){return '<button class="tab'+(x==='h'?' on':'')+'" data-k="'+x+'">'+CR[x].n.split(' (')[0]+'</button>'}).join('')+'</div><div class="row grow" style="gap:14px;align-items:center"><div data-v style="width:300px;height:280px;flex:none"></div><div class="col grow"><b style="font-family:var(--disp);font-size:28px;color:var(--tq)" data-n></b><p style="font-size:21px;line-height:1.6;margin:0" data-d></p><div data-lg class="hint"></div></div></div><div class="row"><button class="btn o" data-at>⚛ أظهر ترتيب الذرات</button></div></div>';
+  function draw(){var c=CR[k];$('[data-v]',b).innerHTML=at?lattice(k):crystal(k);$('[data-n]',b).textContent=c.n;$('[data-d]',b).innerHTML=c.d;$('[data-lg]',b).innerHTML=at?c.a.map(function(a,i){return '<span style="display:inline-flex;align-items:center;gap:6px;margin-inline-end:14px;font-size:18px"><i style="width:16px;height:16px;border-radius:50%;background:'+c.c[i]+'"></i>'+a+'</span>'}).join(''):'';$('[data-at]',b).textContent=at?'💎 أظهر البلورة كاملة':'⚛ أظهر ترتيب الذرات'}
+  $$('[data-k]',b).forEach(function(x){x.onclick=function(){$$('[data-k]',b).forEach(function(z){z.classList.toggle('on',z===x)});k=x.dataset.k;draw();E.sfx.pop()}});$('[data-at]',b).onclick=function(){at=!at;draw();E.sfx.pop()};draw()}});
+
+/* ٩ الانفصام والمكسر */
+var BR={mica:{n:'المايكا',t:'انفصام في اتجاه واحد: تنفصل إلى صفائح رقيقة ملساء.',k:'انفصام',c:'#c9b48a'},hal:{n:'الهاليت',t:'انفصام في ثلاثة اتجاهات متعامدة: تنفصل إلى مكعبات.',k:'انفصام',c:'#eeeeee'},qz:{n:'الكوارتز',t:'مكسر: قطع ذات سطوح خشنة منحنية غير منتظمة.',k:'مكسر',c:'#e3eef6'}};
+S({id:'cleave',title:'الانفصام والمكسر: كيف يتكسّر المعدن؟',goal:'h2',page:'ص ١٣٨',gq:'ما الفرق بين الانفصام والمكسر؟',
+ st:{n:'فكّر، زاوج، شارك',steps:['فكّر: يتوقع كل طالب بمفرده شكل قطع العينة بعد طرقها.','زاوج: يقارن توقعه مع زميله ويتفقان على تفسير.','شارك: نطرق العينة في المختبر، ويعرض الأزواج تفسيرهم.'],skill:'الملاحظة والمقارنة',tool:'سؤال تحقّق'},
+ say:'الطريقة التي يتكسّر بها المعدن تساعدنا على تعرّفه. الانفصام: تكسّر المعدن إلى قطع ذات سطوح ناعمة منتظمة عاكسة للضوء. المكسر: تكسّره إلى قطع ذات سطوح خشنة أو منحنية. ويحدث الانفصام بسبب مناطق ضعف في ترتيب الذرات. توقّعوا أولًا، ثم اطرقوا العينة.',
+ faq:[['ما الانفصام؟','تكسّر المعدن إلى قطع ذات سطوح ناعمة منتظمة عاكسة للضوء، مثل المايكا والهاليت.'],['ما المكسر؟','تكسّر المعدن إلى قطع ذات سطوح خشنة أو منحنية، مثل الكوارتز.'],['ما الفرق بين الانفصام والمكسر؟','في الانفصام يتكسّر المعدن إلى قطع ذات سطوح ناعمة منتظمة عاكسة للضوء (المايكا والهاليت)، أما في المكسر فيتكسّر إلى قطع ذات سطوح خشنة أو منحنية (الكوارتز).','فرق'],['لماذا يحدث الانفصام؟','بسبب وجود مناطق ضعف في ترتيب ذرات المعدن.','سبب'],['لماذا تظهر حبيبات الملح مكعبات؟','لأن للهاليت ثلاثة اتجاهات انفصام متعامدة، فينفصل إلى قطع مكعبة.','مكعبات ملح صخري'],['كيف تنفصم المايكا؟','في اتجاه واحد، فتنفصل إلى صفائح رقيقة ملساء.']],
+ checks:[Q('تكسّر المعدن إلى قطع ذات سطوح ناعمة منتظمة عاكسة للضوء يسمى:',['المكسر','الانفصام','المخدش','البريق'],1,'هذا هو الانفصام، كما في المايكا والهاليت.'),Q('لماذا يحدث الانفصام في بعض المعادن؟',['بسبب لونها','بسبب وجود مناطق ضعف في ترتيب ذراتها','لأنها لينة جدًّا','لأنها تذوب في الماء'],1,'يحدث الانفصام بسبب وجود مناطق ضعف في ترتيب ذرات المعدن.'),Q('تظهر حبيبات الملح الصخري على شكل مكعبات صغيرة لأن الهاليت:',['له مكسر','ينفصم في اتجاه واحد','ينفصم في ثلاثة اتجاهات متعامدة','لا يتكسّر'],2,'للهاليت ثلاثة اتجاهات انفصام متعامدة.')],
+ build:function(b){var k='mica',hit=false;
+  b.innerHTML='<div class="col" style="flex:1"><div class="def"><b>الانفصام:</b> تكسّر المعدن إلى قطع ذات سطوح <b>ناعمة منتظمة</b> عاكسة للضوء.</div><div class="def" style="border-color:var(--tc)"><b style="color:var(--tc)">المكسر:</b> تكسّر المعدن إلى قطع ذات سطوح <b>خشنة أو منحنية</b>.</div><div class="card g"><p>❓ <b>لماذا يحدث الانفصام؟</b> بسبب وجود <b>مناطق ضعف</b> في ترتيب ذرات المعدن.</p></div><div class="row" style="gap:10px;height:150px">'+img('m_mica','flex:1','المايكا')+img('m_halite','flex:1','الهاليت')+img('m_quartz','flex:1','الكوارتز')+'</div><div class="card"><h3 style="font-size:22px">🤔 توقّع قبل الطرق</h3><div class="chips"><button class="chip" data-g="انفصام">انفصام</button><button class="chip" data-g="مكسر">مكسر</button></div></div></div>'+
+   '<div class="lab grow" style="flex:1.3"><div class="tabs" style="position:absolute;top:12px;right:12px;z-index:2">'+Object.keys(BR).map(function(x){return '<button class="tab'+(x==='mica'?' on':'')+'" data-k="'+x+'">'+BR[x].n+'</button>'}).join('')+'</div><svg viewBox="0 0 700 460" data-sv></svg><div style="position:absolute;bottom:12px;inset-inline:12px;display:flex;gap:10px;align-items:center"><button class="btn o" data-hit>🔨 اطرق العينة</button><div class="res" data-r style="flex:1;min-height:0;padding:8px 14px;font-size:19px;color:var(--ink)">اختر عينة وتوقّع، ثم اطرقها.</div></div></div>';
+  var guess=null;$$('[data-g]',b).forEach(function(c){c.onclick=function(){$$('[data-g]',b).forEach(function(z){z.classList.remove('sel')});c.classList.add('sel');guess=c.dataset.g;E.sfx.pop()}});
+  function whole(){var c=BR[k].c,sv=$('[data-sv]',b);hit=false;
+   if(k==='mica')sv.innerHTML='<g transform="translate(350 240)">'+[0,1,2,3,4,5,6,7].map(function(i){return '<path d="M-130 '+(-60+i*15)+'l20-18h220l-20 18z" fill="'+c+'" stroke="#7d6b47" stroke-width="2"/>'}).join('')+'</g>';
+   else if(k==='hal')sv.innerHTML='<g transform="translate(350 250)"><path d="M-110-40l110-60 110 60-110 60z" fill="#fafafa" stroke="#999" stroke-width="3"/><path d="M-110-40v120l110 60V20z" fill="#dcdcdc" stroke="#999" stroke-width="3"/><path d="M110-40v120l-110 60V20z" fill="#ebebeb" stroke="#999" stroke-width="3"/></g>';
+   else sv.innerHTML='<g transform="translate(350 250)"><path d="M0-150l70 70v150l-70 70-70-70V-80z" fill="'+c+'" stroke="#7d97ab" stroke-width="3"/></g>';
+   var r=$('[data-r]',b);r.className='res';r.textContent=BR[k].n+': عينة كاملة… توقّع ثم اطرقها بالمطرقة.'}
+  function smash(){if(hit)return;hit=true;var sv=$('[data-sv]',b),c=BR[k].c,s='';
+   if(k==='mica'){for(var i=0;i<8;i++){var dx=(i%2?1:-1)*(40+i*12),dy=-120+i*32;s+='<path style="transition:transform .7s" data-f="'+dx+','+dy+'" d="M-120 0l18-16h200l-18 16z" fill="'+c+'" stroke="#7d6b47" stroke-width="2" transform="translate(350 240)"/>'}}
+   else if(k==='hal'){for(var j=0;j<9;j++){var x=(j%3-1)*95,y=(Math.floor(j/3)-1)*90;s+='<g style="transition:transform .7s" data-f="'+x+','+y+'" transform="translate(350 250)"><path d="M-36-14l36-20 36 20-36 20z" fill="#fafafa" stroke="#999" stroke-width="2"/><path d="M-36-14v40l36 20V6z" fill="#dcdcdc" stroke="#999" stroke-width="2"/><path d="M36-14v40l-36 20V6z" fill="#ebebeb" stroke="#999" stroke-width="2"/></g>'}}
+   else{var P=['M0 0q30-40 60-10q10 40-40 50z','M0 0q-40-20-50 20q20 35 50 10z','M0 0q20 30-10 60q-30-10-30-40z','M0 0q-10-50 30-55q20 25 0 50z','M0 0q40 10 45 40q-30 20-50-5z'];for(var m=0;m<5;m++){s+='<path style="transition:transform .7s" data-f="'+((m-2)*90)+','+((m%2?-1:1)*70)+'" d="'+P[m]+'" fill="'+c+'" stroke="#7d97ab" stroke-width="2.5" transform="translate(350 250) scale(1.6)"/>'}}
+   sv.innerHTML=s;E.sfx.no();setTimeout(function(){$$('[data-f]',sv).forEach(function(f){var d=f.dataset.f.split(','),base=f.getAttribute('transform');f.setAttribute('transform',base.replace(/translate\(([^)]*)\)/,function(_,a){var p=a.split(/[ ,]+/);return 'translate('+(+p[0]+ +d[0])+' '+(+p[1]+ +d[1])+')'}))})},30);
+   var r=$('[data-r]',b),ok=guess===BR[k].k;r.className='res ok';r.innerHTML='<b>'+BR[k].t+'</b>'+(guess?(ok?' — توقعك صحيح ✔':' — توقعك لم يصب، لاحظ شكل السطوح.'):'');E.sfx.ok()}
+  $$('[data-k]',b).forEach(function(x){x.onclick=function(){$$('[data-k]',b).forEach(function(z){z.classList.toggle('on',z===x)});k=x.dataset.k;whole()}});$('[data-hit]',b).onclick=function(){hit?whole():smash()};whole()}});
+
+/* ١٠ اللون */
+S({id:'color',title:'اللون: هل يكفي لتعرّف المعدن؟',goal:'h2',page:'ص ١٣٨',gq:'لماذا لا يكفي اللون وحده لتعرّف المعدن؟',
+ st:{n:'اكتشف الخطأ (المفهوم الشائع)',steps:['تُعرض عبارة شائعة: «يمكن تعرّف أي معدن من لونه».','يصوّت الطلاب: أوافق / لا أوافق.','نختبر العبارة بعينتين صفراوين لامعتين، وبالكالسيت متعدد الألوان.','يصحّح الطلاب العبارة بلغتهم.'],skill:'التفكير الناقد وتصحيح المفاهيم',tool:'تصحيح العبارة + سؤال تحقّق'},
+ say:'عبارة شائعة: يمكن تعرّف أي معدن من لونه. هل توافقون؟ أحيانًا نعم، فاللون الذهبي المحمر في قطع النقد يشير إلى النحاس، والكبريت أصفر لامع. لكن اللون قد يكون خادعًا: البيريت أصفر لامع مثل الذهب فيخدع المنقّبين ولذلك يسمّى ذهب المغفلين. والكالسيت يظهر بألوان مختلفة بسبب الشوائب.',
+ faq:[['لماذا لا يكفي اللون وحده لتعرّف المعدن؟','لأنه قد يكون خادعًا: معادن مختلفة لها اللون نفسه مثل البيريت والذهب، والمعدن نفسه قد يظهر بألوان مختلفة مثل الكالسيت بسبب الشوائب.','يكفي لون'],['لماذا سمي البيريت ذهب المغفلين؟','لأن لونه أصفر لامع مثل الذهب الحقيقي، مما يخدع المنقّبين عن الذهب.','مغفلين'],['لماذا يظهر الكالسيت بألوان مختلفة؟','بسبب الشوائب.','الوان'],['ماذا يدل اللون الذهبي المحمر في قطع النقد؟','يشير إلى احتوائها على النحاس.','نقد']],
+ checks:[Q('لماذا لا يكفي اللون وحده لتعرّف المعدن؟',['لأن كل المعادن لها اللون نفسه','لأنه قد يكون خادعًا؛ فمعادن مختلفة قد يكون لها اللون نفسه','لأن اللون يتغير كل يوم','لأن المعادن بلا لون'],1,'اللون قد يكون خادعًا: البيريت يشبه الذهب، والكالسيت يظهر بألوان مختلفة بسبب الشوائب.'),Q('يُسمّى البيريت «ذهب المغفلين» لأن:',['مخدشه أصفر','لونه أصفر لامع مثل الذهب الحقيقي','قساوته ١٠','يتفاعل مع الحمض'],1,'لونه يشبه لون الذهب فيخدع المنقّبين.')],
+ build:function(b){b.innerHTML='<div class="col" style="flex:1"><div class="card o"><h3>🗣 عبارة شائعة</h3><p style="font-size:24px">«يمكن تعرّف أي معدن من لونه دائمًا.»</p><div class="chips" style="margin-top:8px"><button class="chip" data-v>👍 أوافق</button><button class="chip" data-v>👎 لا أوافق</button></div></div><div class="card"><h3>اللون يفيد أحيانًا…</h3><p>اللون الذهبي المحمرّ في قطع النقد الجديدة يشير إلى <b>النحاس</b>، والكبريت يتميز بلونه <b>الأصفر اللامع</b>.</p></div><div class="card k rv"><h3>✔ التصحيح</h3><p>يمكن تعرّف المعدن <b>أحيانًا</b> من لونه، لكن اللون <b>قد يكون خادعًا</b>؛ لذا نستخدم خصائص أدق مثل <b>المخدش</b>.</p></div></div>'+
+  '<div class="col grow" style="flex:1.3"><div class="card col" style="gap:8px"><h3>🔎 اعتمادًا على اللون فقط: أيّ العينتين هي الذهب؟</h3><div class="row" style="gap:12px"><div class="grow" style="height:170px;background:var(--paper);border-radius:14px">'+E.rock({id:'ga',c:'#d8b23a',s:[['#f6e27a',14,14]],seed:4})+'</div><div class="grow" style="height:170px;background:var(--paper);border-radius:14px">'+E.rock({id:'gb',c:'#cfae3f',s:[['#f3df86',14,14]],seed:8})+'</div></div><div class="chips" data-q><button class="chip">العينة أ</button><button class="chip">العينة ب</button><button class="chip" data-ok>لا يمكن التحديد باللون وحده</button></div><p class="res" data-r style="min-height:0;padding:8px 12px;font-size:19px">اختر إجابتك.</p></div><div class="row grow" style="gap:12px"><div style="width:240px;flex:none">'+img('m_calcite','height:100%','الكالسيت')+'</div><div class="card g grow"><h3>المعدن نفسه… بألوان مختلفة</h3><p>يظهر معدن <b>الكالسيت</b> بألوان مختلفة بسبب <b>الشوائب</b> (الشكل ٥).</p><p class="hint">البيريت أصفر لامع مثل الذهب، فيخدع المنقّبين؛ لذلك يسمّى <b>ذهب المغفلين</b>.</p></div></div></div>';
+  $$('[data-v]',b).forEach(function(c){c.onclick=function(){$$('[data-v]',b).forEach(function(z){z.classList.remove('sel')});c.classList.add('sel');E.sfx.pop()}});
+  $$('[data-q] .chip',b).forEach(function(c){c.onclick=function(){var ok=c.hasAttribute('data-ok'),r=$('[data-r]',b);c.classList.add(ok?'ok':'no');r.className='res '+(ok?'ok':'no');r.innerHTML=ok?'✔ صحيح! العينتان صفراوان لامعتان: إحداهما ذهب والأخرى بيريت. <b>اللون قد يكون خادعًا.</b>':'✗ هل أنت متأكد؟ العينتان متشابهتان في اللون تمامًا!';ok?E.sfx.ok():E.sfx.no()}})}});
+
+/* ١١ المخدش والبريق */
+var STK={gold:{n:'الذهب',c:'#d4af37',s:'#e8c547',sn:'أصفر'},pyr:{n:'البيريت',c:'#cfae3f',s:'#3e4a3a',sn:'أخضر مسودّ'},hem:{n:'الهيماتيت',c:'#5b5458',s:'#8b3a2b',sn:'بني محمرّ'}};
+S({id:'streak',title:'المخدش والبريق (اللمعان)',goal:'h2',page:'ص ١٣٩',gq:'ما المخدش؟ ولماذا يُعدّ أدق من اللون في تعرّف المعدن؟',
+ st:{n:'التجريب الموجّه',steps:['يحكّ الطالب كل عينة على لوح الخدش (اسحب بإصبعك على اللوح).','يسجّل لون المخدش ويقارنه بلون العينة.','يصنّف أوصاف البريق إلى فلزي ولافلزي.'],skill:'الملاحظة الدقيقة والمقارنة',tool:'جدول الملاحظات + سؤال تحقّق'},
+ say:'المخدش هو الفتات الناعم الملوّن الذي ينتج عن حكّ المعدن بلوح الخدش، وهو قطعة خزف بيضاء خشنة. ولون المخدش ليس بالضرورة لون المعدن، والاعتماد عليه أفضل من اللون. اختاروا عينة، ثم اسحبوا بإصبعكم على اللوح الأبيض. أما البريق فهو كيفية انعكاس الضوء عن سطح المعدن.',
+ faq:[['ما المخدش؟','الفتات الناعم الملوّن الناتج عن حكّ المعدن بلوح الخدش، أي لون مسحوق المعدن.','مخدش'],['كيف نحصل على مخدش المعدن؟','بحكّ المعدن على لوح الخدش، وهو قطعة خزف بيضاء سطحها خشن، ثم ملاحظة لون المسحوق.'],['ما لون مخدش البيريت؟','أخضر مسودّ أو بني مسودّ، أما مخدش الذهب فأصفر.'],['ما لون مخدش الهيماتيت؟','بني محمرّ.'],['لماذا يعتمد المنقبون على المخدش؟','لأن المخدش أدق من اللون؛ فاللون قد يكون خادعًا.'],['ما البريق؟','كيفية انعكاس الضوء عن سطح المعدن، ويسمى اللمعان. وهو فلزي، أو لافلزي: لؤلؤي، زجاجي، باهت، ترابي.','لمعان'],['ما البريق الفلزي؟','بريق يلمع فيه سطح المعدن كالفلزات، مثل البيريت.']],
+ checks:[Q('لون مسحوق المعدن الناتج عن حكّه بلوح الخدش يسمى:',['البريق','المخدش','الانفصام','القساوة'],1,'هو المخدش.'),Q('عينتان صفراوان لامعتان: مخدش الأولى أصفر، ومخدش الثانية أخضر مسودّ. أيّهما البيريت؟',['الأولى','الثانية','كلتاهما','لا يمكن معرفة ذلك'],1,'مخدش البيريت أخضر مسودّ، ومخدش الذهب أصفر.'),Q('البريق (اللمعان) هو:',['لون مسحوق المعدن','مقاومة المعدن للخدش','كيفية انعكاس الضوء عن سطح المعدن','طريقة تكسّر المعدن'],2,'البريق: كيفية انعكاس الضوء عن سطح المعدن.')],
+ build:function(b){var k='gold',draw=false,last=null;
+  b.innerHTML='<div class="col" style="flex:1.25"><div class="lab lt grow" style="padding:12px;display:flex;flex-direction:column;gap:8px"><div class="row" style="align-items:center"><div class="tabs">'+Object.keys(STK).map(function(x){return '<button class="tab'+(x==='gold'?' on':'')+'" data-k="'+x+'">'+STK[x].n+'</button>'}).join('')+'</div><span class="grow"></span><button class="btn sm w" data-cl>↺ نظّف اللوح</button></div><div class="row grow" style="gap:12px"><div style="width:190px;flex:none" data-smp></div><div class="grow" style="position:relative;border-radius:14px;background:linear-gradient(135deg,#fff,#f1efe9);border:3px solid #d8d3c8;touch-action:none;cursor:crosshair" data-pl><canvas style="position:absolute;inset:0;width:100%;height:100%" data-cv></canvas><span style="position:absolute;bottom:8px;left:12px;color:#aaa;font-size:16px">لوح الخدش — اسحب هنا ✋</span></div></div><div class="res" data-r style="min-height:0;padding:8px 12px;font-size:19px">اختر عينة واحككها على اللوح.</div></div></div>'+
+  '<div class="col grow" style="flex:1"><div class="def"><b>المخدش:</b> الفتات الناعم الملوّن الناتج عن حكّ المعدن بلوح الخدش. لونه <b>ليس بالضرورة</b> لون المعدن، و<b>أدق من اللون</b>.</div><div class="def" style="border-color:var(--gd)"><b style="color:#a06f08">البريق:</b> كيفية انعكاس الضوء عن سطح المعدن: <b>فلزي</b> يلمع كالفلزات (البيريت)، أو <b>لافلزي</b>: لؤلؤي، زجاجي (الكوارتز)، باهت، ترابي.</div><div class="card grow" style="padding:10px 14px"><h3 style="font-size:21px">صنّف أوصاف البريق</h3><div data-so style="height:calc(100% - 34px)"></div></div></div>';
+  var cv=$('[data-cv]',b),ctx=null,pl=$('[data-pl]',b);
+  function setup(){var r=pl.getBoundingClientRect(),sc=r.width/pl.offsetWidth||1;cv.width=pl.offsetWidth;cv.height=pl.offsetHeight;ctx=cv.getContext('2d')}
+  function smp(){var s=STK[k];$('[data-smp]',b).innerHTML='<div style="height:150px;background:var(--paper);border-radius:12px">'+E.rock({id:'st'+k,c:s.c,s:[['rgba(255,255,255,.4)',10,12]],seed:k.length*3})+'</div><b style="display:block;text-align:center;font-size:20px;margin-top:6px">'+s.n+'</b><span class="hint" style="display:block;text-align:center">لون العينة</span>';var r=$('[data-r]',b);r.className='res';r.textContent='اسحب العينة على اللوح لترى لون مخدشها.'}
+  function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+  pl.onpointerdown=function(e){if(!ctx||!cv.width)setup();draw=true;last=pos(e);pl.setPointerCapture(e.pointerId)};
+  pl.onpointermove=function(e){if(!draw)return;var p=pos(e);ctx.strokeStyle=STK[k].s;ctx.globalAlpha=1;ctx.lineWidth=14;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p};
+  pl.onpointerup=function(){if(!draw)return;draw=false;var s=STK[k],r=$('[data-r]',b);r.className='res ok';r.innerHTML='مخدش <b>'+s.n+'</b>: <b>'+s.sn+'</b>.'+(k==='pyr'?' لونه أصفر لامع، لكن مخدشه أخضر مسودّ — لذا لا يخدعنا!':k==='gold'?' قارنه بمخدش البيريت.':' لاحظ: لون العينة رمادي داكن، والمخدش بني محمرّ.');E.sfx.ok()};
+  $('[data-cl]',b).onclick=function(){if(ctx)ctx.clearRect(0,0,cv.width,cv.height)};
+  $$('[data-k]',b).forEach(function(x){x.onclick=function(){$$('[data-k]',b).forEach(function(z){z.classList.toggle('on',z===x)});k=x.dataset.k;smp()}});smp();
+  E.sorter($('[data-so]',b),{bins:['بريق فلزي','بريق لافلزي'],items:[['يلمع كالفلزات (البيريت)',0],['زجاجي (الكوارتز)',1],['لؤلؤي',1],['ترابي',1],['باهت',1]],hint:'المس الوصف، ثم المس نوع البريق.'});
+  return {enter:function(){setTimeout(setup,400)}}}});
+
+/* ١٢ القساوة: مقياس موهس */
+var MOHS=['التلك','الجبس','الكالسيت','الفلوريت','الأباتيت','الفلسبار','الكوارتز','التوباز','الكوروندم','الألماس'];
+var TOOLS=[['ظفر الإصبع',2.5],['قطعة النقد',3],['مسمار الحديد',4.5],['الزجاج',5.5],['المِبرد الفولاذي',6.5],['لوح الخدش',7]];
+S({id:'mohs',title:'القساوة: مقياس موهس',goal:'h2',page:'ص ١٣٩',gq:'كيف نحدّد قساوة معدن باستخدام مقياس موهس؟',
+ st:{n:'حل المشكلات',steps:['المشكلة: معدن مجهول القساوة، فكيف نحدد موقعه على مقياس موهس؟','تخطط المجموعة: أي أداة نجرّب أولًا؟','نختبر بالخدش، ونقارن بقساوة الأدوات.','نحدد المدى الذي تقع فيه قساوة المعدن.'],skill:'حل المشكلات والاستنتاج',tool:'نتيجة التحدي + سؤال تحقّق'},
+ say:'القساوة مقاومة المعدن للخدش. وضع الجيولوجي السويسري فريدريك موهس عام ألف وثمانمئة واثنين وعشرين مقياسًا يرتّب المعادن من التلك وقساوته واحد إلى الألماس وقساوته عشرة. والقاعدة: المعدن يخدش كل معدن أقل منه قساوة. اختاروا معدنًا وأداة، ثم اختبروا الخدش.',
+ faq:[['ما القساوة؟','مقاومة المعدن للخدش؛ فالمعدن الأقسى يخدش المعدن الأقل قساوة.','قساوه'],['ما مقياس موهس؟','مقياس وضعه الجيولوجي السويسري فريدريك موهس عام ١٨٢٢م لتصنيف المعادن حسب قساوتها: التلك ١، الجبس ٢، الكالسيت ٣، الفلوريت ٤، الأباتيت ٥، الفلسبار ٦، الكوارتز ٧، التوباز ٨، الكوروندم ٩، الألماس ١٠.','موهس'],['ما أقسى معدن؟','الألماس (١٠)، ويمكن استخدامه لقص أي مادة أخرى.','اقسي الماس'],['ما أقل المعادن قساوة؟','التلك (١)، ويمكن خدشه بالظفر.','تلك'],['ما قساوة الظفر؟','الظفر ٢٫٥، وقطعة النقد ٣، ومسمار الحديد ٤٫٥، والزجاج ٥٫٥، والمبرد الفولاذي ٦٫٥، ولوح الخدش ٧.','ادوات'],['ماذا يحدث عند خدش الفلوريت بقطعة نقد؟','لا يُخدش لأن قطعة النقد (٣) أقل قساوة منه (٤)، أما الزجاج (٥٫٥) فيخدشه.'],['كيف أعرف أي المعدنين أقسى؟','نحاول أن نخدش أحدهما بالآخر؛ فالمعدن الذي يخدش الآخر هو الأقسى.','ياقوت زمرد']],
+ checks:[Q('خاصية تقيس مقاومة المعدن للخدش:',['البريق','القساوة','المخدش','الانفصام'],1,'القساوة، وتقاس بمقياس موهس.'),Q('الفلوريت (٤) يخدش:',['الكالسيت (٣)','الأباتيت (٥)','الكوارتز (٧)','الألماس (١٠)'],0,'المعدن يخدش كل معدن أقل منه قساوة.'),Q('حاولنا خدش الفلوريت (٤) بقطعة نقد (٣) ثم بالزجاج (٥٫٥). ماذا نلاحظ؟',['تخدشه قطعة النقد والزجاج','لا تخدشه قطعة النقد، ويخدشه الزجاج','تخدشه قطعة النقد فقط','لا يخدشه أيّ منهما'],1,'قطعة النقد أقل قساوة منه، والزجاج أقسى منه.'),Q('أقسى المعادن في مقياس موهس هو:',['التلك','الكوارتز','الألماس','الفلوريت'],2,'الألماس في الدرجة ١٠.')],
+ build:function(b){var m=null,t=null;
+  b.innerHTML='<div class="col grow" style="flex:1.4"><div class="card" style="padding:10px 14px"><h3 style="font-size:21px">١) اختر المعدن <small class="hint">· الأقل قساوة ← الأقسى</small></h3><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px" data-m>'+MOHS.map(function(x,i){return '<button class="qb" style="flex-direction:column;justify-content:center;padding:6px 2px;min-height:78px;font-size:15px;text-align:center;gap:2px" data-i="'+i+'"><i style="width:30px;height:30px">'+n(i+1)+'</i>'+x+'</button>'}).join('')+'</div></div><div class="card" style="padding:10px 14px"><h3 style="font-size:21px">٢) اختر الأداة التي تحاول خدشه</h3><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px" data-t>'+TOOLS.map(function(x,i){return '<button class="qb" style="flex-direction:column;justify-content:center;min-height:66px;font-size:16px;text-align:center;gap:2px;padding:4px" data-i="'+i+'">'+x[0]+'<small style="color:var(--tc)">'+n(String(x[1]).replace('.','٫'))+'</small></button>'}).join('')+'</div></div><div class="row" style="align-items:center"><button class="btn o" data-go>⚔ اختبر الخدش</button><div class="res grow" data-r style="min-height:0;padding:10px 14px">اختر معدنًا وأداة.</div></div></div>'+
+  '<div class="col" style="flex:1"><div class="def"><b>القساوة:</b> مقاومة المعدن للخدش؛ فالمعدن <b>الأقسى يخدش</b> المعدن الأقل قساوة.</div><div class="card g"><h3 style="font-size:22px">مقياس موهس</h3><p style="font-size:19px">وضعه الجيولوجي السويسري <b>فريدريك موهس</b> عام ١٨٢٢م. التلك طري يُخدش بالظفر، والألماس قاسٍ جدًّا يُستخدم لقص أي مادة أخرى.</p></div><div class="card k grow"><h3 style="font-size:22px">🕵 تحدٍّ: المعدن المجهول</h3><p style="font-size:19px">معدن لم تخدشه <b>قطعة النقد (٣)</b>، وخدشه <b>مسمار الحديد (٤٫٥)</b>. ما قساوته على مقياس موهس؟</p><div class="chips" data-ch style="margin-top:6px"><button class="chip">٣</button><button class="chip" data-ok>٤</button><button class="chip">٥</button><button class="chip">٧</button></div></div></div>';
+  $$('[data-m] .qb',b).forEach(function(x){x.onclick=function(){$$('[data-m] .qb',b).forEach(function(z){z.classList.remove('ok')});x.classList.add('ok');m=+x.dataset.i;E.sfx.pop()}});
+  $$('[data-t] .qb',b).forEach(function(x){x.onclick=function(){$$('[data-t] .qb',b).forEach(function(z){z.classList.remove('ok')});x.classList.add('ok');t=+x.dataset.i;E.sfx.pop()}});
+  $('[data-go]',b).onclick=function(){var r=$('[data-r]',b);if(m==null||t==null){r.className='res no';r.textContent='اختر المعدن والأداة أولًا.';return}var H=m+1,T=TOOLS[t];var hn=n(String(T[1]).replace('.','٫'));
+   if(T[1]>H){r.className='res ok';r.innerHTML='✔ <b>'+T[0]+' ('+hn+') يخدش '+MOHS[m]+' ('+n(H)+')</b> لأنه أقسى منه.';E.sfx.ok()}else{r.className='res no';r.innerHTML='✗ <b>'+T[0]+' ('+hn+') لا يخدش '+MOHS[m]+' ('+n(H)+')</b> لأنه '+(T[1]===H?'مساوٍ له في القساوة':'أقل منه قساوة')+'.';E.sfx.no()}};
+  $$('[data-ch] .chip',b).forEach(function(c){c.onclick=function(){var ok=c.hasAttribute('data-ok');c.classList.add(ok?'ok':'no');if(ok){E.sfx.ok();E.toast('✔ قساوته أكبر من ٣ وأقل من ٤٫٥؛ إنه في الدرجة ٤ (مثل الفلوريت).')}else E.sfx.no()}})}});
+
+/* ١٣ المعادن الشائعة */
+S({id:'common',title:'المعادن الشائعة: من بين ٤٠٠٠ معدن… قليل منها يبني الصخور',goal:'h2',page:'ص ١٤٠',gq:'ما المعادن التي تتكوّن منها معظم الصخور؟',
+ st:{n:'البطاقات المتطابقة (التصنيف)',steps:['تقرأ كل مجموعة بطاقة إحدى المجموعات المعدنية.','تصنّف البطاقات: سليكاتية أم كربونات.','تبرّر المجموعة تصنيفها بمكوّنات كل مجموعة.'],skill:'التصنيف',tool:'نشاط الفرز + سؤال تحقّق'},
+ say:'على الرغم من وجود أكثر من أربعة آلاف معدن، فإن المعادن التي تتكوّن منها الصخور قليلة جدًّا. أهمها المعادن السليكاتية من السيليكون والأكسجين، وتشكّل أكثر من نصف معادن قشرة الأرض. ومنها الكربونات من الكربون والأكسجين، وتدخل في تركيب الحجر الجيري المستخدم في البناء.',
+ faq:[['ما المعادن المكونة للصخور؟','معادن قليلة تتكوّن منها معظم الصخور، أغلبها سليكاتية مثل الكوارتز، ومنها الكربونات التي تدخل في تركيب الحجر الجيري.','مكونه'],['مم تتكون المعادن السليكاتية؟','من عنصري السيليكون والأكسجين، وتشكّل أكثر من نصف معادن قشرة الأرض.','سليكاتيه'],['ما الكربونات؟','معادن مكوّنة من الكربون والأكسجين، وتدخل في تركيب الحجر الجيري المستخدم في البناء.','كربونات'],['ما أهمية الفلسبار؟','من المعادن السليكاتية المكوّنة للصخور، والمعادن السليكاتية تشكّل أكثر من نصف معادن قشرة الأرض.','فلسبار'],['ما الملح الصخري؟','يتكوّن من معدن الهاليت، ويوجد مع الجبس في قيعان البحار القديمة المتبخرة.']],
+ checks:[Q('تتكوّن المعادن السليكاتية من عنصري:',['الكربون والأكسجين','السيليكون والأكسجين','الحديد والكبريت','الصوديوم والكلور'],1,'السليكاتية من السيليكون والأكسجين، وتشكّل أكثر من نصف معادن قشرة الأرض.'),Q('المعادن التي تدخل في تركيب الحجر الجيري المستخدم في البناء هي:',['الكربونات','السليكاتية','الأحجار الكريمة','الخامات'],0,'الكربونات من الكربون والأكسجين وتدخل في تركيب الحجر الجيري.')],
+ build:function(b){b.innerHTML='<div class="col" style="flex:1.1"><div class="card t"><h3>🔷 المعادن السليكاتية</h3><p>من <b>السيليكون والأكسجين</b>؛ معظم المعادن المكوّنة للصخور، وتشكّل <b>أكثر من نصف</b> معادن قشرة الأرض. الكوارتز سليكا نقية (SiO₂).</p></div><div class="card o"><h3>🏗 الكربونات</h3><p>من <b>الكربون والأكسجين</b>، وتدخل في تركيب <b>الحجر الجيري</b> المستخدم في البناء.</p></div><div class="card g"><h3>🧂 معادن أخرى معروفة</h3><p>تشكّل قيعان البحار القديمة المتبخرة: <b>الجبس</b>، و<b>الملح الصخري</b> المكوّن من معدن الهاليت.</p></div></div>'+
+  '<div class="card grow" style="flex:1"><h3>صنّف حسب مجموعة المعادن</h3><div data-so style="height:calc(100% - 44px)"></div></div>';
+  E.sorter($('[data-so]',b),{bins:['المعادن السليكاتية','الكربونات'],items:[['الكوارتز (SiO₂)',0],['الفلسبار',0],['تتكوّن من السيليكون والأكسجين',0],['تتكوّن من الكربون والأكسجين',1],['تدخل في تركيب الحجر الجيري',1]]})}});
+
+/* ١٤ الأحجار الكريمة والخامات */
+S({id:'gems',title:'استخدامات المعادن: الأحجار الكريمة والخامات',goal:'h2',page:'ص ١٤١–١٤٢',gq:'ما الفرق بين الحجر الكريم والخام؟ وكيف نحصل على الفلز من خامه؟',
+ st:{n:'المنظّم التخطيطي (سلسلة العمليات)',steps:['نقرأ تعريف الحجر الكريم والخام ونقارن بينهما.','نكمل جدول: الفلز ← خامه ← استخدامه.','نرتّب مراحل الحصول على النحاس من خامه في سلسلة.'],skill:'التسلسل والربط',tool:'الجدول والسلسلة المكتملان'},
+ say:'الحجر الكريم معدن نادر قابل للقص والصقل، مظهره جميل يجعله مثاليًّا لصناعة الحلي مثل الألماس. ويتكوّن الألماس من الكربون تحت ضغوط مرتفعة جدًّا في الستار، ثم يخرج بثوران بركاني. أما الخام فمعدن يحوي ما يكفي من مادة مفيدة يمكن بيعها وتحقيق أرباح منها، مثل الحديد من الهيماتيت. أكملوا الجدول، ثم رتّبوا مراحل الحصول على النحاس.',
+ faq:[['ما الحجر الكريم؟','معدن نادر قابل للقص والصقل، مظهره جميل يجعله مثاليًّا لصناعة الحلي، مثل الألماس.','كريم'],['متى يكون الحجر الكريم غالي الثمن؟','إذا كان نقيًّا خاليًا من الشقوق والعيوب، جميل اللمعان واللون.','ثمن'],['أين يتكون الألماس؟','يتكوّن من عنصر الكربون تحت ضغوط مرتفعة جدًّا في الستار، ثم يخرج إلى السطح بثوران بركاني؛ فالصهارة تصعد بسرعة حاملة قطع الألماس.','الماس'],['ما الخام؟','معدن يحوي ما يكفي من مادة مفيدة يمكن بيعها وتحقيق أرباح منها.','خام'],['ما التعدين؟','استخراج الفلزات من الأرض.'],['ما أمثلة الخامات؟','الحديد من الهيماتيت، والرصاص من الجالينا، والمغنيسيوم من الدولوميت.','جالينا دولوميت هيماتيت'],['كيف نحصل على النحاس؟','يُصهر الخام، ثم يُنقّى للتخلص من المعادن غير المرغوب فيها، ويُستخدم النحاس في الأسلاك والتوصيلات الكهربائية.','نحاس معالجه']],
+ checks:[Q('متى يُسمّى المعدن خامًا؟',['إذا كان نادرًا وجميلًا','إذا كان يحوي ما يكفي من مادة مفيدة يمكن بيعها وتحقيق أرباح منها','إذا كان قاسيًا جدًّا','إذا كان شفافًا'],1,'هذا تعريف الخام.'),Q('الهيماتيت معدن يُستخلص منه الحديد؛ لذا يُعدّ من:',['الأحجار الكريمة','الخامات','الصخور الرسوبية','الأحافير'],1,'الخامات معادن يُستخلص منها مواد مفيدة.'),Q('يتكوّن الألماس في باطن الأرض، ويخرج إلى سطحها بـ:',['التبخّر','الترسيب','ثوران بركاني','الانفصام'],2,'الصهارة تصعد بسرعة حاملة قطع الألماس.')],
+ build:function(b){b.innerHTML='<div class="col" style="flex:1"><div class="card t"><h3>💎 الحجر الكريم</h3><p>معدن <b>نادر</b> قابل <b>للقص والصقل</b>، مظهره جميل لصناعة الحلي (الألماس). يكون عالي الجودة إذا كان <b>نقيًّا خاليًا من الشقوق والعيوب، جميل اللمعان واللون</b>.</p></div><div class="card g"><h3>🌋 من أين يأتي الألماس؟</h3><p>من <b>الكربون</b> تحت ضغوط مرتفعة جدًّا في <b>الستار</b>، ثم يخرج إلى السطح <b>بثوران بركاني</b> يحمل قطعه.</p></div><div class="card o"><h3>⛏ الخام</h3><p>معدن يحوي ما يكفي من مادة مفيدة <b>يمكن بيعها وتحقيق أرباح</b> منها. وتُستخرج الفلزات بطريقة تسمّى <b>التعدين</b>.</p></div></div>'+
+  '<div class="col grow" style="flex:1.35"><div class="tabs"><button class="tab on" data-tb="0">١) الفلز ← خامه ← استخدامه</button><button class="tab" data-tb="1">٢) معالجة الخام: النحاس</button></div><div class="card grow" style="padding:12px 16px"><div data-ft></div><div data-or style="display:none"><p style="font-size:20px;margin:0 0 10px">بعد استخراج الخام يجب <b>معالجته</b> للحصول على المعدن أو العنصر المطلوب. رتّب المراحل:</p><div data-oo></div></div></div></div>';
+  E.fillTable($('[data-ft]',b),{head:['الفلز','الخام','الاستخدام'],rows:[['الحديد','الهيماتيت','الفولاذ'],['الرصاص','الجالينا','البطاريات'],['المغنيسيوم','الدولوميت','الفيتامينات']]});
+  
+  E.orderer($('[data-oo]',b),{items:['التعدين: استخراج الخام من الأرض','صهر الخام','تنقيته من المعادن غير المرغوب فيها','استخدام النحاس في الأسلاك والتوصيلات الكهربائية'],why:'فكّر: ماذا نفعل بالخام أولًا؟'});$$('[data-tb]',b).forEach(function(t){t.onclick=function(){$$('[data-tb]',b).forEach(function(z){z.classList.toggle('on',z===t)});$('[data-ft]',b).style.display=t.dataset.tb==='0'?'':'none';$('[data-or]',b).style.display=t.dataset.tb==='1'?'':'none'}})}});
+
+/* ١٥ تجربة تصنيف المعادن: خواص غير عادية */
+var CL=[{n:'الكوارتز',c:'#e3eef6',mag:0,acid:0},{n:'الكالسيت',c:'#f3ead8',mag:0,acid:1},{n:'الهورنبلند',c:'#2f3b35',mag:0,acid:0},{n:'المغنيتيت',c:'#3b3b40',mag:1,acid:0}];
+S({id:'classify',title:'تجربة: تصنيف المعادن (خواص غير عادية)',goal:'h2',page:'ص ١٤١',gq:'كيف نتعرّف بعض المعادن من تفاعلها مع الحمض أو انجذابها للمغناطيس؟',
+ st:{n:'التعلم بالتجريب (المختبر الافتراضي)',steps:['نقرّب المغناطيس من العينات الأربع ونسجّل.','نضيف الحمض المخفّف بالقطارة ونلاحظ الفوران.','نغسل العينات بالماء ونحلّل النتائج.'],skill:'التجريب وتسجيل البيانات',tool:'جدول النتائج + سؤال تحقّق'},
+ say:'بعض المعادن لها خواص غير عادية. قرّبوا المغناطيس من العينات الأربع، ثم أضيفوا الحمض المخفف. وتذكّروا: تعامل مع حمض الهيدروكلوريك بحذر، واغسل العينات بالماء بعد التجربة.',
+ faq:[['أي المعادن ينجذب للمغناطيس؟','المغنيتيت.','مغناطيس مغنيتيت'],['أي المعادن يتفاعل مع الحمض؟','الكالسيت؛ تظهر عليه فقاعات (فوران) عند إضافة الحمض المخفّف.','حمض فوران'],['كيف أميز الكوارتز من الكالسيت؟','نضيف الحمض المخفّف: الكالسيت يفور وتظهر عليه فقاعات، أما الكوارتز فلا يتفاعل. ويمكن أيضًا استخدام القساوة: الكوارتز (٧) يخدش الزجاج، والكالسيت (٣) لا يخدشه.','اميز'],['ما الخواص غير العادية للمعادن؟','منها التفاعل مع الأحماض، والمغناطيسية.']],
+ checks:[Q('أيّ المعادن التالية ينجذب إلى المغناطيس؟',['المغنيتيت','الكوارتز','الكالسيت','الهورنبلند'],0,'انجذب المغنيتيت فقط إلى المغناطيس.'),Q('أعطاك معلمك معدنين شفافين: الكوارتز والكالسيت. ما الفحص السريع لتمييزهما؟',['إضافة الحمض المخفّف: الكالسيت يفور','تقريب المغناطيس: الكوارتز ينجذب','تذوّقهما','وزنهما'],0,'يتفاعل الكالسيت مع الحمض المخفّف فتظهر فقاعات، ولا يتفاعل الكوارتز.')],
+ build:function(b){var R=CL.map(function(){return [null,null]});
+  b.innerHTML='<div class="lab grow" style="flex:1.4"><svg viewBox="0 0 760 440" data-sv></svg><div style="position:absolute;bottom:12px;inset-inline:0;display:flex;justify-content:center;gap:10px"><button class="btn g" data-a="mag">🧲 قرّب المغناطيس</button><button class="btn o" data-a="acid">💧 أضف الحمض</button><button class="btn w" data-a="wash">🚿 اغسل العينات</button></div></div>'+
+  '<div class="col" style="flex:1"><div class="card col" style="gap:6px"><h3 style="font-size:22px">📒 جدول النتائج</h3><table class="tbl" data-t><tr><th>المعدن</th><th>المغناطيس</th><th>الحمض المخفّف</th></tr>'+CL.map(function(c,i){return '<tr><td>'+c.n+'</td><td data-m="'+i+'">—</td><td data-c="'+i+'">—</td></tr>'}).join('')+'</table></div><div class="res" data-r>⚠ تعامل مع حمض الهيدروكلوريك بحذر، واغسل العينات بالماء بعد التجربة.</div></div>';
+  $$('[data-t] td,[data-t] th',b).forEach(function(t){t.style.fontSize='18px';t.style.padding='6px 6px'});
+  function base(fx){var s='';CL.forEach(function(c,i){var x=95+(3-i)*190;s+='<g transform="translate('+x+' 250)"><ellipse cx="0" cy="70" rx="80" ry="16" fill="rgba(0,0,0,.35)"/><g data-s="'+i+'">'+'<path d="M-60 40l10-50 40-25 45 10 25 40-15 35-55 10z" fill="'+c.c+'" stroke="#111" stroke-width="2"/></g><text y="110" text-anchor="middle" fill="#eaf6f4" font-size="22" font-weight="700">'+c.n+'</text>'+(fx?fx(c,i):'')+'</g>'});$('[data-sv]',b).innerHTML=s}
+  base();
+  $$('[data-a]',b).forEach(function(x){x.onclick=function(){var a=x.dataset.a,r=$('[data-r]',b);
+   if(a==='mag'){base(function(c){return '<g style="transition:transform .8s" data-mg transform="translate(0 -220)"><path d="M-30 0v-40a30 30 0 0 1 60 0v40h-18v-40a12 12 0 0 0-24 0v40z" fill="#d32f2f"/><rect x="-30" y="-6" width="18" height="10" fill="#ddd"/><rect x="12" y="-6" width="18" height="10" fill="#ddd"/></g>'});setTimeout(function(){$$('[data-mg]',b).forEach(function(g,i){g.setAttribute('transform','translate(0 -70)');if(CL[i].mag){var s=$('[data-s="'+i+'"]',b);s.style.transition='transform .6s';setTimeout(function(){s.setAttribute('transform','translate(0 -42)')},700)}})},50);
+    CL.forEach(function(c,i){R[i][0]=c.mag;$('[data-m="'+i+'"]',b).innerHTML=c.mag?'<b style="color:var(--ok)">ينجذب</b>':'لا ينجذب'});r.className='res ok';r.innerHTML='🧲 انجذب <b>المغنيتيت</b> فقط إلى المغناطيس.';E.sfx.ok()}
+   else if(a==='acid'){base(function(c){var f='<g><path d="M-6-120h12v40l-6 12-6-12z" fill="#c8e6c9" stroke="#555"/><circle cx="0" cy="-50" r="5" fill="#a5d6a7"><animate attributeName="cy" from="-60" to="-5" dur=".7s" repeatCount="2"/></circle></g>';if(c.acid){for(var k=0;k<14;k++)f+='<circle cx="'+(-40+Math.random()*80)+'" cy="'+(-10+Math.random()*30)+'" r="'+(3+Math.random()*5)+'" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="cy" values="20;-40" dur="'+(0.8+Math.random())+'s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="'+(0.8+Math.random())+'s" repeatCount="indefinite"/></circle>'}return f});
+    CL.forEach(function(c,i){R[i][1]=c.acid;$('[data-c="'+i+'"]',b).innerHTML=c.acid?'<b style="color:var(--tc)">فوران وفقاعات</b>':'لا يتفاعل'});r.className='res ok';r.innerHTML='💧 ظهرت فقاعات (فوران) على <b>الكالسيت</b> فقط. لم يتغير الكوارتز والهورنبلند.';E.sfx.ok()}
+   else{base();r.className='res';r.innerHTML='🚿 غُسلت العينات بالماء. <b>التحليل:</b> المغنيتيت ينجذب للمغناطيس، والكالسيت يتفاعل مع الحمض — وهي خواص غير عادية نتعرّف بها بعض المعادن.';E.sfx.pop()}}})}});
+
+/* ١٦ لغز المعدن المجهول */
+var MY=[{t:{'اللون':'أصفر لامع','المخدش':'أخضر مسودّ','البريق':'فلزي'},a:'البيريت',o:['الذهب','البيريت','الكالسيت','الهيماتيت'],x:'لونه يشبه الذهب، لكن مخدشه أخضر مسودّ، فهو البيريت. (مخدش الذهب أصفر)'},
+ {t:{'اللون':'رمادي داكن','المخدش':'بني محمرّ','المغناطيس':'لا ينجذب'},a:'الهيماتيت',o:['المغنيتيت','الهيماتيت','البيريت','الكوارتز'],x:'المخدش البني المحمرّ يميّز الهيماتيت.'},
+ {t:{'اللون':'شفاف','الحمض المخفّف':'فوران وفقاعات','القساوة':'٣ (لا يخدش الزجاج)'},a:'الكالسيت',o:['الكوارتز','الكالسيت','الألماس','المايكا'],x:'يفور مع الحمض وقساوته ٣: إنه الكالسيت.'},
+ {t:{'المغناطيس':'ينجذب','اللون':'أسود'},a:'المغنيتيت',o:['الهورنبلند','المغنيتيت','التلك','الجبس'],x:'الانجذاب إلى المغناطيس خاصية غير عادية يتميز بها المغنيتيت.'},
+ {t:{'التكسّر':'انفصام في اتجاه واحد (صفائح رقيقة)','البريق':'لؤلؤي'},a:'المايكا',o:['الهاليت','الكوارتز','المايكا','الفلوريت'],x:'تنفصم المايكا في اتجاه واحد إلى صفائح رقيقة.'},
+ {t:{'التكسّر':'انفصام في ثلاثة اتجاهات متعامدة (مكعبات)','اللون':'أبيض/عديم اللون'},a:'الهاليت',o:['الهاليت','المايكا','الكوارتز','البيريت'],x:'ينفصم الهاليت في ثلاثة اتجاهات متعامدة فينفصل إلى مكعبات.'}];
+S({id:'mystery',title:'تحدّي المحقق: لغز المعدن المجهول',goal:'h2',page:'ص ١٣٧–١٤١',gq:'هل تستطيع أن تتعرّف معدنًا مجهولًا من نتائج اختباراته؟',
+ st:{n:'تحدّي المحقق الجيولوجي (التعلم باللعب)',steps:['تتنافس المجموعات في حل ستة ألغاز.','تكشف المجموعة الأدلة (نتائج الاختبارات) واحدًا تلو الآخر؛ كلما قلّت الأدلة المكشوفة زادت النقاط.','تختار المجموعة اسم المعدن وتبرّر بالخاصية الحاسمة.'],skill:'التطبيق والاستدلال',tool:'نقاط التحدي + التبرير'},
+ say:'حان وقت التحدي! أمامكم معدن مجهول. اكشفوا الأدلة واحدًا تلو الآخر، ثم حدّدوا اسمه. كلما حللتم اللغز بأدلة أقل كان ذلك أفضل. لا تنسوا أن تبرّروا إجابتكم بالخاصية الحاسمة.',
+ faq:[['كيف أتعرف المعدن المجهول؟','أجمع نتائج اختباراته: المخدش، والبريق، والقساوة، والانفصام أو المكسر، والخواص غير العادية كالمغناطيسية والتفاعل مع الحمض؛ فهي أدق من اللون.','مجهول']],
+ checks:[Q('عينة صفراء لامعة مخدشها أخضر مسودّ وبريقها فلزي. ما اسمها؟',['الذهب','البيريت','الكالسيت','الكوارتز'],1,'مخدش البيريت أخضر مسودّ، ومخدش الذهب أصفر.')],
+ build:function(b){var k=0,shown=0,score=0;
+  b.innerHTML='<div class="card col grow" style="flex:1.3;gap:10px"><div class="row" style="align-items:center"><span class="gb" data-no></span><span class="grow"></span><span class="pg" data-sc>النقاط: ٠</span></div><div class="row" style="gap:14px;align-items:center"><div style="width:200px;height:150px;background:var(--paper);border-radius:14px;flex:none;display:grid;place-items:center;font-size:90px">❔</div><div class="col grow" data-cl style="gap:8px"></div></div><button class="btn g sm" data-more style="align-self:flex-start">🔎 اكشف دليلًا</button><div data-q></div></div>'+
+   '<div class="col" style="flex:1"><div class="card k"><h3>🕵 كيف تلعب؟</h3><p>اكشف الأدلة واحدًا تلو الآخر، ثم اختر اسم المعدن. الحل بدليل واحد = ٣ نقاط، بدليلين = نقطتان، بأكثر = نقطة.</p></div><div class="card g"><h3>تذكّر</h3><p>اللون قد يخدع؛ أما <b>المخدش</b> و<b>القساوة</b> و<b>طريقة التكسّر</b> و<b>الخواص غير العادية</b> فأدق.</p></div><button class="btn" data-nx>اللغز التالي ←</button></div>';
+  function draw(){var m=MY[k];shown=1;$('[data-no]',b).textContent='اللغز '+n(k+1)+' من '+n(MY.length);clues();var q=$('[data-q]',b);E.mcq(q,{q:'ما اسم هذا المعدن؟',o:m.o,a:m.o.indexOf(m.a),x:m.x,goal:'h2'},function(ok){if(ok){score+=shown===1?3:shown===2?2:1;$('[data-sc]',b).textContent='النقاط: '+n(score)}var ks=Object.keys(m.t);shown=ks.length;clues()})}
+  function clues(){var m=MY[k],ks=Object.keys(m.t);$('[data-cl]',b).innerHTML=ks.map(function(x,i){return '<div class="row" style="padding:8px 12px;border-radius:12px;background:'+(i<shown?'var(--gd3)':'var(--paper)')+';border:2px solid '+(i<shown?'#efd18a':'var(--line)')+';font-size:20px"><b style="min-width:150px">'+x+':</b><span>'+(i<shown?m.t[x]:'🔒 مخفي')+'</span></div>'}).join('');$('[data-more]',b).disabled=shown>=ks.length}
+  $('[data-more]',b).onclick=function(){shown++;clues();E.sfx.pop()};$('[data-nx]',b).onclick=function(){k=(k+1)%MY.length;draw()};draw()}});
+
+/* ١٧ التقويم الختامي */
+S(E.evalScreen(L,{page:'ص ١٤٢',qs:[
+ {goal:'h1',q:'أيّ العبارات التالية تنطبق على المادة التي تُعدّ معدنًا؟',o:['تكون عضوية','تكون زجاجية','تكون حجرًا كريمًا','توجد في الطبيعة'],a:3,x:'المعدن مادة صلبة غير عضوية توجد في الطبيعة.'},
+ {goal:'h1',q:'الصخر مادة صلبة تتكوّن من:',o:['معدن واحد أو أكثر','بقايا نباتات فقط','ماء متجمد','مادة عضوية فقط'],a:0,x:'هذا تعريف الصخر.'},
+ {goal:'h1',q:'يدل وجود بلورات معدنية كبيرة مرتبطة معًا بإحكام في صخر على:',o:['تبريد سريع للابة','تبريد بطيء للصهارة','تبخّر ماء البحر','الترسيب'],a:1,x:'البلورات الكبيرة المرتبطة بإحكام دليل على تبريد بطيء للصهارة.'},
+ {goal:'h2',q:'توصف المعادن جميعها بأنها:',o:['مواد غير عضوية صلبة','لها درجة قساوة ٤ أو أكثر','ذات لمعان زجاجي','تخدش قطعة نقدية معدنية'],a:0,x:'المعادن جميعها مواد صلبة غير عضوية، أما القساوة والبريق فتختلف من معدن إلى آخر.'},
+ {goal:'h2',q:'لون مسحوق المعدن الناتج عن حكّه بلوح الخدش يسمى:',o:['البريق','المخدش','الانفصام','القساوة'],a:1,x:'هو المخدش.'},
+ {goal:'h2',q:'أقسى المعادن في مقياس موهس هو:',o:['التلك','الكوارتز','الألماس','الفلوريت'],a:2,x:'الألماس في الدرجة ١٠.'},
+ {goal:'h2',q:'المايكا تنفصم في:',o:['اتجاه واحد','ثلاثة اتجاهات متعامدة','لا تنفصم','اتجاهين متعامدين'],a:0,x:'تنفصل المايكا إلى صفائح رقيقة ملساء.'},
+ {goal:'h2',q:'يُعدّ المخدش أدق من اللون في تعرّف المعدن لأن:',o:['اللون قد يتغير بالشوائب وقد يكون خادعًا','المخدش يقيس القساوة','كل المعادن مخدشها أبيض','المخدش يقيس البريق'],a:0,x:'اللون قد يكون خادعًا، أما لون المسحوق فثابت غالبًا للمعدن الواحد.'}],
+ book:[['وضّح الفرق بين المعدن والصخر.','المعدن مادة صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة بانتظام ولها تركيب كيميائي محدد. الصخر مادة صلبة تتكوّن من معدن واحد أو أكثر.','اختبر نفسك ١'],['اكتب قائمة تتضمّن خمس خواص تُستخدم في تعرّف المعادن.','الشكل البلوري، الانفصام والمكسر، اللون، المخدش، اللمعان، القساوة (يكفي خمس منها).','اختبر نفسك ٢'],['صف الظاهرة التي تدفع الألماس إلى سطح الأرض. أين يتكوّن الألماس في الأرض؟','يتكوّن في باطن الأرض (منطقة الستار)، ويخرج بـثوران بركاني.','اختبر نفسك ٣'],['قارن: ما الفرق بين لون المعدن ومخدشه؟ اذكر مثالًا على ذلك.','اللون لون المعدن الظاهري، والمخدش لون مسحوقه وهو أدق. مثال: البيريت لونه أصفر ذهبي ومخدشه أخضر مسودّ أو بني مسودّ.','اختبر نفسك ٤'],['التفكير الناقد: هل توافق على السكن بالقرب من منجم ذهب يجري العمل فيه؟ فسّر إجابتك.','إجابة مفتوحة تُقبل مع التبرير. مثال: لا أوافق؛ بسبب الضوضاء والغبار وخطر تلوث الماء والتربة بالمواد الكيميائية المستخدمة في استخلاص الذهب.','اختبر نفسك ٥'],['أنتج بلد حوالي ٢٣٤٠٠٠٠ طن من النحاس المكرر عام ١٩٩٦م، وفي عام ١٩٩٧م أنتج ٢٤٤٠٠٠٠ طن. ما النسبة المئوية للزيادة؟','الزيادة = ٢٤٤٠٠٠٠ − ٢٣٤٠٠٠٠ = ١٠٠٠٠٠ طن<br>النسبة = (١٠٠٠٠٠ ÷ ٢٣٤٠٠٠٠) × ١٠٠ ≈ ٤٫٣٪','اختبر نفسك ٦'],['صنّف: هل بلّورة السكر معدن؟ وضّح ذلك.','لا؛ لأن السكر مادة عضوية مصدرها النبات، والمعدن مادة غير عضوية توجد في الطبيعة.','أسئلة تدريبية'],['اختبار فرضية: كيف تستخدم صحنًا زجاجيًّا ومسمارًا وقطعة نقد نحاسية لمعرفة قساوة معدن؟','نحاول خدش المعدن بقطعة النقد ثم بالمسمار، ونحاول خدش الزجاج بالمعدن؛ ثم نقارن النتائج بقساوة الأدوات في مقياس موهس لنحدد بين أيّ درجتين تقع قساوته.','أسئلة تدريبية'],['أي الطرائق يمكنك استخدامها لتحديد المعدن الأكثر قساوة: الياقوت أم الزمرد؟','نخدش أحدهما بالآخر: الذي يخدش الآخر هو الأقسى.','تطبيق العلوم']]}));
+
+/* ١٨ الخلاصة */
+S(E.sumScreen(L,{page:'ص ١٤٢',sec:[['ما المعدن؟',['العديد من المنتجات التي نصادفها كل يوم مصنوعة من معادن.','تتشكّل المعادن بطرائق مختلفة، منها تبلور الصهارة، أو من المحاليل الغنية بالمواد الذائبة.']],['خصائص المعادن',['نتعرّف المعادن من خلال خواصها الفيزيائية: الشكل البلوري، واللون، والمخدش، والبريق، والقساوة، والانفصام والمكسر.','تُظهر بعض المعادن خواص غير عادية، منها التفاعل مع الأحماض، والمغناطيسية.']],['المعادن الشائعة',['تشكّل معادن قليلة – من أكثر من ٤٠٠٠ معدن معروف – معظم الصخور.']],['الأحجار الكريمة والخامات',['الأحجار الكريمة معادن قيّمة تُستخدم قطعًا ثمينة في المجوهرات.','الخامات معادن يُستخلص منها مواد مفيدة، مثل الحديد من الهيماتيت.']]],
+ faq:[['لخص الدرس','المعادن مواد صلبة غير عضوية توجد في الطبيعة، ذراتها مرتبة ولها تركيب محدد، وتتشكّل بتبريد الصهارة أو بالتبخّر أو بالترسيب. نتعرّفها بالشكل البلوري واللون والمخدش والبريق والقساوة والانفصام والمكسر، وبعضها له خواص غير عادية. ومن استخداماتها الأحجار الكريمة والخامات.','ملخص خلاصه']]}));
+
+window.LESSON=L;
+})();
+</script><script>E.boot(window.LESSON);</script><script src="../pen.js" defer></script></body></html>
