@@ -19,6 +19,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.webkit.ValueCallback;
 import java.util.Locale;
+import java.util.ArrayList;
+import android.speech.SpeechRecognizer;
+import android.speech.RecognizerIntent;
+import android.speech.RecognitionListener;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import org.json.JSONObject;
 import java.util.concurrent.ConcurrentHashMap;
 
 /* تطبيق «دروس العلوم»: يعرض المنصة بملء الشاشة، ويحفظ الدروس ليعمل دون إنترنت بعد أول فتح */
@@ -72,6 +80,70 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    /* السؤال بالصوت: WebView لا يدعم التعرّف على الكلام من المتصفح، فنستخدم خدمة التعرّف في الجهاز */
+    private SpeechRecognizer stt;
+    private String sttPending = null;
+    private static final int MIC_REQ = 9;
+    public class SttBridge {
+        @JavascriptInterface public void start(String lang) { runOnUiThread(() -> startStt(lang == null || lang.isEmpty() ? "ar-SA" : lang)); }
+        @JavascriptInterface public void stop() { runOnUiThread(() -> { if (stt != null) stt.stopListening(); }); }
+        @JavascriptInterface public boolean available() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
+    }
+    private void sttJs(String fn, String arg) {
+        final String q = JSONObject.quote(arg == null ? "" : arg);
+        final String code = "(function(t){function f(w){try{if(w." + fn + "){w." + fn + "(t);return true}}catch(e){}try{for(var i=0;i<w.frames.length;i++)if(f(w.frames[i]))return true}catch(e){}return false}f(window)})(" + q + ")";
+        web.post(() -> web.evaluateJavascript(code, null));
+    }
+    private void startStt(String lang) {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            sttPending = lang; requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, MIC_REQ); return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { sttJs("__sttErr", "لا تتوفر خدمة التعرّف على الكلام في هذا الجهاز؛ اكتب السؤال بدلًا من ذلك."); return; }
+        try {
+            if (stt == null) {
+                stt = SpeechRecognizer.createSpeechRecognizer(this);
+                stt.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle b) { }
+                    @Override public void onBeginningOfSpeech() { }
+                    @Override public void onRmsChanged(float v) { }
+                    @Override public void onBufferReceived(byte[] b) { }
+                    @Override public void onEndOfSpeech() { }
+                    @Override public void onPartialResults(Bundle b) { }
+                    @Override public void onEvent(int t, Bundle b) { }
+                    @Override public void onResults(Bundle b) {
+                        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (r != null && !r.isEmpty()) sttJs("__stt", r.get(0)); else sttJs("__sttErr", "لم أسمع سؤالًا واضحًا؛ حاول مرة أخرى.");
+                    }
+                    @Override public void onError(int e) {
+                        String m = (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) ? "لم أسمع سؤالًا واضحًا؛ حاول مرة أخرى."
+                                 : (e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) ? "التعرّف على الكلام يحتاج اتصالًا بالإنترنت."
+                                 : (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) ? "اسمح للتطبيق باستخدام الميكروفون من إعدادات الجهاز."
+                                 : "تعذّر سماع السؤال؛ اكتبه بدلًا من ذلك.";
+                        sttJs("__sttErr", m);
+                    }
+                });
+            }
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            stt.startListening(i);
+        } catch (Exception ex) { sttJs("__sttErr", "تعذّر تشغيل الميكروفون؛ اكتب السؤال بدلًا من ذلك."); }
+    }
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == MIC_REQ) {
+            String l = sttPending; sttPending = null;
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && l != null) startStt(l);
+            else sttJs("__sttErr", "لم يُسمح باستخدام الميكروفون؛ يمكنك كتابة السؤال.");
+            return;
+        }
+        super.onRequestPermissionsResult(req, perms, res);
+    }
+
     private void initTts() {
         try {
             tts = new TextToSpeech(this, st -> {
@@ -107,6 +179,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         initTts();
         web.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+        web.addJavascriptInterface(new SttBridge(), "AndroidSTT");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView v, String url) {
@@ -181,7 +254,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 
     @Override
-    protected void onDestroy() { if (tts != null) { tts.stop(); tts.shutdown(); } super.onDestroy(); }
+    protected void onDestroy() { if (stt != null) { try { stt.destroy(); } catch (Exception e) { } } if (tts != null) { tts.stop(); tts.shutdown(); } super.onDestroy(); }
 
     @Override
     public void onBackPressed() {

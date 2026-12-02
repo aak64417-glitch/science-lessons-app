@@ -215,7 +215,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--tc)}
 
 #geoFab{border-width:3px;border-color:#fff}
 .plan .stb::before{content:none}.plan .stb{white-space:nowrap}
-</style></head><body><script>window.IMG={"m_halite": "../assets/d7af771383ec03e6.webp", "m_garnet": "../assets/06ab0cd50aa0d57c.webp", "m_pyrite": "../assets/3efaea8b13cfa6a3.webp", "r_granite": "../assets/a0353b79cb0eb896.webp", "r_layers": "../assets/1b94dca68fe1de16.webp", "u_glass": "../assets/3e390422c0266d4d.webp", "u_pencil": "../assets/a9195d0c98edc5d8.webp", "m_mica": "../assets/92d3fb186205ef09.webp", "m_calcite": "../assets/976c3be8d4d73964.webp", "m_streak": "../assets/68e1af4ab3a6765c.webp", "m_quartz": "../assets/a48e01e10dbd1624.webp", "r_volcano": "../assets/326bc821fa20dfaa.webp", "r_marble": "../assets/6af7c0fbcc195188.webp", "r_basalt": "../assets/dda4138663ac9c8a.webp", "r_rhyolite": "../assets/818b8d1fd622a019.webp", "f_trilobite": "../assets/868ad71c0b1d7abc.webp", "r_sandstone": "../assets/6da1a0d9ba3b9092.webp", "r_conglom": "../assets/48caa41f672d43bc.webp", "r_shale": "../assets/74ccdc5d26e32e26.webp", "r_siltstone": "../assets/fe310613616c2065.webp", "f_mammoth": "../assets/797976bca205a178.webp", "r_meta": "../assets/737e0143cc355f91.webp", "r_slate": "../assets/134c8866fad95b48.webp", "r_cycle": "../assets/54ceae1eb5de8818.webp", "u_shuttle": "../assets/f204dd80d5828137.webp", "lab_kids": "../assets/1f3ce7b455407a94.webp"};</script><script>/* محرك «بعثة الجيولوجي» + المساعد الافتراضي «جيو» — الفصل الخامس: الصخور والمعادن */
+.gpv{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:2px solid var(--line)}.gpv b{font-size:16px;white-space:nowrap}.gpv select{flex:1;min-width:0;height:42px;border-radius:10px;border:2px solid var(--line2);font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+</style></head><body><script>window.IMG={"m_halite": "../assets/d7af771383ec03e6.webp", "m_garnet": "../assets/06ab0cd50aa0d57c.webp", "m_pyrite": "../assets/3efaea8b13cfa6a3.webp", "r_granite": "../assets/a0353b79cb0eb896.webp", "r_layers": "../assets/1b94dca68fe1de16.webp", "u_glass": "../assets/3e390422c0266d4d.webp", "u_pencil": "../assets/a9195d0c98edc5d8.webp", "m_mica": "../assets/92d3fb186205ef09.webp", "m_calcite": "../assets/976c3be8d4d73964.webp", "m_streak": "../assets/68e1af4ab3a6765c.webp", "m_quartz": "../assets/a48e01e10dbd1624.webp", "r_volcano": "../assets/326bc821fa20dfaa.webp", "r_marble": "../assets/6af7c0fbcc195188.webp", "r_basalt": "../assets/dda4138663ac9c8a.webp", "r_rhyolite": "../assets/818b8d1fd622a019.webp", "f_trilobite": "../assets/868ad71c0b1d7abc.webp", "r_sandstone": "../assets/6da1a0d9ba3b9092.webp", "r_conglom": "../assets/48caa41f672d43bc.webp", "r_shale": "../assets/74ccdc5d26e32e26.webp", "r_siltstone": "../assets/fe310613616c2065.webp", "f_mammoth": "../assets/797976bca205a178.webp", "r_meta": "../assets/737e0143cc355f91.webp", "r_slate": "../assets/134c8866fad95b48.webp", "r_cycle": "../assets/54ceae1eb5de8818.webp", "u_shuttle": "../assets/f204dd80d5828137.webp", "lab_kids": "../assets/1f3ce7b455407a94.webp"};</script><script>/* محرك «بعثة الجيولوجي» + المساعد الافتراضي «أ. صخر» — الفصل الخامس: الصخور والمعادن */
 (function(){
 "use strict";
 var D=document,AR='٠١٢٣٤٥٦٧٨٩';
@@ -289,7 +290,7 @@ E.reveal=function(sc){var r=$$('.rv:not(.on)',sc);if(r.length){r[0].classList.ad
 var GM={};E.mark=function(g,ok){var m=GM[g]=GM[g]||[0,0];m[1]++;if(ok)m[0]++;drawChips()};
 E.goalStats=function(){return GM};
 
-/* ===== المساعد الافتراضي «جيو» ===== */
+/* ===== المساعد الافتراضي «أ. صخر» ===== */
 var GEO_SVG=function(id){return '<svg viewBox="0 0 120 120" width="100%" height="100%"><defs><clipPath id="gc'+id+'"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#gc'+id+')"><rect width="120" height="120" fill="#d8efec"/>'+
  '<path d="M14 120c4-26 22-36 46-36s42 10 46 36z" fill="#c4502f"/><path d="M48 86l12 14 12-14" fill="#fff"/><rect x="52" y="74" width="16" height="14" fill="#e9b48f"/>'+
  '<ellipse cx="60" cy="58" rx="27" ry="30" fill="#f2c39c"/><ellipse cx="33" cy="60" rx="5" ry="8" fill="#e9b48f"/><ellipse cx="87" cy="60" rx="5" ry="8" fill="#e9b48f"/>'+
@@ -302,23 +303,39 @@ var MOUTH=['M50 74q10 7 20 0','M50 73q10 12 20 0','M51 72q9 16 18 0','M50 74q10 
 var talkT=null;function mouth(on){clearInterval(talkT);var ms=$$('.geo-m');$('#geoFab').classList.toggle('talk',on);if(!on){ms.forEach(function(m){m.setAttribute('d',MOUTH[0])});return}var i=0;talkT=setInterval(function(){i=(i+1+Math.floor(Math.random()*2))%MOUTH.length;ms.forEach(function(m){m.setAttribute('d',MOUTH[i])})},130)}
 setInterval(function(){$$('.geo-eyes').forEach(function(e){e.style.transform='scaleY(.1)';e.style.transformOrigin='60px 60px';setTimeout(function(){e.style.transform=''},140)})},4200);
 
-/* الصوت العربي */
+/* الصوت العربي: صوت معلّم رجالي من أصوات الجهاز (المكتبة الصوتية نفسها في التطبيق)، ويُحفظ الاختيار مشتركًا مع بقية المنصة */
 var SS=window.speechSynthesis,VO=null,MUTE=false;
-function pickVoice(){if(!SS)return;var v=SS.getVoices().filter(function(x){return /^ar/i.test(x.lang)});VO=v.filter(function(x){return /SA/i.test(x.lang)})[0]||v[0]||null}
-if(SS){pickVoice();SS.onvoiceschanged=pickVoice}
-function clean(t){return String(t).replace(/<[^>]+>/g,' ').replace(/[←→↺✔✗🎉]/g,' ').replace(/\s+/g,' ').trim()}
+var MALE=/(\bmale\b|maged|majed|naayf|naif|hamed|shakir|omar|tarik|tarek|hamdan|fahed|bassel|zayd|ar-xa-x-ard|ar-xa-x-arz|-m\d)/i,FEM=/(female|zariyah|hoda|salma|laila|layla|mona|amina|amira|sana|fatima|noura|hala|mariam|-f\d)/i;
+E.isMale=function(v){var t=v.name+' '+(v._f||'');return MALE.test(t)&&!FEM.test(t)};E.isFem=function(v){return FEM.test(v.name+' '+(v._f||''))};
+E.arVoices=function(){try{return (SS.getVoices()||[]).filter(function(x){return /^ar/i.test(x.lang)})}catch(e){return []}};
+function pickVoice(){if(!SS)return;var ar=E.arVoices(),pref=null;try{pref=localStorage.getItem('kit-voice')}catch(e){}
+  var pv=pref&&ar.filter(function(v){return v.name===pref})[0];
+  var sc=function(v){var s=0;if(E.isMale(v))s+=10;if(E.isFem(v))s-=10;if(/SA/i.test(v.lang))s+=2;if(v.localService)s+=1;return s};
+  VO=pv||ar.slice().sort(function(x,y){return sc(y)-sc(x)})[0]||null;if(E.drawVoices)E.drawVoices()}
+if(SS){pickVoice();try{SS.addEventListener('voiceschanged',pickVoice)}catch(e){SS.onvoiceschanged=pickVoice}setTimeout(pickVoice,800);setTimeout(pickVoice,2500)}
+E.setVoice=function(name){var v=E.arVoices().filter(function(x){return x.name===name})[0];if(v){VO=v;try{localStorage.setItem('kit-voice',v.name)}catch(e){}}};
+E.voice=function(){return VO};
+function clean(t){return String(t).replace(/<[^>]+>/g,' ').replace(/\([^)]*[A-Za-z₀-₉][^)]*\)/g,' ').replace(/[←]/g,' ثم ').replace(/[→↺✔✗🎉⭐🔊💡❓🙋📍]/g,' ').replace(/\s+/g,' ').trim()}
+/* معجم النطق: تشكيل المصطلحات العلمية ليقرأها المحرّك قراءة فصيحة صحيحة */
+var PR={'المعادن':'المَعَادِن','معادن':'مَعَادِن','المعدن':'المَعْدِن','معدن':'مَعْدِن','معدنا':'مَعْدِنًا','الصخور':'الصُّخُور','صخور':'صُخُور','الصخر':'الصَّخْر','صخر':'صَخْر','صخرا':'صَخْرًا','صخورا':'صُخُورًا','تبريد':'تَبْرِيد','سطح':'سَطْح','الأرض':'الأَرْض','باطن':'بَاطِن','البلورات':'البِلَّوْرات','بلورات':'بِلَّوْرات','البلورة':'البِلَّوْرَة','بلورة':'بِلَّوْرَة','البلوري':'البِلَّوْرِيّ','الانفصام':'الانْفِصَام','انفصام':'انْفِصَام','ينفصم':'يَنْفَصِم','تنفصم':'تَنْفَصِم','المكسر':'المَكْسِر','مكسر':'مَكْسِر','المخدش':'المَخْدِش','مخدش':'مَخْدِش','مخدشه':'مَخْدِشُه','الخدش':'الخَدْش','يخدش':'يَخْدِش','البريق':'البَرِيق','بريق':'بَرِيق','اللمعان':'اللَّمَعَان','القساوة':'القَسَاوَة','قساوة':'قَسَاوَة','قساوته':'قَسَاوَتُه','أقسى':'أَقْسَى','موهس':'مُوهْس','الهاليت':'الهالِيت','البيريت':'البَيْرِيت','الكوارتز':'الكْوارْتْز','الجرانيت':'الجْرانِيت','الجرانيتية':'الجْرانِيتِيَّة','البازلت':'البازَلْت','البازلتية':'البازَلْتِيَّة','الريولايت':'الرَّيُولايْت','الأوبسيديان':'الأُوبْسِيدْيان','الخفاف':'الخِفَاف','الجابرو':'الجابْرُو','الصهارة':'الصُّهَارَة','صهارة':'صُهَارَة','الصهير':'الصَّهِير','صهير':'صَهِير','اللابة':'اللَّابَة','لابة':'لَابَة','المصهورة':'المَصْهُورَة','الرسوبيات':'الرُّسُوبِيَّات','رسوبيات':'رُسُوبِيَّات','الرسوبية':'الرُّسُوبِيَّة','رسوبية':'رُسُوبِيَّة','الرسوبي':'الرُّسُوبِيّ','رسوبي':'رُسُوبِيّ','رسوبيا':'رُسُوبِيًّا','المتحولة':'المُتَحَوِّلَة','متحولة':'مُتَحَوِّلَة','المتحول':'المُتَحَوِّل','متحول':'مُتَحَوِّل','متحولا':'مُتَحَوِّلًا','المتورقة':'المُتَوَرِّقَة','متورقة':'مُتَوَرِّقَة','متورق':'مُتَوَرِّق','الأحفورة':'الأُحْفُورَة','أحفورة':'أُحْفُورَة','الأحافير':'الأَحَافِير','أحافير':'أَحَافِير','الفتاتية':'الفُتَاتِيَّة','فتاتية':'فُتَاتِيَّة','الكيميائية':'الكِيمْيائِيَّة','العضوية':'العُضْوِيَّة','عضوية':'عُضْوِيَّة','التلاحم':'التَّلاحُم','التجوية':'التَّجْوِيَة','التعرية':'التَّعْرِيَة','الجوفية':'الجَوْفِيَّة','جوفية':'جَوْفِيَّة','جوفيا':'جَوْفِيًّا','السطحية':'السَّطْحِيَّة','سطحية':'سَطْحِيَّة','سطحيا':'سَطْحِيًّا','النارية':'النَّارِيَّة','نارية':'نَارِيَّة','الناري':'النَّارِيّ','ناري':'نَارِيّ','ناريا':'نَارِيًّا','التصلب':'التَّصَلُّب','تصلبت':'تَصَلَّبَت','تتصلب':'تَتَصَلَّب','تصلبها':'تَصَلُّبِها','الكالسيت':'الكالْسِيت','المايكا':'المايْكا','الهيماتيت':'الهِيماتِيت','المغنيتيت':'المَغْنِيتِيت','الهورنبلند':'الهُورْنْبْلِنْد','الجالينا':'الجالِينا','الدولوميت':'الدُّولُومِيت','السليكا':'السِّيلِيكا','السليكاتية':'السِّيلِيكاتِيَّة','الكربونات':'الكَرْبُونات','الكونجلوميرات':'الكُونْجْلُومِيرات','الغضار':'الغَضَار','الغرين':'الغِرْيَن','الصلصال':'الصَّلْصَال','الحصى':'الحَصَى','الأردواز':'الأَرْدُواز','الرخام':'الرُّخَام','النيس':'النَّيْس','الشيست':'الشِّيسْت','الفيليت':'الفِيلِيت','الكوارتزيت':'الكْوارْتْزِيت','الباثوليث':'الباثُولِيث','الماموث':'المامُوث','الستار':'السِّتَار','الخام':'الخَام','خاما':'خَامًا','الخامات':'الخَامَات','الألماس':'الأَلْمَاس','الفلوريت':'الفْلُورِيت','الجبس':'الجِبْس','التلك':'التَّلْك','التوباز':'التُّوباز','الكوروندم':'الكُورَنْدُم','الأباتيت':'الأَباتِيت','الفلسبار':'الفِلْسْبار','الجارنت':'الجارْنِت','عقيدات':'عُقَيْدات','المنجنيز':'المَنْجَنِيز','ثوران':'ثَوَرَان','الانسياب':'الانْسِيَاب','القاطع':'القاطِع','التوافقي':'التَّوافُقِيّ','العنق':'العُنُق','الحت':'الحَتّ','الطباشير':'الطَّبَاشِير','الجيري':'الجِيرِيّ','دورة':'دَوْرَة','المغناطيس':'المِغْناطِيس','الحمض':'الحِمْض','المخفف':'المُخَفَّف','فوران':'فَوَرَان','التبخر':'التَّبَخُّر','الترسيب':'التَّرْسِيب','يترسب':'يَتَرَسَّب','تترسب':'تَتَرَسَّب','البيئة':'البِيئَة','جليدية':'جَلِيدِيَّة','منقرض':'مُنْقَرِض','المخلوقات':'المَخْلُوقات','المخلوق':'المَخْلُوق','التعدين':'التَّعْدِين','الفلزات':'الفِلِزَّات','الفلز':'الفِلِزّ','فلزي':'فِلِزِّيّ','لافلزي':'لافِلِزِّيّ','الشوائب':'الشَّوائِب','المنقبين':'المُنَقِّبِين','المغفلين':'المُغَفَّلِين','الطلاب':'الطُّلَّاب','صخرة':'صَخْرَة','جيولوجي':'جِيُولُوجِيّ','الجيولوجي':'الجِيُولُوجِيّ','الجيولوجيون':'الجِيُولُوجِيُّون'};
+var PRK=Object.keys(PR).sort(function(a,b){return b.length-a.length});
+var PRRE=new RegExp('(^|[^\\u0621-\\u064A])([وفبك]?)('+PRK.join('|')+')(?![\\u0621-\\u064A])','g');
+E.speakable=function(t){t=clean(t).replace(/[ً-ْ]/g,'').replace(/أ\. صخر/g,'الأستاذ صخر');return t.replace(PRRE,function(m,a,p,w){return a+p+PR[w]})};
+function chunks(t){var out=[];t.replace(/([\.؟\?!:؛])\s+/g,'$1\u0001').split('\u0001').forEach(function(c){c=c.trim();while(c.length>190){var k=c.lastIndexOf('،',190);if(k<60)k=c.lastIndexOf(' ',190);if(k<60)k=190;out.push(c.slice(0,k+1));c=c.slice(k+1).trim()}if(c)out.push(c)});return out}
 var Q=[],speaking=false,sayTok=0;
-E.stop=function(){sayTok++;Q=[];if(SS)SS.cancel();speaking=false;mouth(false)};
-E.say=function(text,opt){opt=opt||{};E.stop();var tok=sayTok;var parts=clean(text).replace(/([\.؟\?!:])\s+/g,'$1\u0001').split('\u0001').filter(Boolean);
+E.stop=function(){sayTok++;Q=[];try{if(SS)SS.cancel()}catch(e){}speaking=false;mouth(false)};
+E.say=function(text,opt){opt=opt||{};E.stop();var tok=sayTok;if(!VO)pickVoice();
+  var shown=chunks(clean(text)),parts=chunks(E.speakable(text));if(parts.length!==shown.length)shown=parts.map(function(p){return p.replace(/[ً-ْ]/g,'')});
   var bub=$('#geoBub'),pan=$('#geoPan').classList.contains('on');
-  function show(p){if(!pan&&!opt.silentBubble){bub.querySelector('span').innerHTML=p;bub.classList.add('on')}}
-  if(!SS||!VO||MUTE){mouth(true);var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);opt.end&&opt.end();return}show(parts[i]);var d=Math.max(1800,parts[i].length*75);i++;setTimeout(nx,d)})();
+  function show(i){if(!pan&&!opt.silentBubble){bub.querySelector('span').innerHTML=shown[i]||'';bub.classList.add('on')}}
+  if(!SS||!VO||MUTE){mouth(true);var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);opt.end&&opt.end();return}show(i);var d=Math.max(1800,parts[i].length*75);i++;setTimeout(nx,d)})();
     if(SS&&!VO&&!MUTE&&!E._warned){E._warned=1;E.toast('لا يتوفر صوت عربي على هذا الجهاز؛ سيظهر الشرح مكتوبًا.')}return}
-  var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);speaking=false;opt.end&&opt.end();return}var u=new SpeechSynthesisUtterance(parts[i]);u.voice=VO;u.lang=VO.lang;u.rate=.95;u.pitch=1.05;show(parts[i]);u.onstart=function(){mouth(true)};u.onend=function(){i++;nx()};u.onerror=function(){i++;nx()};speaking=true;SS.speak(u)})()};
+  var i=0,started=false;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);speaking=false;opt.end&&opt.end();return}var u=new SpeechSynthesisUtterance(parts[i]);u.voice=VO;u.lang=VO.lang;u.rate=.9;u.pitch=E.isFem(VO)?1:.9;u.volume=1;show(i);u.onstart=function(){started=true;mouth(true)};u.onend=function(){i++;setTimeout(nx,120)};u.onerror=function(ev){if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;i++;nx()};speaking=true;try{if(SS.paused)SS.resume();SS.speak(u)}catch(e){i++;nx()}})();
+  setTimeout(function(){if(tok===sayTok&&!started&&!E._warn2){E._warn2=1;E.toast('لم يصدر صوت. ارفع مستوى الصوت، أو اختر صوتًا آخر من قائمة الأصوات عند «أ. صخر».')}},4000)};
 
 /* قاعدة المعرفة والبحث */
 function nrm(s){return String(s).replace(/<[^>]+>/g,' ').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^ء-يa-z0-9\s]/gi,' ').replace(/\s+/g,' ').trim()}
-var STOP=' ما ماذا من في على عن الى او ثم مع هذا هذه ذلك تلك التي الذي الذين هو هي هل لو يا ان انه كل بعض اي ايش وش شو اشرح اشرحلي عرف وضح يعني معني لي لنا انا انت جيو استاذ لو سمحت ممكن قل لي قول تكون يكون كان عند حتي ليش كم متي اين لماذا كيف ماهو ماهي وما شنو '.split(' ').reduce(function(o,w){if(w)o[w]=1;return o},{});
+var STOP=' ما ماذا من في على عن الى او ثم مع هذا هذه ذلك تلك التي الذي الذين هو هي هل لو يا ان انه كل بعض اي ايش وش شو اشرح اشرحلي عرف وضح يعني معني لي لنا انا انت استاذ لو سمحت ممكن قل لي قول تكون يكون كان عند حتي ليش كم متي اين لماذا كيف ماهو ماهي وما شنو '.split(' ').reduce(function(o,w){if(w)o[w]=1;return o},{});
 function stem(w){if(w.length>4)w=w.replace(/^(وال|بال|كال|فال|لل)/,'');if(w.length>3)w=w.replace(/^ال/,'');if(w.length>4)w=w.replace(/^[وفبل]/,'');if(w.length>4)w=w.replace(/(ات|ون|ين|ها|هم|يه)$/,'');if(w.length>3)w=w.replace(/[هي]$/,'');return w}
 function toks(s){return nrm(s).split(' ').filter(function(w){return w&&!STOP[w]}).map(stem).filter(function(w){return w.length>1})}
 var KB=[],DF={};
@@ -328,18 +345,18 @@ E.buildKB=function(){KB=[];var add=function(q,a,sid,extra){KB.push({q:q,a:a,sid:
   (LS.vocab||[]).forEach(function(v){add('ما '+v[0]+'؟',v[0]+': '+v[1],null,v[0]+' '+v[0]+' تعريف مفهوم')});
   DF={};KB.forEach(function(k){var u={};k.t.forEach(function(w){u[w]=1});Object.keys(u).forEach(function(w){DF[w]=(DF[w]||0)+1})})};
 function sim(a,b){if(a===b)return 1;if(a.length>=4&&b.length>=4&&(a.indexOf(b)===0||b.indexOf(a)===0))return .7;return 0}
-E.answer=function(q){var qt=toks(q);if(!qt.length)return null;var N=KB.length,best=null,bs=0,second=[];
+E.answer=function(q){q=String(q).replace(/(يا\s*)?(ال)?(أ\.|أستاذ|استاذ|الأستاذ|الاستاذ)\s*صخر/g,' ');var qt=toks(q);if(!qt.length)return null;var N=KB.length,best=null,bs=0,second=[];
   KB.forEach(function(k){var s=0,cov=0;qt.forEach(function(w){var m=0,mw=null;k.t.forEach(function(x){var v=sim(w,x);if(v>m){m=v;mw=x}});if(m){s+=m*Math.log(1+N/(DF[mw]||1));cov+=m}});cov=cov/qt.length;s=s/Math.sqrt(k.t.length+2);if(cov<(qt.length>1?.6:.99))s*=.3;if(k.sid===IDX)s*=1.15;k._s=s;if(s>bs){bs=s;best=k}});
   var ranked=KB.slice().sort(function(a,b){return b._s-a._s});
   return {best:bs>0.9?best:null,score:bs,alts:ranked.slice(0,4).filter(function(k){return k._s>0.3})}};
 
-function addMsg(who,html,opts){var l=$('#geoLog'),m=h('<div class="msg '+(who==='g'?'g':'u')+'"><span class="who">'+(who==='g'?'جيو':'الطالب')+'</span><div>'+html+'</div></div>');l.appendChild(m);l.scrollTop=l.scrollHeight;return m}
+function addMsg(who,html,opts){var l=$('#geoLog'),m=h('<div class="msg '+(who==='g'?'g':'u')+'"><span class="who">'+(who==='g'?'أ. صخر':'الطالب')+'</span><div>'+html+'</div></div>');l.appendChild(m);l.scrollTop=l.scrollHeight;return m}
 function ask(text){text=String(text||'').trim();if(!text)return;addMsg('u',E.esc(text));var r=E.answer(text);
   if(r&&r.best){addMsg('g',r.best.a+(r.best.sid!=null&&r.best.sid!==IDX?'<br><small style="color:var(--mute)">📍 تجد هذا في: '+LS.screens[r.best.sid].title+'</small>':''));E.say(r.best.a)}
   else{var al=(r&&r.alts||[]).slice(0,3);var m=addMsg('g','سؤال جميل! لم أجد إجابته في درسنا اليوم، فلن أخمّن. اسأل معلمك عنه، أو جرّب أحد هذه الأسئلة:'+(al.length?'<div class="opts">'+al.map(function(k,i){return '<button data-i="'+i+'">'+k.q+'</button>'}).join('')+'</div>':''));
     $$('.opts button',m).forEach(function(b){b.onclick=function(){ask(al[+b.dataset.i].q)}});E.say('سؤال جميل! لم أجد إجابته في درسنا اليوم، فلن أخمّن. اسأل معلمك عنه.')}}
 E.esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-/* جيو يسأل طالبًا */
+/* أ. صخر يسأل طالبًا */
 function geoAsk(){var s=LS.screens[IDX],pool=(s.checks||[]).slice();if(!pool.length){LS.screens.forEach(function(x){(x.checks||[]).forEach(function(c){pool.push(c)})})}var q=pool[Math.floor(Math.random()*pool.length)];
   var p=E.pick();var who=p?('يا '+p.name.split(' ')[0]+' ('+clsLabel(p.cls)+')، '):'';
   var m=addMsg('g','<b>'+(p?'🙋 '+p.name+'<br>':'')+'</b>'+q.q+'<div class="opts">'+q.o.map(function(t,i){return '<button data-i="'+i+'">'+'أبجد'[i]+') '+t+'</button>'}).join('')+'</div>');
@@ -358,11 +375,11 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   '<header id="top"><div class="logo">'+L.logo+'</div><div class="tt"><b>'+L.title+'</b><small>'+L.sub+'</small></div><div id="gchips">'+L.goals.map(function(g){return '<span class="gc" data-g="'+g.id+'" title="'+g.t+'">الهدف '+n(g.no)+'</span>'}).join('')+'</div><span id="prog" class="num"></span></header>'+
   '<main id="main"></main>'+
   '<footer id="bot"><button class="btn w sm" id="bMenu">☰ القائمة</button><button class="ib" id="bFs" title="ملء الشاشة">⛶</button><button class="ib" id="bStu" title="اختيار طالب">🎲</button><span class="sp"></span>'+
-  '<button class="btn sm" id="bExp">🔊 جيو يشرح</button><button class="btn sm g" id="chk">✔ تحقّق من فهمك</button><button class="btn sm o" id="bRev">💡 كشف</button><span class="sp"></span><button class="btn w" id="bPrev">→ السابق</button><button class="btn" id="bNext">التالي ←</button></footer>'+
-  '<button id="geoFab" title="المساعد جيو">'+GEO_SVG('f')+'<span class="nm">جيو</span></button>'+
+  '<button class="btn sm w" id="bAuto">🔁 شرح تلقائي</button><button class="btn sm" id="bExp">🔊 أ. صخر يشرح</button><button class="btn sm g" id="chk">✔ تحقّق من فهمك</button><button class="btn sm o" id="bRev">💡 كشف</button><span class="sp"></span><button class="btn w" id="bPrev">→ السابق</button><button class="btn" id="bNext">التالي ←</button></footer>'+
+  '<button id="geoFab" title="أ. صخر">'+GEO_SVG('f')+'<span class="nm">أ. صخر</span></button>'+
   '<div id="geoBub"><button class="x">✕</button><span></span></div>'+
-  '<aside id="geoPan"><div class="gph"><div class="av">'+GEO_SVG('p')+'</div><div><b>المرشد جيو</b><small>مساعدك في درس '+L.short+' · يشرح ويسأل ويجيب</small></div><button class="x" id="geoX">✕</button></div>'+
-  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 جيو يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+
+  '<aside id="geoPan"><div class="gph"><div class="av">'+GEO_SVG('p')+'</div><div><b>أ. صخر</b><small>مساعدك في درس '+L.short+' · يشرح ويسأل ويجيب</small></div><button class="x" id="geoX">✕</button></div>'+
+  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 أ. صخر يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+'<div class="gpv"><b>🗣 صوت المعلّم</b><select id="gVoice"></select><button class="btn sm w" id="gTry">▶ تجربة</button></div>'+
   '<div class="gpl" id="geoLog"></div><div class="gps" id="geoSug"></div>'+
   '<div class="gpi"><input id="geoIn" placeholder="اكتب سؤالك عن الدرس…"><button class="ib" id="geoMic" title="اسأل بصوتك">🎤</button><button class="ib" id="geoGo">➤</button></div></aside>'+
   '<div class="mod" id="mod"><div class="mbox"></div></div><div class="toast" id="toast"></div>'+
@@ -381,26 +398,37 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   $('#geoBub .x').onclick=function(){E.stop();$('#geoBub').classList.remove('on')};
   $('#gMute').onclick=function(){MUTE=!MUTE;this.textContent=MUTE?'🔊 تشغيل الصوت':'🔈 صامت';if(MUTE&&SS)SS.cancel()};
   var inp=$('#geoIn');$('#geoGo').onclick=function(){ask(inp.value);inp.value=''};inp.onkeydown=function(e){if(e.key==='Enter'){ask(inp.value);inp.value=''}};
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#geoMic');
-  if(!SR)mic.style.display='none';else mic.onclick=function(){var r=new SR();r.lang='ar-SA';r.interimResults=false;mic.classList.add('rec');E.stop();r.onresult=function(e){var t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value=''};r.onend=function(){mic.classList.remove('rec')};r.onerror=function(){mic.classList.remove('rec');E.toast('تعذّر سماع السؤال؛ اكتبه بدلًا من ذلك.')};try{r.start()}catch(e){mic.classList.remove('rec')}};
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#geoMic'),AS=window.AndroidSTT;
+  window.__stt=function(t){mic.classList.remove('rec');if(t){inp.value=t;ask(t);inp.value=''}};
+  window.__sttErr=function(m){mic.classList.remove('rec');E.toast(m||'تعذّر سماع السؤال؛ اكتبه بدلًا من ذلك.')};
+  if(!SR&&!AS)mic.style.display='none';else mic.onclick=function(){E.stop();mic.classList.add('rec');
+    if(AS){try{AS.start('ar-SA')}catch(e){window.__sttErr()}return}
+    var r=new SR();r.lang='ar-SA';r.interimResults=false;r.onresult=function(e){window.__stt(e.results[0][0].transcript)};r.onend=function(){mic.classList.remove('rec')};r.onerror=function(){window.__sttErr()};try{r.start()}catch(e){mic.classList.remove('rec')}};
+  E.drawVoices=function(){var s=$('#gVoice');if(!s)return;var ar=E.arVoices(),cur=E.voice();s.innerHTML=ar.length?ar.map(function(v){var g=E.isMale(v)?' · رجالي':E.isFem(v)?' · نسائي':'';return '<option value="'+E.esc(v.name)+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+E.esc(v.name.replace(/^ar-xa-x-/,'صوت ').replace(/-(local|network)$/,''))+g+(v.localService?'':' · إنترنت')+'</option>'}).join(''):'<option>لا يوجد صوت عربي مثبّت</option>'};
+  $('#gVoice').onchange=function(){E.setVoice(this.value);E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};
+  $('#gTry').onclick=function(){E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};E.drawVoices();
+  var AUTO=false;try{AUTO=localStorage.getItem('g7c5-auto')==='1'}catch(e){}
+  function drawAuto(){var b=$('#bAuto');b.textContent=AUTO?'🔁 الشرح التلقائي يعمل':'🔁 شرح تلقائي';b.className='btn sm '+(AUTO?'g':'w')}
+  $('#bAuto').onclick=function(){AUTO=!AUTO;try{localStorage.setItem('g7c5-auto',AUTO?'1':'0')}catch(e){}drawAuto();if(AUTO)E.explain();else E.stop()};drawAuto();
+  E.autoOn=function(){return AUTO};
   $('#bFs').onclick=function(){var d=D.documentElement;if(!D.fullscreenElement&&!D.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(D.exitFullscreen||D.webkitExitFullscreen||function(){}).call(D)}};
   D.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(IDX+1);if(e.key==='ArrowRight')go(IDX-1)});
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});if(window.ResizeObserver)new ResizeObserver(fit).observe(D.documentElement);fit();[100,400,1000,2000].forEach(function(t){setTimeout(fit,t)});
-  addMsg('g','مرحبًا! أنا <b>جيو</b>، مرشدكم في '+L.short+'. أستطيع أن <b>أشرح</b> كل شاشة، وأن <b>أسألكم</b> بأسمائكم، وأن <b>أجيب</b> عن أسئلتكم من محتوى الدرس. اكتب سؤالك أو اضغط 🎤.');
+  addMsg('g','مرحبًا! أنا <b>أ. صخر</b>، مرشدكم في '+L.short+'. أستطيع أن <b>أشرح</b> كل شاشة، وأن <b>أسألكم</b> بأسمائكم، وأن <b>أجيب</b> عن أسئلتكم من محتوى الدرس. اكتب سؤالك أو اضغط 🎤.');
   var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
 function fit(){var s=$('#stage');if(!s)return;var W=D.documentElement.clientWidth||innerWidth,H=D.documentElement.clientHeight||innerHeight;if(!W||!H)return;var k=Math.min(W/1600,H/900);s.style.transform='scale('+k+')'}
 function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
   SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();
   $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
   var s=LS.screens[i];$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
-  drawChips();if($('#geoPan').classList.contains('on'))drawSug();try{history.replaceState(null,'','#s'+i)}catch(e){}}
+  drawChips();if($('#geoPan').classList.contains('on'))drawSug();if(!first&&E.autoOn&&E.autoOn()){clearTimeout(E._at);E._at=setTimeout(E.explain,600)}try{history.replaceState(null,'','#s'+i)}catch(e){}}
 function drawChips(){if(!LS)return;var g=LS.screens[IDX]&&LS.screens[IDX].goal;$$('.gc').forEach(function(c){c.classList.toggle('on',c.dataset.g===g);var m=GM[c.dataset.g];c.classList.toggle('done',!!(m&&m[0]>0))})}
 E.go=go;
 function modal(html,wide){var m=$('#mod'),b=$('.mbox',m);b.style.width=(wide||1000)+'px';b.innerHTML=html;m.classList.add('on');m.onclick=function(e){if(e.target===m)close()};$$('[data-close]',b).forEach(function(x){x.onclick=close});return b}
 function close(){$('#mod').classList.remove('on')}
 E.modal=modal;E.close=close;
 function checkModal(){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
-  function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cq"></div><div class="mf"><button class="btn w sm" id="cqS">🔊 جيو يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
+  function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cq"></div><div class="mf"><button class="btn w sm" id="cqS">🔊 أ. صخر يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
     E.mcq($('#cq',b),q,function(){$('#cqN',b).style.display=''});$('#cqN',b).onclick=function(){k++;if(k<qs.length)show();else close()};
     $('#cqS',b).onclick=function(){E.say(clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+': '+clean(t)}).join('. '),{silentBubble:true})}}
   show()}
@@ -444,7 +472,7 @@ E.planScreen=function(L){return {id:'plan',title:'خطة الدرس والاست
     $$('[data-sid]',b).forEach(function(x){x.onclick=function(){E.stModal(L.screens[+x.dataset.sid].st)}})}}};
 /* التقويم الختامي بالأهداف + أسئلة الكتاب */
 E.evalScreen=function(L,o){return {id:'eval',title:'التقويم الختامي: هل تحققت الأهداف؟',tag:'التقويم',page:o.page,gq:'أجب عن أسئلة كل هدف، وراقب مؤشر تحقّقه.',
-  st:{n:'التقويم البنائي بالأهداف (الرؤوس المرقّمة)',steps:['تُرقَّم أفراد كل مجموعة من ١ إلى ٦.','يُعرض سؤال مرتبط بهدف محدد، وتتشاور المجموعة ٣٠ ثانية.','يختار المعلم أو «جيو» رقمًا أو اسمًا فيجيب صاحبه نيابة عن مجموعته.','يتابع الجميع مؤشر تحقق كل هدف، ويُعاد شرح الهدف الذي لم يتحقق.'],skill:'التذكّر والتطبيق والتفسير',tool:'مؤشر تحقق الأهداف + أسئلة الكتاب'},
+  st:{n:'التقويم البنائي بالأهداف (الرؤوس المرقّمة)',steps:['تُرقَّم أفراد كل مجموعة من ١ إلى ٦.','يُعرض سؤال مرتبط بهدف محدد، وتتشاور المجموعة ٣٠ ثانية.','يختار المعلم أو «أ. صخر» رقمًا أو اسمًا فيجيب صاحبه نيابة عن مجموعته.','يتابع الجميع مؤشر تحقق كل هدف، ويُعاد شرح الهدف الذي لم يتحقق.'],skill:'التذكّر والتطبيق والتفسير',tool:'مؤشر تحقق الأهداف + أسئلة الكتاب'},
   say:'وصلنا إلى التقويم الختامي. كل سؤال مرتبط بهدف من أهداف الدرس، وعلى اليسار مؤشر يبيّن نسبة تحقق كل هدف عند الفصل. وفي التبويب الثاني أسئلة الكتاب: اختبر نفسك.',
   faq:[],
   build:function(b){var qs=[];L.goals.forEach(function(g){o.qs.filter(function(q){return q.goal===g.id}).forEach(function(q){qs.push(q)})});var k=0;
@@ -465,7 +493,7 @@ E.sumScreen=function(L,o){return {id:'sum',title:'الخلاصة وبطاقة ا
   build:function(b){var crit=[];L.goals.forEach(function(g,i){g.crit.forEach(function(c){crit.push([i,c])})});
     b.innerHTML='<div class="col grow" style="flex:1.5"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+o.sec.map(function(s,i){return '<div class="card" style="padding:10px 14px"><h3 style="font-size:22px">'+s[0]+'</h3><ul>'+s[1].map(function(x){return '<li style="font-size:17.5px;line-height:1.55">'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'+(o.hw?'<div class="card o rv" style="padding:10px 14px"><h3 style="font-size:22px">📝 الواجب</h3><p style="font-size:17.5px;line-height:1.55">'+o.hw+'</p></div>':'')+'</div>'+
     '<div class="col" style="flex:1"><div class="card" style="padding:10px 14px"><h3 style="font-size:22px">🚦 قيّم نفسك</h3><div class="col" style="gap:5px">'+crit.map(function(c,i){return '<div class="row" style="align-items:center;gap:6px"><span style="flex:1;font-size:'+(crit.length>8?14:16)+'px;line-height:1.3"><b class="k2">هـ'+n(c[0]+1)+'</b> '+c[1]+'</span><button class="tl" data-c="g">🟢</button><button class="tl" data-c="y">🟡</button><button class="tl" data-c="r">🔴</button></div>'}).join('')+'</div></div>'+
-    '<div class="card g" style="padding:8px 14px"><h3 style="font-size:20px;margin-bottom:2px">🎟 بطاقة الخروج</h3><p style="font-size:16px;line-height:1.45"><b>٣</b> أشياء تعلّمتها اليوم.<br><b>٢</b> أريد معرفة المزيد عنهما.<br><b>١</b> سؤال ما زال لديّ (اسأل «جيو» عنه!).</p></div></div>';
+    '<div class="card g" style="padding:8px 14px"><h3 style="font-size:20px;margin-bottom:2px">🎟 بطاقة الخروج</h3><p style="font-size:16px;line-height:1.45"><b>٣</b> أشياء تعلّمتها اليوم.<br><b>٢</b> أريد معرفة المزيد عنهما.<br><b>١</b> سؤال ما زال لديّ (اسأل «أ. صخر» عنه!).</p></div></div>';
     $$('.tl',b).forEach(function(t){t.style.cssText='width:'+(crit.length>8?28:34)+'px;height:'+(crit.length>8?28:34)+'px;border-radius:50%;font-size:'+(crit.length>8?14:17)+'px;opacity:.35;flex:none';t.onclick=function(){$$('.tl',t.parentNode).forEach(function(z){z.style.opacity=.35});t.style.opacity=1;E.sfx.pop()}})}}};
 })();
 </script><script>/* الدرس الثاني: أنواع الصخور (ص ١٤٣–١٥١) */
@@ -489,7 +517,7 @@ function tex(type,id){/* نسيج صخر حسب النوع */
 
 /* ٠ الافتتاحية */
 S({id:'cover',title:'أنواع الصخور',tag:'الدرس الثاني',page:'ص ١٤٣',gq:'كيف تتكوّن الصخور؟ ولماذا لا تبقى على حالها؟',
- say:'مرحبًا مجددًا! أنا جيو. في هذا الدرس نتعرف ثلاثة أنواع من الصخور: نارية تولد من الصخور المصهورة، ورسوبية تتراكم طبقة فوق طبقة، ومتحولة تتغير بالحرارة والضغط. ثم نرى كيف ترتبط كلها في دورة الصخور، وماذا تحفظ لنا الصخور من أحافير.',
+ say:'مرحبًا مجددًا! أنا الأستاذ صخر. في هذا الدرس نتعرف ثلاثة أنواع من الصخور: نارية تولد من الصخور المصهورة، ورسوبية تتراكم طبقة فوق طبقة، ومتحولة تتغير بالحرارة والضغط. ثم نرى كيف ترتبط كلها في دورة الصخور، وماذا تحفظ لنا الصخور من أحافير.',
  faq:[['ما الفكرة الرئيسة للدرس؟','تتكوّن الصخور بطرائق مختلفة، وتتغيّر باستمرار من نوع إلى آخر عبر دورة الصخور.'],['ما أنواع الصخور؟','ثلاثة أنواع أساسية: نارية، ورسوبية، ومتحولة.','انواع ثلاثه']],
  build:function(b){b.innerHTML='<div class="col grow" style="flex:1.2;justify-content:center;gap:16px"><div class="def" style="font-size:27px"><b>الفكرة الرئيسة:</b> تتكوّن الصخور بطرائق مختلفة، وتتغيّر باستمرار من نوع إلى آخر عبر <b>دورة الصخور</b>.</div><div class="row" style="gap:12px"><div class="card o grow"><h3>🌋 نارية</h3><p>من تبريد الصخور المصهورة وتصلّبها.</p></div><div class="card g grow"><h3>🏜 رسوبية</h3><p>من رسوبيات تتجمّع في طبقات.</p></div><div class="card t grow"><h3>🔥 متحولة</h3><p>بالحرارة والضغط دون انصهار.</p></div></div><div class="card k"><h3>🗺 مسار البعثة</h3><div class="chips"><span class="chip">١ الصخور النارية</span><span class="chip">٢ الرسوبية والأحافير</span><span class="chip">٣ المتحولة</span><span class="chip">٤ دورة الصخور</span></div></div></div><div class="grow" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+img('r_volcano','','بركان ثائر')+img('r_layers','','طبقات صخرية')+img('r_granite','','الجرانيت')+img('r_marble','','الرخام')+'</div>'}});
 S(E.goalsScreen(L));
@@ -691,7 +719,7 @@ var PROC=['التبريد والتصلّب','التجوية والتعرية','�
 var TR={mag:{0:'ign'},ign:{1:'sedi',3:'met',4:'mag'},sedi:{2:'sed'},sed:{1:'sedi',3:'met',4:'mag'},met:{1:'sedi',4:'mag'}};
 var MIS=[{t:'انقل قطعة الجرانيت (صخر ناري) لتصبح صخرًا رسوبيًّا، ثم صخرًا متحولًا.',s:'ign',goal:['sed','met']},{t:'حوّل صخرًا متحولًا إلى صخر ناري.',s:'met',goal:['ign']},{t:'كيف يمكن لمعدن الكوارتز في الجرانيت أن يصبح جزءًا من صخر رسوبي؟ انقله.',s:'ign',goal:['sed']}];
 S({id:'cycle',title:'دورة الصخور: رحلة صخر',goal:'h4',page:'ص ١٥٠',gq:'كيف ترتبط أنواع الصخور معًا في دورة الصخور؟',
- st:{n:'لعب الأدوار: «أنا قطعة جرانيت» (القصة العلمية)',steps:['يتقمّص طالب دور قطعة صخر، ويروي بصيغة المتكلم ما يحدث له.','يختار الفصل العملية التالية في الدورة، ويتحقق «جيو» من صحتها.','تُسجَّل الرحلة مسارًا، وتُحلّ المهمات الثلاث، ثم ترتَّب «رحلة صخر» كما في الكتاب.'],skill:'التسلسل والتفكير المنظومي',tool:'مسار الرحلة + سؤال تحقّق'},
+ st:{n:'لعب الأدوار: «أنا قطعة جرانيت» (القصة العلمية)',steps:['يتقمّص طالب دور قطعة صخر، ويروي بصيغة المتكلم ما يحدث له.','يختار الفصل العملية التالية في الدورة، ويتحقق «أ. صخر» من صحتها.','تُسجَّل الرحلة مسارًا، وتُحلّ المهمات الثلاث، ثم ترتَّب «رحلة صخر» كما في الكتاب.'],skill:'التسلسل والتفكير المنظومي',tool:'مسار الرحلة + سؤال تحقّق'},
  say:'تتغيّر الصخور من نوع إلى آخر باستمرار. ودورة الصخور نموذج يصف آليات تحوّل الصخور من نوع إلى آخر، وعلاقة بعضها ببعض، وتستغرق رحلة الصخر فيها ملايين السنين. تخيّل أنك قطعة جرانيت! اختر المهمة، ثم اختر العملية المناسبة في كل خطوة.',
  faq:[['ما دورة الصخور؟','نموذج يصف آليات تحوّل الصخور من نوع إلى آخر باستمرار، وعلاقة بعضها ببعض. وتستغرق رحلة الصخر فيها ملايين السنين.','دوره'],['كيف يتغير صخر متحول إلى صخر ناري؟','إذا دُفن الصخر المتحول عميقًا فإن الحرارة تصهره فيصبح صهارة، ثم تبرد وتتصلّب فيتكوّن صخر ناري.','متحول ناري يصير يتحول يتغير'],['كيف يتحول الجرانيت إلى صخر رسوبي ثم متحول؟','الجرانيت (ناري) ← التجوية والتعرية تفتّته إلى رسوبيات تُنقل وتترسّب ← الضغط والتلاحم فيصبح صخرًا رسوبيًّا ← يُدفن عميقًا فتؤثر فيه الحرارة والضغط فيصبح صخرًا متحولًا.','جرانيت رحله'],['كيف يوجد الكوارتز في صخر رسوبي وصخر ناري؟','يتكوّن الكوارتز في الصخر الناري مثل الجرانيت عند تبريد الصهارة، وعندما يتعرّض الصخر للتجوية والتعرية تنتقل حبيباته وتترسب ثم تتلاحم فتصبح جزءًا من صخر رسوبي مثل الحجر الرملي.','كوارتز'],['ما العمليات في دورة الصخور؟','الانصهار، والتبريد والتصلّب، والتجوية والتعرية، والضغط والتلاحم، والحرارة والضغط.','عمليات']],
  checks:[Q('كيف يمكن أن يتغيّر صخر متحول إلى صخر ناري؟',['ينصهر فيصبح صهارة، ثم تبرد وتتصلّب','يتعرض للتجوية فقط','يتلاحم مع الرسوبيات','لا يمكن ذلك أبدًا'],0,'الانصهار ثم التبريد والتصلّب.'),Q('أيّ مما يلي يصف دورة الصخور؟',['نموذج يصف تحوّل الصخور من نوع إلى آخر باستمرار','تحوّل الصخور الرسوبية إلى نارية فقط','تكوّن المعادن من الصهارة فقط','انتقال المياه بين البحر والسماء'],0,'دورة الصخور نموذج يصف آليات تحوّل الصخور من نوع إلى آخر وعلاقة بعضها ببعض.'),Q('العملية التي تحوّل الصخر الناري إلى رسوبيات:',['التجوية والتعرية','الانصهار','التبريد والتصلّب','الحرارة والضغط'],0,'تؤثر الرياح والأمطار والجليد في الصخر فيتآكل وتنفصل منه قطع صغيرة هي الرسوبيات.')],
