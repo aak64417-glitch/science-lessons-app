@@ -216,6 +216,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--tc)}
 #geoFab{border-width:3px;border-color:#fff}
 .plan .stb::before{content:none}.plan .stb{white-space:nowrap}
 .gpv{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:2px solid var(--line)}.gpv b{font-size:16px;white-space:nowrap}.gpv select{flex:1;min-width:0;height:42px;border-radius:10px;border:2px solid var(--line2);font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+@keyframes spotp{0%,100%{box-shadow:0 0 0 4px rgba(217,154,20,.9),0 10px 30px rgba(217,154,20,.35)}50%{box-shadow:0 0 0 8px rgba(217,154,20,.45),0 10px 30px rgba(217,154,20,.2)}}
+.spot{animation:spotp 1.3s infinite;position:relative;z-index:5;transform:scale(1.015);transition:transform .25s}
+.btn.rec{background:var(--no)}
 </style></head><body><script>window.IMG={"m_halite": "../assets/d7af771383ec03e6.webp", "m_garnet": "../assets/06ab0cd50aa0d57c.webp", "m_pyrite": "../assets/3efaea8b13cfa6a3.webp", "r_granite": "../assets/a0353b79cb0eb896.webp", "r_layers": "../assets/1b94dca68fe1de16.webp", "u_glass": "../assets/3e390422c0266d4d.webp", "u_pencil": "../assets/a9195d0c98edc5d8.webp", "m_mica": "../assets/92d3fb186205ef09.webp", "m_calcite": "../assets/976c3be8d4d73964.webp", "m_streak": "../assets/68e1af4ab3a6765c.webp", "m_quartz": "../assets/a48e01e10dbd1624.webp", "r_volcano": "../assets/326bc821fa20dfaa.webp", "r_marble": "../assets/6af7c0fbcc195188.webp", "r_basalt": "../assets/dda4138663ac9c8a.webp", "r_rhyolite": "../assets/818b8d1fd622a019.webp", "f_trilobite": "../assets/868ad71c0b1d7abc.webp", "r_sandstone": "../assets/6da1a0d9ba3b9092.webp", "r_conglom": "../assets/48caa41f672d43bc.webp", "r_shale": "../assets/74ccdc5d26e32e26.webp", "r_siltstone": "../assets/fe310613616c2065.webp", "f_mammoth": "../assets/797976bca205a178.webp", "r_meta": "../assets/737e0143cc355f91.webp", "r_slate": "../assets/134c8866fad95b48.webp", "r_cycle": "../assets/54ceae1eb5de8818.webp", "u_shuttle": "../assets/f204dd80d5828137.webp", "lab_kids": "../assets/1f3ce7b455407a94.webp"};</script><script>/* محرك «بعثة الجيولوجي» + المساعد الافتراضي «أ. صخر» — الفصل الخامس: الصخور والمعادن */
 (function(){
 "use strict";
@@ -323,11 +326,11 @@ var PRRE=new RegExp('(^|[^\\u0621-\\u064A])([وفبك]?)('+PRK.join('|')+')(?![\
 E.speakable=function(t){t=clean(t).replace(/[ً-ْ]/g,'').replace(/أ\. صخر/g,'الأستاذ صخر');return t.replace(PRRE,function(m,a,p,w){return a+p+PR[w]})};
 function chunks(t){var out=[];t.replace(/([\.؟\?!:؛])\s+/g,'$1\u0001').split('\u0001').forEach(function(c){c=c.trim();while(c.length>190){var k=c.lastIndexOf('،',190);if(k<60)k=c.lastIndexOf(' ',190);if(k<60)k=190;out.push(c.slice(0,k+1));c=c.slice(k+1).trim()}if(c)out.push(c)});return out}
 var Q=[],speaking=false,sayTok=0;
-E.stop=function(){sayTok++;Q=[];try{if(SS)SS.cancel()}catch(e){}speaking=false;mouth(false)};
+E.stop=function(){sayTok++;Q=[];try{if(SS)SS.cancel()}catch(e){}try{if(E._au){E._au.pause();E._au=null}}catch(e){}speaking=false;mouth(false);E.unspot&&E.unspot()};
 E.say=function(text,opt){opt=opt||{};E.stop();var tok=sayTok;if(!VO)pickVoice();
   var shown=chunks(clean(text)),parts=chunks(E.speakable(text));if(parts.length!==shown.length)shown=parts.map(function(p){return p.replace(/[ً-ْ]/g,'')});
   var bub=$('#geoBub'),pan=$('#geoPan').classList.contains('on');
-  function show(i){if(!pan&&!opt.silentBubble){bub.querySelector('span').innerHTML=shown[i]||'';bub.classList.add('on')}}
+  function show(i){if(opt.onChunk)try{opt.onChunk(i,shown[i]||'',shown.length)}catch(e){}if(!pan&&!opt.silentBubble){bub.querySelector('span').innerHTML=shown[i]||'';bub.classList.add('on')}}
   if(!SS||!VO||MUTE){mouth(true);var i=0;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);opt.end&&opt.end();return}show(i);var d=Math.max(1800,parts[i].length*75);i++;setTimeout(nx,d)})();
     if(SS&&!VO&&!MUTE&&!E._warned){E._warned=1;E.toast('لا يتوفر صوت عربي على هذا الجهاز؛ سيظهر الشرح مكتوبًا.')}return}
   var i=0,started=false;(function nx(){if(tok!==sayTok)return;if(i>=parts.length){mouth(false);speaking=false;opt.end&&opt.end();return}var u=new SpeechSynthesisUtterance(parts[i]);u.voice=VO;u.lang=VO.lang;u.rate=.9;u.pitch=E.isFem(VO)?1:.9;u.volume=1;show(i);u.onstart=function(){started=true;mouth(true)};u.onend=function(){i++;setTimeout(nx,120)};u.onerror=function(ev){if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;i++;nx()};speaking=true;try{if(SS.paused)SS.resume();SS.speak(u)}catch(e){i++;nx()}})();
@@ -360,13 +363,43 @@ E.esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&a
 function geoAsk(){var s=LS.screens[IDX],pool=(s.checks||[]).slice();if(!pool.length){LS.screens.forEach(function(x){(x.checks||[]).forEach(function(c){pool.push(c)})})}var q=pool[Math.floor(Math.random()*pool.length)];
   var p=E.pick();var who=p?('يا '+p.name.split(' ')[0]+' ('+clsLabel(p.cls)+')، '):'';
   var m=addMsg('g','<b>'+(p?'🙋 '+p.name+'<br>':'')+'</b>'+q.q+'<div class="opts">'+q.o.map(function(t,i){return '<button data-i="'+i+'">'+'أبجد'[i]+') '+t+'</button>'}).join('')+'</div>');
-  E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+': '+clean(t)}).join('. '));
+  E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '));
   $$('.opts button',m).forEach(function(b){b.onclick=function(){if(m._d)return;m._d=1;var i=+b.dataset.i,ok=i===q.a;b.classList.add(ok?'ok':'no');$$('.opts button',m)[q.a].classList.add('ok');if(q.goal)E.mark(q.goal,ok);
     var fb=ok?((p?'أحسنت يا '+p.name.split(' ')[0]+'! ':'أحسنت! ')+'إجابة صحيحة. '):('الإجابة الصحيحة: '+q.o[q.a]+'. ');if(ok){E.sfx.ok();E.star(p)}else E.sfx.no();
     addMsg('g',fb+(q.x||''));E.say(fb+(q.x||''))}})}
 E.openGeo=function(on){var p=$('#geoPan');p.classList.toggle('on',on==null?!p.classList.contains('on'):on);$('#geoBub').classList.remove('on');if(p.classList.contains('on'))drawSug()};
 function drawSug(){var s=LS.screens[IDX],qs=(s.faq||[]).map(function(f){return f[0]}).slice(0,6);$('#geoSug').innerHTML=qs.map(function(q){return '<button>'+q+'</button>'}).join('');$$('#geoSug button').forEach(function(b){b.onclick=function(){ask(b.textContent)}})}
-E.explain=function(){var s=LS.screens[IDX];if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);E.say(s.say)};
+/* تزامن الصوت مع العرض: كل جملة يقولها المعلّم تُضيء العنصر الذي تتحدث عنه في الشاشة، وتكشف المخفي منه */
+E.unspot=function(){$$('.spot').forEach(function(x){x.classList.remove('spot')})};
+function spotFor(text){var sc=SC[IDX];if(!sc)return;var qt=toks(text);if(qt.length<2)return;var best=null,bs=0;
+  $$('.card,.def,.lab,.res,.bin,.fig,.flip,.chip,.qb,.tbl tr,.row>.btn',sc).forEach(function(el){if(!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width<40||r.height<20)return;
+    var et=toks(el.textContent||'');if(!et.length&&!el.classList.contains('lab'))return;var m=0;qt.forEach(function(w){if(et.some(function(x){return sim(w,x)>0}))m++});var s=m/qt.length+(el.classList.contains('card')||el.classList.contains('def')?.05:0)-(r.width*r.height>600000?.15:0);if(s>bs){bs=s;best=el}});
+  if(best&&bs>=.34){E.unspot();var rv=best.classList.contains('rv')?best:best.querySelector('.rv:not(.on)');if(rv)rv.classList.add('on');var p=best.closest('.rv');if(p)p.classList.add('on');best.classList.add('spot')}}
+/* شرح مسجّل بصوت المعلّم أو مستورد لكل شاشة (يُحفظ على الجهاز) */
+var IDB=null;function db(){return new Promise(function(res,rej){if(IDB)return res(IDB);var r=indexedDB.open('durus-narr',1);r.onupgradeneeded=function(){r.result.createObjectStore('a')};r.onsuccess=function(){IDB=r.result;res(IDB)};r.onerror=function(){rej(r.error)}})}
+function akey(){return LS.id+'|'+LS.screens[IDX].id}
+E.getAudio=function(k){return db().then(function(d){return new Promise(function(res){var t=d.transaction('a').objectStore('a').get(k);t.onsuccess=function(){res(t.result||null)};t.onerror=function(){res(null)}})}).catch(function(){return null})};
+E.putAudio=function(k,blob){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('a','readwrite');t.objectStore('a').put(blob,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})};
+E.delAudio=function(k){return db().then(function(d){return new Promise(function(res){var t=d.transaction('a','readwrite');t.objectStore('a').delete(k);t.oncomplete=function(){res()}})})};
+function playRecorded(blob,s,end){E.stop();var tok=sayTok,url=URL.createObjectURL(blob),au=new Audio(url);E._au=au;var parts=chunks(clean(s.say)),tot=parts.join('').length||1,cum=[],c=0;parts.forEach(function(p){cum.push(c/tot);c+=p.length});var cur=-1;
+  au.ontimeupdate=function(){if(tok!==sayTok||!au.duration)return;var f=au.currentTime/au.duration,i=0;while(i+1<cum.length&&cum[i+1]<=f)i++;if(i!==cur){cur=i;spotFor(parts[i]);if(!$('#geoPan').classList.contains('on')){$('#geoBub span').innerHTML=parts[i];$('#geoBub').classList.add('on')}}};
+  au.onplay=function(){mouth(true)};au.onended=function(){mouth(false);URL.revokeObjectURL(url);if(tok===sayTok)end&&end()};au.onerror=function(){mouth(false);E.toast('تعذّر تشغيل الملف الصوتي.')};au.play().catch(function(){E.toast('اضغط مرة أخرى لتشغيل الصوت.')})}
+/* بعد الشرح: يطرح المعلّم سؤال التحقّق بصوته فيتفاعل الطلاب */
+function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks.length))return;var cur=IDX;setTimeout(function(){if(cur!==IDX||$('#mod').classList.contains('on'))return;E.say('والآن، سؤال لكم يا أبطال!',{end:function(){if(cur===IDX)checkModal(true)}})},700)}
+E.explain=function(){var s=LS.screens[IDX];if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);
+  E.getAudio(akey()).then(function(b){if(b)playRecorded(b,s,afterExplain);else E.say(s.say,{onChunk:function(i,t){spotFor(t)},end:afterExplain})})};
+/* لوحة تسجيل الشرح */
+var REC=null;
+E.recPanel=function(){var k=akey(),s=LS.screens[IDX];E.getAudio(k).then(function(has){var b=modal('<h2>🎙 شرح هذه الشاشة بصوتك</h2><p style="font-size:20px;line-height:1.7;margin:0">الشاشة: <b>'+s.title.replace(/<[^>]+>/g,'')+'</b><br>سجّل شرحك بصوتك، أو استورد ملفًا صوتيًّا (من Canva أو غيره). سيُشغَّل بدل الصوت الآلي، وتُضاء عناصر الشاشة مع الشرح.</p><details style="font-size:18px"><summary style="cursor:pointer;color:var(--tq);font-weight:700">📜 النص المقترح للقراءة</summary><div class="def" style="font-size:19px;margin-top:6px;max-height:220px;overflow:auto">'+s.say+'</div></details><div class="res" id="rcS">'+(has?'✔ يوجد شرح محفوظ لهذه الشاشة.':'لا يوجد شرح محفوظ بعد.')+'</div><div class="mf" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn o" id="rcR">⏺ ابدأ التسجيل</button><button class="btn w" id="rcF">📁 استيراد ملف</button><input type="file" accept="audio/*" id="rcIn" hidden><button class="btn w" id="rcP"'+(has?'':' disabled')+'>▶ استماع</button><button class="btn w" id="rcD"'+(has?'':' disabled')+'>🗑 حذف</button><span class="sp" style="flex:1"></span><button class="btn sm" data-close>إغلاق</button></div>');
+  var st=$('#rcS',b);function done(msg){st.className='res ok';st.textContent=msg;$('#rcP',b).disabled=false;$('#rcD',b).disabled=false}
+  $('#rcF',b).onclick=function(){$('#rcIn',b).click()};$('#rcIn',b).onchange=function(){var f=this.files[0];if(!f)return;E.putAudio(k,f).then(function(){done('✔ حُفظ الملف شرحًا لهذه الشاشة.')})};
+  $('#rcP',b).onclick=function(){E.getAudio(k).then(function(x){if(x){E.close();playRecorded(x,s,afterExplain)}})};
+  $('#rcD',b).onclick=function(){E.delAudio(k).then(function(){st.className='res';st.textContent='حُذف الشرح المسجّل؛ سيعود الصوت الآلي.';$('#rcP',b).disabled=true;$('#rcD',b).disabled=true})};
+  $('#rcR',b).onclick=function(){var btn=this;if(REC){REC.stop();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){st.className='res no';st.textContent='التسجيل غير مدعوم هنا؛ حدّث التطبيق أو استورد ملفًا صوتيًّا.';return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(ms){var ch=[];REC=new MediaRecorder(ms);REC.ondataavailable=function(ev){if(ev.data.size)ch.push(ev.data)};
+      REC.onstop=function(){ms.getTracks().forEach(function(t){t.stop()});var bl=new Blob(ch,{type:REC.mimeType||'audio/webm'});REC=null;btn.textContent='⏺ ابدأ التسجيل';btn.classList.remove('rec');E.putAudio(k,bl).then(function(){done('✔ حُفظ تسجيلك لهذه الشاشة.')})};
+      REC.start();btn.textContent='⏹ إيقاف وحفظ';st.className='res';st.textContent='🔴 جارٍ التسجيل… اقرأ الشرح بصوتك ثم اضغط «إيقاف وحفظ».'}).catch(function(){st.className='res no';st.textContent='لم يُسمح باستخدام الميكروفون.'})}})};
 
 /* ===== بناء الواجهة ===== */
 var LS,IDX=0,SC=[],API=[];
@@ -379,7 +412,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   '<button id="geoFab" title="أ. صخر">'+GEO_SVG('f')+'<span class="nm">أ. صخر</span></button>'+
   '<div id="geoBub"><button class="x">✕</button><span></span></div>'+
   '<aside id="geoPan"><div class="gph"><div class="av">'+GEO_SVG('p')+'</div><div><b>أ. صخر</b><small>مساعدك في درس '+L.short+' · يشرح ويسأل ويجيب</small></div><button class="x" id="geoX">✕</button></div>'+
-  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 أ. صخر يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+'<div class="gpv"><b>🗣 صوت المعلّم</b><select id="gVoice"></select><button class="btn sm w" id="gTry">▶ تجربة</button></div>'+
+  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 أ. صخر يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+'<div class="gpv"><b>🗣 صوت المعلّم</b><select id="gVoice"></select><button class="btn sm w" id="gTry">▶ تجربة</button><button class="btn sm o" id="gRec">🎙 شرحي</button></div>'+
   '<div class="gpl" id="geoLog"></div><div class="gps" id="geoSug"></div>'+
   '<div class="gpi"><input id="geoIn" placeholder="اكتب سؤالك عن الدرس…"><button class="ib" id="geoMic" title="اسأل بصوتك">🎤</button><button class="ib" id="geoGo">➤</button></div></aside>'+
   '<div class="mod" id="mod"><div class="mbox"></div></div><div class="toast" id="toast"></div>'+
@@ -406,7 +439,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
     var r=new SR();r.lang='ar-SA';r.interimResults=false;r.onresult=function(e){window.__stt(e.results[0][0].transcript)};r.onend=function(){mic.classList.remove('rec')};r.onerror=function(){window.__sttErr()};try{r.start()}catch(e){mic.classList.remove('rec')}};
   E.drawVoices=function(){var s=$('#gVoice');if(!s)return;var ar=E.arVoices(),cur=E.voice();s.innerHTML=ar.length?ar.map(function(v){var g=E.isMale(v)?' · رجالي':E.isFem(v)?' · نسائي':'';return '<option value="'+E.esc(v.name)+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+E.esc(v.name.replace(/^ar-xa-x-/,'صوت ').replace(/-(local|network)$/,''))+g+(v.localService?'':' · إنترنت')+'</option>'}).join(''):'<option>لا يوجد صوت عربي مثبّت</option>'};
   $('#gVoice').onchange=function(){E.setVoice(this.value);E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};
-  $('#gTry').onclick=function(){E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};E.drawVoices();
+  $('#gRec').onclick=E.recPanel;$('#gTry').onclick=function(){E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};E.drawVoices();
   var AUTO=false;try{AUTO=localStorage.getItem('g7c5-auto')==='1'}catch(e){}
   function drawAuto(){var b=$('#bAuto');b.textContent=AUTO?'🔁 الشرح التلقائي يعمل':'🔁 شرح تلقائي';b.className='btn sm '+(AUTO?'g':'w')}
   $('#bAuto').onclick=function(){AUTO=!AUTO;try{localStorage.setItem('g7c5-auto',AUTO?'1':'0')}catch(e){}drawAuto();if(AUTO)E.explain();else E.stop()};drawAuto();
@@ -427,10 +460,12 @@ E.go=go;
 function modal(html,wide){var m=$('#mod'),b=$('.mbox',m);b.style.width=(wide||1000)+'px';b.innerHTML=html;m.classList.add('on');m.onclick=function(e){if(e.target===m)close()};$$('[data-close]',b).forEach(function(x){x.onclick=close});return b}
 function close(){$('#mod').classList.remove('on')}
 E.modal=modal;E.close=close;
-function checkModal(){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
+function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
   function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cq"></div><div class="mf"><button class="btn w sm" id="cqS">🔊 أ. صخر يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
-    E.mcq($('#cq',b),q,function(){$('#cqN',b).style.display=''});$('#cqN',b).onclick=function(){k++;if(k<qs.length)show();else close()};
-    $('#cqS',b).onclick=function(){E.say(clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+': '+clean(t)}).join('. '),{silentBubble:true})}}
+    var rd=function(pre){E.say((pre||'')+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '),{silentBubble:true})};
+    E.mcq($('#cq',b),q,function(ok){$('#cqN',b).style.display='';E.say((ok?['أحسنتم! إجابة صحيحة. ','ممتاز! ','رائع، إجابة صحيحة. '][k%3]:'لا بأس، الإجابة الصحيحة: '+clean(q.o[q.a])+'. ')+clean(q.x||''),{silentBubble:true})});
+    if(auto){var p=E.pick();rd(p?'يا '+p.name.split(' ')[0]+'، ':'')}$('#cqN',b).onclick=function(){E.stop();k++;if(k<qs.length)show();else{close();if(auto)E.say('أحسنتم! لننتقل إلى الشاشة التالية.')}};
+    $('#cqS',b).onclick=function(){rd()}}
   show()}
 function menu(){var b=modal('<h2>☰ شاشات الدرس</h2><div class="menu-g">'+LS.screens.map(function(s,i){var g=s.goal?LS.goals.filter(function(x){return x.id===s.goal})[0]:null;return '<button data-i="'+i+'" class="'+(i===IDX?'cur':'')+'"><span class="n">'+n(i+1)+'</span><span>'+s.title.replace(/<[^>]+>/g,'')+(g?' <small style="color:var(--tc)">· هـ'+n(g.no)+'</small>':'')+'</span></button>'}).join('')+'</div><div class="mf"><button class="btn w sm" data-close>إغلاق</button></div>',1300);
   $$('.menu-g button',b).forEach(function(x){x.onclick=function(){close();go(+x.dataset.i)}})}

@@ -18,6 +18,7 @@ import android.webkit.JavascriptInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.ValueCallback;
+import android.webkit.PermissionRequest;
 import java.util.Locale;
 import java.util.ArrayList;
 import android.speech.SpeechRecognizer;
@@ -85,6 +86,8 @@ public class MainActivity extends Activity {
     private SpeechRecognizer stt;
     private String sttPending = null;
     private static final int MIC_REQ = 9;
+    private static final int MIC_REQ2 = 10;
+    private PermissionRequest pendingWebPerm = null;
     public class SttBridge {
         @JavascriptInterface public void start(String lang) { runOnUiThread(() -> startStt(lang == null || lang.isEmpty() ? "ar-SA" : lang)); }
         @JavascriptInterface public void stop() { runOnUiThread(() -> { if (stt != null) stt.stopListening(); }); }
@@ -135,6 +138,11 @@ public class MainActivity extends Activity {
     }
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == MIC_REQ2) {
+            PermissionRequest pr = pendingWebPerm; pendingWebPerm = null;
+            if (pr != null) { if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pr.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE }); else pr.deny(); }
+            return;
+        }
         if (req == MIC_REQ) {
             String l = sttPending; sttPending = null;
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && l != null) startStt(l);
@@ -205,6 +213,18 @@ public class MainActivity extends Activity {
             public void onHideCustomView() {
                 if (custom != null) { root.removeView(custom); custom = null; }
                 web.setVisibility(View.VISIBLE);
+            }
+            /* تسجيل المعلّم شرحه بصوته داخل الدرس (الميكروفون عبر المتصفح) */
+            @Override
+            public void onPermissionRequest(final PermissionRequest r) {
+                runOnUiThread(() -> {
+                    boolean audio = false;
+                    for (String x : r.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x)) audio = true;
+                    if (!audio) { r.deny(); return; }
+                    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        pendingWebPerm = r; requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, MIC_REQ2);
+                    } else r.grant(new String[]{ PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+                });
             }
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
