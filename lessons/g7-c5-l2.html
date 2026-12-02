@@ -308,7 +308,7 @@ var talkT=null;function mouth(on){clearInterval(talkT);var ms=$$('.geo-m');$('#g
 setInterval(function(){$$('.geo-eyes').forEach(function(e){e.style.transform='scaleY(.1)';e.style.transformOrigin='60px 60px';setTimeout(function(){e.style.transform=''},140)})},4200);
 
 /* الصوت العربي: صوت معلّم رجالي من أصوات الجهاز (المكتبة الصوتية نفسها في التطبيق)، ويُحفظ الاختيار مشتركًا مع بقية المنصة */
-var SS=window.speechSynthesis,VO=null,MUTE=false;
+var SS=window.speechSynthesis,VO=null,MUTE=true;/* الصوت الآلي موقوف بطلب المعلّم حتى توفّر صوت فصيح طبيعي؛ يبقى الشرح المكتوب والملفات الصوتية المسجّلة */
 var MALE=/(\bmale\b|maged|majed|naayf|naif|hamed|shakir|omar|tarik|tarek|hamdan|fahed|bassel|zayd|ar-xa-x-ard|ar-xa-x-arz|-m\d)/i,FEM=/(female|zariyah|hoda|salma|laila|layla|mona|amina|amira|sana|fatima|noura|hala|mariam|-f\d)/i;
 E.isMale=function(v){var t=v.name+' '+(v._f||'');return MALE.test(t)&&!FEM.test(t)};E.isFem=function(v){return FEM.test(v.name+' '+(v._f||''))};
 E.arVoices=function(){try{return (SS.getVoices()||[]).filter(function(x){return /^ar/i.test(x.lang)})}catch(e){return []}};
@@ -411,11 +411,11 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   '<header id="top"><div class="logo">'+L.logo+'</div><div class="tt"><b>'+L.title+'</b><small>'+L.sub+'</small></div><div id="gchips">'+L.goals.map(function(g){return '<span class="gc" data-g="'+g.id+'" title="'+g.t+'">الهدف '+n(g.no)+'</span>'}).join('')+'</div><span id="prog" class="num"></span></header>'+
   '<main id="main"></main>'+
   '<footer id="bot"><button class="btn w sm" id="bMenu">☰ القائمة</button><button class="ib" id="bFs" title="ملء الشاشة">⛶</button><button class="ib" id="bStu" title="اختيار طالب">🎲</button><span class="sp"></span>'+
-  '<button class="btn sm w" id="bAuto">🔁 شرح تلقائي</button><button class="btn sm" id="bExp">🔊 أ. صخر يشرح</button><button class="btn sm g" id="chk">✔ تحقّق من فهمك</button><button class="btn sm o" id="bRev">💡 كشف</button><span class="sp"></span><button class="btn w" id="bPrev">→ السابق</button><button class="btn" id="bNext">التالي ←</button></footer>'+
+  '<button class="btn sm w" id="bAuto" style="display:none">🔁 شرح تلقائي</button><button class="btn sm" id="bExp">💬 أ. صخر يشرح</button><button class="btn sm g" id="chk">✔ تحقّق من فهمك</button><button class="btn sm o" id="bRev">💡 كشف</button><span class="sp"></span><button class="btn w" id="bPrev">→ السابق</button><button class="btn" id="bNext">التالي ←</button></footer>'+
   '<button id="geoFab" title="أ. صخر">'+GEO_SVG('f')+'<span class="nm">أ. صخر</span></button>'+
   '<div id="geoBub"><button class="x">✕</button><span></span></div>'+
   '<aside id="geoPan"><div class="gph"><div class="av">'+GEO_SVG('p')+'</div><div><b>أ. صخر</b><small>مساعدك في درس '+L.short+' · يشرح ويسأل ويجيب</small></div><button class="x" id="geoX">✕</button></div>'+
-  '<div class="gpa"><button class="btn sm" id="gExp">🔊 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 أ. صخر يسأل</button><button class="btn sm w" id="gMute">🔈 صامت</button></div>'+'<div class="gpv"><b>🗣 صوت المعلّم</b><select id="gVoice"></select><button class="btn sm w" id="gTry">▶ تجربة</button><button class="btn sm o" id="gRec">🎙 شرحي</button></div>'+
+  '<div class="gpa"><button class="btn sm" id="gExp">💬 اشرح الشاشة</button><button class="btn sm g" id="gAsk">🙋 أ. صخر يسأل</button><button class="btn sm w" id="gMute" style="display:none">🔈 صامت</button></div>'+'<div class="gpv"><b>🎙 الشرح بصوتك</b><select id="gVoice" style="display:none"></select><button class="btn sm w" id="gTry" style="display:none">▶ تجربة</button><button class="btn sm o" id="gRec">🎙 شرحي</button></div>'+
   '<div class="gpl" id="geoLog"></div><div class="gps" id="geoSug"></div>'+
   '<div class="gpi"><input id="geoIn" placeholder="اكتب سؤالك عن الدرس…"><button class="ib" id="geoMic" title="اسأل بصوتك">🎤</button><button class="ib" id="geoGo">➤</button></div></aside>'+
   '<div class="mod" id="mod"><div class="mbox"></div></div><div class="toast" id="toast"></div>'+
@@ -443,8 +443,8 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   E.drawVoices=function(){var s=$('#gVoice');if(!s)return;var ar=E.arVoices(),cur=E.voice();s.innerHTML=ar.length?ar.map(function(v){var g=E.isMale(v)?' · رجالي':E.isFem(v)?' · نسائي':'';return '<option value="'+E.esc(v.name)+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+E.esc(v.name.replace(/^ar-xa-x-/,'صوت ').replace(/-(local|network)$/,''))+g+(v.localService?'':' · إنترنت')+'</option>'}).join(''):'<option>لا يوجد صوت عربي مثبّت</option>'};
   $('#gVoice').onchange=function(){E.setVoice(this.value);E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};
   $('#gRec').onclick=E.recPanel;$('#gTry').onclick=function(){E.say('أهلًا بكم، أنا الأستاذ صخر، معلّمكم في درس '+L.short+'.')};E.drawVoices();
-  var AUTO=false;try{AUTO=localStorage.getItem('g7c5-auto')==='1'}catch(e){}
-  function drawAuto(){var b=$('#bAuto');b.textContent=AUTO?'🔁 الشرح التلقائي يعمل':'🔁 شرح تلقائي';b.className='btn sm '+(AUTO?'g':'w')}
+  var AUTO=false;
+  function drawAuto(){}
   $('#bAuto').onclick=function(){AUTO=!AUTO;try{localStorage.setItem('g7c5-auto',AUTO?'1':'0')}catch(e){}drawAuto();if(AUTO)E.explain();else E.stop()};drawAuto();
   E.autoOn=function(){return AUTO};
   $('#bFs').onclick=function(){var d=D.documentElement;if(!D.fullscreenElement&&!D.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(D.exitFullscreen||D.webkitExitFullscreen||function(){}).call(D)}};
@@ -472,7 +472,7 @@ E.stuStrip=function(el,after){var C=E.classes(),ks=Object.keys(C).sort(function(
   $('.stuc',el).onchange=function(){E.setClass(this.value);spin(after)};$('.stur',el).onclick=function(){spin(after)};
   return {get:function(){return cur},spin:spin}};
 function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
-  function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cqStu"></div><div id="cq" style="opacity:.25;pointer-events:none;transition:opacity .3s"></div><div class="mf"><button class="btn w sm" id="cqS">🔊 أ. صخر يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
+  function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cqStu"></div><div id="cq" style="opacity:.25;pointer-events:none;transition:opacity .3s"></div><div class="mf"><button class="btn w sm" id="cqS" style="display:none">🔊 أ. صخر يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
     var cq=$('#cq',b),p=null;
     var rd=function(){var who=p?'يا '+p.name.split(' ')[0]+'، ':'';E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '),{silentBubble:true})};
     E.mcq(cq,q,function(ok){$('#cqN',b).style.display='';if(ok)E.star(p);var nm=p?p.name.split(' ')[0]:'';E.say((ok?(nm?'أحسنت يا '+nm+'! ':'أحسنتم! ')+(p?'نجمة لك. ':'')+'إجابة صحيحة. ':'لا بأس'+(nm?' يا '+nm:'')+'، الإجابة الصحيحة: '+clean(q.o[q.a])+'. ')+clean(q.x||''),{silentBubble:true})});
