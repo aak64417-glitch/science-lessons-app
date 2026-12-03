@@ -2,7 +2,8 @@
    - زر عائم ✏️ يفتح شريط الأدوات: قلم، قلم تظليل، ممحاة، ألوان، سُمك، تراجع، مسح، إخفاء.
    - الكتابة تُحفظ لكل شاشة على حدة (محطة/مرحلة)، فتختفي عند الانتقال وتعود عند الرجوع.
    - عند إغلاق القلم يبقى التعليق ظاهرًا ويعود الدرس قابلًا للضغط.
-   - ✍️ الخط الجميل: ما يُكتب باليد يتحوّل بعد توقف قصير إلى نص مطبوع بخط الدرس (عربي/إنجليزي)، مع بدائل للاختيار. */
+   - ✍️ الخط الجميل: ما يُكتب باليد يتحوّل بعد توقف قصير إلى نص مطبوع بخط الدرس (عربي/إنجليزي)، مع بدائل للاختيار.
+     بأداة ✍️: اسحب النص لتحريكه، واسحب المقبض الدائري لتكبيره أو تصغيره، أو اضغط النص لأزرار الحجم والحذف. */
 (function(){
   if (window.__penLoaded) return; window.__penLoaded = true;
   var D = document;
@@ -137,10 +138,35 @@
     function draw(){
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       if (!st.hidden) strokes().forEach(paint);
+      if (SEL && (!st.on || st.hidden || strokes().indexOf(SEL) < 0)) SEL = null;
+      if (SEL && st.tool === 'tx') {
+        var bx = tbox(SEL), sy = scrollY, hx = bx.rtl ? bx.l : bx.r, hy = bx.b - sy;
+        ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#1e88e5';
+        ctx.strokeRect(bx.l, bx.t - sy, bx.r - bx.l, bx.b - bx.t); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(hx, hy, 15, 0, Math.PI * 2); ctx.fillStyle = '#1e88e5'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx - 6, hy - 6); ctx.lineTo(hx + 6, hy + 6); ctx.moveTo(hx + 6, hy - 1); ctx.lineTo(hx + 6, hy + 6); ctx.lineTo(hx - 1, hy + 6); ctx.moveTo(hx - 6, hy + 1); ctx.lineTo(hx - 6, hy - 6); ctx.lineTo(hx + 1, hy - 6); ctx.stroke();
+        ctx.restore();
+      }
       var has = strokes().some(function(s){ return s.t !== 'er'; });
       fab.classList.toggle('ink', has && !st.on);
     }
-    function refreshKey(){ var k = computeKey(); if (k !== key) { if (HW && HW.pend.length) hwFlush(); if (alt) hideAlt(); key = k; draw(); } }
+    function refreshKey(){ var k = computeKey(); if (k !== key) { if (HW && HW.pend.length) hwFlush(); if (alt) hideAlt(); SEL = null; key = k; draw(); } }
+    /* تحريك النص المطبوع وتغيير حجمه */
+    var SEL = null, TX = null;
+    function tbox(s){
+      var fs = s.h * innerWidth, rtl = s.dir !== 'ltr';
+      ctx.save(); ctx.font = '700 ' + fs + 'px ' + font(); var w = ctx.measureText(s.s).width; ctx.restore();
+      var l = rtl ? s.x * innerWidth - w : s.xl * innerWidth, r = l + w, cy = s.y * innerWidth, pad = Math.max(8, fs * .12);
+      return { l: l - pad, r: r + pad, t: cy - fs * .62, b: cy + fs * .62, w: w, fs: fs, rtl: rtl, cy: cy };
+    }
+    function hitText(e){
+      var x = e.clientX, y = e.clientY + scrollY, arr = strokes();
+      if (SEL && arr.indexOf(SEL) >= 0) { var b = tbox(SEL), hx = b.rtl ? b.l : b.r; if (Math.hypot(x - hx, y - b.b) < 32) return { it: SEL, rs: true, b: b }; }
+      for (var i = arr.length - 1; i >= 0; i--) { var s = arr[i]; if (s.t !== 'tx') continue; var q = tbox(s); if (x >= q.l - 6 && x <= q.r + 6 && y >= q.t - 6 && y <= q.b + 6) return { it: s, rs: false, b: q }; }
+      return null;
+    }
+    function setH(it, h){ var bx = tbox(it); h = Math.max(12 / innerWidth, Math.min(420 / innerWidth, h)); it.h = h; var nb = tbox(it); if (it.dir === 'ltr') it.x = (nb.r - Math.max(8, nb.fs * .12)) / innerWidth; else it.xl = (nb.l + Math.max(8, nb.fs * .12)) / innerWidth; }
 
     /* الرسم */
     function pt(e){ return [e.clientX / innerWidth, (e.clientY + scrollY) / innerWidth]; }
@@ -149,18 +175,35 @@
       e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       if (st.hidden) { st.hidden = false; }
       refreshKey();
-      if (st.tool === 'tx') hwDown(pt(e));
+      if (st.tool === 'tx') {
+        var hit = hitText(e);
+        if (hit) {
+          clearTimeout(HW.t); hideAlt(); SEL = hit.it;
+          var ax = hit.b.rtl ? hit.it.x * innerWidth : hit.it.xl * innerWidth, ay = hit.b.cy - scrollY;
+          TX = { it: hit.it, rs: hit.rs, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, h0: hit.it.h, ax: ax, ay: ay, d0: Math.max(10, Math.hypot(e.clientX - ax, e.clientY - ay)) };
+          draw(); return;
+        }
+        if (SEL) { SEL = null; draw(); }
+        hwDown(pt(e));
+      }
       cur = { t: st.tool === 'tx' ? 'pen' : st.tool, c: st.color, w: st.w, p: [pt(e)] };
       if (st.tool === 'tx') { cur.hw = 1; cur.tm = [Date.now() - HW.t0]; cur.k = key; HW.pend.push(cur); }
       strokes().push(cur); redo[key] = []; draw();
     });
     cv.addEventListener('pointermove', function(e){
+      if (TX) {
+        e.preventDefault(); var it = TX.it;
+        if (Math.hypot(e.clientX - TX.x0, e.clientY - TX.y0) > 4) TX.moved = true;
+        if (TX.rs) setH(it, TX.h0 * Math.hypot(e.clientX - TX.ax, e.clientY - TX.ay) / TX.d0);
+        else { var dx = (e.clientX - TX.lx) / innerWidth, dy = (e.clientY - TX.ly) / innerWidth; it.x += dx; it.xl += dx; it.y += dy; }
+        TX.lx = e.clientX; TX.ly = e.clientY; draw(); return;
+      }
       if (!cur) return; e.preventDefault();
       var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       for (var i = 0; i < list.length; i++) { cur.p.push(pt(list[i])); if (cur.tm) cur.tm.push(Date.now() - HW.t0); }
       draw();
     });
-    function end(){ var was = cur; cur = null; draw(); if (was && was.hw) { clearTimeout(HW.t); HW.t = setTimeout(hwFlush, 950); } }
+    function end(){ if (TX) { var t = TX; TX = null; draw(); if (!t.moved || t.rs) showAlt(t.it, tbox(t.it)); return; } var was = cur; cur = null; draw(); if (was && was.hw) { clearTimeout(HW.t); HW.t = setTimeout(hwFlush, 950); } }
 
     /* ✍️ الخط الجميل: التعرّف على الكتابة اليدوية وتحويلها إلى نص مطبوع */
     var HW = { pend: [], t: 0, t0: Date.now(), warned: false, altT: 0 };
@@ -215,12 +258,13 @@
         var arr = pages[k] || [], at = arr.indexOf(g[0]); if (at < 0) { hideAlt(); return; }
         g.forEach(function(s){ var i = arr.indexOf(s); if (i >= 0) arr.splice(i, 1); });
         var rtl = /[\u0600-\u06FF]/.test(c[0]) || lang === 'ar';
-        var fs = Math.max(18, Math.min(200, b.h * .8));
+        var fs = Math.max(18, Math.min(b.h * .55, innerWidth * .045));
         ctx.save(); ctx.font = '700 ' + fs + 'px ' + font(); var tw = ctx.measureText(c[0]).width; ctx.restore();
         if (tw > b.w * 1.6 && b.w > 30) fs = Math.max(16, fs * b.w * 1.6 / tw);
         var it = { t: 'tx', s: c[0], alts: c.slice(0, 5), c: g[0].c, w: g[0].w, x: b.r / innerWidth, xl: b.l / innerWidth, y: (b.t + b.h / 2) / innerWidth, h: fs / innerWidth, dir: rtl ? 'rtl' : 'ltr', src: g };
+        setH(it, it.h);
         arr.splice(Math.min(at, arr.length), 0, it); pages[k] = arr; redo[k] = [];
-        draw(); if (k === key) showAlt(it, b); else hideAlt();
+        if (k === key) { SEL = it; draw(); showAlt(it, tbox(it)); } else { draw(); hideAlt(); }
       }).catch(function(){
         hideAlt();
         if (!HW.warned) { HW.warned = true; tipMsg('تعذّر تحويل الكتابة إلى خط مطبوع. تحتاج هذه الميزة اتصالًا بالإنترنت؛ ستبقى كتابتك كما هي.', 4200); }
@@ -230,7 +274,7 @@
     function showAlt(it, b, msg){
       alt.innerHTML = msg ? '<span class="wait">' + msg + '</span>' :
         it.alts.map(function(a, i){ return '<button data-i="' + i + '" class="' + (a === it.s ? 'sel' : '') + '">' + a.replace(/[&<>]/g, '') + '</button>'; }).join('') +
-        '<button data-r="1" title="إعادة الكتابة اليدوية">✍️↩</button><button data-x="1" title="إغلاق">✖</button>';
+        '<button data-z="-1" title="تصغير">A−</button><button data-z="1" title="تكبير">A+</button><button data-r="1" title="إعادة الكتابة اليدوية">✍️↩</button><button data-d="1" title="حذف النص">🗑️</button><button data-x="1" title="إغلاق">✖</button>';
       alt._it = it; alt.classList.add('show');
       var top = b.t - scrollY, h = alt.offsetHeight || 50, w = alt.offsetWidth || 200;
       var y = top - h - 10; if (y < 6) y = Math.min(innerHeight - h - 6, b.b - scrollY + 10);
@@ -243,6 +287,8 @@
       var btn = e.target.closest('button'), it = alt._it; if (!btn || !it) return; e.stopPropagation();
       if (btn.dataset.x) { hideAlt(); return; }
       var arr = strokes();
+      if (btn.dataset.z) { setH(it, it.h * (btn.dataset.z === '1' ? 1.2 : 1 / 1.2)); draw(); showAlt(it, tbox(it)); return; }
+      if (btn.dataset.d) { var di = arr.indexOf(it); if (di >= 0) arr.splice(di, 1); SEL = null; hideAlt(); draw(); return; }
       if (btn.dataset.r) { var i = arr.indexOf(it); if (i >= 0) { arr.splice.apply(arr, [i, 1].concat(it.src.map(function(s){ var c = { t: 'pen', c: s.c, w: s.w, p: s.p }; return c; }))); } hideAlt(); draw(); return; }
       it.s = it.alts[+btn.dataset.i]; it.dir = /[\u0600-\u06FF]/.test(it.s) ? 'rtl' : 'ltr'; draw();
       [].forEach.call(alt.querySelectorAll('[data-i]'), function(x){ x.classList.toggle('sel', x === btn); });
@@ -277,7 +323,7 @@
       e.stopPropagation();
       if (b.dataset.t) {
         if (b.dataset.t === 'tx' && st.tool === 'tx') { st.lang = st.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('pn-lang', st.lang); } catch (x) {} tipMsg(st.lang === 'ar' ? '✍️ الخط الجميل: الكتابة بالعربية' : '✍️ Handwriting: English'); }
-        else if (b.dataset.t === 'tx') tipMsg('✍️ اكتب بيدك ثم توقّف لحظة، فتتحوّل الكتابة إلى خط مطبوع. اضغط ✍️ مرة أخرى للتبديل بين العربية والإنجليزية.', 4200);
+        else if (b.dataset.t === 'tx') tipMsg('✍️ اكتب بيدك ثم توقّف لحظة فتتحوّل الكتابة إلى خط مطبوع. اسحب النص لتحريكه، واسحب المقبض الأزرق لتغيير حجمه. اضغط ✍️ مرة أخرى للتبديل بين العربية والإنجليزية.', 5000);
         if (b.dataset.t !== 'tx') hwFlush();
         st.tool = b.dataset.t; closePop();
       }
@@ -286,7 +332,7 @@
       else if (b.dataset.w) { st.w = +b.dataset.w; closePop(); }
       else {
         var a = b.dataset.a, s = strokes(), r = redo[key] || (redo[key] = []);
-        clearTimeout(HW.t); HW.pend = []; hideAlt();
+        clearTimeout(HW.t); HW.pend = []; hideAlt(); SEL = null;
         if (a === 'undo' && s.length) r.push(s.pop());
         else if (a === 'redo' && r.length) s.push(r.pop());
         else if (a === 'clear' && s.length) { redo[key] = s.slice().reverse(); pages[key] = []; }
