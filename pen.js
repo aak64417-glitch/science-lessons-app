@@ -38,6 +38,7 @@
       '#pnBar button[data-t=tx]{position:relative}#pnBar .lg{position:absolute;bottom:-3px;left:-3px;min-width:17px;height:15px;padding:0 2px;border-radius:7px;background:#ffd54a;color:#1b1b1b;font-size:10px;font-weight:800;line-height:15px}' +
       '#pnAlt{position:fixed;z-index:2147483002;display:none;gap:6px;align-items:center;padding:6px;border-radius:14px;background:rgba(20,28,48,.96);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.4);direction:rtl;font-family:inherit;max-width:92vw;flex-wrap:wrap}' +
       '#pnAlt.show{display:flex}#pnAlt button{min-width:38px;height:38px;padding:0 12px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.12);color:#fff;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer}' +
+      '#pnAlt input{height:44px;min-width:min(520px,70vw);padding:0 12px;border-radius:10px;border:2px solid #ffd54a;background:#fff;color:#111;font-size:22px;font-weight:700;font-family:inherit;unicode-bidi:plaintext}#pnAlt button.ok{background:#2e7d32}' +
       '#pnAlt button.sel{border-color:#ffd54a;background:rgba(255,213,74,.25)}#pnAlt .wait{color:#ffd54a;font-size:16px;padding:0 8px}' +
       '#pnTip{position:fixed;z-index:2147483002;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,28,48,.95);color:#fff;padding:9px 16px;border-radius:12px;font-size:17px;font-family:inherit;direction:rtl;display:none;max-width:90vw;text-align:center}#pnTip.show{display:block}' +
       '@media print{#pnCv,#pnFab,#pnBar,#pnAlt,#pnTip{display:none!important}}';
@@ -274,7 +275,7 @@
     function showAlt(it, b, msg){
       alt.innerHTML = msg ? '<span class="wait">' + msg + '</span>' :
         it.alts.map(function(a, i){ return '<button data-i="' + i + '" class="' + (a === it.s ? 'sel' : '') + '">' + a.replace(/[&<>]/g, '') + '</button>'; }).join('') +
-        '<button data-z="-1" title="تصغير">A−</button><button data-z="1" title="تكبير">A+</button><button data-r="1" title="إعادة الكتابة اليدوية">✍️↩</button><button data-d="1" title="حذف النص">🗑️</button><button data-x="1" title="إغلاق">✖</button>';
+        '<button data-e="1" title="تعديل النص بلوحة المفاتيح">⌨️ تعديل</button><button data-z="-1" title="تصغير">A−</button><button data-z="1" title="تكبير">A+</button><button data-r="1" title="إعادة الكتابة اليدوية">✍️↩</button><button data-d="1" title="حذف النص">🗑️</button><button data-x="1" title="إغلاق">✖</button>';
       alt._it = it; alt.classList.add('show');
       var top = b.t - scrollY, h = alt.offsetHeight || 50, w = alt.offsetWidth || 200;
       var y = top - h - 10; if (y < 6) y = Math.min(innerHeight - h - 6, b.b - scrollY + 10);
@@ -283,10 +284,32 @@
       clearTimeout(HW.altT); if (!msg) HW.altT = setTimeout(hideAlt, 7000);
     }
     alt.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    ['keydown', 'keyup', 'keypress'].forEach(function(t){ alt.addEventListener(t, function(e){ e.stopPropagation(); if (t === 'keydown' && alt._it) { if (e.key === 'Enter') { e.preventDefault(); saveEdit(alt._it); } else if (e.key === 'Escape') { e.preventDefault(); var it = alt._it; showAlt(it, tbox(it)); } } }); });
+    /* تعديل النص بلوحة المفاتيح */
+    function editText(it){
+      clearTimeout(HW.altT);
+      alt.innerHTML = '<input type="text" dir="auto" autocomplete="off" spellcheck="false"><button class="ok" data-ok="1" title="حفظ">✔ حفظ</button><button data-x="1" title="إلغاء">✖</button>';
+      alt._it = it; alt.classList.add('show');
+      var inp = alt.querySelector('input'); inp.value = it.s;
+      alt.style.top = '12px'; alt.style.left = Math.max(6, (innerWidth - alt.offsetWidth) / 2) + 'px';
+      setTimeout(function(){ try { inp.focus(); inp.select(); } catch (x) {} }, 30);
+    }
+    function saveEdit(it){
+      var inp = alt.querySelector('input'); if (!inp) return;
+      var v = inp.value.replace(/\s+/g, ' ').trim(), arr = strokes();
+      try { inp.blur(); } catch (x) {}
+      if (!v) { var i = arr.indexOf(it); if (i >= 0) arr.splice(i, 1); SEL = null; hideAlt(); draw(); return; }
+      var bx = tbox(it), rtl = /[\u0600-\u06FF]/.test(v);
+      it.s = v; if (it.alts.indexOf(v) < 0) it.alts = [v].concat(it.alts).slice(0, 5);
+      if (rtl !== bx.rtl) { if (rtl) it.x = (bx.r - Math.max(8, bx.fs * .12)) / innerWidth; else it.xl = (bx.l + Math.max(8, bx.fs * .12)) / innerWidth; }
+      it.dir = rtl ? 'rtl' : 'ltr'; setH(it, it.h); SEL = it; draw(); showAlt(it, tbox(it));
+    }
     alt.addEventListener('click', function(e){
       var btn = e.target.closest('button'), it = alt._it; if (!btn || !it) return; e.stopPropagation();
       if (btn.dataset.x) { hideAlt(); return; }
       var arr = strokes();
+      if (btn.dataset.e) { editText(it); return; }
+      if (btn.dataset.ok) { saveEdit(it); return; }
       if (btn.dataset.z) { setH(it, it.h * (btn.dataset.z === '1' ? 1.2 : 1 / 1.2)); draw(); showAlt(it, tbox(it)); return; }
       if (btn.dataset.d) { var di = arr.indexOf(it); if (di >= 0) arr.splice(di, 1); SEL = null; hideAlt(); draw(); return; }
       if (btn.dataset.r) { var i = arr.indexOf(it); if (i >= 0) { arr.splice.apply(arr, [i, 1].concat(it.src.map(function(s){ var c = { t: 'pen', c: s.c, w: s.w, p: s.p }; return c; }))); } hideAlt(); draw(); return; }
