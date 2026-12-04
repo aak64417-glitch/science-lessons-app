@@ -1,53 +1,61 @@
 {
- "time": "2026-12-04 09:21:45 UTC",
+ "time": "2026-12-04 17:21:13 UTC",
  "key_present": true,
  "log": [
-  "✘ g7c5l1-cover، g7c5l1-goals، g7c5l1-plan، g7c5l1-prior، g7c5l1-what: أطوال المقاطع غير متناسبة مع النصوص",
-  "✔ g7c5l1-cover",
-  "✔ g7c5l1-goals",
-  "✔ g7c5l1-plan",
-  "✔ g7c5l1-prior",
-  "✔ g7c5l1-what",
-  "✘ g7c5l1-rock، g7c5l1-form، g7c5l1-evid، g7c5l1-crystal، g7c5l1-cleave: أطوال المقاطع غير متناسبة مع النصوص",
-  "✔ g7c5l1-rock",
-  "✔ g7c5l1-form",
-  "المتبقي في الطابور: 196 مقطعًا"
+  "✔ g7c5l1-evid",
+  "✔ g7c5l1-crystal",
+  "✔ g7c5l1-cleave",
+  "✔ g7c5l1-color، g7c5l1-streak، g7c5l1-mohs، g7c5l1-lab، g7c5l1-common",
+  "✔ g7c5l1-gems، g7c5l1-classify، g7c5l1-mystery، g7c5l1-eval، g7c5l1-sum",
+  "✔ g7c5l2-cover، g7c5l2-goals، g7c5l2-plan، g7c5l2-prior، g7c5l2-igneous",
+  "✔ g7c5l2-chem، g7c5l2-lava، g7c5l2-magma، g7c5l2-igcmp، g7c5l2-iforms",
+  "✔ g7c5l2-sed، g7c5l2-sed2، g7c5l2-fossil، g7c5l2-living",
+  "✘ g7c5l2-meta، g7c5l2-foli، g7c5l2-cycle، g7c5l2-compare، g7c5l2-rsort: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 14h33m40s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 220 مقطعًا"
  ],
  "done": [
-  "g7c5l1-cover",
-  "g7c5l1-goals",
-  "g7c5l1-plan",
-  "g7c5l1-prior",
-  "g7c5l1-what",
-  "g7c5l1-rock",
-  "g7c5l1-form"
+  "g7c5l1-evid",
+  "g7c5l1-crystal",
+  "g7c5l1-cleave",
+  "g7c5l1-color",
+  "g7c5l1-streak",
+  "g7c5l1-mohs",
+  "g7c5l1-lab",
+  "g7c5l1-common",
+  "g7c5l1-gems",
+  "g7c5l1-classify",
+  "g7c5l1-mystery",
+  "g7c5l1-eval",
+  "g7c5l1-sum",
+  "g7c5l2-cover",
+  "g7c5l2-goals",
+  "g7c5l2-plan",
+  "g7c5l2-prior",
+  "g7c5l2-igneous",
+  "g7c5l2-chem",
+  "g7c5l2-lava",
+  "g7c5l2-magma",
+  "g7c5l2-igcmp",
+  "g7c5l2-iforms",
+  "g7c5l2-sed",
+  "g7c5l2-sed2",
+  "g7c5l2-fossil",
+  "g7c5l2-living"
  ],
  "failed": [
   {
    "items": [
-    "g7c5l1-cover",
-    "g7c5l1-goals",
-    "g7c5l1-plan",
-    "g7c5l1-prior",
-    "g7c5l1-what"
+    "g7c5l2-meta",
+    "g7c5l2-foli",
+    "g7c5l2-cycle",
+    "g7c5l2-compare",
+    "g7c5l2-rsort"
    ],
-   "error": "أطوال المقاطع غير متناسبة مع النصوص"
-  },
-  {
-   "items": [
-    "g7c5l1-rock",
-    "g7c5l1-form",
-    "g7c5l1-evid",
-    "g7c5l1-crystal",
-    "g7c5l1-cleave"
-   ],
-   "error": "أطوال المقاطع غير متناسبة مع النصوص"
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 14h33m40s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
   }
  ],
  "request": {
-  "mode": "queue",
-  "budget": 9,
-  "run": 3
+  "mode": "queue"
  },
- "remaining": 196
+ "remaining": 220
 }
