@@ -184,14 +184,103 @@ def gen_list(items, voice, model, prefix):
         time.sleep(3)
 
 
+# ───────────── الطابور اليومي (يناسب حد الخطة المجانية: ١٠ طلبات يوميًا) ─────────────
+PAUSE = '\n\n<long pause> <long pause>\n\n'
+
+
+def split_batch(wav, n, lens):
+    """يقسّم صوت دفعة إلى n مقاطع عند أطول فترات الصمت، ويتحقق من معقولية الأطوال."""
+    import numpy as np
+    w = wave.open(io.BytesIO(wav)); sr = w.getframerate(); ch = w.getnchannels()
+    x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+    if ch > 1:
+        x = x.reshape(-1, ch).mean(1)
+    if n == 1:
+        return [wav]
+    hop = int(0.02 * sr)
+    rms = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2)) + 1 for i in range(0, len(x) - hop, hop)])
+    db = 20 * np.log10(rms); thr = np.percentile(db, 95) - 35
+    sil = db < thr; runs = []; i = 0
+    while i < len(sil):
+        if sil[i]:
+            j = i
+            while j < len(sil) and sil[j]:
+                j += 1
+            if (j - i) * 0.02 >= 0.45 and i > 0 and j < len(sil):
+                runs.append((j - i, (i + j) // 2))
+            i = j
+        else:
+            i += 1
+    if len(runs) < n - 1:
+        raise RuntimeError('فترات الصمت أقل من المطلوب (%d/%d)' % (len(runs), n - 1))
+    cuts = sorted(c for _, c in sorted(runs, reverse=True)[:n - 1])
+    bounds = [0] + [c * hop for c in cuts] + [len(x)]
+    segs = [x[bounds[k]:bounds[k + 1]] for k in range(n)]
+    durs = [len(sg) / sr for sg in segs]
+    rates = [d / max(l, 1) for d, l in zip(durs, lens)]
+    med = sorted(rates)[len(rates) // 2]
+    if any(r < med * 0.45 or r > med * 2.2 for r in rates):
+        raise RuntimeError('أطوال المقاطع غير متناسبة مع النصوص')
+    out = []
+    for sg in segs:
+        b = io.BytesIO(); o = wave.open(b, 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+        o.writeframes(sg.astype(np.int16).tobytes()); o.close(); out.append(b.getvalue())
+    return out
+
+
+def run_queue(req):
+    qp = os.path.join(NARR, 'queue.json')
+    q = json.load(open(qp, encoding='utf-8'))
+    voice = q['voice']; budget = int(req.get('budget', q.get('budget', 9)))
+    single = set(q.get('single', []))
+    used = 0
+    for job in q['jobs']:
+        while job['items'] and used < budget:
+            items = job['items']; batch = []; chars = 0
+            for k, t in items:
+                if batch and (len(batch) >= 5 or chars + len(t) > 1400 or (job['prefix'] + k) in single
+                              or (job['prefix'] + batch[0][0]) in single):
+                    break
+                batch.append((k, t)); chars += len(t)
+            used += 1
+            names = [job['prefix'] + k for k, _ in batch]
+            try:
+                wav, m = tts_any(PAUSE.join(t for _, t in batch), voice, q.get('model'))
+                parts = split_batch(wav, len(batch), [len(t) for _, t in batch])
+                for (k, _), part in zip(batch, parts):
+                    to_mp3(part, os.path.join(OUT, job['prefix'] + k + '.mp3'))
+                del items[:len(batch)]
+                status['done'] += names; log('✔ ' + '، '.join(names))
+            except Exception as e:
+                msg = str(e); log('✘ %s: %s' % ('، '.join(names), msg))
+                status['failed'].append({'items': names, 'error': msg})
+                if ' 429' in msg:
+                    used = budget; break
+                if len(batch) > 1:
+                    single.update(names)  # تُولَّد منفردة في المحاولة القادمة
+                else:
+                    items.append(items.pop(0))
+            q['single'] = sorted(single)
+            json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            save_status(); time.sleep(4)
+    q['jobs'] = [j for j in q['jobs'] if j['items']]
+    json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    status['remaining'] = sum(len(j['items']) for j in q['jobs'])
+    log('المتبقي في الطابور: %d مقطعًا' % status['remaining'])
+
+
 def main():
     req = json.load(open(os.path.join(NARR, 'request.json'), encoding='utf-8'))
+    if os.environ.get('NARR_SCHEDULED') == '1':
+        req = {'mode': 'queue'}
     status['request'] = req
     if not KEY:
         log('السر GEMINI_API_KEY غير موجود في إعدادات المستودع.'); save_status(); return
     mode = req.get('mode', 'samples')
     if mode == 'samples':
         samples(req)
+    elif mode == 'queue':
+        run_queue(req)
     else:
         voice, model = req['voice'], req.get('model')
         for les in req.get('lessons', []):
