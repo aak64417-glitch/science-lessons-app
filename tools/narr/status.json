@@ -1,62 +1,53 @@
 {
- "time": "2026-12-04 06:16:39 UTC",
+ "time": "2026-12-04 09:21:45 UTC",
  "key_present": true,
  "log": [
-  "عدد الأصوات المتاحة: 2150",
-  "✔ ar-001-tutor-2 (gemini-3.8-flash-tts)",
-  "✔ ar-001-training-12 (gemini-3.8-flash-tts)",
-  "✔ ar-001-advisor-10 (gemini-3.8-flash-tts)",
-  "✔ ar-001-advisor-2 (gemini-3.8-flash-tts)",
-  "✔ ar-001-advisor-3 (gemini-3.8-flash-tts)",
-  "✔ ar-001-training-2 (gemini-3.8-flash-tts)",
-  "✔ ar-001-assistant-2 (gemini-3.8-flash-tts)",
-  "✘ ar-001-csagent-11: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h38m34s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-11 and language:",
-  "✘ ar-001-csagent-4: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h36m1s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-4 and language:",
-  "✘ ar-001-techagent-10: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h33m27s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-techagent-10 and language:",
-  "✘ Elio: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: en-us-elio and language:"
+  "✘ g7c5l1-cover، g7c5l1-goals، g7c5l1-plan، g7c5l1-prior، g7c5l1-what: أطوال المقاطع غير متناسبة مع النصوص",
+  "✔ g7c5l1-cover",
+  "✔ g7c5l1-goals",
+  "✔ g7c5l1-plan",
+  "✔ g7c5l1-prior",
+  "✔ g7c5l1-what",
+  "✘ g7c5l1-rock، g7c5l1-form، g7c5l1-evid، g7c5l1-crystal، g7c5l1-cleave: أطوال المقاطع غير متناسبة مع النصوص",
+  "✔ g7c5l1-rock",
+  "✔ g7c5l1-form",
+  "المتبقي في الطابور: 196 مقطعًا"
  ],
  "done": [
-  "ar-001-tutor-2",
-  "ar-001-training-12",
-  "ar-001-advisor-10",
-  "ar-001-advisor-2",
-  "ar-001-advisor-3",
-  "ar-001-training-2",
-  "ar-001-assistant-2"
+  "g7c5l1-cover",
+  "g7c5l1-goals",
+  "g7c5l1-plan",
+  "g7c5l1-prior",
+  "g7c5l1-what",
+  "g7c5l1-rock",
+  "g7c5l1-form"
  ],
  "failed": [
   {
-   "voice": "ar-001-csagent-11",
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h38m34s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-11 and language:"
+   "items": [
+    "g7c5l1-cover",
+    "g7c5l1-goals",
+    "g7c5l1-plan",
+    "g7c5l1-prior",
+    "g7c5l1-what"
+   ],
+   "error": "أطوال المقاطع غير متناسبة مع النصوص"
   },
   {
-   "voice": "ar-001-csagent-4",
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h36m1s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-4 and language:"
-  },
-  {
-   "voice": "ar-001-techagent-10",
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h33m27s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-techagent-10 and language:"
-  },
-  {
-   "voice": "Elio",
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: en-us-elio and language:"
+   "items": [
+    "g7c5l1-rock",
+    "g7c5l1-form",
+    "g7c5l1-evid",
+    "g7c5l1-crystal",
+    "g7c5l1-cleave"
+   ],
+   "error": "أطوال المقاطع غير متناسبة مع النصوص"
   }
  ],
  "request": {
-  "mode": "samples",
-  "voices": [
-   "ar-001-tutor-2",
-   "ar-001-training-12",
-   "ar-001-advisor-10",
-   "ar-001-advisor-2",
-   "ar-001-advisor-3",
-   "ar-001-training-2",
-   "ar-001-assistant-2",
-   "ar-001-csagent-11",
-   "ar-001-csagent-4",
-   "ar-001-techagent-10",
-   "Elio"
-  ],
-  "run": 2
- }
+  "mode": "queue",
+  "budget": 9,
+  "run": 3
+ },
+ "remaining": 196
 }
