@@ -1,43 +1,62 @@
 {
- "time": "2026-12-04 06:13:15 UTC",
+ "time": "2026-12-04 06:16:39 UTC",
  "key_present": true,
  "log": [
   "عدد الأصوات المتاحة: 2150",
-  "✔ Elio (gemini-3.8-flash-tts)",
-  "✔ Charon (gemini-3.8-flash-tts)",
-  "✔ Orus (gemini-3.8-flash-tts)",
-  "✔ Iapetus (gemini-3.8-flash-tts)",
-  "✔ Sadaltager (gemini-3.8-flash-tts)",
-  "✔ Alnilam (gemini-3.8-flash-tts)",
-  "✔ Rasalgethi (gemini-3.8-flash-tts)",
-  "✔ Algenib (gemini-3.8-flash-tts)",
-  "✔ Enceladus (gemini-3.8-flash-tts)"
+  "✔ ar-001-tutor-2 (gemini-3.8-flash-tts)",
+  "✔ ar-001-training-12 (gemini-3.8-flash-tts)",
+  "✔ ar-001-advisor-10 (gemini-3.8-flash-tts)",
+  "✔ ar-001-advisor-2 (gemini-3.8-flash-tts)",
+  "✔ ar-001-advisor-3 (gemini-3.8-flash-tts)",
+  "✔ ar-001-training-2 (gemini-3.8-flash-tts)",
+  "✔ ar-001-assistant-2 (gemini-3.8-flash-tts)",
+  "✘ ar-001-csagent-11: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h38m34s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-11 and language:",
+  "✘ ar-001-csagent-4: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h36m1s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-4 and language:",
+  "✘ ar-001-techagent-10: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h33m27s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-techagent-10 and language:",
+  "✘ Elio: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: en-us-elio and language:"
  ],
  "done": [
-  "Elio",
-  "Charon",
-  "Orus",
-  "Iapetus",
-  "Sadaltager",
-  "Alnilam",
-  "Rasalgethi",
-  "Algenib",
-  "Enceladus"
+  "ar-001-tutor-2",
+  "ar-001-training-12",
+  "ar-001-advisor-10",
+  "ar-001-advisor-2",
+  "ar-001-advisor-3",
+  "ar-001-training-2",
+  "ar-001-assistant-2"
  ],
- "failed": [],
+ "failed": [
+  {
+   "voice": "ar-001-csagent-11",
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h38m34s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-11 and language:"
+  },
+  {
+   "voice": "ar-001-csagent-4",
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h36m1s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-csagent-4 and language:"
+  },
+  {
+   "voice": "ar-001-techagent-10",
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h33m27s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-techagent-10 and language:"
+  },
+  {
+   "voice": "Elio",
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 1h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: en-us-elio and language:"
+  }
+ ],
  "request": {
   "mode": "samples",
   "voices": [
-   "Elio",
-   "Charon",
-   "Orus",
-   "Iapetus",
-   "Sadaltager",
-   "Alnilam",
-   "Rasalgethi",
-   "Algenib",
-   "Enceladus"
+   "ar-001-tutor-2",
+   "ar-001-training-12",
+   "ar-001-advisor-10",
+   "ar-001-advisor-2",
+   "ar-001-advisor-3",
+   "ar-001-training-2",
+   "ar-001-assistant-2",
+   "ar-001-csagent-11",
+   "ar-001-csagent-4",
+   "ar-001-techagent-10",
+   "Elio"
   ],
-  "run": 1
+  "run": 2
  }
 }
