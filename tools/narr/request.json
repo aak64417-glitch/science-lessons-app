@@ -1,17 +1,1 @@
-{
- "mode": "samples",
- "voices": [
-  "ar-001-tutor-2",
-  "ar-001-training-12",
-  "ar-001-advisor-10",
-  "ar-001-advisor-2",
-  "ar-001-advisor-3",
-  "ar-001-training-2",
-  "ar-001-assistant-2",
-  "ar-001-csagent-11",
-  "ar-001-csagent-4",
-  "ar-001-techagent-10",
-  "Elio"
- ],
- "run": 2
-}
+{"mode":"queue","budget":9,"run":3}
