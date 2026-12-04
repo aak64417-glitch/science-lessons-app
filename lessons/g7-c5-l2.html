@@ -215,6 +215,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--tc)}
 
 #geoFab{border-width:3px;border-color:#fff}
 .plan .stb::before{content:none}.plan .stb{white-space:nowrap}
+/* الاستراتيجية المطبقة: بخط عريض واضح شاهدًا في صور الحصة */
+.shm .stb{font-size:29px!important;font-weight:700;padding:5px 18px!important;border-radius:14px;background:linear-gradient(135deg,#5b3fb8,#7b5ae0);border:3px solid var(--gd);box-shadow:0 4px 0 rgba(40,20,90,.35);line-height:1.3;white-space:normal;text-align:start}
+.shm .stb::before{content:'🎯 الاستراتيجية المطبقة:';color:#ffe08a}
+
 .gpv{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:2px solid var(--line)}.gpv b{font-size:16px;white-space:nowrap}.gpv select{flex:1;min-width:0;height:42px;border-radius:10px;border:2px solid var(--line2);font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 @keyframes spotp{0%,100%{box-shadow:0 0 0 4px rgba(217,154,20,.9),0 10px 30px rgba(217,154,20,.35)}50%{box-shadow:0 0 0 8px rgba(217,154,20,.45),0 10px 30px rgba(217,154,20,.2)}}
 .spot{animation:spotp 1.3s infinite;position:relative;z-index:5;transform:scale(1.015);transition:transform .25s}
@@ -434,6 +438,8 @@ function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks
 E.explain=function(){var s=LS.screens[IDX],ap=API[IDX];if(ap&&ap.explain){ap.explain();return}if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);
   var tts=function(){NOFILE[s.id]=1;E.say(s.say,{onChunk:function(i,t){spotFor(t)},end:afterExplain})};
   E.getAudio(akey()).then(function(b){if(b)playRecorded(b,s,afterExplain);else if(!NOFILE[s.id]&&location.protocol!=='file:')playRecorded('../assets/narr/'+LS.id+'-'+s.id+'.mp3',s,afterExplain,tts);else tts()})};
+/* ملاءمة الشاشة دون تمرير: تصغير شارة الاستراتيجية ثم جدول الخطة عند الحاجة */
+function fitScr(el){var k=0;while(el.scrollHeight>el.clientHeight+2&&k<12){k++;var st=$('.shm .stb',el),pl=$('.plan',el);if(st){var f=parseFloat(getComputedStyle(st).fontSize);if(f>21.5){st.style.setProperty('font-size',(f-1.5)+'px','important');continue}}if(pl&&!pl.dataset.fit){pl.dataset.fit=1;pl.style.borderSpacing='0 2px';$$('.stb',pl).forEach(function(t){t.style.setProperty('padding','0 8px','important');t.style.lineHeight='1.25'});$$('td,th',pl).forEach(function(c){c.style.paddingTop=c.style.paddingBottom='1px';c.style.lineHeight='1.25'});continue}if(pl){var cs=$$('td,th,td *',pl),ch=false;cs.forEach(function(c){var f2=parseFloat(getComputedStyle(c).fontSize);if(f2>11.5){c.style.setProperty('font-size',(f2-.5)+'px','important');ch=true}if(c.tagName==='TD'||c.tagName==='TH')c.style.paddingTop=c.style.paddingBottom='2px'});if(ch)continue}break}}
 var NOFILE={},PRE={};/* تحميل صوت الشاشة الحالية والتالية مسبقًا ليبدأ الشرح فورًا */
 function preNarr(i){var s=LS&&LS.screens[i];if(!s||!s.say||NOFILE[s.id]||location.protocol==='file:')return;var u='../assets/narr/'+LS.id+'-'+s.id+'.mp3';if(PRE[u])return;var a=new Audio();a.preload='auto';a.onerror=function(){if(PRE[u]===a){delete PRE[u];NOFILE[s.id]=1}};a.src=u;PRE[u]=a}
 /* لوحة تسجيل الشرح */
@@ -502,7 +508,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
 function fit(){var s=$('#stage');if(!s)return;var W=D.documentElement.clientWidth||innerWidth,H=D.documentElement.clientHeight||innerHeight;if(!W||!H)return;var k=Math.min(W/1600,H/900);s.style.transform='scale('+k+')'}
 function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
-  SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();preNarr(i);preNarr(i+1);
+  SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();preNarr(i);preNarr(i+1);fitScr(SC[i]);setTimeout(function(){if(IDX===i)fitScr(SC[i])},600);
   $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
   var s=LS.screens[i];$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
   drawChips();if($('#geoPan').classList.contains('on'))drawSug();if(!first&&E.autoOn&&E.autoOn()){clearTimeout(E._at);E._at=setTimeout(E.explain,600)}try{history.replaceState(null,'','#s'+i)}catch(e){}}
