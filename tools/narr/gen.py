@@ -206,20 +206,32 @@ def split_batch(wav, n, lens):
             j = i
             while j < len(sil) and sil[j]:
                 j += 1
-            if (j - i) * 0.02 >= 0.45 and i > 0 and j < len(sil):
+            if (j - i) * 0.02 >= 0.3 and i > 0 and j < len(sil):
                 runs.append((j - i, (i + j) // 2))
             i = j
         else:
             i += 1
     if len(runs) < n - 1:
         raise RuntimeError('فترات الصمت أقل من المطلوب (%d/%d)' % (len(runs), n - 1))
-    cuts = sorted(c for _, c in sorted(runs, reverse=True)[:n - 1])
+    # اختيار نقطة القطع: أقرب فترة صمت إلى الموضع المتوقع من طول النص، مع تفضيل الأطول
+    tot = len(sil); cum = 0; cuts = []; used = set()
+    for k in range(n - 1):
+        cum += lens[k]; exp = tot * cum / float(sum(lens))
+        best = None
+        for ln, c in runs:
+            if c in used:
+                continue
+            score = abs(c - exp) / (tot / float(n)) - min(ln * 0.02, 1.5) * 0.35
+            if best is None or score < best[0]:
+                best = (score, c)
+        used.add(best[1]); cuts.append(best[1])
+    cuts.sort()
     bounds = [0] + [c * hop for c in cuts] + [len(x)]
     segs = [x[bounds[k]:bounds[k + 1]] for k in range(n)]
     durs = [len(sg) / sr for sg in segs]
     rates = [d / max(l, 1) for d, l in zip(durs, lens)]
     med = sorted(rates)[len(rates) // 2]
-    if any(r < med * 0.45 or r > med * 2.2 for r in rates):
+    if any(r < med * 0.4 or r > med * 2.5 for r in rates):
         raise RuntimeError('أطوال المقاطع غير متناسبة مع النصوص')
     out = []
     for sg in segs:
@@ -246,7 +258,11 @@ def run_queue(req):
             names = [job['prefix'] + k for k, _ in batch]
             try:
                 wav, m = tts_any(PAUSE.join(t for _, t in batch), voice, q.get('model'))
-                parts = split_batch(wav, len(batch), [len(t) for _, t in batch])
+                try:
+                    parts = split_batch(wav, len(batch), [len(t) for _, t in batch])
+                except Exception:
+                    to_mp3(wav, os.path.join(OUT, '_debug', names[0].replace('/', '_') + '-batch.mp3'))
+                    raise
                 for (k, _), part in zip(batch, parts):
                     to_mp3(part, os.path.join(OUT, job['prefix'] + k + '.mp3'))
                 del items[:len(batch)]
