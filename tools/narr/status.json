@@ -1,0 +1,43 @@
+{
+ "time": "2026-12-04 06:13:15 UTC",
+ "key_present": true,
+ "log": [
+  "عدد الأصوات المتاحة: 2150",
+  "✔ Elio (gemini-3.8-flash-tts)",
+  "✔ Charon (gemini-3.8-flash-tts)",
+  "✔ Orus (gemini-3.8-flash-tts)",
+  "✔ Iapetus (gemini-3.8-flash-tts)",
+  "✔ Sadaltager (gemini-3.8-flash-tts)",
+  "✔ Alnilam (gemini-3.8-flash-tts)",
+  "✔ Rasalgethi (gemini-3.8-flash-tts)",
+  "✔ Algenib (gemini-3.8-flash-tts)",
+  "✔ Enceladus (gemini-3.8-flash-tts)"
+ ],
+ "done": [
+  "Elio",
+  "Charon",
+  "Orus",
+  "Iapetus",
+  "Sadaltager",
+  "Alnilam",
+  "Rasalgethi",
+  "Algenib",
+  "Enceladus"
+ ],
+ "failed": [],
+ "request": {
+  "mode": "samples",
+  "voices": [
+   "Elio",
+   "Charon",
+   "Orus",
+   "Iapetus",
+   "Sadaltager",
+   "Alnilam",
+   "Rasalgethi",
+   "Algenib",
+   "Enceladus"
+  ],
+  "run": 1
+ }
+}
