@@ -112,6 +112,7 @@ mark{background:#ffe7a3;color:inherit;padding:0 4px;border-radius:5px}
 #bot .sp{flex:1}
 #bot .ib{width:52px;height:52px;border-radius:14px;background:#fff;border:2px solid var(--line2);font-size:22px;display:grid;place-items:center;box-shadow:0 3px 0 var(--line2)}
 #chk{background:var(--gd);color:#231a12;box-shadow:0 4px 0 #a06f08}
+#chk.pulse{animation:chkp 1.1s ease-in-out infinite}@keyframes chkp{50%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(224,168,32,.45)}}
 
 /* المساعد */
 #geoFab{position:absolute;left:14px;top:4px;width:68px;height:68px;border-radius:50%;background:#fff;border:4px solid var(--tq);box-shadow:0 8px 22px rgba(0,0,0,.25);z-index:40;padding:0;overflow:hidden;transition:transform .2s}
@@ -434,7 +435,9 @@ function playRecorded(blob,s,end,fail){E.stop();var tok=sayTok,isUrl=typeof blob
   au.ontimeupdate=function(){if(tok!==sayTok||!au.duration)return;var f=au.currentTime/au.duration,i=0;while(i+1<cum.length&&cum[i+1]<=f)i++;if(i!==cur){cur=i;spotFor(parts[i]);if(!$('#geoPan').classList.contains('on')){$('#geoBub span').innerHTML=parts[i];$('#geoBub').classList.add('on')}}};
   au.onplay=function(){mouth(true)};au.onpause=function(){mouth(false)};au.onended=function(){mouth(false);if(!isUrl)URL.revokeObjectURL(url);ctlEnd(tok);if(tok===sayTok)end&&end()};au.onerror=function(){mouth(false);ctlEnd(tok);if(fail&&tok===sayTok){fail();return}E.toast('تعذّر تشغيل الملف الصوتي.')};au.play().catch(function(er){if(er&&er.name==='NotAllowedError')E.toast('اضغط مرة أخرى لتشغيل الصوت.')})}
 /* بعد الشرح: يطرح المعلّم سؤال التحقّق بصوته فيتفاعل الطلاب */
-function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks.length))return;var cur=IDX;setTimeout(function(){if(cur!==IDX||$('#mod').classList.contains('on'))return;E.phrase(['q_intro'],'والآن، سؤال لكم يا أبطال!',{end:function(){if(cur===IDX)checkModal(true)}})},700)}
+/* بعد الشرح: لا يظهر السؤال تلقائيًا حتى ينهي الطلاب نشاط الشاشة؛ يومض زر «تحقّق من فهمك»، وعند الضغط يقول المعلم «والآن سؤال…» ثم يظهر السؤال واسم الطالب */
+function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks.length))return;$('#chk').classList.add('pulse');setTimeout(function(){if(!$('#mod').classList.contains('on'))E.say('بعد أن تنتهوا من نشاط الشاشة، اضغطوا «✔ تحقّق من فهمك».')},600)}
+function askCheck(){var cur=IDX;$('#chk').classList.remove('pulse');E.stop();E.phrase(['q_intro'],'والآن، سؤال لكم يا أبطال!',{end:function(){if(cur===IDX&&!$('#mod').classList.contains('on'))checkModal(true)}})}
 E.explain=function(){var s=LS.screens[IDX],ap=API[IDX];if(ap&&ap.explain){ap.explain();return}if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);
   var tts=function(){NOFILE[s.id]=1;E.say(s.say,{onChunk:function(i,t){spotFor(t)},end:afterExplain})};
   E.getAudio(akey()).then(function(b){if(b)playRecorded(b,s,afterExplain);else if(!NOFILE[s.id]&&location.protocol!=='file:')playRecorded('../assets/narr/'+LS.id+'-'+s.id+'.mp3',s,afterExplain,tts);else tts()})};
@@ -491,7 +494,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   SC.forEach(function(sc){E.minFont(sc,LS.minFont||23)});E.minFont($('#bot'),20);
   $('#bNext').onclick=function(){go(IDX+1)};$('#bPrev').onclick=function(){go(IDX-1)};
   $('#bRev').onclick=function(){var a=API[IDX];if(a.reveal&&a.reveal())return;if(E.reveal(SC[IDX]))return;E.toast('لا يوجد ما يُكشف في هذه الشاشة.')};
-  $('#chk').onclick=checkModal;$('#bMenu').onclick=menu;$('#bStu').onclick=stuModal;
+  $('#chk').onclick=askCheck;$('#bMenu').onclick=menu;$('#bStu').onclick=stuModal;
   $('#bExp').onclick=E.togglePlay;$('#gExp').onclick=E.togglePlay;$('#bExpB').onclick=function(){E.seek(-1)};$('#bExpF').onclick=function(){E.seek(1)};$('#bExpS').onclick=function(){E.stop();$('#geoBub').classList.remove('on')};$('#geoBub .pp').onclick=function(e){e.stopPropagation();E.togglePlay()};$('#geoBub span').onclick=function(){if(E.ctl())E.togglePlay()};E.drawCtl();$('#gAsk').onclick=geoAsk;
   $('#geoFab').onclick=function(){E.openGeo()};$('#geoX').onclick=function(){E.openGeo(false)};
   $('#geoBub .x').onclick=function(){E.stop();$('#geoBub').classList.remove('on')};
@@ -519,7 +522,7 @@ function fit(){var s=$('#stage');if(!s)return;var W=D.documentElement.clientWidt
 function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
   SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();preNarr(i);preNarr(i+1);prePhr();fitScr(SC[i]);setTimeout(function(){if(IDX===i)fitScr(SC[i])},600);
   $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
-  var s=LS.screens[i];$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
+  var s=LS.screens[i];$('#chk').classList.remove('pulse');$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
   drawChips();if($('#geoPan').classList.contains('on'))drawSug();if(!first&&E.autoOn&&E.autoOn()){clearTimeout(E._at);E._at=setTimeout(E.explain,600)}try{history.replaceState(null,'','#s'+i)}catch(e){}}
 function drawChips(){if(!LS)return;var g=LS.screens[IDX]&&LS.screens[IDX].goal;$$('.gc').forEach(function(c){c.classList.toggle('on',c.dataset.g===g);var m=GM[c.dataset.g];c.classList.toggle('done',!!(m&&m[0]>0))})}
 E.go=go;
