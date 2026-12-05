@@ -434,12 +434,21 @@ function playRecorded(blob,s,end,fail){E.stop();var tok=sayTok,isUrl=typeof blob
   au.ontimeupdate=function(){if(tok!==sayTok||!au.duration)return;var f=au.currentTime/au.duration,i=0;while(i+1<cum.length&&cum[i+1]<=f)i++;if(i!==cur){cur=i;spotFor(parts[i]);if(!$('#geoPan').classList.contains('on')){$('#geoBub span').innerHTML=parts[i];$('#geoBub').classList.add('on')}}};
   au.onplay=function(){mouth(true)};au.onpause=function(){mouth(false)};au.onended=function(){mouth(false);if(!isUrl)URL.revokeObjectURL(url);ctlEnd(tok);if(tok===sayTok)end&&end()};au.onerror=function(){mouth(false);ctlEnd(tok);if(fail&&tok===sayTok){fail();return}E.toast('تعذّر تشغيل الملف الصوتي.')};au.play().catch(function(er){if(er&&er.name==='NotAllowedError')E.toast('اضغط مرة أخرى لتشغيل الصوت.')})}
 /* بعد الشرح: يطرح المعلّم سؤال التحقّق بصوته فيتفاعل الطلاب */
-function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks.length))return;var cur=IDX;setTimeout(function(){if(cur!==IDX||$('#mod').classList.contains('on'))return;E.say('والآن، سؤال لكم يا أبطال!',{end:function(){if(cur===IDX)checkModal(true)}})},700)}
+function afterExplain(){var s=LS.screens[IDX];E.unspot();if(!(s.checks&&s.checks.length))return;var cur=IDX;setTimeout(function(){if(cur!==IDX||$('#mod').classList.contains('on'))return;E.phrase(['q_intro'],'والآن، سؤال لكم يا أبطال!',{end:function(){if(cur===IDX)checkModal(true)}})},700)}
 E.explain=function(){var s=LS.screens[IDX],ap=API[IDX];if(ap&&ap.explain){ap.explain();return}if(!s.say)return;if($('#geoPan').classList.contains('on'))addMsg('g',s.say);
   var tts=function(){NOFILE[s.id]=1;E.say(s.say,{onChunk:function(i,t){spotFor(t)},end:afterExplain})};
   E.getAudio(akey()).then(function(b){if(b)playRecorded(b,s,afterExplain);else if(!NOFILE[s.id]&&location.protocol!=='file:')playRecorded('../assets/narr/'+LS.id+'-'+s.id+'.mp3',s,afterExplain,tts);else tts()})};
 /* ملاءمة الشاشة دون تمرير: تصغير شارة الاستراتيجية ثم جدول الخطة عند الحاجة */
 function fitScr(el){var k=0;while(el.scrollHeight>el.clientHeight+2&&k<12){k++;var st=$('.shm .stb',el),pl=$('.plan',el);if(st){var f=parseFloat(getComputedStyle(st).fontSize);if(f>21.5){st.style.setProperty('font-size',(f-1.5)+'px','important');continue}}if(pl&&!pl.dataset.fit){pl.dataset.fit=1;pl.style.borderSpacing='0 2px';$$('.stb',pl).forEach(function(t){t.style.setProperty('padding','0 8px','important');t.style.lineHeight='1.25'});$$('td,th',pl).forEach(function(c){c.style.paddingTop=c.style.paddingBottom='1px';c.style.lineHeight='1.25'});continue}if(pl){var cs=$$('td,th,td *',pl),ch=false;cs.forEach(function(c){var f2=parseFloat(getComputedStyle(c).fontSize);if(f2>11.5){c.style.setProperty('font-size',(f2-.5)+'px','important');ch=true}if(c.tagName==='TD'||c.tagName==='TH')c.style.paddingTop=c.style.paddingBottom='2px'});if(ch)continue}break}}
+/* عبارات التفاعل بصوت المعلم المسجّل (assets/narr/phrases)، ويظهر النص الكامل في الفقاعة */
+var PHR=['q_intro','pick','ok1','ok2','ok3','no1','no2','next'];
+function prePhr(){if(location.protocol==='file:'||E._phr)return;E._phr=1;PHR.forEach(function(id){var u='../assets/narr/phrases/'+id+'.mp3',a=new Audio();a.preload='auto';a.onerror=function(){if(PRE[u]===a){delete PRE[u];NOFILE['ph_'+id]=1}};a.src=u;PRE[u]=a})}
+E.phrase=function(ids,text,opt){opt=opt||{};ids=ids.filter(function(x){return !NOFILE['ph_'+x]});if(!ids.length||location.protocol==='file:'){E.say(text,opt);return}
+  var id=ids[Math.floor(Math.random()*ids.length)],u='../assets/narr/phrases/'+id+'.mp3';
+  E.say(text,{silentBubble:opt.silentBubble});var tok=sayTok,a=PRE[u]||new Audio(u);a.onerror=null;try{a.currentTime=0}catch(e){}
+  a.onended=function(){if(tok===sayTok){E._au=null;opt.end&&opt.end()}};
+  a.onerror=function(){NOFILE['ph_'+id]=1;if(tok===sayTok)E.say(text,opt)};
+  E._au=a;var p=a.play();if(p&&p.catch)p.catch(function(){if(tok===sayTok)E.say(text,opt)})};
 var NOFILE={},PRE={};/* تحميل صوت الشاشة الحالية والتالية مسبقًا ليبدأ الشرح فورًا */
 function preNarr(i){var s=LS&&LS.screens[i];if(!s||!s.say||NOFILE[s.id]||location.protocol==='file:')return;var u='../assets/narr/'+LS.id+'-'+s.id+'.mp3';if(PRE[u])return;var a=new Audio();a.preload='auto';a.onerror=function(){if(PRE[u]===a){delete PRE[u];NOFILE[s.id]=1}};a.src=u;PRE[u]=a}
 /* لوحة تسجيل الشرح */
@@ -508,7 +517,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
 function fit(){var s=$('#stage');if(!s)return;var W=D.documentElement.clientWidth||innerWidth,H=D.documentElement.clientHeight||innerHeight;if(!W||!H)return;var k=Math.min(W/1600,H/900);s.style.transform='scale('+k+')'}
 function go(i,first){if(i<0||i>=SC.length)return;E.stop();$('#geoBub').classList.remove('on');var pa=API[IDX];if(!first&&pa&&pa.leave)pa.leave();
-  SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();preNarr(i);preNarr(i+1);fitScr(SC[i]);setTimeout(function(){if(IDX===i)fitScr(SC[i])},600);
+  SC.forEach(function(s,j){s.classList.toggle('on',j===i)});IDX=i;var a=API[i];if(a.enter)a.enter();preNarr(i);preNarr(i+1);prePhr();fitScr(SC[i]);setTimeout(function(){if(IDX===i)fitScr(SC[i])},600);
   $('#prog').textContent=n(i+1)+' / '+n(SC.length);$('#bPrev').disabled=i===0;$('#bNext').disabled=i===SC.length-1;
   var s=LS.screens[i];$('#chk').style.display=(s.checks&&s.checks.length)?'':'none';
   drawChips();if($('#geoPan').classList.contains('on'))drawSug();if(!first&&E.autoOn&&E.autoOn()){clearTimeout(E._at);E._at=setTimeout(E.explain,600)}try{history.replaceState(null,'','#s'+i)}catch(e){}}
@@ -529,10 +538,10 @@ function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)re
   function show(){var q=qs[k];var g=LS.goals.filter(function(x){return x.id===q.goal})[0];var b=modal('<h2>✔ تحقّق من فهمك'+(g?' <span class="gb">الهدف '+n(g.no)+'</span>':'')+'<span style="margin-inline-start:auto;font-size:20px;color:var(--mute)">'+n(k+1)+' / '+n(qs.length)+'</span></h2><div id="cqStu"></div><div id="cq" style="opacity:.25;pointer-events:none;transition:opacity .3s"></div><div class="mf"><button class="btn w sm" id="cqS" style="display:none">🔊 أ. صخر يقرأ</button><button class="btn w sm" data-close>إغلاق</button><button class="btn sm" id="cqN" style="display:none">'+(k<qs.length-1?'السؤال التالي ←':'إنهاء ✔')+'</button></div>');
     var cq=$('#cq',b),p=null;
     var rd=function(){var who=p?'يا '+p.name.split(' ')[0]+'، ':'';E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '),{silentBubble:true})};
-    E.mcq(cq,q,function(ok){$('#cqN',b).style.display='';if(ok)E.star(p);var nm=p?p.name.split(' ')[0]:'';E.say((ok?(nm?'أحسنت يا '+nm+'! ':'أحسنتم! ')+(p?'نجمة لك. ':'')+'إجابة صحيحة. ':'لا بأس'+(nm?' يا '+nm:'')+'، الإجابة الصحيحة: '+clean(q.o[q.a])+'. ')+clean(q.x||''),{silentBubble:true})});
+    E.mcq(cq,q,function(ok){$('#cqN',b).style.display='';if(ok)E.star(p);var nm=p?p.name.split(' ')[0]:'';E.phrase(ok?['ok1','ok2','ok3']:['no1','no2'],(ok?(nm?'أحسنت يا '+nm+'! ':'أحسنتم! ')+(p?'نجمة لك. ':'')+'إجابة صحيحة. ':'لا بأس'+(nm?' يا '+nm:'')+'، الإجابة الصحيحة: '+clean(q.o[q.a])+'. ')+clean(q.x||''),{silentBubble:true})});
     var st=E.stuStrip($('#cqStu',b),function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()});
-    st.spin(function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()});
-    $('#cqN',b).onclick=function(){E.stop();k++;if(k<qs.length)show();else{close();if(auto)E.say('أحسنتم! لننتقل إلى الشاشة التالية.')}};
+    E.phrase(['pick'],'لنرَ من سيجيب هذه المرة.',{silentBubble:true});st.spin(function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()});
+    $('#cqN',b).onclick=function(){E.stop();k++;if(k<qs.length)show();else{close();if(auto)E.phrase(['next'],'أحسنتم! لننتقل إلى الشاشة التالية.')}};
     $('#cqS',b).onclick=function(){rd()}}
   show()}
 function menu(){var b=modal('<h2>☰ شاشات الدرس</h2><div class="menu-g">'+LS.screens.map(function(s,i){var g=s.goal?LS.goals.filter(function(x){return x.id===s.goal})[0]:null;return '<button data-i="'+i+'" class="'+(i===IDX?'cur':'')+'"><span class="n">'+n(i+1)+'</span><span>'+s.title.replace(/<[^>]+>/g,'')+(g?' <small style="color:var(--tc)">· هـ'+n(g.no)+'</small>':'')+'</span></button>'}).join('')+'</div><div class="mf"><button class="btn w sm" data-close>إغلاق</button></div>',1300);
