@@ -543,7 +543,8 @@ function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)re
     var rd=function(){var who=p?'يا '+p.name.split(' ')[0]+'، ':'';E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '),{silentBubble:true})};
     E.mcq(cq,q,function(ok){$('#cqN',b).style.display='';if(ok)E.star(p);var nm=p?p.name.split(' ')[0]:'';E.phrase(ok?['ok1','ok2','ok3']:['no1','no2'],(ok?(nm?'أحسنت يا '+nm+'! ':'أحسنتم! ')+(p?'نجمة لك. ':'')+'إجابة صحيحة. ':'لا بأس'+(nm?' يا '+nm:'')+'، الإجابة الصحيحة: '+clean(q.o[q.a])+'. ')+clean(q.x||''),{silentBubble:true})});
     var st=E.stuStrip($('#cqStu',b),function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()});
-    E.phrase(['pick'],'لنرَ من سيجيب هذه المرة.',{silentBubble:true});st.spin(function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()});
+    /* يُقال «لنرَ من سيجيب» أولًا، وبعد انتهائه فقط يدور الاسم ويظهر */
+    E.phrase(['pick'],'لنرَ من سيجيب هذه المرة.',{silentBubble:true,end:function(){if(!b.isConnected||$('#cqStu',b)==null)return;st.spin(function(x){p=x;cq.style.opacity=1;cq.style.pointerEvents='';rd()})}});
     $('#cqN',b).onclick=function(){E.stop();k++;if(k<qs.length)show();else{close();if(auto)E.phrase(['next'],'أحسنتم! لننتقل إلى الشاشة التالية.')}};
     $('#cqS',b).onclick=function(){rd()}}
   show()}
