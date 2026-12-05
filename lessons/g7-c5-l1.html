@@ -120,7 +120,7 @@ mark{background:#ffe7a3;color:inherit;padding:0 4px;border-radius:5px}
 #geoFab .nm{display:none}
 #geoFab.talk{border-color:var(--tc);animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,80,47,.45)}50%{box-shadow:0 0 0 14px rgba(196,80,47,0)}}
-#geoBub{position:absolute;left:20px;top:88px;max-width:620px;background:#fff;border:3px solid var(--tq);border-radius:4px 20px 20px 20px;padding:12px 18px;font-size:21px;line-height:1.6;box-shadow:var(--sh);z-index:41;display:none}
+#geoBub{position:absolute;left:20px;top:88px;max-width:470px;background:#fff;border:3px solid var(--tq);border-radius:4px 20px 20px 20px;padding:12px 18px;font-size:21px;line-height:1.6;box-shadow:var(--sh);z-index:41;display:none}
 #geoBub.on{display:block;animation:pop .25s}
 #geoBub .x{position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;background:var(--tc);color:#fff;font-size:16px}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
@@ -631,8 +631,17 @@ E.bookScreen=function(L,o){var bk=o.book||[];
       ol.innerHTML=S.map(function(t,i){return '<li class="rv"><span class="bkN">'+(S.length>1?n(i+1):'✔')+'</span><div>'+t+'</div></li>'}).join('');
       $('[data-pv]',b).disabled=k===0;$('[data-nx]',b).disabled=k===A.length-1;mark();if(ST)ST.spin(function(p){P=p})};
     var narr=function(){var x=A[k];return 'السؤال: '+plain(x.q)+' الحل: '+S.map(plain).join(' ')};
-    var explain=function(){var x=A[k],qn=Math.max(1,(String('السؤال: '+plain(x.q)).match(/[\.؟\?!:؛]\s/g)||[]).length+1);
+    var sayIt=function(){var x=A[k],qn=Math.max(1,(String('السؤال: '+plain(x.q)).match(/[\.؟\?!:؛]\s/g)||[]).length+1);
       E.say(narr(),{onChunk:function(ci,t,tot){var rest=Math.max(1,tot-qn);if(ci>=qn)reveal(Math.ceil((ci-qn+1)/rest*S.length))},end:function(){reveal(S.length)}})};
+    /* شرح الحل بصوت المعلم المسجّل (assets/narr/<الدرس>-book-<رقم السؤال>.mp3) مع كشف الخطوات تباعًا، وإلا فالشرح المكتوب */
+    var BKNO=E._bkno||(E._bkno={});
+    var explain=function(){var kk=k,u='../assets/narr/'+L.id+'-book-'+kk+'.mp3';if(location.protocol==='file:'||BKNO[u]){sayIt();return}
+      E.stop();var x=A[kk],qf=('السؤال: '+plain(x.q)).length/narr().length,a=new Audio(u);E._au=a;
+      var bub=$('#geoBub');if(bub){$('span',bub).innerHTML='🔊 أ. صخر يشرح حل السؤال '+n(kk+1);bub.classList.add('on')}
+      a.ontimeupdate=function(){if(E._au!==a||!a.duration)return;var f=(a.currentTime/a.duration-qf)/(1-qf);if(f>0)reveal(Math.ceil(f*S.length))};
+      a.onended=function(){if(E._au===a){E._au=null;reveal(S.length)}};
+      a.onerror=function(){BKNO[u]=1;if(E._au===a&&kk===k){E._au=null;sayIt()}};
+      var p=a.play();if(p&&p.catch)p.catch(function(){if(E._au===a){E._au=null;sayIt()}})};
     Object.defineProperty(scr,'say',{get:function(){return S.length?narr():'هنا حل أسئلة اختبر نفسك من الكتاب.'},configurable:true});
     ST=E.stuStrip($('[data-stu]',b),function(p){P=p});
     $('[data-step]',b).onclick=function(){if(shownN<S.length)reveal(shownN+1);else E.toast('ظهرت كل خطوات الحل.')};

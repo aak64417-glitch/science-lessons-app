@@ -120,7 +120,7 @@ mark{background:#ffe7a3;color:inherit;padding:0 4px;border-radius:5px}
 #geoFab .nm{display:none}
 #geoFab.talk{border-color:var(--tc);animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,80,47,.45)}50%{box-shadow:0 0 0 14px rgba(196,80,47,0)}}
-#geoBub{position:absolute;left:20px;top:88px;max-width:620px;background:#fff;border:3px solid var(--tq);border-radius:4px 20px 20px 20px;padding:12px 18px;font-size:21px;line-height:1.6;box-shadow:var(--sh);z-index:41;display:none}
+#geoBub{position:absolute;left:20px;top:88px;max-width:470px;background:#fff;border:3px solid var(--tq);border-radius:4px 20px 20px 20px;padding:12px 18px;font-size:21px;line-height:1.6;box-shadow:var(--sh);z-index:41;display:none}
 #geoBub.on{display:block;animation:pop .25s}
 #geoBub .x{position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;background:var(--tc);color:#fff;font-size:16px}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
@@ -631,8 +631,17 @@ E.bookScreen=function(L,o){var bk=o.book||[];
       ol.innerHTML=S.map(function(t,i){return '<li class="rv"><span class="bkN">'+(S.length>1?n(i+1):'✔')+'</span><div>'+t+'</div></li>'}).join('');
       $('[data-pv]',b).disabled=k===0;$('[data-nx]',b).disabled=k===A.length-1;mark();if(ST)ST.spin(function(p){P=p})};
     var narr=function(){var x=A[k];return 'السؤال: '+plain(x.q)+' الحل: '+S.map(plain).join(' ')};
-    var explain=function(){var x=A[k],qn=Math.max(1,(String('السؤال: '+plain(x.q)).match(/[\.؟\?!:؛]\s/g)||[]).length+1);
+    var sayIt=function(){var x=A[k],qn=Math.max(1,(String('السؤال: '+plain(x.q)).match(/[\.؟\?!:؛]\s/g)||[]).length+1);
       E.say(narr(),{onChunk:function(ci,t,tot){var rest=Math.max(1,tot-qn);if(ci>=qn)reveal(Math.ceil((ci-qn+1)/rest*S.length))},end:function(){reveal(S.length)}})};
+    /* شرح الحل بصوت المعلم المسجّل (assets/narr/<الدرس>-book-<رقم السؤال>.mp3) مع كشف الخطوات تباعًا، وإلا فالشرح المكتوب */
+    var BKNO=E._bkno||(E._bkno={});
+    var explain=function(){var kk=k,u='../assets/narr/'+L.id+'-book-'+kk+'.mp3';if(location.protocol==='file:'||BKNO[u]){sayIt();return}
+      E.stop();var x=A[kk],qf=('السؤال: '+plain(x.q)).length/narr().length,a=new Audio(u);E._au=a;
+      var bub=$('#geoBub');if(bub){$('span',bub).innerHTML='🔊 أ. صخر يشرح حل السؤال '+n(kk+1);bub.classList.add('on')}
+      a.ontimeupdate=function(){if(E._au!==a||!a.duration)return;var f=(a.currentTime/a.duration-qf)/(1-qf);if(f>0)reveal(Math.ceil(f*S.length))};
+      a.onended=function(){if(E._au===a){E._au=null;reveal(S.length)}};
+      a.onerror=function(){BKNO[u]=1;if(E._au===a&&kk===k){E._au=null;sayIt()}};
+      var p=a.play();if(p&&p.catch)p.catch(function(){if(E._au===a){E._au=null;sayIt()}})};
     Object.defineProperty(scr,'say',{get:function(){return S.length?narr():'هنا حل أسئلة اختبر نفسك من الكتاب.'},configurable:true});
     ST=E.stuStrip($('[data-stu]',b),function(p){P=p});
     $('[data-step]',b).onclick=function(){if(shownN<S.length)reveal(shownN+1);else E.toast('ظهرت كل خطوات الحل.')};
@@ -898,7 +907,7 @@ S({id:'cycle',title:'دورة الصخور: رحلة صخر',goal:'h4',page:'ص 
    if(nx==null){o.className='res no';o.innerHTML='✗ لا يمكن أن يمرّ <b>'+NODES[cur][0]+'</b> بعملية <b>'+PROC[i]+'</b> في هذه الخطوة. فكّر مرة أخرى.';E.sfx.no();return}
    cur=nx;path.push(PROC[i]);path.push(NODES[cur][0]);$('[data-pa]',b).textContent=path.join(' ← ');draw();var m=MIS[mi];
    if(m.goal[reached.length]===cur)reached.push(cur);
-   if(reached.length===m.goal.length){o.className='res ok';o.innerHTML='🎉 <b>أُنجزت المهمة!</b> '+path.join(' ← ');E.sfx.win()}else{o.className='res ok';o.innerHTML='✔ بـ<b>'+PROC[i]+'</b> أصبحت: <b>'+NODES[cur][0]+'</b>. تابع.';E.sfx.ok()}}});
+   if(reached.length===m.goal.length){o.className='res ok';o.innerHTML='🎉 <b>أُنجزت المهمة!</b> مسارك مكتوب في الأسفل.';E.sfx.win()}else{o.className='res ok';o.innerHTML='✔ بـ<b>'+PROC[i]+'</b> أصبحت: <b>'+NODES[cur][0]+'</b>. تابع.';E.sfx.ok()}}});
   $('[data-mn]',b).onclick=function(){mi=(mi+1)%MIS.length;start()};
   E.orderer($('[data-oo]',b),{items:['تندفع اللابة إلى السطح وتبرد مكوّنةً صخرًا ناريًّا.','تؤثر الرياح والأمطار والجليد في الصخر فيتآكل، وتنفصل منه رسوبيات.','تحمل الجداول والأنهار الرسوبيات إلى المحيط حيث تتراكم.','يرصّ ثقل الرسوبيات الطبقات السفلية، وتلاحمها مياه غنية بالمعادن فتصبح صخرًا رسوبيًّا.','إذا دُفن عميقًا فإن الضغط والحرارة يحوّلانه إلى صخر متحول.','إذا دُفن أعمق ينصهر ويصبح صهارة، فتبدأ الدورة من جديد.'],why:'ابدأ من اللابة.'});
   $$('[data-oo] .chip',b).forEach(function(c){c.style.fontSize='18px'});
