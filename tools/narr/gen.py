@@ -19,6 +19,7 @@ KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 API = 'https://generativelanguage.googleapis.com/v1beta'
 STYLE = ('اقرأ بالعربية الفصحى السليمة بنطق واضح ومخارج حروف صحيحة، بنبرة معلم علوم '
          'رجل ودود وواثق يشرح لطلاب المرحلة المتوسطة، بسرعة متوسطة ووقفات طبيعية عند علامات الترقيم.')
+BASE_STYLE = STYLE
 MODELS = ['gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
 
 status = {'time': time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime()), 'key_present': bool(KEY),
@@ -250,12 +251,13 @@ def run_queue(req):
         while job['items'] and used < budget:
             items = job['items']; batch = []; chars = 0
             for k, t in items:
-                if batch and (len(batch) >= 5 or chars + len(t) > 1400 or (job['prefix'] + k) in single
+                if batch and (len(batch) >= int(job.get('max', 5)) or chars + len(t) > 1400 or (job['prefix'] + k) in single
                               or (job['prefix'] + batch[0][0]) in single):
                     break
                 batch.append((k, t)); chars += len(t)
             used += 1
             names = [job['prefix'] + k for k, _ in batch]
+            globals()['STYLE'] = job.get('style') or BASE_STYLE  # نبرة خاصة لكل مهمة (مثل علبة ألواني للأطفال)
             try:
                 wav, m = tts_any(PAUSE.join(t for _, t in batch), voice, q.get('model'))
                 try:
