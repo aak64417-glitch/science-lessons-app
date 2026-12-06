@@ -1,0 +1,32 @@
+name: بناء تطبيق علبة ألواني (مستقل)
+on:
+  push:
+    branches: [alwani]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: إضافة الأصوات الجاهزة
+        run: |
+          python3 tools/fetch_voices.py
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add www/audio
+          if ! git diff --cached --quiet; then git commit -m "إضافة أصوات جديدة"; git push; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build APK
+        run: |
+          mkdir -p android/app/src/main/assets && rm -rf android/app/src/main/assets/www && cp -r www android/app/src/main/assets/www
+          cd android && gradle assembleRelease --no-daemon
+      - name: Publish APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk alwani.apk
+          gh release delete alwani-latest -y --cleanup-tag || true
+          gh release create alwani-latest alwani.apk --target alwani --latest=false --title "تطبيق علبة ألواني" --notes "نزّل alwani.apk وثبّته على جهاز أندرويد."
