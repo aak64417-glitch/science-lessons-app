@@ -6,8 +6,8 @@ android {
         applicationId 'sa.ali.alwani'
         minSdk 21
         targetSdk 34
-        versionCode 4
-        versionName '4'
+        versionCode 5
+        versionName '5'
     }
     signingConfigs {
         app {
