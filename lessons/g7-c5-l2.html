@@ -902,10 +902,10 @@ S({id:'cycle',title:'دورة الصخور: رحلة صخر',goal:'h4',page:'ص 
    A.forEach(function(a){var p=NODES[a[0]],q=NODES[a[1]],dx=q[1]-p[1],dy=q[2]-p[2],L=Math.hypot(dx,dy),ox=-dy/L*10,oy=dx/L*10;s+='<line x1="'+(p[1]+dx/L*70+ox)+'" y1="'+(p[2]+dy/L*42+oy)+'" x2="'+(q[1]-dx/L*70+ox)+'" y2="'+(q[2]-dy/L*42+oy)+'" stroke="#cdb999" stroke-width="3" marker-end="url(#ah)"/>'});
    Object.keys(NODES).forEach(function(k){var d=NODES[k],on=k===cur;s+='<g><rect x="'+(d[1]-80)+'" y="'+(d[2]-34)+'" width="160" height="68" rx="34" fill="'+(on?d[3]:'#fff')+'" stroke="'+d[3]+'" stroke-width="'+(on?5:3)+'"/><text x="'+d[1]+'" y="'+(d[2]+8)+'" text-anchor="middle" font-size="25" font-weight="700" fill="'+(on?'#fff':'#231a12')+'">'+d[0]+'</text>'+(on?'<text x="'+d[1]+'" y="'+(d[2]-44)+'" text-anchor="middle" font-size="26">🪨</text>':'')+'</g>'});
    $('[data-sv]',b).innerHTML=s}
-  function start(){var m=MIS[mi];cur=m.s;path=[NODES[cur][0]];reached=[];$('[data-mt]',b).textContent=m.t;var o=$('[data-o]',b);o.className='res';o.textContent='أنت الآن: '+NODES[cur][0]+'. اختر العملية.';$('[data-pa]',b).textContent=path.join(' ← ');draw()}
+  function start(){var m=MIS[mi];cur=m.s;path=[NODES[cur][0]];reached=[];$('[data-mt]',b).textContent=m.t;var o=$('[data-o]',b);o.className='res';o.textContent='أنت الآن: '+NODES[cur][0]+'. اختر العملية.';$('[data-pa]',b).textContent=(path.length>7?'… ← '+path.slice(-7).join(' ← '):path.join(' ← '));draw()}
   $$('[data-pr] .chip',b).forEach(function(c){c.onclick=function(){var i=+c.dataset.i,o=$('[data-o]',b),nx=TR[cur][i];
    if(nx==null){o.className='res no';o.innerHTML='✗ لا يمكن أن يمرّ <b>'+NODES[cur][0]+'</b> بعملية <b>'+PROC[i]+'</b> في هذه الخطوة. فكّر مرة أخرى.';E.sfx.no();return}
-   cur=nx;path.push(PROC[i]);path.push(NODES[cur][0]);$('[data-pa]',b).textContent=path.join(' ← ');draw();var m=MIS[mi];
+   cur=nx;path.push(PROC[i]);path.push(NODES[cur][0]);$('[data-pa]',b).textContent=(path.length>7?'… ← '+path.slice(-7).join(' ← '):path.join(' ← '));draw();var m=MIS[mi];
    if(m.goal[reached.length]===cur)reached.push(cur);
    if(reached.length===m.goal.length){o.className='res ok';o.innerHTML='🎉 <b>أُنجزت المهمة!</b> مسارك مكتوب في الأسفل.';E.sfx.win()}else{o.className='res ok';o.innerHTML='✔ بـ<b>'+PROC[i]+'</b> أصبحت: <b>'+NODES[cur][0]+'</b>. تابع.';E.sfx.ok()}}});
   $('[data-mn]',b).onclick=function(){mi=(mi+1)%MIS.length;start()};
