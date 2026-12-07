@@ -1,42 +1,65 @@
 {
- "time": "2026-12-06 17:26:04 UTC",
+ "time": "2026-12-07 22:05:22 UTC",
  "key_present": true,
  "log": [
-  "✔ g7c6l1-bk_bound1، g7c6l1-bk_bound2، g7c6l1-bound، g7c6l1-conv، g7c6l1-bk_mt1",
-  "✔ g7c6l1-bk_mt2، g7c6l1-mount، g7c6l1-bk_iso، g7c6l1-iso، g7c6l1-eval",
-  "✔ g7c6l1-book، g7c6l1-contest، g7c6l1-sum",
-  "✘ g7c6l1-book-0، g7c6l1-book-1، g7c6l1-book-2، g7c6l1-book-3، g7c6l1-book-4: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 14h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 249 مقطعًا"
+  "✔ g7c6l1-book-0، g7c6l1-book-1، g7c6l1-book-2، g7c6l1-book-3، g7c6l1-book-4",
+  "✔ g7c6l1-book-5، g7c6l1-book-6، g7c6l1-book-7، g7c6l1-book-8",
+  "✔ g7c6l2-intro، g7c6l2-wonder، g7c6l2-goals، g7c6l2-plan، g7c6l2-prior",
+  "✔ g7c6l2-bk_weath، g7c6l2-mech، g7c6l2-bk_chemw، g7c6l2-chem، g7c6l2-climate",
+  "✔ g7c6l2-bk_soil، g7c6l2-soil، g7c6l2-bk_mass، g7c6l2-mass، g7c6l2-bk_icew",
+  "✔ g7c6l2-icewind، g7c6l2-bk_water، g7c6l2-water، g7c6l2-eval، g7c6l2-book",
+  "✔ g7c6l2-chrev، g7c6l2-contest، g7c6l2-sum",
+  "✔ g7c6l2-book-0، g7c6l2-book-1، g7c6l2-book-2، g7c6l2-book-3، g7c6l2-book-4",
+  "✔ g7c6l2-book-5، g7c6l2-book-6، g7c6l2-book-7، g7c6l2-book-8، g7c6l2-book-9",
+  "المتبقي في الطابور: 207 مقطعًا"
  ],
  "done": [
-  "g7c6l1-bk_bound1",
-  "g7c6l1-bk_bound2",
-  "g7c6l1-bound",
-  "g7c6l1-conv",
-  "g7c6l1-bk_mt1",
-  "g7c6l1-bk_mt2",
-  "g7c6l1-mount",
-  "g7c6l1-bk_iso",
-  "g7c6l1-iso",
-  "g7c6l1-eval",
-  "g7c6l1-book",
-  "g7c6l1-contest",
-  "g7c6l1-sum"
+  "g7c6l1-book-0",
+  "g7c6l1-book-1",
+  "g7c6l1-book-2",
+  "g7c6l1-book-3",
+  "g7c6l1-book-4",
+  "g7c6l1-book-5",
+  "g7c6l1-book-6",
+  "g7c6l1-book-7",
+  "g7c6l1-book-8",
+  "g7c6l2-intro",
+  "g7c6l2-wonder",
+  "g7c6l2-goals",
+  "g7c6l2-plan",
+  "g7c6l2-prior",
+  "g7c6l2-bk_weath",
+  "g7c6l2-mech",
+  "g7c6l2-bk_chemw",
+  "g7c6l2-chem",
+  "g7c6l2-climate",
+  "g7c6l2-bk_soil",
+  "g7c6l2-soil",
+  "g7c6l2-bk_mass",
+  "g7c6l2-mass",
+  "g7c6l2-bk_icew",
+  "g7c6l2-icewind",
+  "g7c6l2-bk_water",
+  "g7c6l2-water",
+  "g7c6l2-eval",
+  "g7c6l2-book",
+  "g7c6l2-chrev",
+  "g7c6l2-contest",
+  "g7c6l2-sum",
+  "g7c6l2-book-0",
+  "g7c6l2-book-1",
+  "g7c6l2-book-2",
+  "g7c6l2-book-3",
+  "g7c6l2-book-4",
+  "g7c6l2-book-5",
+  "g7c6l2-book-6",
+  "g7c6l2-book-7",
+  "g7c6l2-book-8",
+  "g7c6l2-book-9"
  ],
- "failed": [
-  {
-   "items": [
-    "g7c6l1-book-0",
-    "g7c6l1-book-1",
-    "g7c6l1-book-2",
-    "g7c6l1-book-3",
-    "g7c6l1-book-4"
-   ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 14h30m53s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
-  }
- ],
+ "failed": [],
  "request": {
   "mode": "queue"
  },
- "remaining": 249
+ "remaining": 207
 }
