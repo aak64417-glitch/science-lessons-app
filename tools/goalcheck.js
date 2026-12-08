@@ -1,0 +1,171 @@
+/* goalcheck.js — «تحقّق من فهمك» و«التقويم الختامي: هل تحققت الأهداف؟» لدروس محرك المحطات (K)
+   بالطريقة نفسها المتبعة في دروس الفصلين الخامس والسادس (الأول المتوسط):
+   • زر «✔ تحقّق من فهمك» في رأس كل محطة: أسئلة مرتبطة بهدف المحطة، مع «من يجيب؟» من كشف الفصل.
+   • محطة تقويم ختامي بأسئلة كل هدف ومؤشر لنسبة تحقق كل هدف (٧٥٪ فأكثر = تحقق).
+   يُحمَّل بعد المحرك وقبل ملف الدرس، ويقرأ الأسئلة من window.GOALQ. */
+(function () {
+  "use strict";
+  var Q = window.GOALQ, K = window.K;
+  if (!Q || !K || !K.def || window.__goalcheck) return; window.__goalcheck = 1;
+  var D = document, AR = '٠١٢٣٤٥٦٧٨٩', L = 'أبجد';
+  function n(x) { return String(x).replace(/\d/g, function (d) { return AR[d]; }); }
+  function kz(k) { return String(k == null ? '' : k).replace(/\s/g, '').replace(/\d/g, function (d) { return AR[d]; }); }
+  function $(s, r) { return (r || D).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var SK = 'goalq-' + (Q.key || location.pathname);
+  var ST = (function () { try { return JSON.parse(localStorage.getItem(SK) || '{}') || {}; } catch (e) { return {}; } })();
+  function save() { try { localStorage.setItem(SK, JSON.stringify(ST)); } catch (e) { } }
+  function sfx(ok) { try { var S = K.SFX; if (S) ok ? S.correct() : S.wrong(); } catch (e) { } }
+
+  var css = D.createElement('style');
+  css.textContent = [
+    '.gq-btn{display:inline-flex;align-items:center;gap:6px;margin:10px 10px 0 0;padding:8px 18px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:1.15rem;background:#e2a43a;color:#2b1d05;box-shadow:0 3px 0 #a8741c}',
+    '.gq-btn:hover{filter:brightness(1.05)}',
+    '.gq-wrap{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px;align-items:start}',
+    '@media (max-width:900px){.gq-wrap{grid-template-columns:1fr}}',
+    '.gq-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}',
+    '.gq-gb{background:var(--accent,#be185d);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800}',
+    '.gq-cnt{color:var(--muted,#64748b);font-weight:700}.gq-sp{flex:1}',
+    '.gq-nav{border:1.5px solid var(--line,#d9dee8);background:var(--surface,#fff);border-radius:12px;padding:6px 16px;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}',
+    '.gq-stu{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7e0;border:2px solid #f0d58a;border-radius:14px;padding:8px 12px;margin-bottom:12px}',
+    '.gq-stu select{font:inherit;font-weight:700;border-radius:10px;padding:4px 8px;border:1.5px solid #e0c46e;background:#fff}',
+    '.gq-stu b.nm{font-size:1.6rem;color:#1f4e79;flex:1;text-align:center}.gq-stu b.nm.spin{opacity:.6}',
+    '.gq-q{font-size:1.45rem;font-weight:800;line-height:1.6;margin:4px 0 12px}',
+    '.gq-os{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gq-os.one{grid-template-columns:1fr}',
+    '.gq-o{display:flex;align-items:center;gap:10px;text-align:start;font:inherit;font-weight:700;font-size:1.2rem;padding:12px 14px;border-radius:14px;border:2px solid var(--line,#d9dee8);background:var(--surface,#fff);cursor:pointer;color:inherit}',
+    '.gq-o i{font-style:normal;display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#fde7ef;color:var(--accent,#be185d);font-weight:800}',
+    '.gq-o.ok{border-color:#2e8b57;background:#dcf3e5}.gq-o.no{border-color:#c0392b;background:#fbe0e1}.gq-os.done .gq-o{cursor:default}',
+    '.gq-x{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:1.1rem;display:none}.gq-x.on{display:block}.gq-x.ok{background:#dcf3e5;color:#1f6b42}.gq-x.no{background:#fbe0e1;color:#8e2a20}',
+    '.gq-m h3{margin:0 0 10px}.gq-mi{margin-bottom:12px}.gq-mi div{font-weight:700;line-height:1.4;margin-bottom:4px}',
+    '.gq-bar{height:14px;border-radius:99px;background:#e9edf3;overflow:hidden}.gq-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2a43a,#2e8b57);transition:width .5s}',
+    '.gq-mi small{color:var(--muted,#64748b);font-weight:700}.gq-mi small.ok{color:#2e8b57}.gq-mi small.no{color:#c0392b}',
+    '.gq-hd{display:flex;align-items:center;gap:10px}.gq-hd h2{margin:0}'
+  ].join('\n');
+  D.head.appendChild(css);
+
+  /* ---- كشف الطلاب الموحّد (durus-classes) ---- */
+  function roster() { try { var s = JSON.parse(localStorage.getItem('durus-classes') || 'null'); return s && s.classes ? s : null; } catch (e) { return null; } }
+  function classes() {
+    var r = roster(); if (!r) return [];
+    var g = Q.grade ? kz(Q.grade) : null;
+    return Object.keys(r.classes).filter(function (k) { var z = kz(k); return (!g || z.split('/').pop() === g) && (r.classes[k] || []).length; })
+      .sort(function (a, b) { return kz(a) < kz(b) ? -1 : 1; });
+  }
+  function lbl(k) { var p = kz(k).split('/'); return 'الفصل ' + (p.length === 2 ? p[0] + '/' + p[1] : kz(k)); }
+  function stuBar(el) {
+    var ks = classes(); if (!ks.length) { el.innerHTML = ''; el.style.display = 'none'; return { spin: function () { } }; }
+    var cur = localStorage.getItem(SK + '-cls'); if (ks.indexOf(cur) < 0) cur = ks[0];
+    el.style.display = '';
+    el.innerHTML = '<span>🎲 من يجيب؟</span><select>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + lbl(k) + '</option>'; }).join('') + '</select><b class="nm">—</b><button type="button" class="gq-nav">🎲 طالب آخر</button>';
+    var nm = $('.nm', el), used = {};
+    function spin() {
+      var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
+      var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
+      var pick = left[Math.floor(Math.random() * left.length)], t = 0; nm.classList.add('spin');
+      var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1; nm.classList.remove('spin'); } }, 60);
+    }
+    $('select', el).onchange = function () { cur = this.value; try { localStorage.setItem(SK + '-cls', cur); } catch (e) { } spin(); };
+    $('button', el).onclick = spin;
+    return { spin: spin };
+  }
+
+  /* ---- عرض سؤال واحد ---- */
+  function render(box, q, after) {
+    var idx = shuffle(q.o.map(function (_, i) { return i; }));
+    var one = q.o.join('').length > 70 || q.o.length < 3;
+    box.innerHTML = '<div class="gq-q">' + q.q + '</div><div class="gq-os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="gq-o" data-i="' + i + '"><i>' + (q.o.length === 2 && /^(صح|خطأ)$/.test(q.o[0]) ? (j ? 'ب' : 'أ') : L[j]) + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="gq-x"></div>';
+    var os = $('.gq-os', box), x = $('.gq-x', box);
+    $$('.gq-o', box).forEach(function (b) {
+      b.onclick = function () {
+        if (os.classList.contains('done')) return; os.classList.add('done');
+        var ok = +b.dataset.i === q.a; b.classList.add(ok ? 'ok' : 'no');
+        if (!ok) $$('.gq-o', box).forEach(function (c) { if (+c.dataset.i === q.a) c.classList.add('ok'); });
+        x.className = 'gq-x on ' + (ok ? 'ok' : 'no'); x.innerHTML = (ok ? '✔ إجابة صحيحة. ' : '✗ الإجابة الصحيحة: ' + q.o[q.a] + '. ') + (q.x || '');
+        var m = ST[q.g] || [0, 0]; m[1]++; if (ok) m[0]++; ST[q.g] = m; save(); sfx(ok);
+        after && after(ok);
+      };
+    });
+  }
+
+  function meterHTML() {
+    return '<div class="gq-m"><h3>📊 مؤشر تحقق الأهداف</h3>' + Q.goals.map(function (g, i) {
+      return '<div class="gq-mi"><div><b style="color:var(--accent,#be185d)">الهدف ' + n(i + 1) + ':</b> ' + g + '</div><div class="gq-bar"><i data-m="' + (i + 1) + '"></i></div><small data-mt="' + (i + 1) + '">لم يُقس بعد</small></div>';
+    }).join('') + '<button type="button" class="gq-nav" data-rst style="margin-top:6px;font-size:.95rem">↺ تصفير المؤشر لفصل جديد</button></div>';
+  }
+  function meter(root) {
+    Q.goals.forEach(function (_, i) {
+      var m = ST[i + 1], p = m && m[1] ? Math.round(m[0] / m[1] * 100) : 0, bar = $('[data-m="' + (i + 1) + '"]', root), t = $('[data-mt="' + (i + 1) + '"]', root);
+      if (!bar) return; bar.style.width = p + '%';
+      t.className = m ? (p >= 75 ? 'ok' : 'no') : '';
+      t.textContent = m ? n(p) + '٪ · ' + n(m[0]) + ' صحيحة من ' + n(m[1]) + (p >= 75 ? ' · تحقق ✔' : ' · يحتاج دعمًا') : 'لم يُقس بعد';
+    });
+  }
+
+  /* ---- مجموعة أسئلة: داخل المحطة أو في نافذة ---- */
+  function runner(box, qs, opts) {
+    opts = opts || {}; var k = 0;
+    box.innerHTML = '<div class="gq-top"><span class="gq-gb" data-g></span><span class="gq-cnt" data-c></span><span class="gq-sp"></span><button type="button" class="gq-nav" data-pv>→ السابق</button><button type="button" class="gq-nav" data-nx>التالي ←</button></div><div class="gq-stu" data-stu></div><div data-q></div>';
+    var sb = stuBar($('[data-stu]', box));
+    function draw() {
+      var q = qs[k]; $('[data-g]', box).textContent = 'الهدف ' + n(q.g); $('[data-c]', box).textContent = 'السؤال ' + n(k + 1) + ' من ' + n(qs.length);
+      $('[data-pv]', box).disabled = k === 0; $('[data-nx]', box).textContent = k < qs.length - 1 ? 'التالي ←' : (opts.endTxt || 'إنهاء');
+      render($('[data-q]', box), q, function () { opts.onAnswer && opts.onAnswer(); });
+      sb.spin();
+    }
+    $('[data-nx]', box).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else if (opts.onEnd) opts.onEnd(); };
+    $('[data-pv]', box).onclick = function () { if (k > 0) { k--; draw(); } };
+    draw();
+  }
+
+  function byGoals(gs) {
+    var out = []; Q.qs.forEach(function (q) { if (!gs || gs.indexOf(q.g) >= 0) out.push(q); }); return out;
+  }
+  function goalsOf(txt) {
+    txt = kz(txt || ''); var nums = (txt.match(/[٠-٩]/g) || []).map(function (d) { return AR.indexOf(d); });
+    if (!nums.length) return null;
+    if (/[–-]/.test(txt) && nums.length === 2) { var a = []; for (var i = nums[0]; i <= nums[1]; i++) a.push(i); return a; }
+    return nums;
+  }
+
+  /* ---- محطة التقويم الختامي ---- */
+  K.def('gchk', {
+    n: '🎯 قياس تحقق الأهداف', after: Q.after || 'self', eyebrow: 'التقويم الختامي · أسئلة مرتبطة بأهداف الدرس',
+    title: 'التقويم الختامي: هل تحققت الأهداف؟', goal: 'أجب عن أسئلة كل هدف، وراقب مؤشر تحقّقه؛ الهدف الذي لم يتحقق يُعاد شرحه.', plan: 4,
+    icon: '<path d="M14 42l16 16 36-36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+    body: '<div class="gq-wrap"><div class="card" data-gq-run></div><div class="card" data-gq-m></div></div>',
+    init: function (el) {
+      var h = $('.st-head', el);
+      if (h) { var b = D.createElement('span'); b.className = 'stgs'; b.style.cssText = 'display:flex;margin:6px 0 0'; b.innerHTML = '<span class="stg">🔢 الرؤوس المرقّمة</span><span class="stg c2">📊 مؤشر تحقق الأهداف</span>'; h.appendChild(b); }
+      var mBox = $('[data-gq-m]', el); mBox.innerHTML = meterHTML(); meter(mBox);
+      $('[data-rst]', mBox).onclick = function () { ST = {}; save(); meter(D); };
+      var qs = []; Q.goals.forEach(function (_, i) { byGoals([i + 1]).forEach(function (q) { qs.push(q); }); });
+      runner($('[data-gq-run]', el), qs, { onAnswer: function () { meter(D); }, endTxt: 'انتهت الأسئلة', onEnd: function () { meter(D); } });
+    },
+    enter: function () { meter(D); try { K.G.complete('gchk'); } catch (e) { } },
+    reset: function () { }, explain: '<p>كل سؤال مرتبط بهدف من أهداف الدرس، ويبيّن المؤشر نسبة الإجابات الصحيحة لكل هدف عند الفصل؛ ٧٥٪ فأكثر يعني أن الهدف تحقق.</p>'
+  });
+
+  /* ---- زر «تحقّق من فهمك» في رأس كل محطة (بعد تشغيل الدرس) ---- */
+  function addButtons() {
+    var rows = $$('#planBox tr[data-go]'); if (!$('#stations section.st')) return false;
+    var map = {}; rows.forEach(function (tr) { var td = tr.children[2]; map[tr.dataset.go] = goalsOf(td ? td.textContent : ''); });
+    var skip = { intro: 1, goals: 1, plan: 1, final: 1, gchk: 1, fold: 1, self: 1, ch: 1 };
+    $$('#stations section.st').forEach(function (s) {
+      var id = s.id.slice(3); if (skip[id] || $('.gq-btn', s)) return;
+      var gs = map[id]; if (gs === undefined) return; var pool = byGoals(gs); if (!pool.length) return;
+      var h = $('.st-head', s); if (!h) return;
+      var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك';
+      b.onclick = function () {
+        var qs = shuffle(pool).slice(0, Math.min(3, pool.length));
+        K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (gs && gs.length < Q.goals.length ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div data-gq-pop style="margin-top:12px"></div>');
+        runner($('[data-gq-pop]'), qs, { endTxt: 'إغلاق', onEnd: function () { var c = $('#modalClose'); if (c) c.click(); } });
+      };
+      h.appendChild(b);
+    });
+    return true;
+  }
+  (function wait(k) { if (addButtons()) return; if (k < 100) setTimeout(function () { wait(k + 1); }, 120); })(0);
+  window.goalCheck = { stats: function () { return ST; } };
+})();
