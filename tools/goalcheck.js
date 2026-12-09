@@ -150,11 +150,12 @@
   /* ---- زر «تحقّق من فهمك» في رأس كل محطة (بعد تشغيل الدرس) ---- */
   function addButtons() {
     var rows = $$('#planBox tr[data-go]'); if (!$('#stations section.st')) return false;
+    if (!rows.length && !window.__gqWaited) { window.__gqWaited = 1; return false; }
     var map = {}; rows.forEach(function (tr) { var td = tr.children[2]; map[tr.dataset.go] = goalsOf(td ? td.textContent : ''); });
-    var skip = { intro: 1, goals: 1, plan: 1, final: 1, gchk: 1, fold: 1, self: 1, ch: 1 };
+    var skip = { intro: 1, goals: 1, plan: 1, final: 1, gchk: 1, fold: 1, self: 1, ch: 1, starter: 1, sum: 1 };
     $$('#stations section.st').forEach(function (s) {
       var id = s.id.slice(3); if (skip[id] || $('.gq-btn', s)) return;
-      var gs = map[id]; if (gs === undefined) return; var pool = byGoals(gs); if (!pool.length) return;
+      var gs = map[id]; if (gs === undefined) { if (rows.length) return; gs = null; } var pool = byGoals(gs); if (!pool.length) return;
       var h = $('.st-head', s); if (!h) return;
       var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك';
       b.onclick = function () {
