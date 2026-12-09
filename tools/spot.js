@@ -1,0 +1,95 @@
+/* spot.js — «🔍 تكبير» لطلاب آخر الفصل:
+   يضغط المعلم الزر ثم يلمس أي جزء في الشريحة، فيُكبَّر ذلك الجزء ليملأ الشاشة (تكبير حقيقي يحافظ على الشكل والألوان).
+   لمسة أخرى أو زر Esc تعيد العرض كما كان. */
+(function () {
+  "use strict";
+  if (window.__spot) return; window.__spot = 1;
+  var D = document, H = D.documentElement, armed = false, zoomed = false, btn = null;
+  var css = D.createElement('style');
+  css.textContent = [
+    '.spotb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:800;font-size:17px;background:#1f6feb;color:#fff;box-shadow:0 3px 0 #0d4fb8;white-space:nowrap;line-height:1.2}',
+    '.spotb.on{background:#e2a43a;color:#2b1d05;box-shadow:0 3px 0 #a8741c}',
+    'html.spot-armed,html.spot-armed *{cursor:zoom-in!important}',
+    'html.spot-zoomed,html.spot-zoomed *{cursor:zoom-out!important}',
+    'html.spot-zoomed{overflow:hidden!important}',
+    'body.spot-body{transition:transform .35s ease}',
+    '#spotTip{position:fixed;z-index:2147483600;left:50%;top:14px;transform:translateX(-50%);background:#1f2937;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;display:none;direction:rtl}'
+  ].join('\n');
+  D.head.appendChild(css);
+  var tip = D.createElement('div'); tip.id = 'spotTip';
+  function say(t) { if (!tip.parentNode) D.documentElement.appendChild(tip); tip.textContent = t; tip.style.display = t ? 'block' : 'none'; }
+
+  /* الجزء المقصود: أقرب حاوية ذات معنى حول نقطة اللمس */
+  function blockAt(el) {
+    var vw = innerWidth, vh = innerHeight, first = null;
+    for (var e = el; e && e !== D.body; e = e.parentElement) {
+      var r = e.getBoundingClientRect(), a = r.width * r.height / (vw * vh);
+      if (a > 0.6) break;
+      if (a < 0.02) continue;
+      if (!first) first = e;
+      var cs = getComputedStyle(e);
+      var boxed = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none' || /^(TABLE|FIGURE|IMG|SVG|CANVAS)$/i.test(e.tagName);
+      if (boxed) return e;
+    }
+    return first || el;
+  }
+  function zoomTo(el) {
+    var r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    var z = Math.min(0.94 * vw / r.width, 0.9 * vh / r.height, 3.2); if (z < 1.15) z = 1.4;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var tx = vw / 2 - cx * z, ty = vh / 2 - cy * z;
+    D.body.classList.add('spot-body');
+    D.body.style.transformOrigin = '0 0';
+    D.body.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    H.classList.add('spot-zoomed'); zoomed = true; say('');
+  }
+  function reset() {
+    D.body.style.transform = ''; H.classList.remove('spot-zoomed', 'spot-armed'); zoomed = false; armed = false;
+    if (btn) { btn.classList.remove('on'); btn.textContent = '🔍 تكبير'; }
+    say(''); setTimeout(function () { D.body.classList.remove('spot-body'); }, 400);
+  }
+  function arm() {
+    if (zoomed || armed) { reset(); return; }
+    armed = true; H.classList.add('spot-armed');
+    if (btn) { btn.classList.add('on'); btn.textContent = '✕ إلغاء التكبير'; }
+    say('🔍 المس الجزء الذي تريد تكبيره');
+  }
+  function stopAll(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) {
+    D.addEventListener(ev, function (e) {
+      if (!(armed || zoomed)) return;
+      if (btn && btn.contains(e.target)) return;
+      stopAll(e);
+    }, true);
+  });
+  D.addEventListener('click', function (e) {
+    if (!(armed || zoomed)) return;
+    if (btn && btn.contains(e.target)) return;
+    stopAll(e);
+    if (zoomed) { reset(); return; }
+    armed = false; H.classList.remove('spot-armed');
+    if (btn) btn.textContent = '✕ إلغاء التكبير';
+    zoomTo(blockAt(e.target));
+  }, true);
+  D.addEventListener('keydown', function (e) { if ((armed || zoomed) && e.key === 'Escape') { stopAll(e); reset(); } }, true);
+  window.addEventListener('resize', function () { if (zoomed) reset(); });
+
+  var tries = 0;
+  function mount() {
+    if (btn && D.body.contains(btn)) return true;
+    tries++;
+    var g = D.querySelector('.gqb'), host = null, before = null;
+    if (g) { host = g.parentElement; before = g.nextSibling; }
+    else if (D.querySelector('#kpager')) { host = D.querySelector('#kpager'); before = host.querySelector('.nx'); }
+    else if (tries < 8) return false;
+    else { var sels = (window.SPOT_MOUNT ? [window.SPOT_MOUNT] : []).concat(['#ctl', '.ctl', 'header.top', '.foot', 'footer.nav', '.bot']); for (var i = 0; i < sels.length; i++) { var m = D.querySelector(sels[i]); if (m) { host = m; break; } } }
+    if (!host) return false;
+    btn = D.createElement('button'); btn.type = 'button'; btn.className = 'spotb'; btn.textContent = '🔍 تكبير';
+    btn.onclick = function (e) { e.stopPropagation(); arm(); };
+    host.insertBefore(btn, before || null);
+    return true;
+  }
+  (function wait(k) { if (!mount() && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
+  setInterval(mount, 2000);
+  window.spot = { arm: arm, reset: reset };
+})();
