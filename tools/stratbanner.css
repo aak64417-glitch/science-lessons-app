@@ -1,0 +1,5 @@
+/* شريط «الاستراتيجية المطبقة» بطريقة دروس الفصل الخامس (الأول المتوسط) */
+.stgs{display:inline-flex!important;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 14px 6px 10px!important;border-radius:14px;background:linear-gradient(135deg,#5b3fb8,#7b5ae0)!important;border:3px solid #e2a43a;box-shadow:0 3px 0 rgba(40,20,90,.35)!important;vertical-align:middle}
+.stgs::before{content:"🎯 الاستراتيجية المطبقة:";color:#ffe08a;font-weight:800;font-size:1.15em;white-space:nowrap;line-height:1.3}
+.stgs .stg{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.45)!important;box-shadow:none!important;font-weight:700!important}
+#sgfab,#skfab{display:none!important}
