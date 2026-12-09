@@ -243,8 +243,24 @@
   function mount() { clearAll(); if (!$('#pty-css')) document.head.insertAdjacentHTML('beforeend', '<style id="pty-css">' + CSS + '</style>'); if (ROOT) ROOT.remove(); ROOT = document.createElement('div'); ROOT.id = 'pty'; window.PARTY_ON = true; try { new MutationObserver(fitAll).observe(ROOT, { childList: true, subtree: true, characterData: true }); } catch (e) { } document.body.appendChild(ROOT); return ROOT; }
 
   /* شاشة إعداد الفريقين (مشتركة بين ركلات الترجيح وخلية الحروف) */
+  /* ---------------- اللعب كأفراد: يتنافس طلاب مختارون كلٌّ وحده ---------------- */
+  const SOLO_CSS = `.solo-n{display:flex;flex-wrap:wrap;gap:.35em;max-height:11em;overflow:auto;margin-top:.5em}#pty .solo-n button{background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:.3em .7em;border:2px solid transparent!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-weight:700}#pty .solo-n button.on{background:var(--tc);color:#fff;border-color:#fff!important;transform:scale(1.05)}.solo-msg{color:#fca5a5;min-height:1.2em;font-size:.9em;margin-top:.3em}`;
+  function soloCss() { if (!$('#solo-css')) document.head.insertAdjacentHTML('beforeend', '<style id="solo-css">' + SOLO_CSS + '</style>'); }
+  const modeChips = mode => `<span class="chips" data-md><button class="chip" data-v="team" aria-pressed="${mode === 'team'}">👥 اللعب كفرق</button><button class="chip" data-v="solo" aria-pressed="${mode === 'solo'}">👤 اللعب كأفراد</button></span>`;
+  function soloHtml(list, picks, min, max, cols) {
+    return `<div class="row" style="justify-content:space-between;gap:.5em;flex-wrap:wrap"><span>اختر ${min === max ? AD(max) : 'من ' + AD(min) + ' إلى ' + AD(max)} ${max === 2 ? 'طالبين' : 'طلاب'} يتنافس كلٌّ منهم وحده — المختارون: <b class="solo-c">${AD(picks.length)}</b></span><button class="mini" id="rp">🎲 اختيار عشوائي</button></div>
+      <div class="solo-n">${list.length ? list.map((nm, i) => { const k = picks.indexOf(nm); return `<button data-s="${i}" class="${k >= 0 ? 'on' : ''}" style="${k >= 0 ? '--tc:' + cols[k] : ''}">${k >= 0 ? AD(k + 1) + '. ' : ''}${esc(nm)}</button>`; }).join('') : '<span style="color:#fca5a5">لا توجد أسماء: اختر فصلًا أو اكتب الأسماء</span>'}</div><div class="solo-msg"></div>`;
+  }
+  function soloBind(box, list, picks, min, max, cols) {
+    const paint = () => { box.querySelector('.solo-wrap').innerHTML = soloHtml(list(), picks, min, max, cols); bind(); };
+    function bind() {
+      $$('.solo-n button', box).forEach(b => b.onclick = () => { const nm = list()[+b.dataset.s], k = picks.indexOf(nm); SFX.click(); if (k >= 0) picks.splice(k, 1); else { if (picks.length >= max) picks.shift(); picks.push(nm); } paint(); });
+      const rp = $('#rp', box); if (rp) rp.onclick = () => { const L = list(); if (!L.length) return; const c = Math.min(L.length, Math.max(min, picks.length || Math.min(max, min === 1 ? 1 : 2))); picks.splice(0, picks.length, ...shuffle(L).slice(0, c)); SFX.flip(); paint(); };
+    }
+    bind(); return paint;
+  }
   function teamSetup(o, onStart) {
-    mount(); let R = roster(), keys = Object.keys(R.classes); let cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''), manual = !keys.length, typed = '', T = null, names = o.names.slice(), opts = Object.assign({}, o.defaults);
+    mount(); soloCss(); let mode = 'team', picks = []; let R = roster(), keys = Object.keys(R.classes); let cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''), manual = !keys.length, typed = '', T = null, names = o.names.slice(), opts = Object.assign({}, o.defaults);
     function src() { if (manual) return typed.split(/[\n،,]+/).map(s => s.trim()).filter(Boolean); return clean(R.classes[cls]); }
     function split() { const s = shuffle(src()); if (!s.length) { const k = o.anon || 6; T = [Array.from({ length: k }, (_, i) => 'لاعب ' + AD(i + 1)), Array.from({ length: k }, (_, i) => 'لاعب ' + AD(i + 1))]; return; } T = [[], []]; s.forEach((n, i) => T[i % 2].push(n)); }
     split();
@@ -255,18 +271,20 @@
         <div class="pt-card"><h3>👥 الطلاب</h3><div class="chips">${keys.map(k => `<button class="chip" data-c="${esc(k)}" aria-pressed="${!manual && k === cls}">الفصل ${esc(k)} (${AD(clean(R.classes[k]).length)})</button>`).join('')}<button class="chip" data-c="__m" aria-pressed="${manual}">✍ أسماء أكتبها</button></div>
           ${manual ? `<textarea class="pt-ta" placeholder="اكتب أسماء الطلاب، كل اسم في سطر (أو اتركها فارغة للعب بأرقام اللاعبين)">${esc(typed)}</textarea>` : ''}
           ${!keys.length ? '<p style="color:#fca5a5;margin:.4em 0 0;font-size:.85em">لا توجد كشوف فصول محفوظة على هذا الجهاز — سأحمّلها من منصة رحلة العلوم، أو اكتب الأسماء هنا.</p>' : ''}</div>
-        <div class="pt-card"><h3 style="display:flex;justify-content:space-between;align-items:center">⚖ الفريقان <button class="mini" id="rs">🔀 توزيع عشوائي جديد</button></h3>
-          <div class="teams2">${[0, 1].map(i => `<div class="tcol" style="--tc:${o.colors[i]}"><input data-t="${i}" value="${esc(names[i])}"><ol>${T[i].map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`).join('')}</div></div>
+        <div class="pt-card tm-card">${modeChips(mode)}${mode === 'solo' ? '<div class="solo-wrap">' + soloHtml(src(), picks, 2, 2, o.colors) + '</div>' : `<h3 style="display:flex;justify-content:space-between;align-items:center">⚖ الفريقان <button class="mini" id="rs">🔀 توزيع عشوائي جديد</button></h3>
+          <div class="teams2">${[0, 1].map(i => `<div class="tcol" style="--tc:${o.colors[i]}"><input data-t="${i}" value="${esc(names[i])}"><ol>${T[i].map(n => `<li>${esc(n)}</li>`).join('')}</ol></div>`).join('')}</div>`}</div>
         <div class="pt-card">${o.options.map(op => `<div class="row"><span>${op.label}</span><span class="chips" data-o="${op.k}">${op.v.map(([val, lab]) => `<button class="chip" data-v="${val}" aria-pressed="${String(opts[op.k]) === String(val)}">${lab}</button>`).join('')}</span></div>`).join('')}</div>
         <button class="gobtn" id="go">${o.go}</button></div>`;
       ROOT.appendChild(d);
       rosterUI($('.pt-card', d), keys.length, () => { R = roster(); keys = Object.keys(R.classes); cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''); manual = !keys.length; split(); draw(); });
       $$('.chip[data-c]', d).forEach(b => b.onclick = () => { SFX.click(); if (b.dataset.c === '__m') manual = true; else { manual = false; cls = b.dataset.c; } split(); draw(); });
-      const ta = $('.pt-ta', d); if (ta) ta.oninput = () => { typed = ta.value; split(); $$('.tcol ol', d).forEach((ol, i) => ol.innerHTML = T[i].map(n => `<li>${esc(n)}</li>`).join('')); };
+      const solo = mode === 'solo' ? soloBind($('.tm-card', d), src, picks, 2, 2, o.colors) : null;
+      $$('[data-md] .chip', d).forEach(b => b.onclick = () => { SFX.click(); mode = b.dataset.v; draw(); });
+      const ta = $('.pt-ta', d); if (ta) ta.oninput = () => { typed = ta.value; split(); if (solo) { const L = src(); for (let i = picks.length - 1; i >= 0; i--) if (L.indexOf(picks[i]) < 0) picks.splice(i, 1); solo(); } $$('.tcol ol', d).forEach((ol, i) => ol.innerHTML = T[i].map(n => `<li>${esc(n)}</li>`).join('')); };
       $$('.tcol input', d).forEach(inp => inp.oninput = () => { names[+inp.dataset.t] = inp.value || o.names[+inp.dataset.t]; });
-      $('#rs', d).onclick = () => { SFX.flip(); split(); $$('.tcol ol', d).forEach((ol, i) => { ol.innerHTML = T[i].map(n => `<li>${esc(n)}</li>`).join(''); ol.classList.remove('pop'); void ol.offsetWidth; ol.classList.add('pop'); }); };
+      if ($('#rs', d)) $('#rs', d).onclick = () => { SFX.flip(); split(); $$('.tcol ol', d).forEach((ol, i) => { ol.innerHTML = T[i].map(n => `<li>${esc(n)}</li>`).join(''); ol.classList.remove('pop'); void ol.offsetWidth; ol.classList.add('pop'); }); };
       $$('[data-o]', d).forEach(g => $$('button', g).forEach(b => b.onclick = () => { SFX.click(); const v = b.dataset.v; opts[g.dataset.o] = isNaN(+v) ? v : +v; $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
-      $('#go', d).onclick = () => { AU.init(); onStart({ teams: [{ name: names[0], col: o.colors[0], players: T[0].slice() }, { name: names[1], col: o.colors[1], players: T[1].slice() }], opts }); };
+      $('#go', d).onclick = () => { if (mode === 'solo') { if (picks.length < 2) { $('.solo-msg', d).textContent = 'اختر طالبين للتنافس'; SFX.no(); return; } AU.init(); return onStart({ teams: picks.map((nm, i) => ({ name: nm, col: o.colors[i], players: [nm] })), opts, solo: true }); } AU.init(); onStart({ teams: [{ name: names[0], col: o.colors[0], players: T[0].slice() }, { name: names[1], col: o.colors[1], players: T[1].slice() }], opts }); };
     }
     toolbar(); draw();
   }
@@ -1163,7 +1181,7 @@ button.lz:disabled{cursor:default}
   function xFloat(g, x, y, txt, col) { const e = g.add(`<div class="x-fl" style="left:${x / 16}%;top:${y / 9}%;color:${col}">${txt}</div>`); later(() => e.remove(), 1800); }
   /* إعداد ٢–٤ فرق (أو الصف كله فريقًا واحدًا) من كشوف الفصول */
   function x4Setup(o, onStart) {
-    mount(); xCss(); let R = roster(), keys = Object.keys(R.classes); let cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''), manual = !keys.length, typed = '', n = o.n0 || 4, T = null, opts = Object.assign({}, o.defaults);
+    mount(); xCss(); soloCss(); let mode = 'team', picks = []; const sMax = Math.max(...o.ns), sMin = o.ns[0] === 1 ? 1 : 2; let R = roster(), keys = Object.keys(R.classes); let cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''), manual = !keys.length, typed = '', n = o.n0 || 4, T = null, opts = Object.assign({}, o.defaults);
     const names = T4N.slice(); let n1 = 'فريق الصف';
     const src = () => manual ? typed.split(/[\n،,]+/).map(s => s.trim()).filter(Boolean) : clean(R.classes[cls]);
     function split() { const s = shuffle(src()); T = Array.from({ length: n }, () => []); s.forEach((x, i) => T[i % n].push(x)); }
@@ -1177,19 +1195,21 @@ button.lz:disabled{cursor:default}
       d.innerHTML = `<div class="pt-set"><h1>${o.icon} ${esc(o.title)}</h1><p class="sub">${esc(o.sub)} — ${esc(G.lesson.title)}</p>
         <div class="pt-card"><h3>👥 الطلاب</h3><div class="chips">${keys.map(k => `<button class="chip" data-c="${esc(k)}" aria-pressed="${!manual && k === cls}">الفصل ${esc(k)} (${AD(clean(R.classes[k]).length)})</button>`).join('')}<button class="chip" data-c="__m" aria-pressed="${manual}">✍ أسماء أكتبها</button></div>
           ${manual ? `<textarea class="pt-ta" placeholder="اكتب أسماء الطلاب، كل اسم في سطر (أو اتركها فارغة للعب بأسماء الفرق فقط)">${esc(typed)}</textarea>` : ''}</div>
-        <div class="pt-card"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:.5em;flex-wrap:wrap"><span class="chips" data-n>${o.ns.map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === n}">${NL[k]}</button>`).join('')}</span><button class="mini" id="rs">🔀 توزيع عشوائي جديد</button></h3>
-          <div class="teams4">${T.map((_, i) => `<div class="tcol" style="--tc:${T4C[i]}"><input data-t="${i}" value="${esc(nameOf(i))}"><ol></ol></div>`).join('')}</div></div>
+        <div class="pt-card tm-card">${modeChips(mode)}${mode === 'solo' ? '<div class="solo-wrap">' + soloHtml(src(), picks, sMin, sMax, T4C) + '</div>' : `<h3 style="display:flex;justify-content:space-between;align-items:center;gap:.5em;flex-wrap:wrap"><span class="chips" data-n>${o.ns.map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === n}">${NL[k]}</button>`).join('')}</span><button class="mini" id="rs">🔀 توزيع عشوائي جديد</button></h3>
+          <div class="teams4">${T.map((_, i) => `<div class="tcol" style="--tc:${T4C[i]}"><input data-t="${i}" value="${esc(nameOf(i))}"><ol></ol></div>`).join('')}</div></div>`}</div>
         ${o.options.length ? `<div class="pt-card">${o.options.map(op => `<div class="row"><span>${op.label}</span><span class="chips" data-o="${op.k}">${op.v.map(([val, lab]) => `<button class="chip" data-v="${val}" aria-pressed="${String(opts[op.k]) === String(val)}">${lab}</button>`).join('')}</span></div>`).join('')}</div>` : ''}
         <button class="gobtn" id="go">${o.go}</button></div>`;
       ROOT.appendChild(d); lists(d);
       rosterUI($('.pt-card', d), keys.length, () => { R = roster(); keys = Object.keys(R.classes); cls = R.cur && R.classes[R.cur] ? R.cur : (keys[0] || ''); manual = !keys.length; split(); draw(); });
       $$('.chip[data-c]', d).forEach(b => b.onclick = () => { SFX.click(); if (b.dataset.c === '__m') manual = true; else { manual = false; cls = b.dataset.c; } split(); draw(); });
       $$('[data-n] .chip', d).forEach(b => b.onclick = () => { SFX.click(); n = +b.dataset.v; split(); draw(); });
-      const ta = $('.pt-ta', d); if (ta) ta.oninput = () => { typed = ta.value; split(); lists(d); };
+      const solo = mode === 'solo' ? soloBind($('.tm-card', d), src, picks, sMin, sMax, T4C) : null;
+      $$('[data-md] .chip', d).forEach(b => b.onclick = () => { SFX.click(); mode = b.dataset.v; draw(); });
+      const ta = $('.pt-ta', d); if (ta) ta.oninput = () => { typed = ta.value; split(); lists(d); if (solo) { const L = src(); for (let i = picks.length - 1; i >= 0; i--) if (L.indexOf(picks[i]) < 0) picks.splice(i, 1); solo(); } };
       $$('.tcol input', d).forEach(inp => inp.oninput = () => { const i = +inp.dataset.t, v = inp.value.trim(); if (n === 1) n1 = v || 'فريق الصف'; else names[i] = v || T4N[i]; });
-      $('#rs', d).onclick = () => { SFX.flip(); split(); lists(d); };
+      if ($('#rs', d)) $('#rs', d).onclick = () => { SFX.flip(); split(); lists(d); };
       $$('[data-o]', d).forEach(gp => $$('button', gp).forEach(b => b.onclick = () => { SFX.click(); const v = b.dataset.v; opts[gp.dataset.o] = isNaN(+v) ? v : +v; $$('button', gp).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
-      $('#go', d).onclick = () => { AU.init(); SFX.horn(); onStart({ teams: T.map((p, i) => ({ name: nameOf(i), col: T4C[i], ic: T4I[i], players: shuffle(p), pi: 0 })), opts }); };
+      $('#go', d).onclick = () => { if (mode === 'solo') { if (picks.length < sMin) { $('.solo-msg', d).textContent = sMin === 1 ? 'اختر طالبًا واحدًا على الأقل' : 'اختر طالبين على الأقل للتنافس'; SFX.no(); return; } AU.init(); SFX.horn(); return onStart({ teams: picks.map((nm, i) => ({ name: nm, col: T4C[i], ic: '👤', players: [nm], pi: 0 })), opts, solo: true }); } AU.init(); SFX.horn(); onStart({ teams: T.map((p, i) => ({ name: nameOf(i), col: T4C[i], ic: T4I[i], players: shuffle(p), pi: 0 })), opts }); };
     }
     toolbar(); draw();
   }

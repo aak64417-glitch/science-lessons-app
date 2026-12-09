@@ -352,7 +352,7 @@
       });
     } };
 
-  const ORDER = ['race', 'bus', 'goal', 'ball', 'bowl', 'crane', 'balloon', 'golf', 'boards', 'show'];
+  const ORDER = ['race', 'bus', 'ball', 'bowl', 'crane', 'balloon', 'golf', 'boards', 'show'];
 
   /* ---------------- game state & UI ---------------- */
   const css = `@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2')}
@@ -431,7 +431,7 @@ button{font:inherit;font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-
     const n = G.qs.length;
     ov.innerHTML = `<a class="back" href="../index.html">⌂ المنصة</a><div class="wrap"><h1>🎮 ${esc(G.lesson.title)}</h1><div class="sub">${esc(G.lesson.chapter || '')} — ${AD(n)} سؤالًا من أسئلة الدرس</div>
       <div class="scs">${ORDER.map(k => `<button class="sc" data-k="${k}" aria-pressed="${k === sceneK}"><canvas></canvas><span>${SC[k].icon} ${SC[k].name}</span></button>`).join('')}</div>
-      <button class="pgb" data-p="hub"><span class="pi">🧪</span><span><b>ساحة العلماء — ألعاب الفرق بأسماء الطلاب</b><small>ثوران البركان · قوة المغناطيس · رحلة إلى الكواكب · جرس العالِم · ركلات الترجيح · خلية الحروف · من سيربح التحدي · المزاد العلمي · الهروب من المختبر · من أنا؟ · السلّم والثعبان</small></span><span class="go2">ادخل ←</span></button>
+      <button class="pgb" data-p="hub"><span class="pi">🧪</span><span><b>ساحة العلماء — ألعاب الفرق بأسماء الطلاب</b><small>ثوران البركان · قوة المغناطيس · رحلة إلى الكواكب · جرس العالِم · ركلات الترجيح بالأسماء · خلية الحروف · من سيربح التحدي · المزاد العلمي · الهروب من المختبر · من أنا؟ · السلّم والثعبان</small></span><span class="go2">ادخل ←</span></button>
       <div><span class="seg" id="md"><button data-m="cpu" aria-pressed="${mode === 'cpu'}">👤 أنت ضد الحاسوب</button><button data-m="team" aria-pressed="${mode === 'team'}">👥 فريقان في الصف</button></span>
       <span class="seg" id="ct">${[5, 7, 10].filter(x => x < n).concat([n]).map(x => `<button data-c="${x}" aria-pressed="${x === Math.min(count, n)}">${x === n ? 'كل الأسئلة (' + AD(n) + ')' : AD(x) + ' أسئلة'}</button>`).join('')}</span></div>
       <button class="go" id="go">▶ ابدأ اللعب</button></div>`;
@@ -470,7 +470,7 @@ button{font:inherit;font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-
   function answer(k) { const g = game; if (!g || g.locked) return; g.locked = true; clearInterval(timer); const q = g.qs[g.i], ok = k === q.a; S.pick = k; S.ans = q.a; const O = $('#opts');
     O.querySelectorAll('.op').forEach((b, i) => { b.onclick = null; b.classList.add(i === q.a ? 'ok' : i === k ? 'no' : 'dim'); });
     const who = g.team ? g.turn : 0; g.res[who].push(ok); if (ok) { g.sc[who]++; g.streak = g.team ? 0 : g.streak + 1; g.pts += 100 + (g.team ? 0 : Math.max(0, g.streak - 1) * 25); sOk(); SC[sceneK].ok(S, t, who); } else { g.streak = 0; g.wrong.push(q); sNo(); SC[sceneK].miss(S, t, who); }
-    if (!g.team) { const cok = Math.random() < .62; g.res[1].push(cok); if (cok) g.sc[1]++; if (SC[sceneK].cpu) SC[sceneK].cpu(S, t, cok); }
+    if (!g.team) { /* الحاسوب لا يسجّل إلا من أخطائك: إن أجبت صحيحًا فالنقطة لك وحدك */ const cok = !ok && Math.random() < .75; g.res[1].push(cok); if (cok) g.sc[1]++; if (SC[sceneK].cpu) SC[sceneK].cpu(S, t, cok); }
     if (SC[sceneK].sync) SC[sceneK].sync(S, g.sc.slice()); if (sceneK === 'bus' && g.team) S.target = g.sc[0] + g.sc[1];
     hud();
     const ex = $('#ex'); ex.className = 'on'; ex.innerHTML = `<span>${ok ? '✔ <b>إجابة صحيحة!</b>' : (k < 0 ? '⏰ انتهى الوقت.' : '✘ الإجابة الصحيحة: <b>' + esc(q.o[q.a]) + '</b>')} ${q.ex ? ' — ' + esc(q.ex.replace(/^[^؀-ۿ(]+/, '')) : ''}</span><button id="nx">${g.i + 1 < g.qs.length ? 'التالي ←' : 'النتيجة 🏁'}</button>`;
