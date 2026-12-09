@@ -431,7 +431,6 @@ button{font:inherit;font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-
     const n = G.qs.length;
     ov.innerHTML = `<a class="back" href="../index.html">⌂ المنصة</a><div class="wrap"><h1>🎮 ${esc(G.lesson.title)}</h1><div class="sub">${esc(G.lesson.chapter || '')} — ${AD(n)} سؤالًا من أسئلة الدرس</div>
       <div class="scs">${ORDER.map(k => `<button class="sc" data-k="${k}" aria-pressed="${k === sceneK}"><canvas></canvas><span>${SC[k].icon} ${SC[k].name}</span></button>`).join('')}</div>
-      <button class="pgb" data-p="hub"><span class="pi">🧪</span><span><b>ساحة العلماء — ألعاب الفرق بأسماء الطلاب</b><small>ثوران البركان · قوة المغناطيس · رحلة إلى الكواكب · جرس العالِم · ركلات الترجيح بالأسماء · خلية الحروف · من سيربح التحدي · المزاد العلمي · الهروب من المختبر · من أنا؟ · السلّم والثعبان</small></span><span class="go2">ادخل ←</span></button>
       <div><span class="seg" id="md"><button data-m="cpu" aria-pressed="${mode === 'cpu'}">👤 أنت ضد الحاسوب</button><button data-m="team" aria-pressed="${mode === 'team'}">👥 فريقان في الصف</button></span>
       <span class="seg" id="ct">${[5, 7, 10].filter(x => x < n).concat([n]).map(x => `<button data-c="${x}" aria-pressed="${x === Math.min(count, n)}">${x === n ? 'كل الأسئلة (' + AD(n) + ')' : AD(x) + ' أسئلة'}</button>`).join('')}</span></div>
       <button class="go" id="go">▶ ابدأ اللعب</button></div>`;
@@ -484,5 +483,9 @@ button{font:inherit;font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-
       <button class="go" id="again">↺ العب مرة أخرى</button> <button class="go" id="other" style="background:linear-gradient(#3b82f6,#1d4ed8);box-shadow:0 6px 0 #1e3a8a">🎮 لعبة أخرى</button></div>`;
     $('#again').onclick = start; $('#other').onclick = setup; }
 
-  requestAnimationFrame(frame); S = {}; SC[sceneK].init(S, 7); setup();
+  requestAnimationFrame(frame); S = {}; SC[sceneK].init(S, 7);
+  /* ساحة العلماء قسم مستقل في المنصة: الرابط ‎#arena يفتح الساحة مباشرة دون صفحة ألعاب الدرس */
+  if (/(^|[#&?])arena\b/.test(location.hash + location.search)) { $('#ov').style.display = 'none'; window.PARTY_SOLO = true;
+    loadParty(() => window.PARTY.open('hub', G, () => { if (window.parent !== window) parent.postMessage('sci-close-player', '*'); else location.href = '../index.html'; })); }
+  else setup();
 })();
