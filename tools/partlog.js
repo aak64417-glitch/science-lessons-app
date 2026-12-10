@@ -67,7 +67,21 @@
     if (!w) { w = { c: 0, t0: now, tm: 0 }; watch.set(el, w); }
     if (now - w.t0 > 4000) { w.c = 0; w.t0 = now; }
     w.c++; clearTimeout(w.tm);
-    w.tm = setTimeout(function () { var ok = w.c >= 3; watch.delete(el); if (ok) record(textOf(el)); }, 1100);
+    w.tm = setTimeout(function () { var ok = w.c >= 3; watch.delete(el); if (ok) cand(el); }, 1100);
+  }
+  /* عجلات الاختيار تعرض أحيانًا عدة أسماء معًا (السابق والحالي والتالي): نأخذ الأكبر خطًا والظاهر فقط */
+  var batch = [], bt = 0;
+  function cand(el) { batch.push(el); clearTimeout(bt); bt = setTimeout(flush, 300); }
+  function vis(el) {
+    if (!el.isConnected) return 0; var r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return 0;
+    for (var e = el; e && e !== D.body; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) return 0; }
+    var h = D.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+    if (h && h !== el && !el.contains(h) && !h.contains(el)) return 0;
+    return parseFloat(getComputedStyle(el).fontSize) || 1;
+  }
+  function flush() {
+    var best = null, bv = 0; batch.forEach(function (el) { var v = vis(el); if (v > bv && find(textOf(el))) { bv = v; best = el; } }); batch = [];
+    if (best) record(textOf(best));
   }
   new MutationObserver(function (ms) {
     ms.forEach(function (m) {

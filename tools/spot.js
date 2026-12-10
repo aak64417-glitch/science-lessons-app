@@ -23,6 +23,7 @@
     'header.top{min-width:0!important;max-width:100vw;box-sizing:border-box}header.top>.ttl{min-width:0!important;flex:1 1 auto;overflow:hidden}header.top>.ttl>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     'header.top .gqb,header.top .spotb,header.top .toolsb{font-size:15px;padding:6px 10px;flex:0 0 auto}',
     '#pnFab:not(.on){opacity:.6;width:40px!important;height:40px!important;font-size:19px!important}',
+    '#bot .spotb,#bot .prtb{font-size:17px!important;padding:7px 14px!important;border-radius:12px!important}#bot .prtb b{font-size:15px}',
     '#spotTip{position:fixed;z-index:2147483600;left:50%;top:14px;transform:translateX(-50%);background:#1f2937;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;display:none;direction:rtl}'
   ].join('\n');
   D.head.appendChild(css);
@@ -91,8 +92,13 @@
     var g = D.querySelector('.gqb'), host = null, before = null; if (g && !g.title) g.title = 'تحقّق من فهمك';
     if (g) { host = g.parentElement; before = g.nextSibling; }
     else if (D.querySelector('#kpager')) { host = D.querySelector('#kpager'); before = host.querySelector('.nx'); }
+    else if (D.querySelector('footer#bot')) {
+      /* دروس الفصلين الخامس والسادس (أول متوسط): الشريط السفلي، قبل زر «تحقّق من فهمك» */
+      var bot = D.querySelector('footer#bot'), ck = Array.prototype.filter.call(bot.querySelectorAll('button'), function (b) { return /تحقّق من فهمك|كشف/.test(b.textContent); })[0];
+      if (ck) { host = ck.parentElement; before = ck; } else host = bot;
+    }
     else if (tries < 8) return false;
-    else { var sels = (window.SPOT_MOUNT ? [window.SPOT_MOUNT] : []).concat(['#ctl', '.ctl', 'header.top', '.foot', 'footer.nav', '.bot']); for (var i = 0; i < sels.length; i++) { var m = D.querySelector(sels[i]); if (m) { host = m; break; } } }
+    else { var sels = (window.SPOT_MOUNT ? [window.SPOT_MOUNT] : []).concat(['#ctl', '.ctl', 'header.top', '.foot', 'footer.nav', '.bot']); for (var i = 0; i < sels.length; i++) { var m = Array.prototype.filter.call(D.querySelectorAll(sels[i]), function (x) { return x.tagName !== 'BUTTON'; })[0]; if (m) { host = m; break; } } }
     if (!host) return false;
     btn = D.createElement('button'); btn.type = 'button'; btn.className = 'spotb'; btn.textContent = '🔍 تكبير'; btn.title = 'تكبير جزء من الشريحة';
     btn.onclick = function (e) { e.stopPropagation(); arm(); };
