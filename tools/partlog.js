@@ -1,0 +1,159 @@
+/* partlog.js — «📊 المشاركون اليوم»: إحصائية الطلاب المشاركين في الدروس، تتجدد كل يوم.
+   تُسجَّل المشاركة تلقائيًا كلما اختيرت إحدى أدوات «من يجيب؟» اسم طالب (عجلة الأسماء، القرعة، أسئلة التحقق…)،
+   ويستطيع المعلم إضافة مشاركة أو حذفها بلمسة على الاسم.
+   تُحفظ في localStorage ‹durus-part-log› على نطاق الموقع نفسه، فيقرؤها «سجل المتابعة» وينقلها إلى خانات المشاركة. */
+(function () {
+  "use strict";
+  if (window.__partlog) return; window.__partlog = 1;
+  var D = document, KEY = 'durus-part-log', AR = '٠١٢٣٤٥٦٧٨٩', KEEP = 60;
+  var TRACKER = '/science-tracker/?parts=1';
+  function n(x) { return String(x).replace(/\d/g, function (d) { return AR[d]; }); }
+  function kz(s) { return String(s || '').replace(/\d/g, function (d) { return AR[d]; }).trim(); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dayLabel(k) {
+    try { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-arab', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return n(k); }
+  }
+  var LESSON = (location.pathname.split('/').pop() || '').replace(/\.html?$/, '');
+  var GRADE = (LESSON.match(/^g([789])/) || [])[1];
+  var GDIG = GRADE ? String(+GRADE - 6) : '';          // g7→١ ، g8→٢ ، g9→٣ (آخر رقم في مفتاح الفصل)
+
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.days = o.days || {}; o.sent = o.sent || {}; return o; } catch (e) { return { days: {}, sent: {} }; } }
+  function save(o) {
+    var ks = Object.keys(o.days).sort(); while (ks.length > KEEP) delete o.days[ks.shift()];
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { }
+  }
+  function roster() { try { return JSON.parse(localStorage.getItem('durus-classes') || '{}'); } catch (e) { return {}; } }
+  function myClasses() {
+    var r = roster(), cs = r.classes || {};
+    return Object.keys(cs).filter(function (k) { var m = kz(k).match(/([١٢٣])$/); return !GDIG || !m || m[1] === AR[GDIG]; })
+      .sort(function (a, b) { return kz(a).localeCompare(kz(b), 'ar'); });
+  }
+  var NORM = function (s) { return String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); };
+  /* اسم ظاهر على الشاشة → (الفصل، الاسم) من الكشف المشترك؛ الفصل الحالي أولًا */
+  function find(name) {
+    var t = NORM(String(name).replace(/^[^ء-ي]+/, '')), r = roster(), cs = r.classes || {};
+    if (t.length < 3) return null;
+    var order = myClasses(); var cur = r.cur; if (cur && order.indexOf(cur) > 0) { order.splice(order.indexOf(cur), 1); order.unshift(cur); }
+    for (var i = 0; i < order.length; i++) { var L = cs[order[i]] || []; for (var j = 0; j < L.length; j++) if (NORM(L[j]) === t) return { c: order[i], nm: L[j] }; }
+    return null;
+  }
+  function add(cls, nm, d) {
+    var o = load(), day = today(), dd = o.days[day] || (o.days[day] = {}), c = dd[cls] || (dd[cls] = {});
+    var e = c[nm] || (c[nm] = { n: 0, l: {} });
+    e.n = Math.max(0, e.n + (d || 1)); if (d > 0 && LESSON) e.l[LESSON] = 1;
+    if (!e.n) delete c[nm];
+    delete o.sent[day + '|' + cls];
+    save(o); if (panelOpen) render();
+  }
+  var lastRec = {};
+  function record(name) {
+    var f = find(name); if (!f) return false;
+    var k = f.c + '|' + f.nm, now = Date.now(); if (lastRec[k] && now - lastRec[k] < 4000) return true;   // نفس الاختيار لا يُحسب مرتين
+    lastRec[k] = now; add(f.c, f.nm, 1); pulse(); return true;
+  }
+  window.durusPart = record;
+  window.addEventListener('durus-part', function (e) { if (e.detail && e.detail.name) record(e.detail.name); });
+  D.addEventListener('stu-picked', function (e) { if (e.detail && e.detail.name) record(e.detail.name); }, true);
+
+  /* التقاط تلقائي: أدوات «من يجيب؟» في الدروس تُدير الأسماء بسرعة ثم تتوقف عند اسم واحد.
+     نراقب كل عنصر يتغيّر نصه بسرعة (٣ مرات فأكثر) ثم يستقر ثانية: إن كان النص اسمًا من الكشف سُجّلت مشاركته. */
+  var watch = new Map();
+  function textOf(el) { return (el.textContent || '').trim(); }
+  function touch(el) {
+    if (!el || el.nodeType !== 1 || el.closest('#prtHost')) return;
+    var t = textOf(el); if (t.length < 3 || t.length > 60) return;
+    var w = watch.get(el), now = Date.now();
+    if (!w) { w = { c: 0, t0: now, tm: 0 }; watch.set(el, w); }
+    if (now - w.t0 > 4000) { w.c = 0; w.t0 = now; }
+    w.c++; clearTimeout(w.tm);
+    w.tm = setTimeout(function () { var ok = w.c >= 3; watch.delete(el); if (ok) record(textOf(el)); }, 1100);
+  }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      var el = m.type === 'characterData' ? m.target.parentElement : m.target;
+      if (el && el.childElementCount <= 2) touch(el);
+    });
+  }).observe(D.documentElement, { subtree: true, childList: true, characterData: true });
+
+  /* ===== زر الشريط ولوحة الإحصائية ===== */
+  var btn = null, host = null, R = null, panelOpen = false, cls = '';
+  function pulse() { if (!btn) return; btn.classList.remove('pp'); void btn.offsetWidth; btn.classList.add('pp'); count(); }
+  function count() {
+    if (!btn) return; var o = load(), dd = o.days[today()] || {}, s = 0;
+    myClasses().forEach(function (c) { s += Object.keys(dd[c] || {}).length; });
+    var b = btn.querySelector('b'); if (b) b.textContent = n(s);
+  }
+  var css = D.createElement('style');
+  css.textContent = '.prtb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0b4f4a;white-space:nowrap}.prtb b{background:#fff;color:#0f766e;border-radius:99px;padding:0 8px;font-size:15px}.prtb.pp{animation:prtP .6s}@keyframes prtP{40%{transform:scale(1.18)}}' +
+    '.ctl .prtb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center;position:relative}.ctl .prtb::before{content:"📊";font-size:22px}.ctl .prtb b{position:absolute;top:-6px;left:-6px;font-size:12px;padding:0 5px}' +
+    'header.top .prtb{font-size:15px;padding:6px 10px;flex:0 0 auto}';
+  D.head.appendChild(css);
+  function mount() {
+    if (btn && D.body.contains(btn)) return true;
+    var after = D.querySelector('.toolsb') || D.querySelector('.spotb'); if (!after) return false;
+    btn = D.createElement('button'); btn.type = 'button'; btn.className = 'prtb'; btn.title = 'المشاركون اليوم';
+    btn.innerHTML = '📊 المشاركون <b>٠</b>';
+    btn.onclick = function (e) { e.stopPropagation(); openPanel(); };
+    after.parentNode.insertBefore(btn, after.nextSibling); count(); return true;
+  }
+  (function w(k) { if (!mount() && k < 150) setTimeout(function () { w(k + 1); }, 200); })(0);
+  setInterval(function () { mount(); count(); }, 3000);
+
+  function openPanel() {
+    if (!host) {
+      host = D.createElement('div'); host.id = 'prtHost'; D.body.appendChild(host);
+      R = host.attachShadow({ mode: 'open' });
+    }
+    var cs = myClasses(), r = roster(); cls = cs.indexOf(cls) >= 0 ? cls : (cs.indexOf(r.cur) >= 0 ? r.cur : cs[0] || '');
+    panelOpen = true; render();
+  }
+  function close() { panelOpen = false; if (R) R.innerHTML = ''; count(); }
+  function render() {
+    if (!R) return;
+    var o = load(), day = today(), dd = o.days[day] || {}, cs = myClasses(), r = roster();
+    var names = (r.classes && r.classes[cls]) || [], got = dd[cls] || {};
+    var part = names.filter(function (x) { return got[x]; }).length, extra = Object.keys(got).filter(function (x) { return names.indexOf(x) < 0; });
+    var pct = names.length ? Math.round(part / names.length * 100) : 0;
+    var pend = Object.keys(o.days).sort().reverse().map(function (dk) {
+      return cs.map(function (c) { var m = Object.keys((o.days[dk] || {})[c] || {}).length; return m && !o.sent[dk + '|' + c] ? { d: dk, c: c, m: m } : null; }).filter(Boolean);
+    }).reduce(function (a, b) { return a.concat(b); }, []);
+    var sent = o.sent[day + '|' + cls];
+    R.innerHTML = '<style>' +
+      '.bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:2147483000;display:grid;place-items:center;font-family:inherit;direction:rtl}' +
+      '.pn{width:min(980px,94vw);max-height:92vh;background:#fffdf7;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;color:#1f2937}' +
+      '.hd{background:#0f766e;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}.hd h2{margin:0;font-size:24px;flex:1}.x{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:17px}' +
+      '.bd{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}' +
+      '.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}select{font:inherit;font-size:18px;font-weight:700;padding:6px 10px;border-radius:10px;border:2px solid #cbd5e1}' +
+      '.st{font-size:22px;font-weight:800}.bar{height:16px;background:#e5e7eb;border-radius:99px;overflow:hidden;flex:1;min-width:160px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#16a34a)}' +
+      '.tip{font-size:16px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:12px;padding:8px 12px}' +
+      '.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}' +
+      '.nm{display:flex;align-items:center;gap:6px;border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start;color:#334155}' +
+      '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}' +
+      '.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
+      '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
+      '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
+      '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
+      (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
+        '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+        '<div class="tip">✔ تُسجَّل المشاركة تلقائيًا عند اختيار الطالب بأدوات «من يجيب؟». المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
+        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span>' + (g ? '<b>' + n(g.n) + '</b><i data-m="' + i + '">−</i>' : '') + '</button>'; }).join('') + '</div>' +
+        (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
+        : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
+      '</div><div class="ft"><button class="go" data-t>📤 نقل المشاركات إلى سجل المتابعة</button>' +
+      (sent ? '<span class="pd ok">✓ نُقلت مشاركات اليوم لهذا الفصل</span>' : '') +
+      (pend.length ? '<span class="pd">لم يُنقل بعد: ' + pend.slice(0, 4).map(function (p) { return esc(dayLabel(p.d)) + ' (' + esc(kz(p.c)) + '): ' + n(p.m); }).join(' • ') + (pend.length > 4 ? ' …' : '') + '</span>' : '') +
+      '</div></div></div>';
+    var $ = function (s) { return R.querySelector(s); };
+    $('[data-x]').onclick = close;
+    $('.bg').onclick = function (e) { if (e.target === this) close(); };
+    var sel = $('[data-c]'); if (sel) sel.onchange = function () { cls = this.value; render(); };
+    R.querySelectorAll('.nm').forEach(function (b) {
+      b.onclick = function (e) {
+        var i = +b.dataset.i, nm = names[i];
+        if (e.target.dataset && e.target.dataset.m !== undefined) add(cls, nm, -1); else add(cls, nm, 1);
+      };
+    });
+    $('[data-t]').onclick = function () { try { window.open(TRACKER, '_blank'); } catch (e) { location.href = TRACKER; } };
+  }
+})();
