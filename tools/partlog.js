@@ -135,7 +135,7 @@
     var part = names.filter(function (x) { return got[x]; }).length, extra = Object.keys(got).filter(function (x) { return names.indexOf(x) < 0; });
     var pct = names.length ? Math.round(part / names.length * 100) : 0;
     var pend = Object.keys(o.days).sort().reverse().map(function (dk) {
-      return cs.map(function (c) { var m = Object.keys((o.days[dk] || {})[c] || {}).length; return m && !o.sent[dk + '|' + c] ? { d: dk, c: c, m: m } : null; }).filter(Boolean);
+      return cs.map(function (c) { var m = o.sent[dk + '|' + c] ? 0 : Object.keys((o.days[dk] || {})[c] || {}).filter(function (nm) { return !o.sent[dk + '|' + c + '|' + nm]; }).length; return m ? { d: dk, c: c, m: m } : null; }).filter(Boolean);
     }).reduce(function (a, b) { return a.concat(b); }, []);
     var sent = o.sent[day + '|' + cls];
     R.innerHTML = '<style>' +
