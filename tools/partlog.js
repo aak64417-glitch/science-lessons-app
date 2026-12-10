@@ -6,7 +6,6 @@
   "use strict";
   if (window.__partlog) return; window.__partlog = 1;
   var D = document, KEY = 'durus-part-log', AR = '٠١٢٣٤٥٦٧٨٩', KEEP = 60;
-  var TRACKER = '/science-tracker/?parts=1';
   function n(x) { return String(x).replace(/\d/g, function (d) { return AR[d]; }); }
   function kz(s) { return String(s || '').replace(/\d/g, function (d) { return AR[d]; }).trim(); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -122,6 +121,12 @@
     var cs = myClasses(), r = roster(); cls = cs.indexOf(cls) >= 0 ? cls : (cs.indexOf(r.cur) >= 0 ? r.cur : cs[0] || '');
     panelOpen = true; render();
   }
+  /* نص النقل: على الآيباد لكل تطبيق مثبّت تخزين مستقل، فتنتقل المشاركات إلى السجل بالنسخ واللصق */
+  function payload() {
+    var o = load(), out = { v: 1, days: {} }, ks = Object.keys(o.days).sort().slice(-45);
+    ks.forEach(function (d) { var dd = o.days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
+    return 'DURUS-PARTS:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
+  }
   function close() { panelOpen = false; if (R) R.innerHTML = ''; count(); }
   function render() {
     if (!R) return;
@@ -146,6 +151,7 @@
       '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}' +
       '.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
       '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
+      '.cp{margin:0 18px 14px;padding:10px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #10b981;color:#065f46;font-weight:700;font-size:17px;line-height:1.7}.cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;font-size:12px;direction:ltr;border-radius:8px;border:1px solid #a7f3d0}' +
       '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
@@ -154,10 +160,11 @@
         '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span>' + (g ? '<b>' + n(g.n) + '</b><i data-m="' + i + '">−</i>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
-      '</div><div class="ft"><button class="go" data-t>📤 نقل المشاركات إلى سجل المتابعة</button>' +
+      '</div><div class="ft"><button class="go" data-t>📋 انسخ المشاركات للسجل</button>' +
+      (o.copied ? '<span class="pd ok">✓ نُسخت ' + esc(o.copied) + '</span>' : '') +
       (sent ? '<span class="pd ok">✓ نُقلت مشاركات اليوم لهذا الفصل</span>' : '') +
       (pend.length ? '<span class="pd">لم يُنقل بعد: ' + pend.slice(0, 4).map(function (p) { return esc(dayLabel(p.d)) + ' (' + esc(kz(p.c)) + '): ' + n(p.m); }).join(' • ') + (pend.length > 4 ? ' …' : '') + '</span>' : '') +
-      '</div></div></div>';
+      '</div><div class="cp" data-cp hidden><b>✓ نُسخت المشاركات.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code></textarea></div></div></div>';
     var $ = function (s) { return R.querySelector(s); };
     $('[data-x]').onclick = close;
     $('.bg').onclick = function (e) { if (e.target === this) close(); };
@@ -168,6 +175,12 @@
         if (e.target.dataset && e.target.dataset.m !== undefined) add(cls, nm, -1); else add(cls, nm, 1);
       };
     });
-    $('[data-t]').onclick = function () { try { window.open(TRACKER, '_blank'); } catch (e) { location.href = TRACKER; } };
+    $('[data-t]').onclick = function () {
+      var code = payload(), box = $('[data-cp]'), ta = $('[data-code]');
+      ta.value = code; box.hidden = false;
+      var done = function () { var o2 = load(); o2.copied = new Date().toLocaleTimeString('ar-SA-u-nu-arab', { hour: 'numeric', minute: '2-digit' }); save(o2); };
+      var fb = function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, code.length); D.execCommand('copy'); } catch (e) { } done(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fb); else fb();
+    };
   }
 })();
