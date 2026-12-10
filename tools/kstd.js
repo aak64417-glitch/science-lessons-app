@@ -80,10 +80,20 @@
   function vis(el) { return el.offsetParent !== null || el.getClientRects().length > 0; }
   function kidsOf(el) { return Array.prototype.filter.call(el.children, function (c) { return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE' && vis(c) && c.offsetHeight > 0; }); }
   function stepBtn(s, dir) {
-    var row = $('.next-row', s); if (!row) return null;
-    var bs = $$('[data-go]', row);
-    if (dir > 0) return bs.filter(function (b) { return !b.classList.contains('alt'); }).pop() || null;
-    return bs.filter(function (b) { return b.classList.contains('alt'); })[0] || null;
+    var row = $('.next-row', s), r = null;
+    if (row) {
+      var bs = $$('[data-go]', row);
+      r = dir > 0 ? bs.filter(function (b) { return !b.classList.contains('alt'); }).pop() : bs.filter(function (b) { return b.classList.contains('alt'); })[0];
+    }
+    return r || navBtn(s, dir);
+  }
+  /* محطة بلا أزرار انتقال (مثل الافتتاحية): ننتقل بأزرار شريط المحطات العلوي */
+  function navBtn(s, dir) {
+    var id = String(s.id || '').replace(/^st-/, ''); if (!id) return null;
+    var bs = $$('#snav [data-go]').filter(function (b) { return !b.hidden && b.style.display !== 'none'; });
+    var i = -1; bs.forEach(function (b, k) { if (b.getAttribute('data-go') === id) i = k; });
+    if (i < 0) return null;
+    return bs[i + (dir > 0 ? 1 : -1)] || null;
   }
   function over() { return host.scrollHeight > host.clientHeight + 2 || cur.scrollHeight > host.clientHeight + 2; }
 

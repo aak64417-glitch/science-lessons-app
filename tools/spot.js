@@ -89,7 +89,17 @@
     host.insertBefore(btn, before || null);
     return true;
   }
-  (function wait(k) { if (!mount() && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
-  setInterval(mount, 2000);
+  /* زر قائمة الأدوات الصفية (عجلة الأسماء، القرعة، المؤقت…) بجانب زر التكبير بدل الزر العائم */
+  var tb = null;
+  function mountTools() {
+    var fab = D.getElementById('skfab'); if (!fab || !btn || !D.body.contains(btn)) return;
+    if (tb && D.body.contains(tb)) return;
+    tb = D.createElement('button'); tb.type = 'button'; tb.className = 'spotb toolsb'; tb.textContent = '🧰 الأدوات';
+    tb.style.background = '#6d28d9'; tb.style.boxShadow = '0 3px 0 #4c1d95'; tb.style.marginInline = '6px';
+    tb.onclick = function (e) { e.stopPropagation(); var f = D.getElementById('skfab'); if (f) f.click(); };
+    btn.parentNode.insertBefore(tb, btn.nextSibling);
+  }
+  (function wait(k) { var ok = mount(); mountTools(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
+  setInterval(function () { mount(); mountTools(); }, 2000);
   window.spot = { arm: arm, reset: reset };
 })();
