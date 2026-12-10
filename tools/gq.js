@@ -49,6 +49,9 @@
     '#gqo .mi small{font-weight:700;color:#7a7390}#gqo .mi small.ok{color:#2e8b57}#gqo .mi small.no{color:#c0392b}',
     '#gqo .rst{margin-top:auto;font:inherit;font-weight:700;font-size:14px;border:1.5px solid #e3dccb;background:#fff;border-radius:10px;padding:5px 10px;cursor:pointer}',
     '#gqo .mt{overflow:auto}',
+    '#gqo .crit{font-size:16px;font-weight:700;color:#7a5a10;background:#fff4d6;border:1.5px dashed #e2a43a;border-radius:12px;padding:5px 10px;margin-top:6px}',
+    '#gqo .rs{font-size:20px;font-weight:700;line-height:1.6;padding:10px 14px;border-radius:14px;margin-bottom:8px;background:#f4f1ea}#gqo .rs.ok{background:#dcf3e5;color:#1f6b42}#gqo .rs.no{background:#fbe0e1;color:#8e2a20}',
+    '#gqo .qa{overflow:auto;min-height:0}',
     '@media (max-width:820px){#gqo .bd{grid-template-columns:1fr}#gqo .mt{display:none}}'
   ].join('\n');
   var css = D.createElement('style'); css.textContent = CSS.split('\n').filter(function (l) { return l.indexOf('.gqb') === 0; }).join('\n'); D.head.appendChild(css);
@@ -127,12 +130,13 @@
   }
 
   function run() {
-    tabs(); meter();
+    tabs(); meter(); $('.qp > .nav', O).style.display = '';
     var b = bank(), qs;
     if (gsel) qs = shuffle(b.qs.filter(function (q) { return q.g === gsel; }));
     else { qs = []; b.goals.forEach(function (_, i) { shuffle(b.qs.filter(function (q) { return q.g === i + 1; })).slice(0, 2).forEach(function (q) { qs.push(q); }); }); }
-    $('.gt', O).textContent = gsel ? 'الهدف ' + n(gsel) + ': ' + b.goals[gsel - 1] : 'قياس جميع الأهداف: سؤالان لكل هدف';
-    var spin = stuBar(), k = 0;
+    $('.gt', O).innerHTML = (gsel ? '🎯 الهدف ' + n(gsel) + ': ' + esc(b.goals[gsel - 1]) : '🎯 قياس جميع الأهداف: سؤالان لكل هدف') + '<div class="crit"></div>';
+    var spin = stuBar(), k = 0, res = {};
+    $('.crit', O).textContent = '✔ كيف تتأكد أنك حققت ' + (gsel ? 'الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + ' أسئلة' : 'كل هدف؟ أجب إجابة صحيحة عن سؤاليه كليهما') + ' (٧٥٪ فأكثر)، وتظهر لك النتيجة في آخر الأسئلة.';
     function draw() {
       var q = qs[k]; if (!q) { $('.qa', O).innerHTML = '<p class="q">لا توجد أسئلة لهذا الهدف.</p>'; return; }
       var idx = shuffle(q.o.map(function (_, i) { return i; })), tf = q.o.length === 2;
@@ -145,6 +149,7 @@
           var ok = +bt.dataset.i === q.a; bt.classList.add(ok ? 'ok' : 'no');
           if (!ok) $$('.o', O).forEach(function (c) { if (+c.dataset.i === q.a) c.classList.add('ok'); });
           fb.className = 'fb on ' + (ok ? 'ok' : 'no'); fb.innerHTML = (ok ? '✔ إجابة صحيحة. ' : '✗ الإجابة الصحيحة: ' + q.o[q.a] + '. ') + (q.x || '');
+          res[k] = { g: q.g, ok: ok };
           var st = stats(), m = st[q.g] || [0, 0]; m[1]++; if (ok) m[0]++; st[q.g] = m; store(sk(), st); meter();
           try { if (window.E && E.sfx) E.sfx(ok ? 'ok' : 'no'); } catch (e) { }
         };
@@ -153,20 +158,39 @@
       $('.pv', O).disabled = k === 0; $('.nx', O).textContent = k < qs.length - 1 ? 'التالي ←' : 'إنهاء ✔';
       spin();
     }
-    $('.nx', O).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else close(); };
+    function result() {
+      var per = {}; Object.keys(res).forEach(function (i) { var r = res[i], m = per[r.g] || [0, 0]; m[1]++; if (r.ok) m[0]++; per[r.g] = m; });
+      var gs = Object.keys(per).map(Number).sort(function (a, c) { return a - c; });
+      var h = '<div class="q">📋 النتيجة</div>';
+      if (!gs.length) h += '<p class="rs">لم تُجب عن أي سؤال بعد.</p>';
+      gs.forEach(function (g) {
+        var m = per[g], p = Math.round(m[0] / m[1] * 100), ok = p >= 75;
+        h += '<div class="rs ' + (ok ? 'ok' : 'no') + '"><b>الهدف ' + n(g) + ':</b> ' + esc(b.goals[g - 1]) + '<br>' + n(m[0]) + ' صحيحة من ' + n(m[1]) + ' (' + n(p) + '٪) — ' + (ok ? '✔ تحقق الهدف' : '✗ لم يتحقق بعد: راجع الشريحة التي تشرحه ثم أعد المحاولة') + '</div>';
+      });
+      h += '<div class="nav rnav"><button type="button" class="again">↺ أعد الأسئلة</button><span class="sp"></span><button type="button" class="nx2">إغلاق ✕</button></div>';
+      $('.qa', O).innerHTML = h; $('.qp > .nav', O).style.display = 'none';
+      $('.again', O).onclick = function () { $('.qp > .nav', O).style.display = ''; run(); };
+      $('.nx2', O).onclick = function () { $('.qp > .nav', O).style.display = ''; close(); };
+    }
+    $('.nx', O).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else result(); };
     $('.pv', O).onclick = function () { if (k > 0) { k--; draw(); } };
     draw();
   }
 
   function ensure() { if (G.build && !G._built) { var b = G.build(); if (b && b.goals && b.goals.length) banks = [b]; G._built = 1; } }
-  function open() {
+  function open(g) {
     ensure(); if (!banks[0] || !banks[0].goals) return;
     if (!O) build();
     var nb = pickBank(); if (nb !== bi) { bi = nb; gsel = 0; }
+    if (typeof g !== 'number') g = window.__slideGoal;
+    if (g === 0) gsel = 0;
+    if (typeof g === 'number' && g >= 1 && g <= bank().goals.length && bank().qs.some(function (q) { return q.g === g; })) gsel = g;
+    if (O) $('.qp > .nav', O).style.display = '';
     if (gsel > bank().goals.length) gsel = 0;
     O.classList.add('on'); run();
   }
   window.gqOpen = open;
+  window.gqBank = function () { ensure(); return banks[pickBank()]; };
 
   /* ---- الزر في شريط أدوات الدرس ---- */
   function mount() {

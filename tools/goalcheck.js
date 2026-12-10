@@ -23,6 +23,10 @@
   css.textContent = [
     '.gq-btn{display:inline-flex;align-items:center;gap:6px;margin:10px 10px 0 0;padding:8px 18px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:1.15rem;background:#e2a43a;color:#2b1d05;box-shadow:0 3px 0 #a8741c}',
     '.gq-btn:hover{filter:brightness(1.05)}',
+    '.kgoal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:5px 6px 5px 14px;border-radius:14px;background:#fff6d8;border:2.5px solid #e2a43a;color:#4a3205;font-weight:800;font-size:1.1rem;line-height:1.45;width:max-content;max-width:100%;box-sizing:border-box}',
+    '.kgoal .kgl{color:#8a5a00}.kgoal .kgt{flex:1 1 280px;min-width:0}.kgoal .gq-btn{margin:0;background:#6a3fd0;color:#fff;box-shadow:0 3px 0 #45278f;font-size:1.05rem;padding:6px 16px}',
+    '.kcrit{margin-top:8px;font-weight:700;color:#7a5a10;background:#fff4d6;border:1.5px dashed #e2a43a;border-radius:12px;padding:6px 12px}',
+    '.kres{font-size:1.4rem;font-weight:800;padding:14px 16px;border-radius:14px;line-height:1.6}.kres.ok{background:#dcf3e5;color:#1f6b42}.kres.no{background:#fbe0e1;color:#8e2a20}',
     '.gq-wrap{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px;align-items:start}',
     '@media (max-width:900px){.gq-wrap{grid-template-columns:1fr}}',
     '.gq-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}',
@@ -111,7 +115,7 @@
     function draw() {
       var q = qs[k]; $('[data-g]', box).textContent = 'الهدف ' + n(q.g); $('[data-c]', box).textContent = 'السؤال ' + n(k + 1) + ' من ' + n(qs.length);
       $('[data-pv]', box).disabled = k === 0; $('[data-nx]', box).textContent = k < qs.length - 1 ? 'التالي ←' : (opts.endTxt || 'إنهاء');
-      render($('[data-q]', box), q, function () { opts.onAnswer && opts.onAnswer(); });
+      render($('[data-q]', box), q, function (ok) { opts.onAnswer && opts.onAnswer(ok, q); });
       sb.spin();
     }
     $('[data-nx]', box).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else if (opts.onEnd) opts.onEnd(); };
@@ -157,13 +161,23 @@
       var id = s.id.slice(3); if (skip[id] || $('.gq-btn', s)) return;
       var gs = map[id]; if (gs === undefined) { if (rows.length) return; gs = null; } var pool = byGoals(gs); if (!pool.length) return;
       var h = $('.st-head', s); if (!h) return;
-      var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك';
+      var some = gs && gs.length < Q.goals.length;
+      var chip = D.createElement('div'); chip.className = 'kgoal';
+      chip.innerHTML = '<span class="kgl">' + (some ? (gs.length === 1 ? '🎯 هدف المحطة ' + n(gs[0]) + ':' : '🎯 هدفا المحطة ' + gs.map(n).join(' و') + ':') : '🎯 هذه المحطة تخدم أهداف الدرس كلها') + '</span>' + (some ? '<span class="kgt">' + gs.map(function (i) { return Q.goals[i - 1] || ''; }).join(' • ') + '</span>' : '');
+      var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك لهذا الهدف';
       b.onclick = function () {
-        var qs = shuffle(pool).slice(0, Math.min(3, pool.length));
-        K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (gs && gs.length < Q.goals.length ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div data-gq-pop style="margin-top:12px"></div>');
-        runner($('[data-gq-pop]'), qs, { endTxt: 'إغلاق', onEnd: function () { var c = $('#modalClose'); if (c) c.click(); } });
+        var qs = shuffle(pool).slice(0, Math.min(4, pool.length)), right = 0, done = 0;
+        K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (some ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div class="kcrit">✔ كيف تتأكد أنك حققت الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + ' أسئلة (٧٥٪ فأكثر)، وتظهر النتيجة في آخر الأسئلة.</div><div data-gq-pop style="margin-top:10px"></div>');
+        var pop = $('[data-gq-pop]');
+        runner(pop, qs, { endTxt: 'النتيجة ✔', onAnswer: function (ok) { done++; if (ok) right++; }, onEnd: function () {
+          var p = done ? Math.round(right / done * 100) : 0, okk = done && p >= 75;
+          pop.innerHTML = '<div class="kres ' + (okk ? 'ok' : 'no') + '">' + n(right) + ' صحيحة من ' + n(done || qs.length) + ' (' + n(p) + '٪) — ' + (okk ? '✔ تحقق الهدف' : '✗ لم يتحقق بعد: راجع شرح المحطة ثم أعد المحاولة') + '</div><div style="display:flex;gap:10px;margin-top:12px"><button type="button" class="gq-nav" data-again>↺ أعد الأسئلة</button><button type="button" class="gq-nav" data-cl>إغلاق</button></div>';
+          $('[data-again]', pop).onclick = function () { var c = $('#modalClose'); if (c) c.click(); setTimeout(function () { b.click(); }, 60); };
+          $('[data-cl]', pop).onclick = function () { var c = $('#modalClose'); if (c) c.click(); };
+        } });
       };
-      h.appendChild(b);
+      chip.appendChild(b);
+      h.appendChild(chip);
     });
     return true;
   }

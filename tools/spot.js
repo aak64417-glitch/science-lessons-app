@@ -16,7 +16,13 @@
     /* شريط أيقونات صغير (مثل .ctl في دروس ملف القضية): الزر أيقونة مربعة واضحة بلا نص متداخل */
     '.ctl .gqb,.ctl .spotb,.ctl .toolsb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;gap:0!important;justify-content:center;place-items:center;display:inline-flex!important;overflow:hidden;margin:0!important}',
     '.ctl .gqb::before{content:"🧠";font-size:23px}.ctl .spotb::before{content:"🔍";font-size:23px}.ctl .spotb.on::before{content:"✕";font-size:23px}.ctl .toolsb::before{content:"🧰";font-size:23px}',
-    '.k1sbar .k1tb{display:none!important}.k1sbar{left:326px!important;right:146px!important}',
+    '.k1sbar .k1tb{display:none!important}.k1sbar{left:372px!important;right:146px!important;pointer-events:none}.k1sbar>*{pointer-events:auto}',
+    /* خطوة التجربة الافتراضية: كانت تُعرض أعمدة ضيقة متقطعة (نص مختلط داخل flex) */
+    '.labstep{display:block!important;line-height:1.65}.labstep>.labn{display:inline-grid!important;vertical-align:middle;margin-inline-end:6px}',
+    /* شريط العنوان العلوي: الأزرار المضافة لا تجعله أعرض من الشاشة (كان يدفع الشريحة كلها خارج الشاشة يسارًا) */
+    'header.top{min-width:0!important;max-width:100vw;box-sizing:border-box}header.top>.ttl{min-width:0!important;flex:1 1 auto;overflow:hidden}header.top>.ttl>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+    'header.top .gqb,header.top .spotb,header.top .toolsb{font-size:15px;padding:6px 10px;flex:0 0 auto}',
+    '#pnFab:not(.on){opacity:.6;width:40px!important;height:40px!important;font-size:19px!important}',
     '#spotTip{position:fixed;z-index:2147483600;left:50%;top:14px;transform:translateX(-50%);background:#1f2937;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;display:none;direction:rtl}'
   ].join('\n');
   D.head.appendChild(css);
@@ -105,5 +111,18 @@
   }
   (function wait(k) { var ok = mount(); mountTools(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
   setInterval(function () { mount(); mountTools(); }, 2000);
+  /* الضغط السريع المتكرر على «التالي» قد يترك شريحتين ظاهرتين فوق بعضهما: نُبقي الشريحة الحالية فقط */
+  (function () {
+    var host = D.getElementById('screens'); if (!host || !window.MutationObserver) return;
+    var t = 0;
+    new MutationObserver(function () {
+      clearTimeout(t); t = setTimeout(function () {
+        var on = host.querySelectorAll(':scope > .scr.on'); if (on.length < 2) return;
+        var cur = null; try { cur = window.E && E.curSt && E.curSt() && E.curSt().el; } catch (e) { }
+        if (!cur || !cur.classList.contains('on')) cur = on[on.length - 1];
+        Array.prototype.forEach.call(on, function (x) { if (x !== cur) x.classList.remove('on'); });
+      }, 120);
+    }).observe(host, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  })();
   window.spot = { arm: arm, reset: reset };
 })();

@@ -6,37 +6,105 @@
   "use strict";
   if (window.__autozoom) return; window.__autozoom = 1;
   var C = window.AUTOZOOM || {}, D = document;
-  var MAX = C.max || 1.7, MIN = C.min || 0.75, PAD = C.pad == null ? 6 : C.pad;
+  var AVOID = C.avoid || '#kpager,.k1sbar>*,.ctl,.nextbig,#ctl,.bot,.foot,footer.nav,#nextBtn,.hud', MAX = C.max || 1.7, MIN = C.min || 0.75, PAD = C.pad == null ? 6 : C.pad;
   var cur = null, busy = false, t = 0, last = '';
   function $(s, r) { return (r || D).querySelector(s); }
   function target() { var e = typeof C.target === 'function' ? C.target() : $(C.target); return e && e.offsetParent !== null ? e : null; }
   function boxOf(el) { var b = C.box ? (typeof C.box === 'function' ? C.box(el) : (el.closest(C.box) || $(C.box))) : el.parentElement; return b || el.parentElement; }
+  function limits(el, box) {
+    var br0 = box.getBoundingClientRect(); if (!br0.height) return null;
+    var br = { top: br0.top, left: br0.left, right: br0.right, bottom: Math.min(br0.bottom, innerHeight) };
+    /* أشرطة الأزرار الثابتة أسفل الشاشة: يجب ألا يختفي المحتوى تحتها */
+    D.querySelectorAll(AVOID).forEach(function (a) {
+      if (el.contains(a) || a.contains(el) || !a.getClientRects().length) return;
+      var cs = getComputedStyle(a); if (cs.visibility === 'hidden' || cs.display === 'none') return;
+      var r = a.getBoundingClientRect(); if (r.height < 10 || r.right < br.left || r.left > br.right) return;
+      if (r.bottom > br.top && r.bottom < br.top + 150 && r.top <= br.top + 4) { br.top = r.bottom; return; }
+      if (r.top < br.top + 120) return;
+      if (r.top < br.bottom) br.bottom = r.top;
+    });
+    return br;
+  }
+  /* مناطق مرنة (صناديق التصنيف ومناطق الإفلات) تنضغط عند التكبير دون أن «تفيض»: نمنع انضغاطها */
+  var FLEX = [];
+  function flexScan(el) {
+    FLEX = [];
+    var all = el.querySelectorAll('*'), n = Math.min(all.length, 900);
+    for (var i = 0; i < n && FLEX.length < 80; i++) {
+      var e = all[i], cs = getComputedStyle(e); if (!e.getClientRects().length) continue;
+      if (cs.borderTopStyle === 'dashed' || (parseFloat(cs.flexGrow) > 0 && /(^|[ _-])(bin|bins|drop|zone|slot|bucket|target)([ _-]|$)/i.test(String(e.className)))) {
+        var h = e.getBoundingClientRect().height; if (h >= 24) FLEX.push([e, Math.min(h * 0.92, 110)]);
+      }
+    }
+  }
+  function squeeze() { var p = 0; FLEX.forEach(function (f) { var h = f[0].getBoundingClientRect().height; if (h < f[1] - 1) p = Math.max(p, f[1] - h); }); return p; }
+  /* مقدار ما يفيض من المحتوى. BASE (إن وُجد) يحفظ ما كان يفيض عند ١٠٠٪ لكل عنصر على حدة،
+     فيُطرح فيض الزخارف الثابت ولا يحجب فيضًا حقيقيًا يزداد بالتكبير. */
+  var BASE = null, REC = null;
+  function put(k, v) { if (REC) { if (v > (REC.get(k) || 0)) REC.set(k, v); return v; } return BASE ? v - (BASE.get(k) || 0) : v; }
   function excess(el, box) {
-    var br = box.getBoundingClientRect(); if (!br.height) return 0;
+    var br = limits(el, box); if (!br) return 0;
     var all = el.querySelectorAll('*'), n = Math.min(all.length, 700), ex = 0;
     for (var i = 0; i < n; i++) {
       var e = all[i]; if (!e.getClientRects().length) continue;
       var tag = e.tagName; if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION') continue;
       var r = e.getBoundingClientRect(); if (!r.width && !r.height) continue;
       var d = Math.max(r.bottom - (br.bottom - PAD), br.top - r.top, r.right - br.right, br.left - r.left);
-      if (d > ex) { var cs = getComputedStyle(e); if (cs.position !== 'fixed' && cs.visibility !== 'hidden') ex = d; }
-      if (e.clientHeight > 30 && e.scrollHeight > e.clientHeight + 3) { var o = getComputedStyle(e).overflowY; if (o === 'hidden' || o === 'auto' || o === 'scroll') ex = Math.max(ex, e.scrollHeight - e.clientHeight); }
+      if (d > 0) { var cs = getComputedStyle(e); if (cs.position !== 'fixed' && cs.visibility !== 'hidden') ex = Math.max(ex, put(e, d)); }
+      if (e.clientHeight > 30 && e.scrollHeight > e.clientHeight + 3) { var o = getComputedStyle(e).overflowY; if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight)); else if (o === 'visible' && /^(DIV|SECTION|ARTICLE|UL|OL|MAIN|ASIDE|FORM)$/.test(tag)) ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight - 6)); }
     }
-    return Math.max(ex, el.scrollHeight - el.clientHeight);
+    var hx = D.documentElement.scrollWidth - innerWidth; if (hx > 2) ex = Math.max(ex, put('hx', hx));
+    var bx = box.scrollWidth - box.clientWidth; if (bx > 2) ex = Math.max(ex, put('bx', bx));
+    var sh = el.scrollHeight - el.clientHeight; if (sh > 0) ex = Math.max(ex, put('sh', sh));
+    var sq = squeeze(); if (sq > 0) ex = Math.max(ex, put('sq', sq));
+    return ex;
   }
   function run() {
     var el = target(); if (!el || busy) return;
+    /* أثناء حركة دخول الشريحة تكون المقاسات غير نهائية: ننتظر انتهاءها */
+    try {
+      var an = [];
+      for (var a = el; a && a !== D.body; a = a.parentElement) if (a.getAnimations) an = an.concat(a.getAnimations().filter(function (x) { return x.playState === 'running' && x.effect && x.effect.getComputedTiming && isFinite(x.effect.getComputedTiming().endTime); }));
+      if (an.length && (run.wait = (run.wait || 0) + 1) < 20) { later(120); return; }
+      run.wait = 0;
+    } catch (e) { }
     busy = true;
     try {
       var box = boxOf(el);
-      el.style.zoom = 1;
-      var B = Math.max(0, excess(el, box)), real = el.scrollHeight > el.clientHeight + 2;
-      var ok = function (z) { el.style.zoom = z; return excess(el, box) <= B + 1; };
-      var lo = 1, hi = MAX;
-      if (real) { lo = MIN; hi = 1; B = 0; if (ok(1)) { lo = 1; hi = MAX; } }
+      var SIDES = ['top', 'right', 'bottom', 'left'];
+      if (el.__azPad === undefined) { el.__azPad = el.style.padding || ''; el.__azPos = SIDES.map(function (k) { return el.style[k] || ''; }); }
+      el.style.padding = el.__azPad; SIDES.forEach(function (k, i) { el.style[k] = el.__azPos[i]; }); el.style.zoom = 1;
+      /* التكبير يغيّر الحشوة أيضًا: نثبّتها كما هي حتى لا يصعد المحتوى تحت الشريط العلوي أو ينزل تحت السفلي */
+      var cs0 = getComputedStyle(el), P0 = ['Top', 'Right', 'Bottom', 'Left'].map(function (k) { return parseFloat(cs0['padding' + k]) || 0; });
+      var pos = cs0.position !== 'static', O0 = SIDES.map(function (k) { var v = cs0[k]; return pos && /px$/.test(v) ? parseFloat(v) : null; });
+      /* إطار الشريحة الممتد تحت شريط الأزرار السفلي (أو تحت العلوي): نرفعه/ننزله ليقع في المساحة الظاهرة */
+      if (cs0.position === 'absolute' && C.fit !== false) {
+        var L = limits(el, box), er = el.getBoundingClientRect();
+        if (L && O0[2] !== null && er.bottom > L.bottom + 2 && er.height - (er.bottom - L.bottom) > 200) O0[2] += er.bottom - L.bottom + 2;
+        if (L && O0[0] !== null && er.top < L.top - 2) O0[0] += L.top - er.top;
+      }
+      var setZ = function (z) {
+        el.style.zoom = z; el.style.padding = P0.map(function (v) { return (v / z).toFixed(2) + 'px'; }).join(' ');
+        SIDES.forEach(function (k, i) { if (O0[i] !== null && O0[i] !== 0) el.style[k] = (O0[i] / z).toFixed(2) + 'px'; });
+      };
+      setZ(1); FLEX = []; flexScan(el); BASE = null;
+      var A1 = Math.max(0, excess(el, box)), real = el.scrollHeight > el.clientHeight + 2;
+      if (!real && A1 > 1) {
+        /* فيض موجود عند ١٠٠٪: إن قلّ بالتصغير فهو محتوى حقيقي مقصوص، لا زخرفة */
+        setZ(MIN); var em = excess(el, box); setZ(1);
+        if (em < A1 - 8) real = true;
+      }
+      /* الأساس لكل عنصر عند ١٠٠٪ */
+      REC = new Map(); excess(el, box); var M = REC; REC = null;
+      var okAbs = function (z) { setZ(z); BASE = null; return excess(el, box) <= 1; };
+      var okRel = function (z) { setZ(z); BASE = M; var v = excess(el, box); BASE = null; return v <= 1; };
+      var lo = 1, hi = MAX, ok = okRel;
+      if (real) { if (okAbs(1)) { lo = 1; hi = MAX; } else { lo = MIN; hi = 1; ok = okAbs; } }
       if (ok(hi)) lo = hi;
       else for (var k = 0; k < 7; k++) { var m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
-      el.style.zoom = Math.round(lo * 100) / 100;
+      lo = Math.floor(lo * 100) / 100; if (lo > 1) lo = Math.max(1, Math.floor(lo * 98) / 100);
+      if (!ok(lo) && lo > 1) lo = 1;
+      setZ(lo); BASE = null;
       el.dataset.az = el.style.zoom;
     } catch (e) { }
     busy = false;
@@ -50,5 +118,5 @@
   window.addEventListener('resize', function () { later(250); });
   D.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') later(200); }, true);
   setTimeout(run, 400);
-  window.autoZoom = run;
+  window.autoZoom = run; run.limits = function () { var el = target(); return el ? limits(el, boxOf(el)) : null; }; run.excess = function () { var el = target(); BASE = null; return el ? excess(el, boxOf(el)) : -1; };
 })();
