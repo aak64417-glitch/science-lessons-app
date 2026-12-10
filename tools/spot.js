@@ -13,6 +13,10 @@
     'html.spot-zoomed,html.spot-zoomed *{cursor:zoom-out!important}',
     'html.spot-zoomed{overflow:hidden!important}',
     'body.spot-body{transition:transform .35s ease}',
+    /* شريط أيقونات صغير (مثل .ctl في دروس ملف القضية): الزر أيقونة مربعة واضحة بلا نص متداخل */
+    '.ctl .gqb,.ctl .spotb,.ctl .toolsb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;gap:0!important;justify-content:center;place-items:center;display:inline-flex!important;overflow:hidden;margin:0!important}',
+    '.ctl .gqb::before{content:"🧠";font-size:23px}.ctl .spotb::before{content:"🔍";font-size:23px}.ctl .spotb.on::before{content:"✕";font-size:23px}.ctl .toolsb::before{content:"🧰";font-size:23px}',
+    '.k1sbar .k1tb{display:none!important}.k1sbar{left:326px!important;right:146px!important}',
     '#spotTip{position:fixed;z-index:2147483600;left:50%;top:14px;transform:translateX(-50%);background:#1f2937;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;display:none;direction:rtl}'
   ].join('\n');
   D.head.appendChild(css);
@@ -78,13 +82,13 @@
   function mount() {
     if (btn && D.body.contains(btn)) return true;
     tries++;
-    var g = D.querySelector('.gqb'), host = null, before = null;
+    var g = D.querySelector('.gqb'), host = null, before = null; if (g && !g.title) g.title = 'تحقّق من فهمك';
     if (g) { host = g.parentElement; before = g.nextSibling; }
     else if (D.querySelector('#kpager')) { host = D.querySelector('#kpager'); before = host.querySelector('.nx'); }
     else if (tries < 8) return false;
     else { var sels = (window.SPOT_MOUNT ? [window.SPOT_MOUNT] : []).concat(['#ctl', '.ctl', 'header.top', '.foot', 'footer.nav', '.bot']); for (var i = 0; i < sels.length; i++) { var m = D.querySelector(sels[i]); if (m) { host = m; break; } } }
     if (!host) return false;
-    btn = D.createElement('button'); btn.type = 'button'; btn.className = 'spotb'; btn.textContent = '🔍 تكبير';
+    btn = D.createElement('button'); btn.type = 'button'; btn.className = 'spotb'; btn.textContent = '🔍 تكبير'; btn.title = 'تكبير جزء من الشريحة';
     btn.onclick = function (e) { e.stopPropagation(); arm(); };
     host.insertBefore(btn, before || null);
     return true;
@@ -92,11 +96,11 @@
   /* زر قائمة الأدوات الصفية (عجلة الأسماء، القرعة، المؤقت…) بجانب زر التكبير بدل الزر العائم */
   var tb = null;
   function mountTools() {
-    var fab = D.getElementById('skfab'); if (!fab || !btn || !D.body.contains(btn)) return;
+    var fab = D.getElementById('skfab') || D.querySelector('.k1tb'); if (!fab || !btn || !D.body.contains(btn)) return;
     if (tb && D.body.contains(tb)) return;
-    tb = D.createElement('button'); tb.type = 'button'; tb.className = 'spotb toolsb'; tb.textContent = '🧰 الأدوات';
+    tb = D.createElement('button'); tb.type = 'button'; tb.className = 'spotb toolsb'; tb.textContent = '🧰 الأدوات'; tb.title = 'الأدوات الصفية';
     tb.style.background = '#6d28d9'; tb.style.boxShadow = '0 3px 0 #4c1d95'; tb.style.marginInline = '6px';
-    tb.onclick = function (e) { e.stopPropagation(); var f = D.getElementById('skfab'); if (f) f.click(); };
+    tb.onclick = function (e) { e.stopPropagation(); var f = D.getElementById('skfab') || D.querySelector('.k1tb'); if (f) f.click(); };
     btn.parentNode.insertBefore(tb, btn.nextSibling);
   }
   (function wait(k) { var ok = mount(); mountTools(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
