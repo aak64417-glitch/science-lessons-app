@@ -87,6 +87,9 @@
       });
     });
     (window.GOALQ_EXTRA || []).forEach(function (q) { qs.push(q); });
+    /* ربط مصحَّح يدويًّا لكل سؤال بهدفه (يتقدّم على المطابقة التلقائية بالكلمات) */
+    var MAP = window.GOALQ_MAP || {};
+    qs = qs.filter(function (q) { if (!Object.prototype.hasOwnProperty.call(MAP, q.q)) return true; if (!MAP[q.q]) return false; q.g = MAP[q.q]; return true; });
     return { key: 'goalq-' + (L.id || location.pathname), title: L.title, goals: goals, qs: qs };
   }
   if (!window.GOALQ) window.GOALQ = { grade: GRADE, mount: 'header.top', build: build };
