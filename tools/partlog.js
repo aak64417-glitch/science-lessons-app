@@ -63,6 +63,28 @@
     try { var a = au(); a.currentTime = 0; a.volume = 1; var pr = a.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
   }
   window.durusPickVoice = pickVoice;
+  /* الصوت أولًا ثم دوران الأسماء: «لنرَ من سيجيب هذه المرة» يُقال كاملًا قبل أن تبدأ الأسماء بالحركة */
+  function spinWait(fn) {
+    var now = Date.now();
+    if (!spkOn() || now - lastPick < 7000) { fn(); return; }
+    lastPick = now; var done = false, a;
+    function go() { if (done) return; done = true; try { a && a.removeEventListener('ended', go); } catch (e) { } fn(); }
+    try {
+      a = au(); a.currentTime = 0; a.volume = 1; a.addEventListener('ended', go);
+      var pr = a.play(); if (pr && pr.catch) pr.catch(go);
+      setTimeout(go, ((a.duration && isFinite(a.duration)) ? a.duration * 1000 : 2400) + 250);
+    } catch (e) { go(); }
+  }
+  window.durusSpinWait = spinWait;
+  /* أزرار «من يجيب؟ / طالب آخر» في جميع الأدوات: نؤخر الضغطة حتى ينتهي المقطع ثم نمررها */
+  var SPINBTN = /من يجيب|طالب آخر|اختر طالب|سحب القرعة|أدر العجلة/;
+  D.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('button'); if (!b || b.__pass || b.disabled) return;
+    if (!(b.classList.contains('qpb') || SPINBTN.test(b.textContent || ''))) return;
+    if (!spkOn() || Date.now() - lastPick < 7000) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    spinWait(function () { b.__pass = true; try { b.click(); } finally { b.__pass = false; } });
+  }, true);
   window.addEventListener('durus-spin', pickVoice);
   /* أجهزة آبل لا تشغّل الصوت إلا بعد لمسة: نجهّز المقطع بأول لمسة */
   var unlocked = false;

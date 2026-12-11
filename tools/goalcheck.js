@@ -33,9 +33,9 @@
     '.gq-gb{background:var(--accent,#be185d);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800}',
     '.gq-cnt{color:var(--muted,#64748b);font-weight:700}.gq-sp{flex:1}',
     '.gq-nav{border:1.5px solid var(--line,#d9dee8);background:var(--surface,#fff);border-radius:12px;padding:6px 16px;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}',
-    '.gq-stu{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7e0;border:2px solid #f0d58a;border-radius:14px;padding:8px 12px;margin-bottom:12px}',
-    '.gq-stu select{font:inherit;font-weight:700;border-radius:10px;padding:4px 8px;border:1.5px solid #e0c46e;background:#fff}',
-    '.gq-stu b.nm{font-size:1.6rem;color:#1f4e79;flex:1;text-align:center}.gq-stu b.nm.spin{opacity:.6}',
+    '.gq-stu{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;background:#fff7e0;border:2px solid #f0d58a;border-radius:12px;padding:4px 10px;margin-bottom:8px;font-size:.95rem}.gq-stu>span{white-space:nowrap}.gq-stu .gq-nav{white-space:nowrap;padding:4px 10px}',
+    '.gq-stu select{font:inherit;font-weight:700;border-radius:10px;padding:2px 6px;border:1.5px solid #e0c46e;background:#fff;width:auto!important;max-width:9em;flex:0 0 auto;margin:0!important}',
+    '.gq-stu b.nm{font-size:1.3rem;color:#1f4e79;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gq-stu b.nm.spin{opacity:.6}',
     '.gq-q{font-size:1.45rem;font-weight:800;line-height:1.6;margin:4px 0 12px}',
     '.gq-os{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gq-os.one{grid-template-columns:1fr}',
     '.gq-o{display:flex;align-items:center;gap:10px;text-align:start;font:inherit;font-weight:700;font-size:1.2rem;padding:12px 14px;border-radius:14px;border:2px solid var(--line,#d9dee8);background:var(--surface,#fff);cursor:pointer;color:inherit}',
@@ -45,7 +45,8 @@
     '.gq-m h3{margin:0 0 10px}.gq-mi{margin-bottom:12px}.gq-mi div{font-weight:700;line-height:1.4;margin-bottom:4px}',
     '.gq-bar{height:14px;border-radius:99px;background:#e9edf3;overflow:hidden}.gq-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2a43a,#2e8b57);transition:width .5s}',
     '.gq-mi small{color:var(--muted,#64748b);font-weight:700}.gq-mi small.ok{color:#2e8b57}.gq-mi small.no{color:#c0392b}',
-    '.gq-hd{display:flex;align-items:center;gap:10px}.gq-hd h2{margin:0}'
+    '.gq-hd{display:flex;align-items:center;gap:10px}.gq-hd h2{margin:0}',
+    '#modal:has(.gq-hd){place-items:start center;padding-top:10px}#modal>.card:has(.gq-hd){width:min(940px,100%);max-height:calc(100vh - 112px)}#modal .kcrit{padding:6px 12px!important;margin:6px 0!important;font-size:1rem!important}'
   ].join('\n');
   D.head.appendChild(css);
 
@@ -64,7 +65,8 @@
     el.style.display = '';
     el.innerHTML = '<span>🎲 من يجيب؟</span><select>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + lbl(k) + '</option>'; }).join('') + '</select><b class="nm">—</b><button type="button" class="gq-nav">🎲 طالب آخر</button>';
     var nm = $('.nm', el), used = {};
-    function spin() {
+    function spin() { (window.durusSpinWait || function (f) { f(); })(run); }
+    function run() {
       var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
       var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
       var pick = left[Math.floor(Math.random() * left.length)], t = 0; nm.classList.add('spin');
@@ -75,10 +77,23 @@
     return { spin: spin };
   }
 
+  /* ---- النافذة تتسع للشاشة دائمًا: لا نزول ولا صعود ---- */
+  function fitModal(box) {
+    var card = box && box.closest && box.closest('#modal > .card'); if (!card) return;
+    var body = card.querySelector('#modalBody') || card; body.style.zoom = '';
+    var z = 1, tries = 0;
+    (function step() {
+      requestAnimationFrame(function () {
+        var need = card.scrollHeight, have = card.clientHeight;
+        if (need <= have + 2 || z <= 0.7 || tries++ > 6) return;
+        z = Math.max(0.7, z * Math.min(0.97, (have - 4) / need)); body.style.zoom = z.toFixed(3); step();
+      });
+    })();
+  }
   /* ---- عرض سؤال واحد ---- */
   function render(box, q, after) {
     var idx = shuffle(q.o.map(function (_, i) { return i; }));
-    var one = q.o.join('').length > 70 || q.o.length < 3;
+    var one = q.o.some(function (o) { return o.length > 42; }) || q.o.length < 3;
     box.innerHTML = '<div class="gq-q">' + q.q + '</div><div class="gq-os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="gq-o" data-i="' + i + '"><i>' + (q.o.length === 2 && /^(صح|خطأ)$/.test(q.o[0]) ? (j ? 'ب' : 'أ') : L[j]) + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="gq-x"></div>';
     var os = $('.gq-os', box), x = $('.gq-x', box);
     $$('.gq-o', box).forEach(function (b) {
@@ -88,7 +103,7 @@
         if (!ok) $$('.gq-o', box).forEach(function (c) { if (+c.dataset.i === q.a) c.classList.add('ok'); });
         x.className = 'gq-x on ' + (ok ? 'ok' : 'no'); x.innerHTML = (ok ? '✔ إجابة صحيحة. ' : '✗ الإجابة الصحيحة: ' + q.o[q.a] + '. ') + (q.x || '');
         var m = ST[q.g] || [0, 0]; m[1]++; if (ok) m[0]++; ST[q.g] = m; save(); sfx(ok);
-        after && after(ok);
+        after && after(ok); fitModal(box);
       };
     });
   }
@@ -116,7 +131,7 @@
       var q = qs[k]; $('[data-g]', box).textContent = 'الهدف ' + n(q.g); $('[data-c]', box).textContent = 'السؤال ' + n(k + 1) + ' من ' + n(qs.length);
       $('[data-pv]', box).disabled = k === 0; $('[data-nx]', box).textContent = k < qs.length - 1 ? 'التالي ←' : (opts.endTxt || 'إنهاء');
       render($('[data-q]', box), q, function (ok) { opts.onAnswer && opts.onAnswer(ok, q); });
-      sb.spin();
+      sb.spin(); fitModal(box);
     }
     $('[data-nx]', box).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else if (opts.onEnd) opts.onEnd(); };
     $('[data-pv]', box).onclick = function () { if (k > 0) { k--; draw(); } };

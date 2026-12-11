@@ -118,11 +118,11 @@
     el.style.display = '';
     el.innerHTML = '<span>🎲 من يجيب؟</span><select>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + lbl(k) + '</option>'; }).join('') + '</select><b class="nm">—</b><button type="button">🎲 طالب آخر</button>';
     var nm = $('.nm', el);
-    function spin() {
+    function spin() { var vis = O && O.isConnected && O.getClientRects().length; if (vis && window.durusSpinWait) window.durusSpinWait(run); else run(); }
+    function run() {
       var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
       var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
       var pick = left[Math.floor(Math.random() * left.length)], t = 0;
-      if (O && O.isConnected && O.getClientRects().length) try { window.dispatchEvent(new Event('durus-spin')); } catch (e) { }
       var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1;  if (O && O.isConnected && O.getClientRects().length && getComputedStyle(O).display !== 'none') try { window.dispatchEvent(new CustomEvent('durus-part', { detail: { name: pick } })); } catch (e) { } } }, 55);
     }
     $('select', el).onchange = function () { cur = this.value; store('gq-cls-' + (G.grade || ''), cur); spin(); };
