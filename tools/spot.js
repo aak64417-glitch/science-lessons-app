@@ -10,8 +10,8 @@
     '.spotb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:800;font-size:17px;background:#1f6feb;color:#fff;box-shadow:0 3px 0 #0d4fb8;white-space:nowrap;line-height:1.2}',
     '.spotb.on{background:#e2a43a;color:#2b1d05;box-shadow:0 3px 0 #a8741c}',
     'html.spot-armed,html.spot-armed *{cursor:zoom-in!important}',
-    'html.spot-zoomed,html.spot-zoomed *{cursor:zoom-out!important}',
-    'html.spot-zoomed{overflow:hidden!important}',
+    'html.spot-zoomed,html.spot-zoomed *{cursor:grab!important}',
+    'html.spot-zoomed{overflow:hidden!important;touch-action:none}html.spot-zoomed body{touch-action:none}',
     'body.spot-body{transition:transform .35s ease}',
     /* شريط أيقونات صغير (مثل .ctl في دروس ملف القضية): الزر أيقونة مربعة واضحة بلا نص متداخل */
     '.ctl .gqb,.ctl .spotb,.ctl .toolsb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;gap:0!important;justify-content:center;place-items:center;display:inline-flex!important;overflow:hidden;margin:0!important}',
@@ -51,11 +51,45 @@
     var tx = vw / 2 - cx * z, ty = vh / 2 - cy * z;
     D.body.classList.add('spot-body');
     D.body.style.transformOrigin = '0 0';
-    D.body.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
-    H.classList.add('spot-zoomed'); zoomed = true; say('');
+    V = { tx: tx, ty: ty, z: z }; apply();
+    H.classList.add('spot-zoomed'); zoomed = true; say('✋ اسحب بإصبعك لتحريك الجزء المكبّر • بإصبعين للتكبير والتصغير • لمسة واحدة للإلغاء');
+    clearTimeout(tipT); tipT = setTimeout(function () { if (zoomed) say(''); }, 3500);
   }
+  /* التحريك بعد التكبير: سحب بإصبع واحد، وتكبير/تصغير بإصبعين؛ اللمسة دون سحب تلغي التكبير */
+  var V = { tx: 0, ty: 0, z: 1 }, P = {}, drag = null, moved = false, tipT = 0;
+  function apply() {
+    var vw = innerWidth, vh = innerHeight, m = 120;
+    V.z = Math.max(1.1, Math.min(5, V.z));
+    V.tx = Math.min(m, Math.max(vw - vw * V.z - m, V.tx)); V.ty = Math.min(m, Math.max(vh - vh * V.z - m, V.ty));
+    D.body.style.transform = 'translate(' + V.tx + 'px,' + V.ty + 'px) scale(' + V.z + ')';
+  }
+  function pts() { return Object.keys(P).map(function (k) { return P[k]; }); }
+  D.addEventListener('pointerdown', function (e) {
+    if (!zoomed || (btn && btn.contains(e.target))) return;
+    P[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var a = pts(); D.body.classList.remove('spot-body');
+    if (a.length === 1) { drag = { x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty }; moved = false; }
+    else if (a.length === 2) { var dx = a[0].x - a[1].x, dy = a[0].y - a[1].y; drag = { d: Math.hypot(dx, dy) || 1, z: V.z, mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2, tx: V.tx, ty: V.ty }; moved = true; }
+  }, true);
+  D.addEventListener('pointermove', function (e) {
+    if (!zoomed || !P[e.pointerId] || !drag) return;
+    P[e.pointerId] = { x: e.clientX, y: e.clientY }; var a = pts();
+    if (a.length >= 2 && drag.d) {
+      var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), nz = drag.z * d / drag.d, k = nz / drag.z;
+      var mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+      V.z = nz; V.tx = mx - (drag.mx - drag.tx) * k; V.ty = my - (drag.my - drag.ty) * k; apply();
+    } else if (a.length === 1 && drag.x !== undefined) {
+      var ddx = e.clientX - drag.x, ddy = e.clientY - drag.y;
+      if (!moved && Math.hypot(ddx, ddy) > 8) moved = true;
+      if (moved) { V.tx = drag.tx + ddx; V.ty = drag.ty + ddy; apply(); }
+    }
+    e.preventDefault();
+  }, { capture: true, passive: false });
+  function up(e) { if (!P[e.pointerId]) return; delete P[e.pointerId]; var a = pts(); if (!a.length) drag = null; else if (a.length === 1) drag = { x: a[0].x, y: a[0].y, tx: V.tx, ty: V.ty }; }
+  D.addEventListener('pointerup', up, true); D.addEventListener('pointercancel', up, true);
+  D.addEventListener('wheel', function (e) { if (!zoomed) return; e.preventDefault(); D.body.classList.remove('spot-body'); if (e.ctrlKey) { var k = Math.exp(-e.deltaY / 200); V.tx = e.clientX - (e.clientX - V.tx) * k; V.ty = e.clientY - (e.clientY - V.ty) * k; V.z *= k; } else { V.tx -= e.deltaX; V.ty -= e.deltaY; } apply(); }, { passive: false });
   function reset() {
-    D.body.style.transform = ''; H.classList.remove('spot-zoomed', 'spot-armed'); zoomed = false; armed = false;
+    D.body.classList.add('spot-body'); P = {}; drag = null; moved = false; D.body.style.transform = ''; H.classList.remove('spot-zoomed', 'spot-armed'); zoomed = false; armed = false;
     if (btn) { btn.classList.remove('on'); btn.textContent = '🔍 تكبير'; }
     say(''); setTimeout(function () { D.body.classList.remove('spot-body'); }, 400);
   }
@@ -77,7 +111,7 @@
     if (!(armed || zoomed)) return;
     if (btn && btn.contains(e.target)) return;
     stopAll(e);
-    if (zoomed) { reset(); return; }
+    if (zoomed) { if (moved) { moved = false; return; } reset(); return; }
     armed = false; H.classList.remove('spot-armed');
     if (btn) btn.textContent = '✕ إلغاء التكبير';
     zoomTo(blockAt(e.target));
