@@ -275,5 +275,17 @@
     return true;
   }
   (function wait(k) { if (init()) return; if (k < 100) setTimeout(function () { wait(k + 1); }, 100); })(0);
-  window.kstd = { paginate: paginate, go: go };
+  /* العناصر الثابتة أسفل الشاشة (تنبيه «انتهى الوقت المقترح»، الرسائل…) كانت تختفي خلف شريط التنقل: نرفعها فوقه */
+  function lift() {
+    var bar = D.getElementById('kpager'); if (!bar || !bar.getClientRects().length) return;
+    var top = bar.getBoundingClientRect().top;
+    Array.prototype.forEach.call(D.body.querySelectorAll('body > *, #nudge, .nudge, #toast, .toast'), function (e) {
+      if (e === bar || bar.contains(e) || /^(SCRIPT|STYLE)$/.test(e.tagName) || e.id === 'pnFab' || e.id === 'prtHost' || e.id === 'gqhost') return;
+      var cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || e.hidden) return;
+      var r = e.getBoundingClientRect(); if (r.height < 8 || r.height > innerHeight * 0.6 || r.width > innerWidth * 0.98 && r.height > 120) return;
+      if (r.bottom > top + 2 && r.top < innerHeight) { var b = parseFloat(cs.bottom); if (!isNaN(b)) e.style.setProperty('bottom', (b + (r.bottom - top) + 10) + 'px', 'important'); }
+    });
+  }
+  setInterval(lift, 700);
+  window.kstd = { paginate: paginate, go: go, lift: lift };
 })();
