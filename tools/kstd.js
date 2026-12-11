@@ -49,6 +49,7 @@
     'html.kslide .st-head .gq-btn{margin:0!important;font-size:1rem!important;padding:6px 14px!important}',
     /* التقسيم */
     '.kpg-hide{display:none!important}',
+    '.opts.kpg-c2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}',
     '.kpg-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important}.kpg-stack>*{width:auto!important;max-width:none!important}',
     /* شريط التنقل السفلي الثابت (كما في الفصل الخامس) */
     '#kpager{position:fixed;z-index:8800;left:0;right:0;bottom:0;height:64px;box-sizing:border-box;display:none;align-items:center;gap:12px;padding:8px 22px;background:#fffdf8;border-top:2px solid #e6e1d6;box-shadow:0 -4px 16px rgba(0,0,0,.08);font-family:inherit;direction:rtl}',
@@ -114,9 +115,14 @@
     });
     return rows;
   }
+  function isAtom(el) {
+    try { return el.matches('.opts,.qpbar,[data-atom]') || !!el.querySelector(':scope > .opts, :scope > p.q, :scope > .q'); } catch (e) { return false; }
+  }
   function units(el, room, anc, depth) {
     var h = el.offsetHeight;
     if (h <= room || depth > 5) return [{ els: [el], anc: anc, h: h }];
+    /* السؤال وخياراته وحدة واحدة: لا يُقسَّم على شريحتين (يُصغَّر إن لزم) */
+    if (isAtom(el)) return [{ els: [el], anc: anc, h: h }];
     var kids = kidsOf(el); if (!kids.length) return [{ els: [el], anc: anc, h: h }];
     var rows = rowsOf(kids);
     if (rows.some(function (r) { return r.els.length > 1 && r.b - r.t > room; }) || (rows.length === 1 && kids.length > 1)) {
@@ -142,6 +148,7 @@
     var firstEl = keepFirst && pages[pi] && pages[pi][0] ? pages[pi][0].els[0] : null;
     managed.forEach(function (e) { e.classList.remove('kpg-hide', 'kpg-stack'); e.style.zoom = ''; });
     $$('.kpg-stack', cur).forEach(function (e) { e.classList.remove('kpg-stack'); });
+    $$('.kpg-c2', cur).forEach(function (e) { e.classList.remove('kpg-c2'); });
     media.forEach(function (m) { ['height', 'width', 'maxWidth', 'marginInline', 'display'].forEach(function (k) { m.style[k] = ''; }); }); media = [];
     managed = []; pages = []; cur.classList.remove('kpg-cont'); host.scrollTop = 0;
     var head = $('.st-head', cur), top = Array.prototype.filter.call(cur.children, function (c) { return c !== head && !c.classList.contains('next-row'); });
@@ -152,6 +159,12 @@
     var room = avail - Math.max(hh0, hh1) - gap;
     var us = [];
     top.forEach(function (b) { if (vis(b) && b.offsetHeight > 0) us = us.concat(units(b, room, [], 0)); });
+    /* العنوان يلتصق بما بعده (لا يبقى عنوان وحده في شريحة) */
+    for (var ui = us.length - 2; ui >= 0; ui--) {
+      var hu = us[ui], nu = us[ui + 1], he = hu.els[hu.els.length - 1];
+      if (hu.els.length === 1 && (/^H[1-4]$/.test(he.tagName) || he.classList.contains('nb-head')) && hu.anc[hu.anc.length - 1] === nu.anc[nu.anc.length - 1])
+        us.splice(ui, 2, { els: hu.els.concat(nu.els), anc: nu.anc, h: hu.h + nu.h + gap });
+    }
     us.forEach(function (u) { u.els.forEach(function (e) { if (managed.indexOf(e) < 0) managed.push(e); }); u.anc.forEach(function (e) { if (managed.indexOf(e) < 0) managed.push(e); }); });
     /* تعبئة أولية */
     var pg = [], h = 0, r0 = avail - hh0 - gap;
@@ -173,6 +186,11 @@
       while (pages[i].length > 1 && pages[i + 1] && g3++ < 4) {
         var lu = pages[i][pages[i].length - 1], le = lu.els[0];
         if (lu.els.length === 1 && (/^H[1-4]$/.test(le.tagName) || le.classList.contains('nb-head'))) { pages[i].pop(); pages[i + 1].unshift(lu); apply(pages[i]); } else break;
+      }
+      /* سؤال لا يتسع: خياراته في عمودين قبل أي تصغير */
+      if (over()) {
+        var qo = []; pages[i].forEach(function (u) { u.els.forEach(function (e) { qo = qo.concat(e.matches('.opts') ? [e] : $$('.opts', e)); }); });
+        qo.forEach(function (o) { if (o.querySelectorAll('.opt').length >= 2) o.classList.add('kpg-c2'); });
       }
       if (over() && pages[i].length === 1) {
         /* صورة أو مسرح تجربة أكبر من الشاشة: يُصغَّر مع الحفاظ على أبعاده */

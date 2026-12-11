@@ -9,16 +9,9 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* الشخصية: معلّم كيمياء بنظارة مختبر ومعطف أبيض (رسم أصلي) */
   /* الشخصية: عالم مسلم بعمامة ولحية وجبّة، وأمامه دورق (رسم أصلي مبسّط) */
+  /* الشخصية: صورة «جابر بن حيان» في مختبره */
   function face(id) {
-    return '<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="gdc' + id + '"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#gdc' + id + ')"><rect width="120" height="120" fill="#fdf3dc"/>' +
-      '<path d="M10 120c4-26 22-36 50-36s46 10 50 36z" fill="#7c2d12"/><path d="M48 86l12 34 12-34" fill="#fef3c7"/><rect x="52" y="74" width="16" height="12" fill="#c98b62"/>' +
-      '<ellipse cx="60" cy="58" rx="25" ry="28" fill="#d9a07a"/><ellipse cx="35" cy="60" rx="5" ry="7" fill="#c98b62"/><ellipse cx="85" cy="60" rx="5" ry="7" fill="#c98b62"/>' +
-      '<path d="M33 62q0 30 27 32q27-2 27-32q-5 12-12 13q-6-5-15-5t-15 5q-7-1-12-13z" fill="#e5e7eb"/><path d="M47 70q13-6 26 0" stroke="#d1d5db" stroke-width="3" fill="none"/>' +
-      '<path d="M30 46q-2-28 30-30q32 2 30 30q-6-6-30-6t-30 6z" fill="#f8fafc"/><path d="M32 40q28-12 56 0M34 33q26-10 52 0M40 25q20-8 40 0" stroke="#cbd5e1" stroke-width="2.5" fill="none"/><path d="M30 46q30-9 60 0" stroke="#0e7490" stroke-width="4" fill="none"/>' +
-      '<path d="M42 52q6-3 12 0M66 52q6-3 12 0" stroke="#e5e7eb" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<g class="gd-eyes"><circle cx="48" cy="58" r="3.4" fill="#231a12"/><circle cx="72" cy="58" r="3.4" fill="#231a12"/></g>' +
-      '<path class="gd-m" d="M51 75q9 6 18 0" stroke="#7a2a1a" stroke-width="3" fill="#7a2a1a" stroke-linecap="round"/>' +
-      '<g transform="translate(86 86)"><path d="M6 0h8v10l9 16q2 5-3 5H0q-5 0-3-5l9-16z" fill="#e0f2fe" stroke="#0e7490" stroke-width="2.5"/><path d="M-1 24l7-11h8l7 11q1 4-3 4H2q-4 0-3-4z" fill="#22c55e" opacity=".8"/></g></g></svg>';
+    return '<img src="' + base + 'img/jabir.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">';
   }
   var MOUTH = ['M51 75q9 6 18 0', 'M51 74q9 11 18 0', 'M52 73q8 15 16 0', 'M51 75q9 3 18 0'];
   var css = D.createElement('style');
