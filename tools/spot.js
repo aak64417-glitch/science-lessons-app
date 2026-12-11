@@ -25,7 +25,7 @@
     '#pnFab:not(.on){opacity:.6;width:40px!important;height:40px!important;font-size:19px!important}',
     '#bot .spotb,#bot .prtb{font-size:17px!important;padding:7px 14px!important;border-radius:12px!important}#bot .prtb b{font-size:15px}',
     '.spotb.navx{background:#475569!important;box-shadow:0 3px 0 #1e293b!important;margin-inline:4px}.spotb.navx[hidden]{display:none!important}',
-    '.ctl .spotb.navx{width:auto!important;font-size:14px!important;padding:0 8px!important}.ctl .spotb.navx::before{content:none}',
+    '.ctl .spotb.navx{font-size:0!important}.ctl .spotb.navx::before{content:"↺";font-size:20px}.ctl .spotb.navx+.spotb.navx::before{content:"✕"}.ctl .spotb.navx[data-ok]::before{content:"✔"}',
     /* شريط التنقل في دروس المحطات: أزرار مختصرة حتى يتسع الشريط للسابق والتالي وعنوان الشريحة */
     '#kpager .navx,#kpager .toolsb{font-size:0!important;width:48px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}',
     '#kpager .navx::before{content:"↺";font-size:22px}#kpager .navx+.navx::before{content:"✕"}#kpager .navx[data-ok]::before{content:"✔↺";font-size:18px}#kpager .toolsb::before{content:"🧰";font-size:22px}',
@@ -179,6 +179,14 @@
       host.insertBefore(rb, (last.parentNode === host ? last.nextSibling : btn.nextSibling)); host.insertBefore(cb, rb.nextSibling);
     }
     var on = isFS(); rb.hidden = !on; cb.hidden = !on;
+    /* شريط الاستراتيجية في «ملف القضية» يبدأ بعد آخر أيقونة حتى لا يغطيها */
+    var sb = D.querySelector('.k1sbar'), ct = btn.closest('.ctl');
+    if (sb && ct) {
+      var r = ct.getBoundingClientRect(), avail = innerWidth - 146 - (r.right + 10);
+      if (!r.width) return;
+      if (avail >= 520) { sb.style.setProperty('left', Math.round(r.right + 10) + 'px', 'important'); sb.style.removeProperty('bottom'); }
+      else { sb.style.setProperty('left', Math.round(r.left) + 'px', 'important'); sb.style.setProperty('bottom', Math.round(innerHeight - r.top + 8) + 'px', 'important'); }
+    }
   }
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { D.addEventListener(ev, function () { setTimeout(mountNav, 60); }); });
   (function wait(k) { var ok = mount(); mountTools(); mountNav(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);

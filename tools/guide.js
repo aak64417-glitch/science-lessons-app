@@ -1,22 +1,24 @@
-/* guide.js — شخصية تشرح الدرس (لدروس المحطات): زر «💬 … يشرح» في شريط التنقل يفتح فقاعة
-   فيها شرح المحطة الحالية بصوت المعلّم المولَّد مسبقًا (assets/narr/<prefix>-<station>.mp3 بصوت شرح الدروس نفسه).
+/* guide.js — «جابر بن حيان» يشرح الدرس: زر في شريط الدرس يفتح فقاعة فيها شرح الشريحة/المحطة الحالية بصوت المعلّم المولَّد مسبقًا (assets/narr/<prefix>-<station>.mp3 بصوت شرح الدروس نفسه).
    إن لم يكن الصوت جاهزًا بعد يظهر الشرح مكتوبًا. البيانات في window.GUIDE = {name, prefix, lines:{stationId:text}}. */
 (function () {
   "use strict";
   if (window.__guide) return; window.__guide = 1;
   var D = document, G = window.GUIDE; if (!G || !G.lines) return;
+  G.name = G.name || 'جابر بن حيان';
   var base = (function () { var sc = D.querySelector('script[src*="tools/guide.js"]'); return sc ? sc.src.replace(/tools\/guide\.js.*$/, '') : '../'; })();
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* الشخصية: معلّم كيمياء بنظارة مختبر ومعطف أبيض (رسم أصلي) */
+  /* الشخصية: عالم مسلم بعمامة ولحية وجبّة، وأمامه دورق (رسم أصلي مبسّط) */
   function face(id) {
-    return '<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="gdc' + id + '"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#gdc' + id + ')"><rect width="120" height="120" fill="#e3f2ef"/>' +
-      '<path d="M12 120c4-27 22-37 48-37s44 10 48 37z" fill="#fff"/><path d="M50 84l10 16 10-16" fill="#0e7490"/><path d="M44 86l-6 34M76 86l6 34" stroke="#cbd5e1" stroke-width="2"/><rect x="52" y="73" width="16" height="13" fill="#d9a07a"/>' +
-      '<ellipse cx="60" cy="57" rx="27" ry="30" fill="#e8b48e"/><ellipse cx="33" cy="60" rx="5" ry="8" fill="#d9a07a"/><ellipse cx="87" cy="60" rx="5" ry="8" fill="#d9a07a"/>' +
-      '<path d="M32 50c-2-22 12-32 28-32s30 10 28 32c-4-9-10-14-28-14s-24 5-28 14z" fill="#2b2118"/>' +
-      '<path d="M40 76q20 18 40 0q-4 14-20 15q-16-1-20-15z" fill="#2b2118" opacity=".85"/>' +
-      '<g class="gd-eyes"><circle cx="48" cy="58" r="3.6" fill="#231a12"/><circle cx="72" cy="58" r="3.6" fill="#231a12"/></g>' +
-      '<rect x="36" y="49" width="22" height="17" rx="7" fill="rgba(186,230,253,.35)" stroke="#0e7490" stroke-width="3"/><rect x="62" y="49" width="22" height="17" rx="7" fill="rgba(186,230,253,.35)" stroke="#0e7490" stroke-width="3"/><path d="M58 56h4M36 55l-5-2M84 55l5-2" stroke="#0e7490" stroke-width="3"/>' +
-      '<path class="gd-m" d="M51 75q9 6 18 0" stroke="#7a2a1a" stroke-width="3" fill="#7a2a1a" stroke-linecap="round"/></g></svg>';
+    return '<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="gdc' + id + '"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#gdc' + id + ')"><rect width="120" height="120" fill="#fdf3dc"/>' +
+      '<path d="M10 120c4-26 22-36 50-36s46 10 50 36z" fill="#7c2d12"/><path d="M48 86l12 34 12-34" fill="#fef3c7"/><rect x="52" y="74" width="16" height="12" fill="#c98b62"/>' +
+      '<ellipse cx="60" cy="58" rx="25" ry="28" fill="#d9a07a"/><ellipse cx="35" cy="60" rx="5" ry="7" fill="#c98b62"/><ellipse cx="85" cy="60" rx="5" ry="7" fill="#c98b62"/>' +
+      '<path d="M33 62q0 30 27 32q27-2 27-32q-5 12-12 13q-6-5-15-5t-15 5q-7-1-12-13z" fill="#e5e7eb"/><path d="M47 70q13-6 26 0" stroke="#d1d5db" stroke-width="3" fill="none"/>' +
+      '<path d="M30 46q-2-28 30-30q32 2 30 30q-6-6-30-6t-30 6z" fill="#f8fafc"/><path d="M32 40q28-12 56 0M34 33q26-10 52 0M40 25q20-8 40 0" stroke="#cbd5e1" stroke-width="2.5" fill="none"/><path d="M30 46q30-9 60 0" stroke="#0e7490" stroke-width="4" fill="none"/>' +
+      '<path d="M42 52q6-3 12 0M66 52q6-3 12 0" stroke="#e5e7eb" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<g class="gd-eyes"><circle cx="48" cy="58" r="3.4" fill="#231a12"/><circle cx="72" cy="58" r="3.4" fill="#231a12"/></g>' +
+      '<path class="gd-m" d="M51 75q9 6 18 0" stroke="#7a2a1a" stroke-width="3" fill="#7a2a1a" stroke-linecap="round"/>' +
+      '<g transform="translate(86 86)"><path d="M6 0h8v10l9 16q2 5-3 5H0q-5 0-3-5l9-16z" fill="#e0f2fe" stroke="#0e7490" stroke-width="2.5"/><path d="M-1 24l7-11h8l7 11q1 4-3 4H2q-4 0-3-4z" fill="#22c55e" opacity=".8"/></g></g></svg>';
   }
   var MOUTH = ['M51 75q9 6 18 0', 'M51 74q9 11 18 0', 'M52 73q8 15 16 0', 'M51 75q9 3 18 0'];
   var css = D.createElement('style');
@@ -30,12 +32,29 @@
     '.gdp .gdx{flex:1;min-width:0}.gdp h4{margin:0 0 4px;font-size:19px;color:#0e7490}.gdp p{margin:0;font-size:20px;line-height:1.75;font-weight:700;color:#1f2937}',
     '.gdp .gdr{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.gdp button{border:0;border-radius:11px;padding:7px 14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;background:#0e7490;color:#fff}.gdp button.gs{background:#e2e8f0;color:#1e293b}',
     '.gdp .gdn{font-size:14px;font-weight:700;color:#64748b}',
-    '#kpager .gdb{font-size:15px;flex:0 0 auto}\n.ctl .gdb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center}.ctl .gdb .gdf{width:36px;height:36px}'
+    '#kpager .gdb{font-size:15px;flex:0 0 auto}\n.gdb.gdfloat{position:fixed;left:14px;bottom:70px;z-index:8000}\n.gdb:not(#kpager .gdb){margin-inline:4px}\n.ctl .gdb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center}.ctl .gdb .gdf{width:36px;height:36px}'
   ].join('\n');
   D.head.appendChild(css);
 
-  var btn = null, P = null, AU = null, talkT = 0, cur = '', open = false;
-  function station() { var s = D.querySelector('#stations section.st:not([hidden])'); return s ? s.id : ''; }
+  var mountTries = 0, btn = null, P = null, AU = null, talkT = 0, cur = '', open = false;
+  /* الشريحة الحالية في كل محركات الدروس، ومفتاحها: معرّف المحطة، أو بصمة عنوان الشريحة */
+  function slideEl() {
+    var k = D.querySelector('#stations section.st:not([hidden])'); if (k) return k;
+    var t = window.AUTOZOOM && AUTOZOOM.target, c = t && D.querySelector(t); if (c) return c;
+    return D.querySelector('#main > .scr.on, #screens > .scr.on, section.screen.active, #card, #stage .wrap, .pg.on, #view > .st');
+  }
+  function slideKey(el) {
+    if (!el) return '';
+    if (el.matches('#stations section.st') && el.id) return el.id;
+    var h = el.querySelector('h1,h2,h3'), s;
+    if (h) { var c = h.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.sgoal,.kgoal,button,script,style'), function (x) { x.remove(); }); s = c.textContent; }
+    else s = (el.innerText || el.textContent || '').slice(0, 80);
+    s = s.replace(/[\sً-ْــ:،.!؟?«»"'()\-–—]+/g, '');
+    if (!s) return '';
+    var x = 5381; for (var i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'h' + x.toString(36);
+  }
+  function station() { return slideKey(slideEl()); }
   function mouth(on) {
     clearInterval(talkT); if (!P) return; P.classList.toggle('talk', on);
     var ms = D.querySelectorAll('.gd-m'); if (!on) { Array.prototype.forEach.call(ms, function (m) { m.setAttribute('d', MOUTH[0]); }); return; }
@@ -46,7 +65,7 @@
   function close() { stop(); open = false; if (P) { P.remove(); P = null; } }
   function show() {
     var id = station(), txt = G.lines[id];
-    if (!txt) txt = 'تابعوا هذه المحطة جيدًا، وأجيبوا عن أسئلتها، واسألوا معلمكم عمّا لم يتضح.';
+    if (!txt) txt = 'تابعوا هذه الشريحة جيدًا، وأجيبوا عن أسئلتها، واسألوا معلمكم عمّا لم يتضح.';
     cur = id; stop();
     if (!P) { P = D.createElement('div'); P.className = 'gdp'; D.body.appendChild(P); }
     P.innerHTML = '<div class="gdf">' + face('p') + '</div><div class="gdx"><h4>' + esc(G.name) + ' يشرح</h4><p>' + esc(txt) + '</p><div class="gdr"><button type="button" data-pl>▶ استمع</button><button type="button" class="gs" data-cl>✕ إغلاق</button><span class="gdn" data-n></span></div></div>';
@@ -56,7 +75,7 @@
     function play() {
       if (!src) return;
       if (!AU) { AU = new Audio(); AU.onended = function () { mouth(false); if (P) P.querySelector('[data-pl]').textContent = '▶ استمع مرة أخرى'; }; AU.onpause = function () { mouth(false); }; }
-      AU.onerror = function () { mouth(false); if (P && cur === id) { pl.hidden = true; note.textContent = '🎙 صوت هذه المحطة قيد التجهيز، والشرح مكتوب أمامك.'; } };
+      AU.onerror = function () { mouth(false); if (P && cur === id) { pl.hidden = true; note.textContent = '🎙 صوت هذه الشريحة قيد التجهيز، والشرح مكتوب أمامك.'; } };
       if (AU.getAttribute('src') !== src) AU.src = src;
       AU.currentTime = 0; var pr = AU.play(); mouth(true); pl.textContent = '⏸ إيقاف';
       if (pr && pr.catch) pr.catch(function () { mouth(false); pl.textContent = '▶ استمع'; });
@@ -69,11 +88,13 @@
   setInterval(function () { if (open && station() !== cur) show(); }, 500);
   function mount() {
     if (btn && D.body.contains(btn)) return true;
-    var host = D.getElementById('kpager'); if (!host) return false;
-    var before = host.querySelector('.spotb') || host.querySelector('.nx');
+    var host = D.getElementById('kpager'), before = null;
+    if (host) before = host.querySelector('.spotb') || host.querySelector('.nx');
+    else { var sp = D.querySelector('.spotb:not(.toolsb):not(.navx)'); if (sp) { host = sp.parentNode; before = sp; } }
     btn = D.createElement('button'); btn.type = 'button'; btn.className = 'gdb'; btn.title = G.name + ' يشرح';
     btn.innerHTML = '<span class="gdf">' + face('b') + '</span>' + esc(G.name) + ' يشرح';
     btn.onclick = function (e) { e.stopPropagation(); if (open && station() === cur) close(); else show(); };
+    if (!host) { if (mountTries++ < 25) { btn = null; return false; } btn.classList.add('gdfloat'); D.body.appendChild(btn); return true; }
     host.insertBefore(btn, before || null); return true;
   }
   (function w(k) { if (!mount() && k < 150) setTimeout(function () { w(k + 1); }, 200); })(0);
