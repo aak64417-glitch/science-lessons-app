@@ -24,6 +24,14 @@
     'header.top .gqb,header.top .spotb,header.top .toolsb{font-size:15px;padding:6px 10px;flex:0 0 auto}',
     '#pnFab:not(.on){opacity:.6;width:40px!important;height:40px!important;font-size:19px!important}',
     '#bot .spotb,#bot .prtb{font-size:17px!important;padding:7px 14px!important;border-radius:12px!important}#bot .prtb b{font-size:15px}',
+    '.spotb.navx{background:#475569!important;box-shadow:0 3px 0 #1e293b!important;margin-inline:4px}.spotb.navx[hidden]{display:none!important}',
+    '.ctl .spotb.navx{width:auto!important;font-size:14px!important;padding:0 8px!important}.ctl .spotb.navx::before{content:none}',
+    /* شريط التنقل في دروس المحطات: أزرار مختصرة حتى يتسع الشريط للسابق والتالي وعنوان الشريحة */
+    '#kpager .navx,#kpager .toolsb{font-size:0!important;width:48px;height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}',
+    '#kpager .navx::before{content:"↺";font-size:22px}#kpager .navx+.navx::before{content:"✕"}#kpager .navx[data-ok]::before{content:"✔↺";font-size:18px}#kpager .toolsb::before{content:"🧰";font-size:22px}',
+    '#kpager .prtb{font-size:0!important;padding:6px 10px!important;gap:6px}#kpager .prtb::before{content:"📊";font-size:20px}#kpager .prtb b{font-size:15px}',
+    '#kpager .spotb:not(.navx):not(.toolsb){padding:6px 12px!important;font-size:15px!important;flex:0 0 auto}',
+    '#kpager .pv,#kpager .nx{flex:0 0 auto;white-space:nowrap}',
     '#spotTip{position:fixed;z-index:2147483600;left:50%;top:14px;transform:translateX(-50%);background:#1f2937;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;display:none;direction:rtl}'
   ].join('\n');
   D.head.appendChild(css);
@@ -149,8 +157,32 @@
     tb.onclick = function (e) { e.stopPropagation(); var f = D.getElementById('skfab') || D.querySelector('.k1tb'); if (f) f.click(); };
     btn.parentNode.insertBefore(tb, btn.nextSibling);
   }
-  (function wait(k) { var ok = mount(); mountTools(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
-  setInterval(function () { mount(); mountTools(); }, 2000);
+  /* «↺ من البداية» و«✕ إغلاق» داخل الدرس: تظهر حين يغطي الدرس الشاشة كلها (فيختفي شريط المنصة العلوي) */
+  var rb = null, cb = null, rbT = 0;
+  function isFS() { return !!(D.fullscreenElement || D.webkitFullscreenElement) || window.top === window.self; }
+  function exitFS() { try { if (D.fullscreenElement) D.exitFullscreen(); else if (D.webkitFullscreenElement) D.webkitExitFullscreen(); } catch (e) { } }
+  function mountNav() {
+    if (!btn || !D.body.contains(btn)) return;
+    if (!rb || !D.body.contains(rb)) {
+      rb = D.createElement('button'); rb.type = 'button'; rb.className = 'spotb navx'; rb.textContent = '↺ البداية'; rb.title = 'إعادة الدرس من البداية';
+      rb.onclick = function (e) {
+        e.stopPropagation();
+        if (!rb.dataset.ok) { rb.dataset.ok = '1'; rb.textContent = '↺ اضغط للتأكيد'; clearTimeout(rbT); rbT = setTimeout(function () { delete rb.dataset.ok; rb.textContent = '↺ البداية'; }, 3000); return; }
+        exitFS(); setTimeout(function () { location.reload(); }, 150);
+      };
+      cb = D.createElement('button'); cb.type = 'button'; cb.className = 'spotb navx'; cb.textContent = '✕ إغلاق'; cb.title = 'إغلاق الدرس';
+      cb.onclick = function (e) {
+        e.stopPropagation(); exitFS();
+        setTimeout(function () { if (window.top !== window.self) { try { window.parent.postMessage('sci-close-player', '*'); } catch (er) { } } else if (history.length > 1) history.back(); else location.href = '../index.html'; }, 150);
+      };
+      var host = btn.parentNode, last = D.querySelector('.prtb') || D.querySelector('.toolsb') || btn;
+      host.insertBefore(rb, (last.parentNode === host ? last.nextSibling : btn.nextSibling)); host.insertBefore(cb, rb.nextSibling);
+    }
+    var on = isFS(); rb.hidden = !on; cb.hidden = !on;
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { D.addEventListener(ev, function () { setTimeout(mountNav, 60); }); });
+  (function wait(k) { var ok = mount(); mountTools(); mountNav(); if (!ok && k < 150) setTimeout(function () { wait(k + 1); }, 250); })(0);
+  setInterval(function () { mount(); mountTools(); mountNav(); }, 2000);
   /* الضغط السريع المتكرر على «التالي» قد يترك شريحتين ظاهرتين فوق بعضهما: نُبقي الشريحة الحالية فقط */
   (function () {
     var host = D.getElementById('screens'); if (!host || !window.MutationObserver) return;
