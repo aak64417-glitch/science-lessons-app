@@ -14,7 +14,8 @@
   css.textContent = [
     '#lcard{position:fixed;inset:0;z-index:2147482500;direction:rtl;font-family:inherit;font-weight:600;background:#f4f1fb;color:#1d1a2e;display:flex;flex-direction:column;transition:transform .55s cubic-bezier(.65,0,.35,1);overflow:hidden}',
     '#lcard.off{transform:translateX(-102%)}',
-    '#lcard *{box-sizing:border-box}',
+    '#lcard *{box-sizing:border-box;white-space:normal;letter-spacing:normal;word-spacing:normal;text-transform:none;text-shadow:none}',
+    '#lcard th,#lcard td{text-align:right;float:none;position:static;height:auto}',
     '#lcard .lc-hd{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;padding:.55em 1.1em;background:linear-gradient(120deg,#2e1765,#6a3fd0);color:#fff}',
     '#lcard .lc-hd .ic{font-size:1.9em;line-height:1}',
     '#lcard .lc-hd h1{margin:0;font-size:1.55em;font-weight:800;line-height:1.25}',
@@ -85,7 +86,7 @@
   el.innerHTML =
     '<div class="lc-hd"><span class="ic">📋</span><div><h1>بطاقة الدرس: ' + esc(C.title) + '</h1>' +
     '<div class="sub">مواءمة أهداف الدرس مع الأنشطة والموارد وأساليب التقويم' + (GR ? ' · علوم الصف ' + GR : '') + (C.chapter ? ' · ' + esc(C.chapter) : '') + '</div></div>' +
-    '<span class="sp"></span><span class="tag">للمعلم والزائر</span></div>' +
+    '</div>' +
     '<div class="lc-bd"><p class="lc-q">لكل هدف: ماذا يفعل الطالب؟ وبأي مورد؟ وكيف نتحقق من تعلّمه؟</p>' +
     '<div class="lc-vp"><div class="lc-track"></div></div><div class="lc-nav"><button type="button" class="pv">→ السابق</button><span class="dots"></span><button type="button" class="nx">التالي ←</button></div></div>' +
     '<div class="lc-ft">' +
