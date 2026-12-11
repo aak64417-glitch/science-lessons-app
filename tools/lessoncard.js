@@ -140,7 +140,7 @@
   window.LCARD_OPEN = open;
 
   function mount() {
-    D.body.appendChild(el); D.body.appendChild(tab);
+    D.body.appendChild(el); /* لسان «بطاقة الدرس» العائم أُلغي بطلب المعلم؛ تُفتح البطاقة بالحرف B */
     if (/[?&#]nocard\b/.test(location.href)) { el.style.display = 'none'; return; }
     open();
   }

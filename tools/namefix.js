@@ -28,3 +28,6 @@
     return set.call(this, k, v);
   };
 })();
+
+/* إلغاء نافذة «انتهى الوقت المقترح لهذه المحطة / متابعة هنا» في جميع الدروس بطلب المعلم */
+(function () { try { var st = document.createElement('style'); st.textContent = '#nudge{display:none!important}'; (document.head || document.documentElement).appendChild(st); } catch (e) {} })();

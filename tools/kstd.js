@@ -41,6 +41,7 @@
     'html.kslide .st-head h2::after{display:none!important}',
     'html.kslide .st-head .goal{flex-basis:100%;margin:0!important;font-size:.95rem}',
     'html.kslide .st.kpg-cont .st-head .eyebrow,html.kslide .st.kpg-cont .st-head .goal{display:none!important}',
+    'html.kslide .st-head .kgoal{width:auto!important;flex:1 1 100%;max-width:100%;flex-wrap:nowrap!important;margin:2px 0 0!important;padding:3px 6px 3px 12px!important}html.kslide .st-head .kgoal .kgt{flex:1 1 auto!important}html.kslide .st-head .kgoal .gq-btn{flex:0 0 auto;white-space:nowrap}',
     '#skfab{display:none!important}',
     /* شريط الاستراتيجية المطبقة */
     '.st-head .stgs{display:inline-flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:0!important;padding:6px 14px;border-radius:14px;background:linear-gradient(135deg,#5b3fb8,#7b5ae0);border:3px solid #e2a43a;box-shadow:0 3px 0 rgba(40,20,90,.35)}',
@@ -49,6 +50,7 @@
     'html.kslide .st-head .gq-btn{margin:0!important;font-size:1rem!important;padding:6px 14px!important}',
     /* التقسيم */
     '.kpg-hide{display:none!important}',
+    '.kpg-c2l{display:block!important;column-count:2!important;column-gap:16px!important}.kpg-c2l>li{break-inside:avoid;page-break-inside:avoid;margin:0 0 8px!important}',
     '.opts.kpg-c2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}',
     '.kpg-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important}.kpg-stack>*{width:auto!important;max-width:none!important}',
     /* شريط التنقل السفلي الثابت (كما في الفصل الخامس) */
@@ -115,8 +117,15 @@
     });
     return rows;
   }
+  /* وحدات لا تُقسَّم: السؤال وخياراته، ولعبة المطابقة، وشرائح الصور والنص، وأي لعبة تفاعلية أجزاؤها متصلة */
+  var ATOM = '.opts,.qpbar,[data-atom],.match,.sl,.flips,.tf-stage,.ba-wrap,.levels,.story-card';
   function isAtom(el) {
-    try { return el.matches('.opts,.qpbar,[data-atom]') || !!el.querySelector(':scope > .opts, :scope > p.q, :scope > .q'); } catch (e) { return false; }
+    try {
+      if (el.matches(ATOM)) return true;
+      if (el.querySelector(':scope > .opts, :scope > p.q, :scope > .q, :scope > .sl, :scope > .match, :scope > .flips, :scope > .pool, :scope > .cmbank')) return true;
+      /* لعبة واحدة لها شريط «من يجيب؟» (مثل آلة الزمن)، لا قائمة أسئلة مستقلة (مثل اختبر نفسك) */
+      return !!el.querySelector(':scope > .qpbar') && !el.querySelector('.prob-list, .st-q ~ .st-q, .prob ~ .prob');
+    } catch (e) { return false; }
   }
   function units(el, room, anc, depth) {
     var h = el.offsetHeight;
@@ -149,6 +158,7 @@
     managed.forEach(function (e) { e.classList.remove('kpg-hide', 'kpg-stack'); e.style.zoom = ''; });
     $$('.kpg-stack', cur).forEach(function (e) { e.classList.remove('kpg-stack'); });
     $$('.kpg-c2', cur).forEach(function (e) { e.classList.remove('kpg-c2'); });
+    $$('.kpg-c2l', cur).forEach(function (e) { e.classList.remove('kpg-c2l'); });
     media.forEach(function (m) { ['height', 'width', 'maxWidth', 'marginInline', 'display'].forEach(function (k) { m.style[k] = ''; }); }); media = [];
     managed = []; pages = []; cur.classList.remove('kpg-cont'); host.scrollTop = 0;
     var head = $('.st-head', cur), top = Array.prototype.filter.call(cur.children, function (c) { return c !== head && !c.classList.contains('next-row'); });
@@ -176,7 +186,7 @@
     if (pg.length) pages.push(pg);
     /* تحقّق فعلي: انقل ما يزيد إلى الشريحة التالية، وصغّر العنصر المنفرد الكبير */
     for (var i = 0; i < pages.length && i < 60; i++) {
-      cur.classList.toggle('kpg-cont', i > 0); apply(pages[i]);
+      cur.classList.toggle('kpg-cont', i > 0 || !!pages[i].compact); apply(pages[i]);
       var guard = 0;
       while (over() && pages[i].length > 1 && guard++ < 40) {
         var u = pages[i].pop(); if (!pages[i + 1]) pages[i + 1] = []; pages[i + 1].unshift(u); apply(pages[i]);
@@ -191,7 +201,13 @@
       if (over()) {
         var qo = []; pages[i].forEach(function (u) { u.els.forEach(function (e) { qo = qo.concat(e.matches('.opts') ? [e] : $$('.opts', e)); }); });
         qo.forEach(function (o) { if (o.querySelectorAll('.opt').length >= 2) o.classList.add('kpg-c2'); });
+        if (over()) {
+          var ls = []; pages[i].forEach(function (u) { u.els.forEach(function (e) { ls = ls.concat(e.matches('ol,ul') ? [e] : $$('ol,ul', e)); }); });
+          ls.forEach(function (l) { if (l.children.length >= 4 && !l.closest('.sl,.kpg-c2l')) l.classList.add('kpg-c2l'); });
+        }
       }
+      /* الشريحة الأولى لا تتسع لعنصرها: نخفي سطر الوصف كما في الشرائح التالية قبل أي تصغير */
+      if (i === 0 && over() && pages[i].length === 1 && !pages[i].compact) { pages[i].compact = true; cur.classList.add('kpg-cont'); }
       if (over() && pages[i].length === 1) {
         /* صورة أو مسرح تجربة أكبر من الشاشة: يُصغَّر مع الحفاظ على أبعاده */
         for (var g4 = 0; g4 < 3 && over(); g4++) {
@@ -232,7 +248,7 @@
   function title() { var h = cur && $('.st-head h2', cur); return h ? h.textContent.trim() : ''; }
   function show(dir) {
     if (!cur) return;
-    cur.classList.toggle('kpg-cont', pi > 0);
+    cur.classList.toggle('kpg-cont', pi > 0 || !!(pages[pi] && pages[pi].compact));
     if (pages.length > 1) apply(pages[pi]); else apply(null), managed.forEach(function (e) { e.classList.remove('kpg-hide'); });
     host.scrollTop = 0;
     $('.pg', pager).textContent = title() + (pages.length > 1 ? ' · الشريحة ' + n(pi + 1) + ' من ' + n(pages.length) : '');
