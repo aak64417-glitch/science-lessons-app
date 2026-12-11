@@ -49,8 +49,24 @@
   function record(name) {
     var f = find(name); if (!f) return false;
     var k = f.c + '|' + f.nm, now = Date.now(); if (lastRec[k] && now - lastRec[k] < 4000) return true;   // نفس الاختيار لا يُحسب مرتين
-    lastRec[k] = now; add(f.c, f.nm, 1); pulse(); return true;
+    lastRec[k] = now; add(f.c, f.nm, 1); pulse(); speak(f.nm); return true;
   }
+  /* نطق اسم الطالب المختار بصوت عربي (يُفضَّل صوت رجالي) — يُشغَّل أو يُوقف من لوحة المشاركين */
+  var SPK = 'durus-speak-names';
+  function spkOn() { try { return localStorage.getItem(SPK) !== '0'; } catch (e) { return true; } }
+  function voice() {
+    var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], ar = vs.filter(function (v) { return /^ar/i.test(v.lang); });
+    return ar.filter(function (v) { return /maged|majed|tarik|naayf|hamed|shakir|fahed|male|ذكر/i.test(v.name); })[0] || ar.filter(function (v) { return /SA/i.test(v.lang); })[0] || ar[0] || null;
+  }
+  function speak(nm) {
+    if (!spkOn() || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(nm); u.lang = 'ar-SA'; var v = voice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.9; u.pitch = 0.95; speechSynthesis.speak(u); } catch (e) { }
+  }
+  window.durusSpeakName = speak;
+  /* أجهزة آبل لا تنطق إلا بعد أول لمسة من المستخدم: نفتح الصوت بلمسة صامتة */
+  var unlocked = false;
+  D.addEventListener('pointerdown', function () { if (unlocked || !window.speechSynthesis) return; unlocked = true; try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } }, true);
+  if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { speechSynthesis.getVoices(); }; }
   window.durusPart = record;
   window.addEventListener('durus-part', function (e) { if (e.detail && e.detail.name) record(e.detail.name); });
   D.addEventListener('stu-picked', function (e) { if (e.detail && e.detail.name) record(e.detail.name); }, true);
@@ -153,7 +169,7 @@
       '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
       '.cp{margin:0 18px 14px;padding:10px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #10b981;color:#065f46;font-weight:700;font-size:17px;line-height:1.7}.cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;font-size:12px;direction:ltr;border-radius:8px;border:1px solid #a7f3d0}' +
       '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
-      '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
+      '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 نطق الاسم: يعمل' : '🔇 نطق الاسم: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
         '<div class="tip">✔ تُسجَّل المشاركة تلقائيًا عند اختيار الطالب بأدوات «من يجيب؟». المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
@@ -167,6 +183,7 @@
       '</div><div class="cp" data-cp hidden><b>✓ نُسخت المشاركات.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code></textarea></div></div></div>';
     var $ = function (s) { return R.querySelector(s); };
     $('[data-x]').onclick = close;
+    $('[data-sp]').onclick = function () { try { localStorage.setItem(SPK, spkOn() ? '0' : '1'); } catch (e) { } if (spkOn()) speak('تم تشغيل نطق الأسماء'); render(); };
     $('.bg').onclick = function (e) { if (e.target === this) close(); };
     var sel = $('[data-c]'); if (sel) sel.onchange = function () { cls = this.value; render(); };
     R.querySelectorAll('.nm').forEach(function (b) {
