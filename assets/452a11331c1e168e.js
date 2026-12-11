@@ -663,9 +663,8 @@ def('s8',{n:'8 · مقارنة',eyebrow:'المحطة 8 · لجنة المقار
 /* ================= فيديو: الفلزات واللافلزات (بعد المحطة 7) ================= */
 def('vid1',{after:'s7',n:'🎬 فيديو: فلزات أم لافلزات؟',eyebrow:'فيديو تعليمي · دقيقة وربع',title:'فيديو: الفلزات في مواجهة اللافلزات',goal:'شاهد الاختبارات في الفيديو، ثم صنّف كل نتيجة: للفلزات أم للافلزات؟',plan:4,core:1,
  icon:'<rect x="6" y="14" width="68" height="52" rx="8" fill="currentColor"/><path d="M33 28v24l20-12z" fill="#fff"/>',
- body:`<div class="vidwrap" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start">
-  <div class="card" style="padding:8px;display:flex;justify-content:center"><video id="vid1v" src="../video/g9-c6-l1-metals.mp4" poster="../img/poster-g9-c6-l1-metals.webp" controls playsinline preload="metadata" style="display:block;height:min(58vh,560px);aspect-ratio:9/16;max-width:100%;border-radius:12px;background:#000"></video></div>
-  <div class="card"><h3 style="margin-top:0">صنّف ما شاهدته</h3><div id="vid1sort"></div></div></div>`,
+ body:`<div class="card" style="padding:8px;display:flex;justify-content:center"><video id="vid1v" src="../video/g9-c6-l1-metals-wide.mp4" poster="../img/poster-g9-c6-l1-metals.webp" controls playsinline preload="metadata" style="display:block;height:min(66vh,760px);aspect-ratio:720/900;max-width:100%;border-radius:14px;background:#000"></video></div>
+  <div class="card"><h3 style="margin-top:0">صنّف ما شاهدته</h3><div id="vid1sort"></div></div>`,
  init(){sortGame($('#vid1sort'),{bins:['الفلزات','اللافلزات'],items:[['تنبسط عند الطرق',0],['تتفتت عند الطرق',1],['تُسحب إلى أسلاك',0],['تنكسر عند السحب',1],['يضيء المصباح معها',0],['لا يضيء المصباح معها',1],['تسخن بسرعة عند تسخينها',0],['لامعة',0],['باهتة',1],['تكوّن أيونات موجبة',0],['تكوّن أيونات سالبة',1],['منها الصلب والسائل والغاز',1]],hint:'أعد مشاهدة الجزء الخاص بهذا الاختبار.'},'vid1',()=>G.complete('vid1'));},
  leave(){const v=$('#vid1v');if(v)v.pause();},
  quiz:[{q:'عند توصيل قطعة فلز في دائرة كهربائية فيها مصباح:',o:['لا يضيء المصباح','يضيء المصباح','تتفتت القطعة','تذوب القطعة'],a:1}],
