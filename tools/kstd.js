@@ -49,7 +49,8 @@
     '.st-head .stgs .stg{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.45)!important;box-shadow:none!important;font-size:1rem!important;font-weight:700!important;padding:3px 12px!important;border-radius:999px!important}',
     'html.kslide .st-head .gq-btn{margin:0!important;font-size:1rem!important;padding:6px 14px!important}',
     /* التقسيم */
-    '.kpg-hide{display:none!important}',
+    '.kpg-hide,html .kpg-hide.kpg-row,html .kpg-hide.kpg-stack,html .kpg-hide.kpg-c2l{display:none!important}',
+    '.kpg-row{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;gap:12px!important;align-items:center!important}.kpg-row>svg,.kpg-row>canvas{width:100%!important;height:auto!important;max-height:100%}',
     '.kpg-c2l{display:block!important;column-count:2!important;column-gap:16px!important}.kpg-c2l>li{break-inside:avoid;page-break-inside:avoid;margin:0 0 8px!important}',
     '.opts.kpg-c2{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}',
     '.kpg-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important}.kpg-stack>*{width:auto!important;max-width:none!important}',
@@ -118,7 +119,7 @@
     return rows;
   }
   /* وحدات لا تُقسَّم: السؤال وخياراته، ولعبة المطابقة، وشرائح الصور والنص، وأي لعبة تفاعلية أجزاؤها متصلة */
-  var ATOM = '.opts,.qpbar,[data-atom],.match,.sl,.flips,.tf-stage,.ba-wrap,.levels,.story-card';
+  var ATOM = '.opts,.qpbar,[data-atom],.match,.sl,.flips,.tf-stage,.ba-wrap,.levels,.story-card,.stage';
   function isAtom(el) {
     try {
       if (el.matches(ATOM)) return true;
@@ -159,6 +160,7 @@
     $$('.kpg-stack', cur).forEach(function (e) { e.classList.remove('kpg-stack'); });
     $$('.kpg-c2', cur).forEach(function (e) { e.classList.remove('kpg-c2'); });
     $$('.kpg-c2l', cur).forEach(function (e) { e.classList.remove('kpg-c2l'); });
+    $$('.kpg-row', cur).forEach(function (e) { e.classList.remove('kpg-row'); });
     media.forEach(function (m) { ['height', 'width', 'maxWidth', 'marginInline', 'display'].forEach(function (k) { m.style[k] = ''; }); }); media = [];
     managed = []; pages = []; cur.classList.remove('kpg-cont'); host.scrollTop = 0;
     var head = $('.st-head', cur), top = Array.prototype.filter.call(cur.children, function (c) { return c !== head && !c.classList.contains('next-row'); });
@@ -205,6 +207,23 @@
           var ls = []; pages[i].forEach(function (u) { u.els.forEach(function (e) { ls = ls.concat(e.matches('ol,ul') ? [e] : $$('ol,ul', e)); }); });
           ls.forEach(function (l) { if (l.children.length >= 4 && !l.closest('.sl,.kpg-c2l')) l.classList.add('kpg-c2l'); });
         }
+        /* مسرح تجربة: الرسم فوق أدوات التحكم؛ نضعهما جنبًا إلى جنب بدل التصغير */
+        if (over()) {
+          var stg = []; pages[i].forEach(function (u) { u.els.forEach(function (e) { stg = stg.concat(e.matches('.stage') ? [e] : $$('.stage', e)); }); });
+          stg.forEach(function (st) {
+            var k = Array.prototype.filter.call(st.children, function (c) { return c.getClientRects().length > 0 && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE'; }); if (k.length !== 2) return;
+            if (!/^(svg|canvas)$/i.test(k[0].tagName) && !k[0].querySelector(':scope > svg, :scope > canvas')) return;
+            if ((st.parentElement || st).getBoundingClientRect().width < 640) return;
+            st.classList.add('kpg-row');
+          });
+        }
+      }
+      /* بعد ترتيب العمودين أو المسرح جنبًا إلى جنب قد تتسع الشريحة لما بعدها: نعيده إليها */
+      var g6 = 0;
+      while (!over() && pages[i + 1] && pages[i + 1].length && g6++ < 6) {
+        var nu2 = pages[i + 1][0]; pages[i].push(nu2); pages[i + 1].shift(); apply(pages[i]);
+        if (over()) { pages[i].pop(); pages[i + 1].unshift(nu2); apply(pages[i]); break; }
+        if (!pages[i + 1].length) pages.splice(i + 1, 1);
       }
       /* الشريحة الأولى لا تتسع لعنصرها: نخفي سطر الوصف كما في الشرائح التالية قبل أي تصغير */
       if (i === 0 && over() && pages[i].length === 1 && !pages[i].compact) { pages[i].compact = true; cur.classList.add('kpg-cont'); }

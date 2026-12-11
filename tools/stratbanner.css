@@ -3,3 +3,7 @@
 .stgs::before{content:"🎯 الاستراتيجية المطبقة:";color:#ffe08a;font-weight:800;font-size:1.15em;white-space:nowrap;line-height:1.3}
 .stgs .stg{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.45)!important;box-shadow:none!important;font-weight:700!important}
 #sgfab,#skfab{display:none!important}
+
+/* جدول «توجيه القراءة» (أول متوسط · الفصل الأول): عمود «بعد القراءة» أعرض فتقصر الصفوف ويظهر الجدول كاملًا دون تمرير */
+.k1t th:last-child,.k1t td:last-child{width:38%!important}
+.k1t td,.k1t th{padding:4px 10px!important;line-height:1.35}

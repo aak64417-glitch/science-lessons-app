@@ -51,7 +51,9 @@
     '#gqo .mt{overflow:auto}',
     '#gqo .crit{font-size:16px;font-weight:700;color:#7a5a10;background:#fff4d6;border:1.5px dashed #e2a43a;border-radius:12px;padding:5px 10px;margin-top:6px}',
     '#gqo .rs{font-size:20px;font-weight:700;line-height:1.6;padding:10px 14px;border-radius:14px;margin-bottom:8px;background:#f4f1ea}#gqo .rs.ok{background:#dcf3e5;color:#1f6b42}#gqo .rs.no{background:#fbe0e1;color:#8e2a20}',
-    '#gqo .qa{overflow:auto;min-height:0}',
+    '#gqo .qa{overflow:auto;min-height:0;flex:1 1 auto}',
+    '#gqo .stu{flex-wrap:nowrap;padding:4px 10px;font-size:16px}#gqo .stu>span{white-space:nowrap}#gqo .stu select{width:auto;max-width:9em;flex:0 0 auto}#gqo .stu b.nm{font-size:23px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gqo .stu button{white-space:nowrap}',
+    '#gqo .crit{padding:4px 10px;font-size:15px}#gqo .gt{margin-bottom:4px}',
     '@media (max-width:820px){#gqo .bd{grid-template-columns:1fr}#gqo .mt{display:none}}'
   ].join('\n');
   var css = D.createElement('style'); css.textContent = CSS.split('\n').filter(function (l) { return l.indexOf('.gqb') === 0; }).join('\n'); D.head.appendChild(css);
@@ -79,11 +81,30 @@
   function lbl(k) { var p = kz(k).split('/'); return 'الفصل ' + (p.length === 2 ? p[0] + '/' + p[1] : kz(k)); }
 
   var O = null, used = {};
+  /* ---- كل جزء من النافذة يتسع لمكانه: لا نزول ولا صعود داخل النافذة ---- */
+  function fitBox(el, minZ) {
+    if (!el) return; var kids = Array.prototype.slice.call(el.children);
+    kids.forEach(function (c) { c.style.zoom = ''; });
+    var z = 1, n = 0;
+    (function step() {
+      requestAnimationFrame(function () {
+        if (!el.isConnected || !el.clientHeight) return;
+        var need = el.scrollHeight, have = el.clientHeight;
+        if (need <= have + 2 || z <= minZ || n++ > 8) return;
+        z = Math.max(minZ, z * Math.min(0.97, have / need));
+        kids.forEach(function (c) { c.style.zoom = z.toFixed(3); }); step();
+      });
+    })();
+  }
+  var fitT = 0;
+  function fitAll() { clearTimeout(fitT); fitT = setTimeout(function () { if (!O || !O.classList.contains('on')) return; fitBox(O.querySelector('.qa'), 0.66); fitBox(O.querySelector('.mt'), 0.6); }, 30); }
+  window.addEventListener('resize', fitAll);
   function build() {
     var host = D.createElement('div'); host.id = 'gqhost'; D.body.appendChild(host);
     var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
     root.innerHTML = '<style>:host{all:initial}#gqo,#gqo *{box-sizing:border-box;font-family:inherit}\n' + MODALCSS + '</style><div id="gqo"></div>';
     O = root.querySelector('#gqo'); O.style.fontFamily = getComputedStyle(D.body).fontFamily;
+    try { new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t.nodeType !== 1) t = t.parentNode; if (t && t.closest && t.closest('.stu')) continue; if (ms[i].type === 'childList' || (ms[i].attributeName === 'class' && (ms[i].target === O || (t.classList && t.classList.contains('fb'))))) { fitAll(); return; } } }).observe(O, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch (e) { }
     O.innerHTML = '<div class="box"><div class="hd"><h2>🧠 تحقّق من فهمك</h2><span class="bk"></span><span class="sp"></span><button type="button" class="x">إغلاق ✕</button></div><div class="tabs"></div><div class="bd"><div class="pane qp"><div class="gt"></div><div class="stu"></div><div class="qa"></div><div class="nav"><button type="button" class="pv">→ السابق</button><span class="c"></span><span class="sp"></span><button type="button" class="nx">التالي ←</button></div></div><div class="pane mt"></div></div></div>';
     $('.x', O).onclick = close;
     O.addEventListener('click', function (e) { if (e.target === O) close(); });
@@ -141,7 +162,7 @@
     function draw() {
       var q = qs[k]; if (!q) { $('.qa', O).innerHTML = '<p class="q">لا توجد أسئلة لهذا الهدف.</p>'; return; }
       var idx = shuffle(q.o.map(function (_, i) { return i; })), tf = q.o.length === 2;
-      var one = tf ? false : q.o.join('').length > 80;
+      var one = tf ? false : q.o.some(function (o) { return String(o).replace(/<[^>]+>/g, '').length > 40; });
       $('.qa', O).innerHTML = (gsel ? '' : '<div class="gt" style="color:#a8741c">الهدف ' + n(q.g) + '</div>') + '<div class="q">' + q.q + '</div><div class="os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="o" data-i="' + i + '"><i>' + LT[j] + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
       var os = $('.os', O), fb = $('.fb', O), done = false;
       $$('.o', O).forEach(function (bt) {
