@@ -1,5 +1,5 @@
 /* يحفظ التطبيق ودروسه على الجهاز ليعمل دون إنترنت، ويحدّثها عند توفر الاتصال */
-const CACHE='science-app-v178';
+const CACHE='science-app-v179';
 const ASSETS='science-assets-v1'; /* صور وخطوط ومكتبات مشتركة بأسماء ثابتة المحتوى: تُحفظ مرة واحدة ولا تُحذف عند التحديث */
 const SHELL=['./','index.html','catalog-v4.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
  'fonts/lalezar.woff2','fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2','fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2','fonts/ibm-plex-sans-arabic-latin-400-normal.woff2','fonts/ibm-plex-sans-arabic-latin-600-normal.woff2',
@@ -15,6 +15,8 @@ self.addEventListener('message',e=>{ if(e.data&&e.data.cache){ const seen=new Se
 self.addEventListener('fetch',e=>{
   const req=e.request; if(req.method!=='GET'||new URL(req.url).origin!==location.origin) return;
   const path=new URL(req.url).pathname;
+  /* مقاطع الفيديو: تُترك للمتصفح مباشرة (طلبات تشغيل جزئية) */
+  if(/\.mp4$/i.test(path)) return;
   /* الملفات المشتركة (assets): من الجهاز مباشرة، وتُحمَّل من الشبكة مرة واحدة فقط */
   if(/\/assets\//.test(path)&&!/\/assets\/narr\//.test(path)){ e.respondWith(caches.open(ASSETS).then(async c=>{ const hit=await c.match(req); if(hit) return hit;
     const r=await fetch(req).catch(()=>null); if(r&&r.ok) c.put(req,r.clone()); return r||new Response('',{status:503}) })); return; }
