@@ -99,6 +99,15 @@
   var unlocked = false;
   D.addEventListener('pointerdown', function () { if (unlocked) return; unlocked = true; try { var a = au(); a.muted = true; var pr = a.play(); var done = function () { a.pause(); a.currentTime = 0; a.muted = false; }; if (pr && pr.then) pr.then(done, function () { a.muted = false; }); else done(); } catch (e) { } }, true);
   window.durusPart = record;
+  /* المحاولة (إجابة خاطئة) تُعرض دون أن تُحتسب مشاركة */
+  var ATK = 'durus-part-att';
+  function attLoad() { try { return JSON.parse(localStorage.getItem(ATK) || '{}'); } catch (e) { return {}; } }
+  function attempt(name) {
+    var f = find(name); if (!f) return false; var o = attLoad(), day = today(), dd = o[day] || (o[day] = {}), c = dd[f.c] || (dd[f.c] = {});
+    c[f.nm] = (c[f.nm] || 0) + 1; Object.keys(o).sort().slice(0, -60).forEach(function (k) { delete o[k]; });
+    try { localStorage.setItem(ATK, JSON.stringify(o)); } catch (e) { } if (panelOpen) render(); return true;
+  }
+  window.durusAttempt = attempt;
   window.addEventListener('durus-part', function (e) { if (e.detail && e.detail.name) record(e.detail.name); });
   D.addEventListener('stu-picked', function (e) { if (e.detail && e.detail.name) record(e.detail.name); }, true);
 
@@ -107,7 +116,7 @@
   var watch = new Map();
   function textOf(el) { return (el.textContent || '').trim(); }
   function touch(el) {
-    if (!el || el.nodeType !== 1 || el.closest('#prtHost')) return;
+    if (!el || el.nodeType !== 1 || el.closest('#prtHost') || el.closest('[data-prt-off]')) return;   // أسئلة الدروس: تُحتسب بالإجابة الصحيحة لا بالاختيار
     var t = textOf(el); if (t.length < 3 || t.length > 60) return;
     var w = watch.get(el), now = Date.now();
     if (!w) { w = { c: 0, t0: now, tm: 0 }; watch.set(el, w); }
@@ -179,7 +188,7 @@
   function render() {
     if (!R) return;
     var o = load(), day = today(), dd = o.days[day] || {}, cs = myClasses(), r = roster();
-    var names = (r.classes && r.classes[cls]) || [], got = dd[cls] || {};
+    var names = (r.classes && r.classes[cls]) || [], got = dd[cls] || {}, att = (attLoad()[day] || {})[cls] || {};
     var part = names.filter(function (x) { return got[x]; }).length, extra = Object.keys(got).filter(function (x) { return names.indexOf(x) < 0; });
     var pct = names.length ? Math.round(part / names.length * 100) : 0;
     var pend = Object.keys(o.days).sort().reverse().map(function (dk) {
@@ -196,7 +205,7 @@
       '.tip{font-size:16px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:12px;padding:8px 12px}' +
       '.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}' +
       '.nm{display:flex;align-items:center;gap:6px;border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start;color:#334155}' +
-      '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}' +
+      '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}.nm em{font-style:normal;border-radius:8px;padding:0 6px;background:#fef3c7;color:#92400e;font-size:13px}' +
       '.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
       '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
       '.cp{margin:0 18px 14px;padding:10px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #10b981;color:#065f46;font-weight:700;font-size:17px;line-height:1.7}.cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;font-size:12px;direction:ltr;border-radius:8px;border:1px solid #a7f3d0}' +
@@ -204,8 +213,8 @@
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ تُسجَّل المشاركة تلقائيًا عند اختيار الطالب بأدوات «من يجيب؟». المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
-        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span>' + (g ? '<b>' + n(g.n) + '</b><i data-m="' + i + '">−</i>' : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> فقط، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
+        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span>' + (g ? '<b>' + n(g.n) + '</b><i data-m="' + i + '">−</i>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
       '</div><div class="ft"><button class="go" data-t>📋 انسخ المشاركات للسجل</button>' +
