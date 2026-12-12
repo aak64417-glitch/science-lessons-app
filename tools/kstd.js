@@ -123,7 +123,7 @@
   function isAtom(el) {
     try {
       if (el.matches(ATOM)) return true;
-      if (el.querySelector(':scope > .opts, :scope > p.q, :scope > .q, :scope > .sl, :scope > .match, :scope > .flips, :scope > .pool, :scope > .cmbank')) return true;
+      if (el.querySelector(':scope > .arena, :scope > .ch-top, :scope > .gq-top, :scope > .opts, :scope > p.q, :scope > .q, :scope > .sl, :scope > .match, :scope > .flips, :scope > .pool, :scope > .cmbank')) return true;
       /* لعبة واحدة لها شريط «من يجيب؟» (مثل آلة الزمن)، لا قائمة أسئلة مستقلة (مثل اختبر نفسك) */
       return !!el.querySelector(':scope > .qpbar') && !el.querySelector('.prob-list, .st-q ~ .st-q, .prob ~ .prob');
     } catch (e) { return false; }

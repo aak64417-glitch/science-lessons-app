@@ -407,14 +407,14 @@ function solutions(el,items,st,onAll){const shown=new Set();
 
 /* ---------- «من أنا؟» riddle cards: fewer clues = more points ---------- */
 function riddles(el,items,st,onDone){let i=0,shown=1,over=false,right=0;let list=shuffle(items);
-  function render(){const it=list[i];over=false;if(G.teams){G.team=i%G.teams.length;hud();}
+  function render(){const it=list[i];over=false;shown=it.clues.length;if(G.teams){G.team=i%G.teams.length;hud();}
     el.innerHTML=`<div class="ch-top"><span class="eyebrow">اللغز ${i+1} من ${list.length}${G.teams?' · دور '+G.teams[G.team].n:''}</span><div class="prog"><i style="width:${i/list.length*100}%"></i></div></div>
       <div class="story" style="font-size:1.1rem"><b>من أنا؟</b><ol class="tasks plain" style="margin-top:8px">${it.clues.slice(0,shown).map(c=>`<li>${c}</li>`).join('')}</ol></div>
-      <div class="row-actions"><button class="tbtn" type="button" data-more ${shown>=it.clues.length?'disabled':''}>🔎 دليل إضافي (${it.clues.length-shown} متبقٍ)</button><span class="cnt-badge">نقاط هذا اللغز: ${[10,7,4,2][shown-1]||2}</span></div>
+      <div class="row-actions" style="display:none"><button class="tbtn" type="button" data-more ${shown>=it.clues.length?'disabled':''}>🔎 دليل إضافي (${it.clues.length-shown} متبقٍ)</button><span class="cnt-badge">نقاط هذا اللغز: ${[10,7,4,2][shown-1]||2}</span></div>
       <div class="opts cols2 mt">${it.o.map((x,k)=>`<button type="button" class="opt" data-k="${k}">${x}</button>`).join('')}</div><div class="qfb"></div><div class="row-actions" data-nav></div>`;
     el.querySelector('[data-more]').onclick=()=>{if(over)return;shown=Math.min(it.clues.length,shown+1);G.tick();render();};
     el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const k=+b.dataset.k,fb=el.querySelector('.qfb');el.querySelectorAll('[data-k]').forEach(x=>x.disabled=true);
-      if(k===it.a){right++;b.classList.add('ok');G.good();G.add([10,7,4,2][shown-1]||2,st);say(fb,'ok','أحسنت! '+(it.why||''));}
+      if(k===it.a){right++;b.classList.add('ok');G.good();G.add(10,st);say(fb,'ok','أحسنت! '+(it.why||''));}
       else{b.classList.add('bad');el.querySelector(`[data-k="${it.a}"]`).classList.add('ok');G.bad();say(fb,'bad','الإجابة: '+it.o[it.a]+'. '+(it.why||''));}
       const last=i===list.length-1;const nav=el.querySelector('[data-nav]');nav.innerHTML=`<button class="btn" type="button">${last?'النتيجة':'اللغز التالي'}</button>`;
       nav.firstChild.onclick=()=>{if(last){el.innerHTML=`<div class="final-hero"><h3 style="font-size:1.5rem">انتهت الألغاز</h3><span class="big-score">${right} / ${list.length}</span><button class="btn alt" type="button" data-again>ألغاز جديدة</button></div>`;el.querySelector('[data-again]').onclick=()=>{i=0;shown=1;right=0;list=shuffle(items);render();};onDone&&onDone(right);}else{i++;shown=1;render();}};});}
