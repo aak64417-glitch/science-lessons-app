@@ -1,50 +1,49 @@
 {
- "time": "2026-12-12 01:50:41 UTC",
+ "time": "2026-12-12 03:36:27 UTC",
  "key_present": true,
  "log": [
-  "✔ faq/g7c5l2-cover-0، faq/g7c5l2-cover-1، faq/g7c5l2-goals-0، faq/g7c5l2-goals-1، faq/g7c5l2-prior-0",
-  "✔ faq/g7c5l2-prior-1، faq/g7c5l2-prior-2، faq/g7c5l2-igneous-0، faq/g7c5l2-igneous-1، faq/g7c5l2-igneous-2",
-  "✔ faq/g7c5l2-igneous-3، faq/g7c5l2-chem-0، faq/g7c5l2-chem-1، faq/g7c5l2-chem-2، faq/g7c5l2-chem-3",
-  "✔ faq/g7c5l2-lava-0، faq/g7c5l2-lava-1، faq/g7c5l2-lava-2، faq/g7c5l2-lava-3، faq/g7c5l2-lava-4",
-  "✘ faq/g7c5l2-lava-5، faq/g7c5l2-magma-0، faq/g7c5l2-magma-1، faq/g7c5l2-magma-2، faq/g7c5l2-magma-3: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 6h6m52s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1127 مقطعًا"
+  "✔ g9c6l1-st-s1، g9c6l1-st-s3",
+  "✔ faq/g7c5l2-lava-5، faq/g7c5l2-magma-0، faq/g7c5l2-magma-1، faq/g7c5l2-magma-2، faq/g7c5l2-magma-3",
+  "✔ faq/g7c5l2-igcmp-0، faq/g7c5l2-igcmp-1، faq/g7c5l2-iforms-0، faq/g7c5l2-iforms-1، faq/g7c5l2-iforms-2",
+  "✔ faq/g7c5l2-iforms-3، faq/g7c5l2-iforms-4، faq/g7c5l2-sed-0، faq/g7c5l2-sed-1، faq/g7c5l2-sed-2",
+  "✘ faq/g7c5l2-sed-3، faq/g7c5l2-sed-4، faq/g7c5l2-sed2-0، faq/g7c5l2-sed2-1، faq/g7c5l2-sed2-2: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h20m19s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 1112 مقطعًا"
  ],
  "done": [
-  "faq/g7c5l2-cover-0",
-  "faq/g7c5l2-cover-1",
-  "faq/g7c5l2-goals-0",
-  "faq/g7c5l2-goals-1",
-  "faq/g7c5l2-prior-0",
-  "faq/g7c5l2-prior-1",
-  "faq/g7c5l2-prior-2",
-  "faq/g7c5l2-igneous-0",
-  "faq/g7c5l2-igneous-1",
-  "faq/g7c5l2-igneous-2",
-  "faq/g7c5l2-igneous-3",
-  "faq/g7c5l2-chem-0",
-  "faq/g7c5l2-chem-1",
-  "faq/g7c5l2-chem-2",
-  "faq/g7c5l2-chem-3",
-  "faq/g7c5l2-lava-0",
-  "faq/g7c5l2-lava-1",
-  "faq/g7c5l2-lava-2",
-  "faq/g7c5l2-lava-3",
-  "faq/g7c5l2-lava-4"
+  "g9c6l1-st-s1",
+  "g9c6l1-st-s3",
+  "faq/g7c5l2-lava-5",
+  "faq/g7c5l2-magma-0",
+  "faq/g7c5l2-magma-1",
+  "faq/g7c5l2-magma-2",
+  "faq/g7c5l2-magma-3",
+  "faq/g7c5l2-igcmp-0",
+  "faq/g7c5l2-igcmp-1",
+  "faq/g7c5l2-iforms-0",
+  "faq/g7c5l2-iforms-1",
+  "faq/g7c5l2-iforms-2",
+  "faq/g7c5l2-iforms-3",
+  "faq/g7c5l2-iforms-4",
+  "faq/g7c5l2-sed-0",
+  "faq/g7c5l2-sed-1",
+  "faq/g7c5l2-sed-2"
  ],
  "failed": [
   {
    "items": [
-    "faq/g7c5l2-lava-5",
-    "faq/g7c5l2-magma-0",
-    "faq/g7c5l2-magma-1",
-    "faq/g7c5l2-magma-2",
-    "faq/g7c5l2-magma-3"
+    "faq/g7c5l2-sed-3",
+    "faq/g7c5l2-sed-4",
+    "faq/g7c5l2-sed2-0",
+    "faq/g7c5l2-sed2-1",
+    "faq/g7c5l2-sed2-2"
    ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 6h6m52s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h20m19s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
   }
  ],
  "request": {
-  "mode": "queue"
+  "mode": "queue",
+  "budget": 10,
+  "run": 7
  },
- "remaining": 1127
+ "remaining": 1112
 }
