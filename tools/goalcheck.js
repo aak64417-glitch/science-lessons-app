@@ -170,6 +170,9 @@
     return A;
   }
   function stationPool(id, gs) {
+    /* ربط مراجَع لكل سؤال بمحطته (GOALQ_ST)، ما لم تكن الأسئلة موسومة بمحطاتها داخل البنك */
+    var STM = window.GOALQ_ST;
+    if (STM && !Q.qs.some(function (q) { return q.st; })) return Q.qs.filter(function (q) { return STM[q.q] === id; });
     var a = assign()[id] || [];
     if (a.some(function (q) { return q.st; })) return a;
     var inG = a.filter(function (q) { return !gs || gs.indexOf(q.g) >= 0; });
@@ -216,7 +219,7 @@
       var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك لهذا الهدف';
       b.onclick = function () {
         var fresh = stationPool(id, gs); if (fresh.length) pool = fresh; var qs = shuffle(pool).slice(0, Math.min(4, pool.length)), right = 0, done = 0;
-        K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (some ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div class="kcrit">✔ كيف تتأكد أنك حققت الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + ' أسئلة (٧٥٪ فأكثر)، وتظهر النتيجة في آخر الأسئلة.</div><div data-gq-pop style="margin-top:10px"></div>');
+        K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (some ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div class="kcrit">✔ كيف تتأكد أنك حققت الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + (qs.length === 1 ? ' سؤال' : qs.length === 2 ? ' سؤالين' : ' أسئلة') + ' (٧٥٪ فأكثر)، وتظهر النتيجة في آخر الأسئلة.</div><div data-gq-pop style="margin-top:10px"></div>');
         var pop = $('[data-gq-pop]');
         runner(pop, qs, { endTxt: 'النتيجة ✔', onAnswer: function (ok) { done++; if (ok) right++; }, onEnd: function () {
           var p = done ? Math.round(right / done * 100) : 0, okk = done && p >= 75;

@@ -64,7 +64,30 @@
     if (banks.length < 2) return 0;
     var t = (D.title + ' ' + ($$('header,h1,.lesson-name,.eyebrow').filter(function (e) { return e.offsetParent; }).map(function (e) { return e.textContent; }).join(' '))).replace(/\s+/g, ' ');
     for (var i = 0; i < banks.length; i++) { var m = banks[i].match || banks[i].title; if (m && t.indexOf(m) >= 0) return i; }
+    /* لا عنوان يميّز الدرس: يُختار بنك الدرس الذي تنتمي إليه مفردات الشريحة الحالية */
+    var el = window.AUTOZOOM && D.querySelector(window.AUTOZOOM.target);
+    if (el) {
+      if (!VOC) VOC = banks.map(function (b) { var o = {}; [].concat(b.goals || [], (b.qs || []).map(function (q) { return q.q + ' ' + (q.o ? q.o.join(' ') : '') + ' ' + (q.x || ''); })).forEach(function (t) { wds(t).forEach(function (w) { o[w] = 1; }); }); return o; });
+      var sc = banks.map(function () { return 0; }), seen = {};
+      wds(el.textContent).forEach(function (w) {
+        if (seen[w]) return; seen[w] = 1;
+        var hit = VOC.map(function (v) { return v[w] ? 1 : 0; }), k = hit.reduce(function (a, c) { return a + c; }, 0);
+        if (k === 1) sc[hit.indexOf(1)]++;
+      });
+      var best = 0; sc.forEach(function (v, i) { if (v > sc[best]) best = i; });
+      var sorted = sc.slice().sort(function (a, c) { return c - a; });
+      /* ثبات: لا يتبدّل الدرس المختار إلا بدليل قوي (حتى لا تقفز شريحة مشتركة المفردات إلى بنك الدرس الآخر) */
+      var strong = sorted[0] >= 3 && sorted[0] >= sorted[1] * 1.5;
+      if (lastPick >= 0 && best !== lastPick) strong = sorted[0] >= 6 && sc[best] >= sc[lastPick] * 3;
+      if (strong) { lastPick = best; return best; }
+      if (lastPick >= 0) return lastPick;
+    }
     return Math.min(load('gq-bank-' + location.pathname, 0), banks.length - 1);
+  }
+  var VOC = null, lastPick = -1;
+  function wds(t) {
+    return String(t || '').replace(/<[^>]+>/g, ' ').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^\u0621-\u064Aa-zA-Z]+/g, ' ').split(' ').map(function (w) { return w.replace(/^(وال|بال|فال|لل|ال)/, ''); }).filter(function (w) { return w.length >= 4; });
   }
   var bi = 0, gsel = 0;
   function bank() { return banks[bi]; }
@@ -154,16 +177,19 @@
   function run() {
     tabs(); meter(); $('.qp > .nav', O).style.display = '';
     var b = bank(), qs;
-    if (gsel) qs = shuffle(b.qs.filter(function (q) { return q.g === gsel; }));
+    var lg = [];
+    if (NONE) qs = [];
+    else if (LIST) { qs = shuffle(LIST.slice()); qs.forEach(function (q) { if (lg.indexOf(q.g) < 0) lg.push(q.g); }); lg.sort(function (a, c) { return a - c; }); }
+    else if (gsel) qs = shuffle(b.qs.filter(function (q) { return q.g === gsel; }));
     else { qs = []; b.goals.forEach(function (_, i) { shuffle(b.qs.filter(function (q) { return q.g === i + 1; })).slice(0, 2).forEach(function (q) { qs.push(q); }); }); }
-    $('.gt', O).innerHTML = (gsel ? '🎯 الهدف ' + n(gsel) + ': ' + esc(b.goals[gsel - 1]) : '🎯 قياس جميع الأهداف: سؤالان لكل هدف') + '<div class="crit"></div>';
+    $('.gt', O).innerHTML = NONE ? '🎯 هذه الشريحة بلا أسئلة تحقّق<div class="crit"></div>' : (LIST ? '🎯 أسئلة هذه الشريحة — ' + (lg.length === 1 ? 'الهدف ' + n(lg[0]) + ': ' + esc(b.goals[lg[0] - 1] || '') : (lg.length === 2 ? 'الهدفان ' : 'الأهداف ') + lg.map(n).join(' و')) : gsel ? '🎯 الهدف ' + n(gsel) + ': ' + esc(b.goals[gsel - 1]) : '🎯 قياس جميع الأهداف: سؤالان لكل هدف') + '<div class="crit"></div>';
     var spin = stuBar(), k = 0, res = {};
-    $('.crit', O).textContent = '✔ كيف تتأكد أنك حققت ' + (gsel ? 'الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + ' أسئلة' : 'كل هدف؟ أجب إجابة صحيحة عن سؤاليه كليهما') + ' (٧٥٪ فأكثر)، وتظهر لك النتيجة في آخر الأسئلة.';
+    $('.crit', O).textContent = '✔ كيف تتأكد أنك حققت ' + (LIST || gsel ? 'الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + (qs.length === 1 ? ' سؤال' : qs.length === 2 ? ' سؤالين' : ' أسئلة') : 'كل هدف؟ أجب إجابة صحيحة عن سؤاليه كليهما') + ' (٧٥٪ فأكثر)، وتظهر لك النتيجة في آخر الأسئلة.';
     function draw() {
-      var q = qs[k]; if (!q) { $('.qa', O).innerHTML = '<p class="q">لا توجد أسئلة لهذا الهدف.</p>'; return; }
+      var q = qs[k]; if (!q) { $('.qa', O).innerHTML = '<p class="q">' + (NONE ? 'أسئلة «تحقّق من فهمك» تظهر في شرائح الشرح، وكل شريحة تعرض أسئلة الجزء الذي تشرحه فقط.' : 'لا توجد أسئلة لهذا الهدف.') + '</p>'; if (NONE) { $('.qp > .nav', O).style.display = 'none'; $('.crit', O).style.display = 'none'; } return; }
       var idx = shuffle(q.o.map(function (_, i) { return i; })), tf = q.o.length === 2;
       var one = tf ? false : q.o.some(function (o) { return String(o).replace(/<[^>]+>/g, '').length > 40; });
-      $('.qa', O).innerHTML = (gsel ? '' : '<div class="gt" style="color:#a8741c">الهدف ' + n(q.g) + '</div>') + '<div class="q">' + q.q + '</div><div class="os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="o" data-i="' + i + '"><i>' + LT[j] + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
+      $('.qa', O).innerHTML = (gsel || LIST ? '' : '<div class="gt" style="color:#a8741c">الهدف ' + n(q.g) + '</div>') + '<div class="q">' + q.q + '</div><div class="os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="o" data-i="' + i + '"><i>' + LT[j] + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
       var os = $('.os', O), fb = $('.fb', O), done = false;
       $$('.o', O).forEach(function (bt) {
         bt.onclick = function () {
@@ -200,7 +226,10 @@
   }
 
   function ensure() { if (G.build && !G._built) { var b = G.build(); if (b && b.goals && b.goals.length) banks = [b]; G._built = 1; } }
-  function open(g) {
+  var LIST = null;
+  var NONE = false;
+  function open(g, list, strict) {
+    LIST = Array.isArray(list) && list.length ? list : null; NONE = !!strict && !LIST;
     ensure(); if (!banks[0] || !banks[0].goals) return;
     if (!O) build();
     var nb = pickBank(); if (nb !== bi) { bi = nb; gsel = 0; }
@@ -222,7 +251,7 @@
       var m = $(sels[i]); if (!m || !m.offsetParent && getComputedStyle(m).position !== 'fixed') continue;
       if ($('.gqb', m)) return true;
       var b = D.createElement('button'); b.type = 'button'; b.className = 'gqb'; b.textContent = '🧠 تحقّق من فهمك';
-      b.onclick = function (e) { e.stopPropagation(); open(); };
+      b.onclick = function (e) { e.stopPropagation(); if (window.slideGoal) { if (window.__slideGoal === 0) open(0); else open(window.__slideGoal, window.__slideQs || [], true); } else open(); };
       var ref = G.mountBefore ? $(G.mountBefore, m) : null;
       if (ref) ref.parentNode.insertBefore(b, ref); else if (G.mountFirst) m.insertBefore(b, m.firstChild); else m.appendChild(b);
       return true;
