@@ -63,6 +63,15 @@
     try { var a = au(); a.currentTime = 0; a.volume = 1; var pr = a.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
   }
   window.durusPickVoice = pickVoice;
+  /* إن قال الدرس نفسه «لنرَ من سيجيب» فلا نكرّرها عند دوران الأسماء */
+  window.durusPickSaid = function () { lastPick = Date.now(); };
+  try {
+    var mp = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      try { if (this !== AU && /phrases\/pick\.mp3/.test(this.currentSrc || this.src || '')) lastPick = Date.now(); } catch (e) { }
+      return mp.apply(this, arguments);
+    };
+  } catch (e) { }
   /* الصوت أولًا ثم دوران الأسماء: «لنرَ من سيجيب هذه المرة» يُقال كاملًا قبل أن تبدأ الأسماء بالحركة */
   function spinWait(fn) {
     var now = Date.now();
