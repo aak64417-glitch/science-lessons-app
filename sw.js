@@ -1,5 +1,5 @@
 /* يحفظ التطبيق ودروسه على الجهاز ليعمل دون إنترنت، ويحدّثها عند توفر الاتصال */
-const CACHE='science-app-v199';
+const CACHE='science-app-v200';
 const ASSETS='science-assets-v1'; /* صور وخطوط ومكتبات مشتركة بأسماء ثابتة المحتوى: تُحفظ مرة واحدة ولا تُحذف عند التحديث */
 const SHELL=['./','index.html','catalog-v4.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
  'fonts/lalezar.woff2','fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2','fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2','fonts/ibm-plex-sans-arabic-latin-400-normal.woff2','fonts/ibm-plex-sans-arabic-latin-600-normal.woff2',
@@ -25,7 +25,7 @@ self.addEventListener('fetch',e=>{
     const net=fetch(new Request(req.url,{cache:'no-cache'})).then(r=>{ if(r&&r.status===200) c.put(req.url,r.clone()); else if(r&&r.status===404) c.delete(req.url,{ignoreSearch:true}); return r }).catch(()=>null);
     if(hit){ e.waitUntil(net); return hit } return (await net)||new Response('',{status:404}) })); return; }
   /* الفهرس والدروس والأدوات: أحدث نسخة من الشبكة، وإن تأخرت الشبكة أكثر من ثانيتين تُعرض النسخة المحفوظة فورًا */
-  const fresh=/catalog(-v4)?\.json$|\/tools\/|\/lessons\/|\/$|index\.html$|manifest\.webmanifest$|sw\.js$|pen\.js$/.test(path);
+  const fresh=/catalog(-v4)?\.json$|\/tools\/|\/lessons\/|\/sheets\/|\/$|index\.html$|manifest\.webmanifest$|sw\.js$|pen\.js$/.test(path);
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(req,{ignoreSearch:true});
     const net=fetch(fresh?new Request(req,{cache:'no-cache'}):req).then(r=>{ if(r&&r.ok) c.put(req,r.clone()); return r }).catch(()=>null);
