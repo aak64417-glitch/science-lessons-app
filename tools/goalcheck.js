@@ -141,6 +141,40 @@
   function byGoals(gs) {
     var out = []; Q.qs.forEach(function (q) { if (!gs || gs.indexOf(q.g) >= 0) out.push(q); }); return out;
   }
+  /* ---- ربط كل سؤال بمحتوى المحطة التي شُرح فيها (لا يظهر سؤال عن جزء لم يُشرح في المحطة) ---- */
+  var STOP = ' من في على الى عن ان او ما لا هل كل التي الذي الذين هذه هذا ذلك تلك مع عند بين ثم قد كان كانت تكون يكون هو هي هم لها له لماذا كيف اي ايّ اذا لان لذا مثل غير او ام بعد قبل حتى عندما كلما نفس نفسها نفسه فقط ايضا جدا اكثر اقل ';
+  function normA(t) { return String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, function (d) { return AR.indexOf(d); }); }
+  function stem(w) {
+    if (/^[0-9]+$/.test(w)) return w;
+    w = w.replace(/^(وال|بال|فال|كال|لل)/, '').replace(/^ال(?=...)/, '');
+    if (w.length >= 5) w = w.replace(/(ات|ين|ون|يه|ها)$/, '');
+    if (w.length >= 4) w = w.replace(/ه$/, '');
+    return w;
+  }
+  function toks(t) { var o = {}; normA(t).split(/[^\u0621-\u064A0-9]+/).forEach(function (w) { if (!w || STOP.indexOf(' ' + w + ' ') >= 0) return; if (!/^[0-9]+$/.test(w) && w.length < 3) return; w = stem(w); if (w.length >= 2 || /^[0-9]+$/.test(w)) o[w] = 1; }); return o; }
+  function stText(s) { var c = s.cloneNode(true); $$('.kgoal,.gq-btn,.stgs,script,style', c).forEach(function (x) { x.remove(); }); return c.textContent || ''; }
+  var SKIP = { intro: 1, goals: 1, plan: 1, final: 1, gchk: 1, fold: 1, self: 1, ch: 1, starter: 1, sum: 1 };
+  function assign() {
+    var secs = $$('#stations section.st').filter(function (s) { return !SKIP[s.id.slice(3)] && !/^(x|ev)\d/.test(s.id.slice(3)); });
+    var T = {}, df = {}, N = secs.length;
+    secs.forEach(function (s) { var t = toks(stText(s)); T[s.id.slice(3)] = t; Object.keys(t).forEach(function (w) { df[w] = (df[w] || 0) + 1; }); });
+    var A = {}, tagged = Q.qs.some(function (q) { return q.st; });
+    Q.qs.forEach(function (q) {
+      if (tagged && !q.st) return;
+      if (q.st) { [].concat(q.st).forEach(function (id) { (A[id] = A[id] || []).push(q); }); return; }
+      var qt = toks(q.q + ' ' + q.o[q.a] + ' ' + (q.x || '')), sc = {}, best = 0;
+      Object.keys(T).forEach(function (id) { var v = 0, c = 0; Object.keys(qt).forEach(function (w) { if (T[id][w]) { var f = Math.log((N + 1) / (df[w] + 0.5)); v += f; if (f > 0.9) c++; } }); sc[id] = c >= 2 ? v : 0; if (sc[id] > best) best = sc[id]; });
+      if (best < 2.2) return;
+      Object.keys(sc).forEach(function (id) { if (sc[id] >= best * 0.9) (A[id] = A[id] || []).push(q); });
+    });
+    return A;
+  }
+  function stationPool(id, gs) {
+    var a = assign()[id] || [];
+    if (a.some(function (q) { return q.st; })) return a;
+    var inG = a.filter(function (q) { return !gs || gs.indexOf(q.g) >= 0; });
+    return inG.length ? inG : a;
+  }
   function goalsOf(txt) {
     txt = kz(txt || ''); var nums = (txt.match(/[٠-٩]/g) || []).map(function (d) { return AR.indexOf(d); });
     if (!nums.length) return null;
@@ -159,7 +193,7 @@
       if (h) { var b = D.createElement('span'); b.className = 'stgs'; b.style.cssText = 'display:flex;margin:6px 0 0'; b.innerHTML = '<span class="stg">🔢 الرؤوس المرقّمة</span><span class="stg c2">📊 مؤشر تحقق الأهداف</span>'; h.appendChild(b); }
       var mBox = $('[data-gq-m]', el); mBox.innerHTML = meterHTML(); meter(mBox);
       $('[data-rst]', mBox).onclick = function () { ST = {}; save(); meter(D); };
-      var qs = []; Q.goals.forEach(function (_, i) { byGoals([i + 1]).forEach(function (q) { qs.push(q); }); });
+      var qs = []; Q.goals.forEach(function (_, i) { byGoals([i + 1]).forEach(function (q) { if (q.fin !== false) qs.push(q); }); });
       runner($('[data-gq-run]', el), qs, { onAnswer: function () { meter(D); }, endTxt: 'انتهت الأسئلة', onEnd: function () { meter(D); } });
     },
     enter: function () { meter(D); try { K.G.complete('gchk'); } catch (e) { } },
@@ -171,17 +205,17 @@
     var rows = $$('#planBox tr[data-go]'); if (!$('#stations section.st')) return false;
     if (!rows.length && !window.__gqWaited) { window.__gqWaited = 1; return false; }
     var map = {}; rows.forEach(function (tr) { var td = tr.children[2]; map[tr.dataset.go] = goalsOf(td ? td.textContent : ''); });
-    var skip = { intro: 1, goals: 1, plan: 1, final: 1, gchk: 1, fold: 1, self: 1, ch: 1, starter: 1, sum: 1 };
     $$('#stations section.st').forEach(function (s) {
-      var id = s.id.slice(3); if (skip[id] || $('.gq-btn', s)) return;
-      var gs = map[id]; if (gs === undefined) { if (rows.length) return; gs = null; } var pool = byGoals(gs); if (!pool.length) return;
+      var id = s.id.slice(3); if (SKIP[id] || $('.gq-btn', s)) return;
+      var gs = map[id]; if (gs === undefined) { if (rows.length) return; gs = null; } var pool = stationPool(id, gs); if (!pool.length) return;
+      var qg = []; pool.forEach(function (q) { if (qg.indexOf(q.g) < 0) qg.push(q.g); }); qg.sort(); if (!gs || pool.some(function (q) { return q.st; }) || qg.some(function (g) { return gs.indexOf(g) < 0; })) gs = qg;
       var h = $('.st-head', s); if (!h) return;
       var some = gs && gs.length < Q.goals.length;
       var chip = D.createElement('div'); chip.className = 'kgoal';
       chip.innerHTML = '<span class="kgl">' + (some ? (gs.length === 1 ? '🎯 هدف المحطة ' + n(gs[0]) + ':' : '🎯 هدفا المحطة ' + gs.map(n).join(' و') + ':') : '🎯 هذه المحطة تخدم أهداف الدرس كلها') + '</span>' + (some ? '<span class="kgt">' + gs.map(function (i) { return Q.goals[i - 1] || ''; }).join(' • ') + '</span>' : '');
       var b = D.createElement('button'); b.type = 'button'; b.className = 'gq-btn'; b.textContent = '🧠 تحقّق من فهمك لهذا الهدف';
       b.onclick = function () {
-        var qs = shuffle(pool).slice(0, Math.min(4, pool.length)), right = 0, done = 0;
+        var fresh = stationPool(id, gs); if (fresh.length) pool = fresh; var qs = shuffle(pool).slice(0, Math.min(4, pool.length)), right = 0, done = 0;
         K.modal('<div class="gq-hd"><h2>🧠 تحقّق من فهمك</h2><span class="gq-gb">' + (some ? 'الهدف ' + gs.map(n).join(' و') : 'أهداف الدرس') + '</span></div><div class="kcrit">✔ كيف تتأكد أنك حققت الهدف؟ أجب إجابة صحيحة عن ' + n(Math.ceil(qs.length * 0.75)) + ' من ' + n(qs.length) + ' أسئلة (٧٥٪ فأكثر)، وتظهر النتيجة في آخر الأسئلة.</div><div data-gq-pop style="margin-top:10px"></div>');
         var pop = $('[data-gq-pop]');
         runner(pop, qs, { endTxt: 'النتيجة ✔', onAnswer: function (ok) { done++; if (ok) right++; }, onEnd: function () {
@@ -197,5 +231,5 @@
     return true;
   }
   (function wait(k) { if (addButtons()) return; if (k < 100) setTimeout(function () { wait(k + 1); }, 120); })(0);
-  window.goalCheck = { stats: function () { return ST; } };
+  window.goalCheck = { stats: function () { return ST; }, pools: function () { var A = assign(), o = {}; Object.keys(A).forEach(function (k) { o[k] = A[k].map(function (q) { return q.q; }); }); return o; } };
 })();
