@@ -147,4 +147,5 @@ if __name__ == '__main__':
             s = [x for x in d['screens'] if x['id'] == S2[i]['sid']][0]
             S2[i] = sheets_for(dict(d, screens=[s]), lid, 1)[0]
         over = B.render(S2, outp)
+    B.save_frag(outp.replace('.pdf', '.html'))
     print(lid, len(S2), 'sheets; overflow:', over)

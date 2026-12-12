@@ -205,6 +205,7 @@ def half(d, no):
 
 AR = '٠١٢٣٤٥٦٧٨٩'
 def ar(i): return ''.join(AR[int(c)] for c in str(i))
+FRAG=['']
 def render(S, out, fitmin=10.5):
   pages = ''.join(f'<div class="pg">{half(d, ar(i + 1))}<div class="cut"></div>{half(d, ar(i + 1))}</div>' for i, d in enumerate(S))
   doc = f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{pages}</body></html>'
@@ -219,9 +220,34 @@ def render(S, out, fitmin=10.5):
           print(await pg.evaluate("[...document.querySelectorAll('.body')].filter((b,i)=>i%2==0).map(b=>b.style.fontSize).join(' ')"))
           over = await pg.evaluate("""[...document.querySelectorAll('.hs')].map((h,i)=>{const b=h.querySelector('.body');return [i,b.scrollHeight-b.clientHeight,h.scrollHeight-h.clientHeight]}).filter(x=>x[1]>1||x[2]>1)""")
           print('overflow', over)
+          FRAG[0] = await pg.evaluate("document.body.innerHTML")
           await pg.pdf(path=out, width='210mm', height='297mm', print_background=True)
           await b.close()
           return over
   return asyncio.run(main())
+
+
+
+def scope_css(css, pre='#shOv '):
+    """يحصر أنماط الأوراق داخل نافذة العرض في المنصة، ويجعل روابط الخطوط نسبية إلى مجلد assets."""
+    css = re.sub(r'url\(file://[^)]*/assets/', 'url(assets/', css)
+    css = css.replace('url(file:///home/claude/sheets/aref-ruqaa-arabic-700-normal.woff2)', 'url(assets/aref-ruqaa-700.woff2)').replace('url(file:///home/claude/sheets/aref-ruqaa-arabic-400-normal.woff2)', 'url(assets/aref-ruqaa-400.woff2)')
+    out = []
+    for rule in re.findall(r'[^{}]+\{[^{}]*\}', css):
+        sel, body = rule.split('{', 1); sel = sel.strip()
+        if sel.startswith('@font-face'): out.append(rule.strip()); continue
+        if sel.startswith('@page'): continue
+        sels = []
+        for x in sel.split(','):
+            x = x.strip()
+            if x == 'body': x = '.shdoc'
+            if x == '*': sels.append(pre + '.shdoc *'); continue
+            sels.append(pre + x)
+        out.append(','.join(sels) + '{' + body)
+    return '\n'.join(out)
+
+def save_frag(path):
+    open(path, 'w', encoding='utf-8').write('<style>' + scope_css(CSS) + '</style><div class="shdoc">' + FRAG[0] + '</div>')
+
 if __name__=='__main__':
-  render(S, sys.argv[1]); print(len(S),'sheets')
+  render(S, sys.argv[1]); save_frag(sys.argv[1].replace('.pdf','.html')); print(len(S),'sheets')
