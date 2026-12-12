@@ -187,6 +187,10 @@ function assess(K){
 }
 
 /* ================= العرض المرئي ================= */
+/* بصمة ثابتة لنص الشريحة لتسمية ملف صوت المعلم (FNV-1a) */
+function vKey(t){var h=0x811c9dc5;t=String(t);for(var j=0;j<t.length;j++){h^=t.charCodeAt(j);h=Math.imul(h,0x01000193)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
+/* ترتيب ثابت لخيارات سؤال «هل تتذكر؟» حتى يطابق الشرح الصوتي المولَّد مسبقًا */
+function fixQ(q){var idx=q.o.map(function(_,k){return k}),h=parseInt(vKey(q.q),16)||1;for(var k=idx.length-1;k>0;k--){h=(Math.imul(h,1103515245)+12345)>>>0;var r=h%(k+1),t=idx[k];idx[k]=idx[r];idx[r]=t}return {q:q.q,o:idx.map(function(k){return q.o[k]}),a:idx.indexOf(q.a),ex:q.ex,L:q.L}}
 function video(K){
   var P=K.P,n=K.n,esc=K.esc,S=[],C=P.chapter;
   S.push({k:'cover',dur:6,h:'<div class="sv cover"><span class="kk">عرض مرئي</span><h1>'+esc(C.title.split(':')[1]||C.title)+'</h1><p>'+esc(C.short)+' · '+esc(C.grade||'علوم الأول المتوسط')+'</p><div class="lsn">'+P.lessons.map(function(L){return '<span>'+n(L.no)+'. '+esc(L.title)+'</span>'}).join('')+'</div></div>',say:C.title});
@@ -194,54 +198,51 @@ function video(K){
     S.push({k:'title',dur:6,img:L.cover,h:'<div class="sv ttl"><span class="kk">الدرس '+n(L.no)+'</span><h1>'+esc(L.title)+'</h1><p>'+esc(L.summary)+'</p></div>',say:'الدرس '+L.no+'. '+L.title+'. '+L.summary});
     S.push({k:'goals',dur:8,h:'<div class="sv goals"><h2>🎯 ماذا سنتعلم؟</h2><ol>'+L.goals.map(function(g,i){return '<li style="--d:'+(i*.45+.3)+'s">'+esc(g)+'</li>'}).join('')+'</ol></div>',say:'أهداف الدرس: '+L.goals.join('، ')});
     var cs=L.concepts;for(var i=0;i<cs.length;i+=3){var grp=cs.slice(i,i+3);S.push({k:'con',dur:7+grp.length*2,h:'<div class="sv cons"><h2>💡 '+esc(L.title)+'</h2><div class="cg">'+grp.map(function(c,j){var f=/[=÷×]/.test(c.t);return '<div class="cc'+(f?' f':'')+'" style="--d:'+(j*.7+.3)+'s"><b>'+esc(c.n)+'</b><span>'+esc(c.t)+'</span></div>'}).join('')+'</div></div>',say:grp.map(function(c){return c.n+': '+c.t}).join('. ')})}
-    var q=L.qs[0]?mixQ(K,L.qs[0]):null;if(q){S.push({k:'quiz',dur:12,h:'<div class="sv quiz"><h2>🤔 هل تتذكر؟</h2><p class="qq">'+esc(q.q)+'</p><div class="qo">'+q.o.map(function(o,j){return '<span class="'+(j===q.a?'r':'')+'">'+K.KL[j]+') '+esc(o)+'</span>'}).join('')+'</div></div>',say:'هل تتذكر؟ '+q.q+' '+q.o.map(function(o,j){return K.KL[j]+': '+o}).join('. ')+'. الإجابة الصحيحة: '+q.o[q.a],reveal:1})}
+    var q=L.qs[0]?fixQ(L.qs[0]):null;if(q){S.push({k:'quiz',dur:12,h:'<div class="sv quiz"><h2>🤔 هل تتذكر؟</h2><p class="qq">'+esc(q.q)+'</p><div class="qo">'+q.o.map(function(o,j){return '<span class="'+(j===q.a?'r':'')+'">'+K.KL[j]+') '+esc(o)+'</span>'}).join('')+'</div></div>',say:'هل تتذكر؟ '+q.q+' '+q.o.map(function(o,j){return K.KL[j]+': '+o}).join('. ')+'. الإجابة الصحيحة: '+q.o[q.a],reveal:1})}
   });
   S.push({k:'end',dur:6,h:'<div class="sv cover"><span class="kk">انتهى العرض</span><h1>أحسنت المتابعة!</h1><p>راجع ورقة العمل وحل أسئلة التقويم لتثبيت ما تعلمته.</p></div>',say:'انتهى العرض. أحسنت المتابعة.'});
   var i=0,play=true,tm=null,spd=1,voice=false,el;
-  document.body.innerHTML='<div class="vp" id="vp"><div class="vbg" id="vbg"></div><div class="segs" id="segs">'+S.map(function(){return '<span><i></i></span>'}).join('')+'</div><div class="vs" id="vs"></div><div class="vc"><button class="b" id="pv">→ السابق</button><button class="b p" id="pl">⏸ إيقاف</button><button class="b" id="nx">التالي ←</button><button class="b" id="sp">السرعة ١×</button><button class="b" id="vo" aria-pressed="false">🗣 قراءة صوتية</button><select class="b vsel" id="vsel" hidden aria-label="اختيار الصوت"></select><a class="b" href="voice-test.html">🔧 اختبار الصوت</a><button class="b" id="fs2">⛶</button><span class="cnt" id="cn"></span></div></div>';
+  /* صوت الشرح: نفس صوت المعلم المولَّد مسبقًا في شرح الدروس (assets/narr/vid/<بصمة النص>.mp3) — لا يُستخدم صوت الجهاز */
+  var NB=(function(){var sc=document.querySelector('script[src$="modes.js"]');try{return new URL('../assets/narr/vid/',sc?sc.src:location.href).href}catch(e){return '../assets/narr/vid/'}})();
+  S.forEach(function(s){s.au=NB+vKey(s.say)+'.mp3'});
+  window.__VID=S.map(function(s){return {key:vKey(s.say),text:s.say}});
+  document.body.innerHTML='<div class="vp" id="vp"><div class="vbg" id="vbg"></div><div class="segs" id="segs">'+S.map(function(){return '<span><i></i></span>'}).join('')+'</div><div class="vs" id="vs"></div><div class="vc"><button class="b" id="pv">→ السابق</button><button class="b p" id="pl">⏸ إيقاف</button><button class="b" id="nx">التالي ←</button><button class="b" id="sp">السرعة ١×</button><button class="b" id="vo" aria-pressed="false">🗣 شرح المعلم</button><button class="b" id="fs2">⛶</button><span class="cnt" id="cn"></span></div></div>';
   var segs=K.$$('#segs span i');
-  var hasTTS='speechSynthesis' in window;if(!hasTTS)K.$('#vo').hidden=true;
-  /* ---- القراءة الصوتية ---- */
-  var VO=null,tok=0,warned=false;
-  /* صوت المعلم: يُفضَّل صوت رجالي عربي (ماجد/نايف/حامد/شاكر... أو أصوات Google الرجالية)، ويمكن تغييره من القائمة ويُحفظ الاختيار */
-  var MALE=/(\bmale\b|maged|majed|naayf|naif|hamed|shakir|omar|tarik|tarek|hamdan|fahed|bassel|zayd|ar-xa-x-ard|ar-xa-x-arz|-m\d|male)/i,FEM=/(female|zariyah|hoda|salma|laila|layla|mona|amina|amira|sana|fatima|noura|hala|mariam|-f\d)/i;
-  function maleFirst(ar){var sc=function(v){var s=0,t=v.name+' '+(v._f||'');if(MALE.test(t)&&!FEM.test(t))s+=10;if(FEM.test(t))s-=10;if(/SA/i.test(v.lang))s+=2;if(v.localService)s+=1;return s};return ar.slice().sort(function(a,b){return sc(b)-sc(a)})[0]}
-  function vLabel(v){var t=v.name+' '+(v._f||''),g=MALE.test(t)&&!FEM.test(t)?' · رجالي':FEM.test(t)?' · نسائي':'';return v.name.replace(/^ar-xa-x-/,'صوت ').replace(/-(local|network)$/,'')+g}
-  function pickVoice(){try{var vs=speechSynthesis.getVoices()||[],ar=vs.filter(function(v){return /^ar/i.test(v.lang)});var keep=VO&&ar.filter(function(v){return v.name===VO.name})[0];var pref=null;try{pref=localStorage.getItem('kit-voice')}catch(e){}var pv=pref&&ar.filter(function(v){return v.name===pref})[0];
-    VO=pv||keep||maleFirst(ar)||null;
-    var sel=K.$('#vsel');if(sel){sel.innerHTML=ar.length?ar.map(function(v){return '<option value="'+esc(v.name)+'"'+(VO&&v.name===VO.name?' selected':'')+'>'+esc(vLabel(v))+(v.localService?'':' · إنترنت')+'</option>'}).join(''):'<option>لا يوجد صوت عربي</option>';sel.hidden=!voice}}catch(e){}}
-  if(hasTTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){speechSynthesis.onvoiceschanged=pickVoice}}
-  function chunks(t){var out=[],buf='';String(t).split(/([.،:؛!؟?\n])/).forEach(function(x){buf+=x;if(/[.،:؛!؟?\n]/.test(x)&&buf.trim().length>40){out.push(buf.trim());buf=''}});if(buf.trim())out.push(buf.trim());
-    var r=[];out.forEach(function(c){while(c.length>200){var k=c.lastIndexOf(' ',200);if(k<60)k=200;r.push(c.slice(0,k));c=c.slice(k)}if(c.trim())r.push(c)});return r}
-  function warn(){if(warned)return;warned=true;var ar=VO||(speechSynthesis.getVoices()||[]).some(function(v){return /^ar/i.test(v.lang)});
-    var tt=document.createElement('div');tt.className='toast';tt.style.cssText='bottom:90px;max-width:620px;line-height:1.7';tt.textContent=(ar?'لم يصدر صوت. ارفع مستوى الصوت في الجهاز، أو افتح العرض من متصفح Chrome أو Safari.':'لا يوجد صوت عربي مثبّت على هذا الجهاز. ثبّته من إعدادات الجهاز (تحويل النص إلى كلام)، أو افتح العرض من متصفح Chrome أو Safari.');document.body.appendChild(tt);setTimeout(function(){tt.remove()},9000)}
-  function say(t,done,now){if(!voice||!hasTTS){done&&done(false);return}
-    var my=++tok,parts=chunks(t),k=0,started=false,busy0=false;
-    try{busy0=speechSynthesis.speaking||speechSynthesis.pending;if(busy0)speechSynthesis.cancel()}catch(e){}
-    function next(){if(my!==tok)return;if(k>=parts.length){done&&done(true);return}
-      var u=new SpeechSynthesisUtterance(parts[k++]);u.lang=VO?VO.lang:'ar-SA';if(VO)u.voice=VO;u.rate=Math.min(1.6,0.92*spd);u.pitch=(VO&&FEM.test(VO.name))?1:0.9;
-      u.onstart=function(){started=true};u.onend=function(){setTimeout(next,120)};u.onerror=function(e){if(my!==tok)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;warn();done&&done(false)};
-      u.volume=1;try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){warn();done&&done(false)}}
-    if(now&&!busy0)next();else setTimeout(next,busy0?250:30);
-    setTimeout(function(){if(my===tok&&!started&&voice){warn();done&&done(false);done=null}},3500)}
+  var AU=null,tok=0,miss=false,PRE=null;
+  function note(){if(miss)return;miss=true;var tt=document.createElement('div');tt.className='toast';tt.style.cssText='bottom:90px;max-width:620px;line-height:1.7';tt.textContent='صوت المعلم لبعض شرائح هذا الملخص قيد التجهيز، وسيُضاف تلقائيًا. تابع القراءة من الشاشة.';document.body.appendChild(tt);setTimeout(function(){tt.remove()},7000)}
+  function stopAU(){tok++;if(AU){try{AU.pause()}catch(e){}}}
+  function say(s,done){if(!voice){done&&done(false);return}
+    var my=++tok;if(!AU){AU=new Audio();AU.preload='auto'}
+    try{AU.pause()}catch(e){}
+    AU.onended=function(){if(my===tok)done&&done(true)};
+    AU.onerror=function(){if(my!==tok)return;s.na=1;note();done&&done(false)};
+    AU.src=s.au;try{AU.playbackRate=spd;AU.defaultPlaybackRate=spd}catch(e){}
+    var pr=AU.play();if(pr&&pr.catch)pr.catch(function(e){if(my!==tok||(e&&e.name==='AbortError'))return;if(!s.na){s.na=1;note()}done&&done(false)});
+    var nx=S[i+1];if(nx){try{PRE=PRE||new Audio();PRE.preload='auto';PRE.src=nx.au}catch(e){}}}
   function show(now){var s=S[i];clearTimeout(tm);K.$('#vs').innerHTML=s.h;K.$('#vs').firstChild.classList.add('in');
     K.$('#vbg').style.backgroundImage=s.img?'url('+s.img+')':'';K.$('#vbg').className='vbg'+(s.img?' on':'');
     segs.forEach(function(g,j){g.style.transition='none';g.style.width=j<i?'100%':'0%'});
     K.$('#cn').textContent=n(i+1)+' / '+n(S.length);
-    var cur=i;if(voice&&hasTTS)say(s.say,function(ok){if(cur!==i||!ok)return;if(s.reveal){var r=K.$('.qo .r');if(r)r.classList.add('show')}if(play){clearTimeout(tm);tm=setTimeout(advance,s.reveal?2500:900)}},now);
-    if(s.reveal&&!voice)setTimeout(function(){var r=K.$('.qo .r');if(r)r.classList.add('show')},s.dur*600/spd);
+    var cur=i;
+    if(voice&&!s.na)say(s,function(ok){if(cur!==i)return;
+      if(!ok){if(play)run(true);if(s.reveal)setTimeout(function(){if(cur!==i)return;var r=K.$('.qo .r');if(r)r.classList.add('show')},s.dur*600/spd);return}
+      if(s.reveal){var r=K.$('.qo .r');if(r)r.classList.add('show')}if(play){clearTimeout(tm);var g=segs[i];g.style.transition='none';g.style.width='100%';tm=setTimeout(advance,s.reveal?2500:900)}});
+    else stopAU();
+    if(s.reveal&&(!voice||s.na))setTimeout(function(){if(cur!==i)return;var r=K.$('.qo .r');if(r)r.classList.add('show')},s.dur*600/spd);
     if(play)run()}
   function advance(){if(i<S.length-1){i++;show()}else{play=false;K.$('#pl').textContent='▶ تشغيل'}}
-  function run(){var s=S[i],g=segs[i],d=s.dur/spd;if(voice&&hasTTS&&!warned)d=Math.max(d,String(s.say).length*0.085/spd+2);requestAnimationFrame(function(){g.style.transition='width '+d+'s linear';g.style.width='100%'});tm=setTimeout(advance,(voice&&hasTTS&&!warned?d*1.6:d)*1000)}
-  K.$('#pl').onclick=function(){play=!play;this.textContent=play?'⏸ إيقاف':'▶ تشغيل';if(play){if(i>=S.length-1)i=0;show()}else{clearTimeout(tm);var g=segs[i];var w=getComputedStyle(g).width;g.style.transition='none';g.style.width=w;if(hasTTS){tok++;speechSynthesis.cancel()}}};
+  /* مع صوت المعلم: نهاية المقطع الصوتي هي التي تنقل الشريحة، والمؤقّت احتياطي فقط */
+  function run(silent){var s=S[i],g=segs[i],d=s.dur/spd,withV=voice&&!s.na&&!silent;if(withV)d=Math.max(d,String(s.say).length*0.075/spd+2);clearTimeout(tm);
+    g.style.transition='none';g.style.width='0%';void g.offsetWidth;
+    requestAnimationFrame(function(){g.style.transition='width '+d+'s linear';g.style.width='100%'});tm=setTimeout(advance,(withV?d*2.2:d)*1000)}
+  K.$('#pl').onclick=function(){play=!play;this.textContent=play?'⏸ إيقاف':'▶ تشغيل';if(play){if(i>=S.length-1)i=0;show()}else{clearTimeout(tm);var g=segs[i];var w=getComputedStyle(g).width;g.style.transition='none';g.style.width=w;stopAU()}};
   K.$('#nx').onclick=function(){if(i<S.length-1){i++;show()}};
   K.$('#pv').onclick=function(){if(i>0){i--;show()}};
   K.$('#sp').onclick=function(){spd=spd===1?1.5:spd===1.5?0.75:1;this.textContent='السرعة '+(spd===1?'١':spd===1.5?'١٫٥':'٠٫٧٥')+'×';show()};
-  K.$('#vo').onclick=function(){voice=!voice;this.setAttribute('aria-pressed',voice);this.textContent=voice?'🗣 القراءة تعمل':'🗣 قراءة صوتية';
-    if(!voice){tok++;try{speechSynthesis.cancel()}catch(e){}var vs0=K.$('#vsel');if(vs0)vs0.hidden=true;show();return}
-    /* النطق يبدأ مباشرة داخل لمسة المستخدم (ضروري في iPad وبعض أجهزة أندرويد) */
-    pickVoice();warned=false;show(true)};
-  var vsel=K.$('#vsel');if(vsel)vsel.onchange=function(){var v=(speechSynthesis.getVoices()||[]).filter(function(x){return x.name===vsel.value})[0];if(v){VO=v;try{localStorage.setItem('kit-voice',v.name)}catch(e){}tok++;try{speechSynthesis.cancel()}catch(e){}show(true)}};
+  K.$('#vo').onclick=function(){voice=!voice;this.setAttribute('aria-pressed',voice);this.textContent=voice?'🗣 الشرح يعمل':'🗣 شرح المعلم';
+    if(!voice){stopAU();show();return}
+    /* التشغيل يبدأ داخل لمسة المستخدم (ضروري في iPad وبعض أجهزة أندرويد) */
+    S.forEach(function(x){x.na=0});show(true)};
   K.$('#fs2').onclick=fs;
   document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')K.$('#nx').click();else if(e.key==='ArrowRight')K.$('#pv').click();else if(e.key===' '){e.preventDefault();K.$('#pl').click()}});
   show();
