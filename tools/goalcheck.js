@@ -234,25 +234,26 @@
           else if (cur && !STOPID.test(d.id) && !/^gq_/.test(d.id)) cur.m.push(d.id);
           else cur = null;
         });
-        STAGES.forEach(function (sg) {
-          sg.m.forEach(function (id) { STAGE_OF[id] = sg; });
-          var last = sg.m[sg.m.length - 1], nm = String(sg.d.n || '').replace(/^\s*\d+\s*·\s*/, '');
-          K.def('gq_' + sg.id, {
-            n: '✔ تحقّق: ' + nm, after: last, eyebrow: 'نهاية المرحلة · تحقّق من فهمك', title: '✔ تحقّق من فهمك: ' + nm,
-            goal: 'أسئلة ما شُرح في هذه المرحلة فقط: يُختار الطالب ويجيب.', plan: 2,
-            icon: '<path d="M14 42l16 16 36-36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
-            body: '<div class="card" data-gq-run></div>',
-            enter: function () { stageRun(sg); },
-            reset: function () { sg.built = 0; }
-          });
-        });
+        STAGES.forEach(function (sg) { sg.m.forEach(function (id) { STAGE_OF[id] = sg; }); });
       } catch (e) { console.error('goalcheck stages', e); }
-      return ob.apply(this, arguments);
+      var ret = ob.apply(this, arguments);
+      /* أسئلة كل مرحلة تُضاف شريحةً أخيرة داخل آخر شاشة في المرحلة (دون شاشات جديدة ودون تغيير شريط المحطات) */
+      STAGES.forEach(function (sg) {
+        try {
+          var last = sg.m[sg.m.length - 1], sec = $('#st-' + last); if (!sec || $('.gq-stage', sec)) return;
+          var nm = String(sg.d.n || '').replace(/^\s*\d+\s*·\s*/, '');
+          var c = D.createElement('div'); c.className = 'card gq-stage'; c.setAttribute('data-atom', '');
+          c.innerHTML = '<h3 style="margin:0 0 6px;color:#5b21b6">✔ تحقّق من فهمك: ' + esc(nm) + '</h3><div data-gq-run></div>';
+          var nr = $(':scope > .next-row', sec); if (nr) sec.insertBefore(c, nr); else sec.appendChild(c);
+          sg.box = $('[data-gq-run]', c); stageRun(sg);
+        } catch (e) { console.error('goalcheck stage card', e); }
+      });
+      return ret;
     };
   }
   function stageGoal(id) { var tr = $('#planBox tr[data-go="' + id + '"]'), gs = tr && tr.children[2] ? goalsOf(tr.children[2].textContent) : null; return gs && gs.length ? gs[0] : 1; }
   function stageRun(sg) {
-    var el = $('#st-gq_' + sg.id); if (!el) return; var box = $('[data-gq-run]', el); if (sg.built) return; sg.built = 1;
+    var box = sg.box; if (!box) return; if (sg.built) return; sg.built = 1;
     var qs = [], seen = {}, g0 = stageGoal(sg.id);
     sg.m.forEach(function (id) { (STQ[id] || []).forEach(function (q) { if (seen[q.q]) return; seen[q.q] = 1; q.g = q.g || g0; qs.push(q); }); });
     var pool = []; sg.m.forEach(function (id) { stationPool(id, null).forEach(function (q) { if (!seen[q.q]) { seen[q.q] = 1; pool.push(q); } }); });
