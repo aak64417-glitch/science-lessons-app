@@ -147,7 +147,7 @@
   }).observe(D.documentElement, { subtree: true, childList: true, characterData: true });
 
   /* ===== زر الشريط ولوحة الإحصائية ===== */
-  var btn = null, host = null, R = null, panelOpen = false, cls = '', edit = null;
+  var btn = null, host = null, R = null, panelOpen = false, cls = '', edit = null, justSent = false;
   function pulse() { if (!btn) return; btn.classList.remove('pp'); void btn.offsetWidth; btn.classList.add('pp'); count(); }
   function count() {
     if (!btn) return; var o = load(), dd = o.days[today()] || {}, s = 0;
@@ -179,12 +179,12 @@
     panelOpen = true; render();
   }
   /* نص النقل: على الآيباد لكل تطبيق مثبّت تخزين مستقل، فتنتقل المشاركات إلى السجل بالنسخ واللصق */
-  function payload() {
-    var o = load(), out = { v: 1, days: {} }, ks = Object.keys(o.days).sort().slice(-45);
-    ks.forEach(function (d) { var dd = o.days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
+  function payload(D0) {
+    var o = load(), days = D0 || o.days, out = { v: 1, days: {} }, ks = Object.keys(days).sort().slice(-45);
+    ks.forEach(function (d) { var dd = days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
     return 'DURUS-PARTS:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
   }
-  function close() { panelOpen = false; edit = null; if (R) R.innerHTML = ''; count(); }
+  function close() { panelOpen = false; edit = null; justSent = false; if (R) R.innerHTML = ''; count(); }
   function render() {
     if (!R) return;
     /* تثبيت القائمة: نحفظ موضع التمرير ونعيده بعد كل تحديث فلا تقفز إلى الأعلى */
@@ -225,15 +225,15 @@
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −. المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
+        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −. بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.</div>' +
         '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g ? g.n : 0) + '</b>' + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
-      '</div><div class="ft"><button class="go" data-t>📋 انسخ المشاركات للسجل</button>' +
-      (o.copied ? '<span class="pd ok">✓ نُسخت ' + esc(o.copied) + '</span>' : '') +
+      '</div><div class="ft"><button class="go" data-t>📋 انقل المشاركات للسجل (ثم تصفير)</button>' +
+      (o.arch ? '<span class="pd ok">✓ آخر نقل: ' + esc(o.arch.t) + ' (' + n(o.arch.k) + ' تسجيل) — صُفّرت وبدأ العدّ من جديد</span><button class="go go2" data-rc>📋 انسخ آخر نقل مرة أخرى</button><button class="go go2" data-ud>↩ تراجع عن التصفير</button>' : '') +
       (sent ? '<span class="pd ok">✓ نُقلت مشاركات اليوم لهذا الفصل</span>' : '') +
       (pend.length ? '<span class="pd">لم يُنقل بعد: ' + pend.slice(0, 4).map(function (p) { return esc(dayLabel(p.d)) + ' (' + esc(kz(p.c)) + '): ' + n(p.m); }).join(' • ') + (pend.length > 4 ? ' …' : '') + '</span>' : '') +
-      '</div><div class="cp" data-cp hidden><b>✓ نُسخت المشاركات.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code></textarea></div>' + edHTML() + '</div></div>';
+      '</div><div class="cp" data-cp' + (justSent ? '' : ' hidden') + '><b>✓ نُسخت المشاركات وصُفّرت هنا.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code>' + (justSent && o.arch ? esc(o.arch.code) : '') + '</textarea></div>' + edHTML() + '</div></div>';
     var $ = function (s) { return R.querySelector(s); };
     var bd1 = R.querySelector('.bd'); if (bd1 && keepTop) bd1.scrollTop = keepTop;
     $('[data-x]').onclick = close;
@@ -258,12 +258,36 @@
       $('[data-dn]').onclick = function () { edit = null; render(); };
       var z = $('[data-z]'); if (z) z.onclick = function () { var g = got[nm0]; if (g) add(cls, nm0, -g.n); };
     }
+    /* النقل إلى سجل المتابعة = نسخ ثم تصفير فوري، فتبدأ المشاركات من جديد بعد كل نقل (يوميًا أو أسبوعيًا).
+       تُحفظ نسخة من آخر نقل لإعادة نسخها أو التراجع عن التصفير. */
+    function copyText(code, ta, cb) {
+      var fb = function () { try { ta.value = code; ta.focus(); ta.select(); ta.setSelectionRange(0, code.length); D.execCommand('copy'); } catch (e) { } cb(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(cb, fb); else fb();
+    }
     $('[data-t]').onclick = function () {
-      var code = payload(), box = $('[data-cp]'), ta = $('[data-code]');
-      ta.value = code; box.hidden = false;
-      var done = function () { var o2 = load(); o2.copied = new Date().toLocaleTimeString('ar-SA-u-nu-arab', { hour: 'numeric', minute: '2-digit' }); save(o2); };
-      var fb = function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, code.length); D.execCommand('copy'); } catch (e) { } done(); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fb); else fb();
+      var o = load(), has = Object.keys(o.days).some(function (d) { return Object.keys(o.days[d] || {}).some(function (c) { return Object.keys(o.days[d][c] || {}).length; }); });
+      if (!has) { $('[data-cp]').hidden = false; $('[data-cp]').innerHTML = '<b>لا توجد مشاركات جديدة منذ آخر نقل.</b>'; return; }
+      var code = payload(), ta = $('[data-code]');
+      ta.value = code;
+      copyText(code, ta, function () {
+        var o2 = load(), k = 0; Object.keys(o2.days).forEach(function (d) { Object.keys(o2.days[d] || {}).forEach(function (c) { k += Object.keys(o2.days[d][c] || {}).length; }); });
+        o2.arch = { t: new Date().toLocaleString('ar-SA-u-ca-gregory-nu-arab', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }), days: o2.days, att: attLoad(), k: k, code: code };
+        /* إن كان «سجل المتابعة» على الموقع نفسه يقرأ المشاركات مباشرة: نضعها في صندوق الوارد الخاص به قبل التصفير */
+        try { var IB = 'st_part_inbox_v1', b = JSON.parse(localStorage.getItem(IB) || '{}') || {}; b.days = b.days || {};
+          Object.keys(o2.days).forEach(function (d) { Object.keys(o2.days[d] || {}).forEach(function (c) { var t = (b.days[d] = b.days[d] || {})[c] = b.days[d][c] || {}; Object.keys(o2.days[d][c] || {}).forEach(function (nm) { t[nm] = { n: o2.days[d][c][nm].n }; }); }); });
+          localStorage.setItem(IB, JSON.stringify(b)); } catch (e) { }
+        o2.days = {}; o2.sent = {}; o2.copied = ''; save(o2); justSent = true;
+        try { localStorage.setItem(ATK, '{}'); } catch (e) { }
+        lastRec = {}; edit = null; render(); count();
+      });
+    };
+    var rc = $('[data-rc]'); if (rc) rc.onclick = function () { var o = load(); if (!o.arch) return; copyText(o.arch.code, $('[data-code]'), function () { rc.textContent = '✓ نُسخت مرة أخرى'; }); };
+    var ud = $('[data-ud]'); if (ud) ud.onclick = function () {
+      var o = load(), A = o.arch; if (!A) return;
+      Object.keys(A.days || {}).forEach(function (d) { Object.keys(A.days[d] || {}).forEach(function (c) { Object.keys(A.days[d][c] || {}).forEach(function (nm) {
+        var t = ((o.days[d] = o.days[d] || {})[c] = o.days[d][c] || {}), e = A.days[d][c][nm], x = t[nm] || (t[nm] = { n: 0, l: {} }); x.n += e.n || 0; Object.keys(e.l || {}).forEach(function (l) { x.l[l] = 1; }); }); }); });
+      try { var at = attLoad(), aa = A.att || {}; Object.keys(aa).forEach(function (d) { Object.keys(aa[d] || {}).forEach(function (c) { Object.keys(aa[d][c] || {}).forEach(function (nm) { var z = ((at[d] = at[d] || {})[c] = at[d][c] || {}); z[nm] = (z[nm] || 0) + aa[d][c][nm]; }); }); }); localStorage.setItem(ATK, JSON.stringify(at)); } catch (e) { }
+      delete o.arch; save(o); render(); count();
     };
   }
 })();
