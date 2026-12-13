@@ -1,49 +1,56 @@
 {
- "time": "2026-12-12 03:36:27 UTC",
+ "time": "2026-12-13 00:28:27 UTC",
  "key_present": true,
  "log": [
-  "✔ g9c6l1-st-s1، g9c6l1-st-s3",
-  "✔ faq/g7c5l2-lava-5، faq/g7c5l2-magma-0، faq/g7c5l2-magma-1، faq/g7c5l2-magma-2، faq/g7c5l2-magma-3",
-  "✔ faq/g7c5l2-igcmp-0، faq/g7c5l2-igcmp-1، faq/g7c5l2-iforms-0، faq/g7c5l2-iforms-1، faq/g7c5l2-iforms-2",
-  "✔ faq/g7c5l2-iforms-3، faq/g7c5l2-iforms-4، faq/g7c5l2-sed-0، faq/g7c5l2-sed-1، faq/g7c5l2-sed-2",
-  "✘ faq/g7c5l2-sed-3، faq/g7c5l2-sed-4، faq/g7c5l2-sed2-0، faq/g7c5l2-sed2-1، faq/g7c5l2-sed2-2: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h20m19s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1112 مقطعًا"
+  "✔ g7c6l1-vid_ridge، g7c6l1-vid_bound، g7c6l1-vid_mount",
+  "✔ faq/g7c5l2-sed-3، faq/g7c5l2-sed-4، faq/g7c5l2-sed2-0، faq/g7c5l2-sed2-1، faq/g7c5l2-sed2-2",
+  "✔ faq/g7c5l2-sed2-3، faq/g7c5l2-sed2-4، faq/g7c5l2-sed2-5، faq/g7c5l2-fossil-0، faq/g7c5l2-fossil-1",
+  "✔ faq/g7c5l2-fossil-2، faq/g7c5l2-fossil-3، faq/g7c5l2-fossil-4، faq/g7c5l2-fossil-5، faq/g7c5l2-fossil-6",
+  "✘ faq/g7c5l2-living-0، faq/g7c5l2-living-1، faq/g7c5l2-living-2، faq/g7c5l2-living-3، faq/g7c5l2-living-4: أطوال المقاطع غير متناسبة مع النصوص",
+  "✔ faq/g7c5l2-living-0",
+  "✔ faq/g7c5l2-living-1",
+  "✔ faq/g7c5l2-living-2",
+  "✔ faq/g7c5l2-living-3",
+  "المتبقي في الطابور: 1591 مقطعًا"
  ],
  "done": [
-  "g9c6l1-st-s1",
-  "g9c6l1-st-s3",
-  "faq/g7c5l2-lava-5",
-  "faq/g7c5l2-magma-0",
-  "faq/g7c5l2-magma-1",
-  "faq/g7c5l2-magma-2",
-  "faq/g7c5l2-magma-3",
-  "faq/g7c5l2-igcmp-0",
-  "faq/g7c5l2-igcmp-1",
-  "faq/g7c5l2-iforms-0",
-  "faq/g7c5l2-iforms-1",
-  "faq/g7c5l2-iforms-2",
-  "faq/g7c5l2-iforms-3",
-  "faq/g7c5l2-iforms-4",
-  "faq/g7c5l2-sed-0",
-  "faq/g7c5l2-sed-1",
-  "faq/g7c5l2-sed-2"
+  "g7c6l1-vid_ridge",
+  "g7c6l1-vid_bound",
+  "g7c6l1-vid_mount",
+  "faq/g7c5l2-sed-3",
+  "faq/g7c5l2-sed-4",
+  "faq/g7c5l2-sed2-0",
+  "faq/g7c5l2-sed2-1",
+  "faq/g7c5l2-sed2-2",
+  "faq/g7c5l2-sed2-3",
+  "faq/g7c5l2-sed2-4",
+  "faq/g7c5l2-sed2-5",
+  "faq/g7c5l2-fossil-0",
+  "faq/g7c5l2-fossil-1",
+  "faq/g7c5l2-fossil-2",
+  "faq/g7c5l2-fossil-3",
+  "faq/g7c5l2-fossil-4",
+  "faq/g7c5l2-fossil-5",
+  "faq/g7c5l2-fossil-6",
+  "faq/g7c5l2-living-0",
+  "faq/g7c5l2-living-1",
+  "faq/g7c5l2-living-2",
+  "faq/g7c5l2-living-3"
  ],
  "failed": [
   {
    "items": [
-    "faq/g7c5l2-sed-3",
-    "faq/g7c5l2-sed-4",
-    "faq/g7c5l2-sed2-0",
-    "faq/g7c5l2-sed2-1",
-    "faq/g7c5l2-sed2-2"
+    "faq/g7c5l2-living-0",
+    "faq/g7c5l2-living-1",
+    "faq/g7c5l2-living-2",
+    "faq/g7c5l2-living-3",
+    "faq/g7c5l2-living-4"
    ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h20m19s or upgrade your tier at https://ai.dev/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+   "error": "أطوال المقاطع غير متناسبة مع النصوص"
   }
  ],
  "request": {
-  "mode": "queue",
-  "budget": 10,
-  "run": 7
+  "mode": "queue"
  },
- "remaining": 1112
+ "remaining": 1591
 }
