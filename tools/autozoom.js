@@ -69,6 +69,9 @@
       run.wait = 0;
     } catch (e) { }
     busy = true;
+    /* أثناء البحث عن مقدار التكبير تتغير المقاسات مرات كثيرة: نوقف «الانتقالات» مؤقتًا حتى لا تتحرك الحدود والأزرار بعدها (اهتزاز بسيط) */
+    if (!D.getElementById('azNoTr')) { var stl = D.createElement('style'); stl.id = 'azNoTr'; stl.textContent = 'html.az-run *,html.az-run *::before,html.az-run *::after{transition:none!important}'; D.head.appendChild(stl); }
+    D.documentElement.classList.add('az-run');
     try {
       var box = boxOf(el);
       var SIDES = ['top', 'right', 'bottom', 'left'];
@@ -107,6 +110,8 @@
       setZ(lo); BASE = null;
       el.dataset.az = el.style.zoom;
     } catch (e) { }
+    void el.offsetHeight;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { D.documentElement.classList.remove('az-run'); }); });
     busy = false;
   }
   function later(ms) { clearTimeout(t); t = setTimeout(run, ms || 150); }
