@@ -203,13 +203,79 @@
     reset: function () { }, explain: '<p>كل سؤال مرتبط بهدف من أهداف الدرس، ويبيّن المؤشر نسبة الإجابات الصحيحة لكل هدف عند الفصل؛ ٧٥٪ فأكثر يعني أن الهدف تحقق.</p>'
   });
 
+  /* ---- وضع «أسئلة نهاية المرحلة» (Q.stages): لا تظهر الأسئلة داخل شرح المحطة، بل تتجمع في شاشة
+         «✔ تحقّق من فهمك» بعد نهاية كل مرحلة (المحطة وما يتبعها من فيديو أو تجربة) ---- */
+  var STAGE_OF = {}, STQ = {}, STAGES = [];
+  if (Q.stages) {
+    var STOPID = /^(sum|self|ev\d*|x\d*|ch|final|gchk|plan|goals|intro|fold|starter)$/;
+    var om = K.mcq;
+    K.mcq = function (el, q, st, done) {
+      if (st && STAGE_OF[st] && !q.fig) {
+        (STQ[st] = STQ[st] || []).push({ q: q.q, o: q.o, a: q.a, x: q.why || '', _st: st, _done: done, _in: 1 });
+        if (el) {
+          el.innerHTML = ''; el.style.display = 'none';
+          /* بطاقة «سؤال» صارت فارغة: تُخفى كلها حتى لا يبقى عنوان بلا محتوى */
+          setTimeout(function () { var c = el.closest && el.closest('.card'); if (!c) return; var t = c.cloneNode(true); $$('h1,h2,h3,h4,[style*="display: none"],[style*="display:none"]', t).forEach(function (x) { x.remove(); });
+            if (!t.textContent.trim() && !t.querySelector('img,svg,canvas,video,button,input')) { c.style.display = 'none'; var tw = c.parentElement; if (tw && /\b(two|three)\b/.test(tw.className)) { var vis = Array.prototype.filter.call(tw.children, function (x) { return x.style.display !== 'none'; }); if (vis.length === 1) tw.style.gridTemplateColumns = 'minmax(0,1fr)'; } } }, 0);
+        }
+        return;
+      }
+      return om.apply(this, arguments);
+    };
+    var ob = K.boot;
+    K.boot = function (meta) {
+      try {
+        /* نحاكي ترتيب المحطات النهائي كما يرتبه المحرك (after) لنعرف آخر شاشة في كل مرحلة */
+        var L = Object.keys(K.STN).map(function (k) { return K.STN[k]; });
+        L.filter(function (d) { return d.after; }).forEach(function (d) { var i = L.indexOf(d); L.splice(i, 1); var j = -1; L.forEach(function (x, k) { if (j < 0 && x.id === d.after) j = k; }); L.splice(j + 1, 0, d); });
+        var cur = null;
+        L.forEach(function (d) {
+          if (/^s\d+$/.test(d.id)) { cur = { id: d.id, d: d, m: [d.id] }; STAGES.push(cur); }
+          else if (cur && !STOPID.test(d.id) && !/^gq_/.test(d.id)) cur.m.push(d.id);
+          else cur = null;
+        });
+        STAGES.forEach(function (sg) {
+          sg.m.forEach(function (id) { STAGE_OF[id] = sg; });
+          var last = sg.m[sg.m.length - 1], nm = String(sg.d.n || '').replace(/^\s*\d+\s*·\s*/, '');
+          K.def('gq_' + sg.id, {
+            n: '✔ تحقّق: ' + nm, after: last, eyebrow: 'نهاية المرحلة · تحقّق من فهمك', title: '✔ تحقّق من فهمك: ' + nm,
+            goal: 'أسئلة ما شُرح في هذه المرحلة فقط: يُختار الطالب ويجيب.', plan: 2,
+            icon: '<path d="M14 42l16 16 36-36" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+            body: '<div class="card" data-gq-run></div>',
+            enter: function () { stageRun(sg); },
+            reset: function () { sg.built = 0; }
+          });
+        });
+      } catch (e) { console.error('goalcheck stages', e); }
+      return ob.apply(this, arguments);
+    };
+  }
+  function stageGoal(id) { var tr = $('#planBox tr[data-go="' + id + '"]'), gs = tr && tr.children[2] ? goalsOf(tr.children[2].textContent) : null; return gs && gs.length ? gs[0] : 1; }
+  function stageRun(sg) {
+    var el = $('#st-gq_' + sg.id); if (!el) return; var box = $('[data-gq-run]', el); if (sg.built) return; sg.built = 1;
+    var qs = [], seen = {}, g0 = stageGoal(sg.id);
+    sg.m.forEach(function (id) { (STQ[id] || []).forEach(function (q) { if (seen[q.q]) return; seen[q.q] = 1; q.g = q.g || g0; qs.push(q); }); });
+    var pool = []; sg.m.forEach(function (id) { stationPool(id, null).forEach(function (q) { if (!seen[q.q]) { seen[q.q] = 1; pool.push(q); } }); });
+    qs = qs.concat(shuffle(pool).slice(0, Math.max(0, 4 - qs.length)));
+    if (!qs.length) { box.innerHTML = '<p style="font-size:1.3rem;font-weight:700">لا توجد أسئلة لهذه المرحلة.</p>'; return; }
+    var right = 0, done = 0;
+    runner(box, qs, { endTxt: 'النتيجة ✔', onAnswer: function (ok, q) {
+      done++; if (ok) right++;
+      if (q && q._in) { try { if (ok && K.G && K.G.add) K.G.add(10, q._st); } catch (e) { } try { q._done && q._done(ok, ok ? 0 : 2); } catch (e) { } }
+    }, onEnd: function () {
+      var p = done ? Math.round(right / done * 100) : 0, okk = done && p >= 75;
+      box.innerHTML = '<div class="kres ' + (okk ? 'ok' : 'no') + '">' + n(right) + ' صحيحة من ' + n(done || qs.length) + ' (' + n(p) + '٪) — ' + (okk ? '✔ تحققت أهداف هذه المرحلة' : '✗ تحتاج المرحلة مراجعة قبل المتابعة') + '</div><button type="button" class="gq-btn" data-again>↺ أعد أسئلة المرحلة</button>';
+      $('[data-again]', box).onclick = function () { sg.built = 0; stageRun(sg); };
+    } });
+  }
+
   /* ---- زر «تحقّق من فهمك» في رأس كل محطة (بعد تشغيل الدرس) ---- */
   function addButtons() {
     var rows = $$('#planBox tr[data-go]'); if (!$('#stations section.st')) return false;
     if (!rows.length && !window.__gqWaited) { window.__gqWaited = 1; return false; }
     var map = {}; rows.forEach(function (tr) { var td = tr.children[2]; map[tr.dataset.go] = goalsOf(td ? td.textContent : ''); });
     $$('#stations section.st').forEach(function (s) {
-      var id = s.id.slice(3); if (SKIP[id] || $('.gq-btn', s)) return;
+      var id = s.id.slice(3); if (SKIP[id] || /^gq_/.test(id) || $('.gq-btn', s) || $('.gq-note', s)) return;
       var gs = map[id]; if (gs === undefined) { if (rows.length) return; gs = null; } var pool = stationPool(id, gs); if (!pool.length) return;
       var qg = []; pool.forEach(function (q) { if (qg.indexOf(q.g) < 0) qg.push(q.g); }); qg.sort(); if (!gs || pool.some(function (q) { return q.st; }) || qg.some(function (g) { return gs.indexOf(g) < 0; })) gs = qg;
       var h = $('.st-head', s); if (!h) return;
@@ -228,7 +294,8 @@
           $('[data-cl]', pop).onclick = function () { var c = $('#modalClose'); if (c) c.click(); };
         } });
       };
-      chip.appendChild(b);
+      if (STAGE_OF[id]) { var nt = D.createElement('span'); nt.className = 'gq-note'; nt.style.cssText = 'font-weight:800;color:#5b21b6'; nt.textContent = '📝 أسئلة هذه المرحلة تأتي في نهايتها'; chip.appendChild(nt); }
+      else chip.appendChild(b);
       h.appendChild(chip);
     });
     return true;
