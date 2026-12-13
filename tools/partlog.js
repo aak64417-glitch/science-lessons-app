@@ -147,7 +147,7 @@
   }).observe(D.documentElement, { subtree: true, childList: true, characterData: true });
 
   /* ===== زر الشريط ولوحة الإحصائية ===== */
-  var btn = null, host = null, R = null, panelOpen = false, cls = '';
+  var btn = null, host = null, R = null, panelOpen = false, cls = '', edit = null;
   function pulse() { if (!btn) return; btn.classList.remove('pp'); void btn.offsetWidth; btn.classList.add('pp'); count(); }
   function count() {
     if (!btn) return; var o = load(), dd = o.days[today()] || {}, s = 0;
@@ -184,9 +184,11 @@
     ks.forEach(function (d) { var dd = o.days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
     return 'DURUS-PARTS:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
   }
-  function close() { panelOpen = false; if (R) R.innerHTML = ''; count(); }
+  function close() { panelOpen = false; edit = null; if (R) R.innerHTML = ''; count(); }
   function render() {
     if (!R) return;
+    /* تثبيت القائمة: نحفظ موضع التمرير ونعيده بعد كل تحديث فلا تقفز إلى الأعلى */
+    var bd0 = R.querySelector('.bd'), keepTop = bd0 ? bd0.scrollTop : 0;
     var o = load(), day = today(), dd = o.days[day] || {}, cs = myClasses(), r = roster();
     var names = (r.classes && r.classes[cls]) || [], got = dd[cls] || {}, att = (attLoad()[day] || {})[cls] || {};
     var part = names.filter(function (x) { return got[x]; }).length, extra = Object.keys(got).filter(function (x) { return names.indexOf(x) < 0; });
@@ -207,32 +209,55 @@
       '.nm{display:flex;align-items:center;gap:6px;border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start;color:#334155}' +
       '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}.nm em{font-style:normal;border-radius:8px;padding:0 6px;background:#fef3c7;color:#92400e;font-size:13px}' +
       '.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
+      '.pn{position:relative}.nm{min-height:56px}.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm b{font-size:16px!important;padding:2px 10px!important;min-width:30px;text-align:center}.nm b.z0{visibility:hidden}' +
+      '.edb{position:absolute;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:5}' +
+      '.ed{width:min(560px,90%);background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 16px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}' +
+      '.ed h3{margin:0;font-size:28px;color:#0f766e}.ed .sub{font-size:17px;font-weight:700;color:#64748b}' +
+      '.ed .ctr{display:flex;align-items:center;gap:18px;justify-content:center}' +
+      '.ed .big{width:92px;height:92px;border-radius:50%;border:0;font:inherit;font-size:52px;font-weight:900;cursor:pointer;line-height:1;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}' +
+      '.ed .pl{background:#16a34a}.ed .mi{background:#dc2626}.ed .big:disabled{opacity:.3;cursor:default}' +
+      '.ed .num{min-width:120px;font-size:72px;font-weight:900;color:#14532d}.ed .num small{display:block;font-size:17px;color:#64748b;font-weight:700}' +
+      '.ed .rw{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ed .rw button{border:0;border-radius:14px;padding:12px 22px;font:inherit;font-size:20px;font-weight:800;cursor:pointer}' +
+      '.ed .dn{background:#0f766e;color:#fff;min-width:180px}.ed .z{background:#fee2e2;color:#991b1b}' +
       '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
       '.cp{margin:0 18px 14px;padding:10px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #10b981;color:#065f46;font-weight:700;font-size:17px;line-height:1.7}.cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;font-size:12px;direction:ltr;border-radius:8px;border:1px solid #a7f3d0}' +
       '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
-        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span>' + (g ? '<b>' + n(g.n) + '</b><i data-m="' + i + '">−</i>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −. المس اسمًا لإضافة مشاركة، ولمس <i style="font-style:normal">−</i> يحذفها. تبدأ الإحصائية من الصفر كل يوم، وتبقى الأيام السابقة محفوظة حتى تُنقل.</div>' +
+        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g ? g.n : 0) + '</b>' + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
       '</div><div class="ft"><button class="go" data-t>📋 انسخ المشاركات للسجل</button>' +
       (o.copied ? '<span class="pd ok">✓ نُسخت ' + esc(o.copied) + '</span>' : '') +
       (sent ? '<span class="pd ok">✓ نُقلت مشاركات اليوم لهذا الفصل</span>' : '') +
       (pend.length ? '<span class="pd">لم يُنقل بعد: ' + pend.slice(0, 4).map(function (p) { return esc(dayLabel(p.d)) + ' (' + esc(kz(p.c)) + '): ' + n(p.m); }).join(' • ') + (pend.length > 4 ? ' …' : '') + '</span>' : '') +
-      '</div><div class="cp" data-cp hidden><b>✓ نُسخت المشاركات.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code></textarea></div></div></div>';
+      '</div><div class="cp" data-cp hidden><b>✓ نُسخت المشاركات.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code></textarea></div>' + edHTML() + '</div></div>';
     var $ = function (s) { return R.querySelector(s); };
+    var bd1 = R.querySelector('.bd'); if (bd1 && keepTop) bd1.scrollTop = keepTop;
     $('[data-x]').onclick = close;
     $('[data-sp]').onclick = function () { try { localStorage.setItem(SPK, spkOn() ? '0' : '1'); } catch (e) { } lastPick = 0; if (spkOn()) pickVoice(); render(); };
     $('.bg').onclick = function (e) { if (e.target === this) close(); };
-    var sel = $('[data-c]'); if (sel) sel.onchange = function () { cls = this.value; render(); };
-    R.querySelectorAll('.nm').forEach(function (b) {
-      b.onclick = function (e) {
-        var i = +b.dataset.i, nm = names[i];
-        if (e.target.dataset && e.target.dataset.m !== undefined) add(cls, nm, -1); else add(cls, nm, 1);
-      };
-    });
+    var sel = $('[data-c]'); if (sel) sel.onchange = function () { cls = this.value; edit = null; render(); };
+    /* حل جذري للتعديل: لمس الاسم لا يغيّر الدرجة، بل يفتح بطاقة كبيرة بزرين واضحين ＋ و − */
+    function edHTML() {
+      if (edit == null || !names[edit]) return '';
+      var nm = names[edit], g = got[nm], v = g ? g.n : 0;
+      return '<div class="edb" data-edb><div class="ed"><h3>' + esc(nm) + '</h3><div class="sub">الفصل ' + esc(kz(cls)) + ' · مشاركات اليوم' + (att[nm] ? ' · محاولات: ' + n(att[nm]) : '') + '</div>' +
+        '<div class="ctr"><button class="big pl" data-pl aria-label="زيادة">＋</button><div class="num">' + n(v) + '<small>مشاركة</small></div><button class="big mi" data-mi aria-label="إنقاص"' + (v ? '' : ' disabled') + '>−</button></div>' +
+        '<div class="rw"><button class="dn" data-dn>تم ✔</button>' + (v ? '<button class="z" data-z>تصفير درجة اليوم</button>' : '') + '</div></div></div>';
+    }
+    R.querySelectorAll('.nm').forEach(function (b) { b.onclick = function () { edit = +b.dataset.i; render(); }; });
+    var eb = $('[data-edb]');
+    if (eb) {
+      var nm0 = names[edit];
+      eb.onclick = function (e) { if (e.target === eb) { edit = null; render(); } };
+      $('[data-pl]').onclick = function () { add(cls, nm0, 1); };
+      $('[data-mi]').onclick = function () { add(cls, nm0, -1); };
+      $('[data-dn]').onclick = function () { edit = null; render(); };
+      var z = $('[data-z]'); if (z) z.onclick = function () { var g = got[nm0]; if (g) add(cls, nm0, -g.n); };
+    }
     $('[data-t]').onclick = function () {
       var code = payload(), box = $('[data-cp]'), ta = $('[data-code]');
       ta.value = code; box.hidden = false;
