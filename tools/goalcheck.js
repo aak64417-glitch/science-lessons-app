@@ -21,6 +21,8 @@
 
   var css = D.createElement('style');
   css.textContent = [
+    '.gq-stage .gq-q{font-size:1.75rem!important;line-height:1.5}.gq-stage .gq-o{font-size:1.5rem!important;padding:14px 16px!important}.gq-stage .gq-top{font-size:1.2rem}.gq-stage .gq-stu b.nm{font-size:1.6rem}.gq-stage h3{font-size:1.45rem!important}',
+    '#l4b .tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}#l4b .tool span{font-size:1rem;white-space:nowrap}',
     '.gq-btn{display:inline-flex;align-items:center;gap:6px;margin:10px 10px 0 0;padding:8px 18px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:1.15rem;background:#e2a43a;color:#2b1d05;box-shadow:0 3px 0 #a8741c}',
     '.gq-btn:hover{filter:brightness(1.05)}',
     '.kgoal{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:5px 6px 5px 14px;border-radius:14px;background:#fff6d8;border:2.5px solid #e2a43a;color:#4a3205;font-weight:800;font-size:1.1rem;line-height:1.45;width:max-content;max-width:100%;box-sizing:border-box}',
