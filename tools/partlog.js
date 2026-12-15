@@ -86,14 +86,23 @@
     Object.keys(o.up).forEach(function (id) { var p = id.split('|'); if (p[0] === td && o.up[id] && !((o.days[p[0]] || {})[p[1]] || {})[p[2]]) out.push([id, '']); });
     return out;
   }
+  /* التصفير بعد النقل: z = ما وصل إلى السجل. المعروض = الجديد بعد آخر نقل، ويبقى n لتصحيح الدرجة أو سحبها */
+  function fresh(e) { return e ? Math.max(0, e.n - (e.z || 0)) : 0; }
+  function settle(o) {
+    var td = today(), dd = o.days[td] || {}, at = attLoad(), ch = false, ca = false;
+    Object.keys(dd).forEach(function (c) { Object.keys(dd[c]).forEach(function (nm) { var e = dd[c][nm]; if (!e.t || o.up[td + '|' + c + '|' + nm] !== e.t) return; if (e.z !== e.n) { e.z = e.n; ch = true; }
+      if (((at[td] || {})[c] || {})[nm]) { delete at[td][c][nm]; ca = true; } }); });
+    if (ca) try { localStorage.setItem(ATK, JSON.stringify(at)); } catch (e) { }
+    return ch;
+  }
   function pushSoon(ms) { if (!link()) return; clearTimeout(upT); upT = setTimeout(push, ms || 1200); }
   function push() {
-    var l = link(); if (!l || upBusy) return; var q = diff().slice(0, 150); if (!q.length) { if (upState) { upState = ''; if (panelOpen) render(); } return; }
+    var l = link(); if (!l || upBusy) return; var q = diff().slice(0, 150); if (!q.length) { var o0 = load(), c0 = settle(o0); if (c0) save(o0); if (upState || c0) { upState = ''; if (panelOpen) render(); count(); } return; }
     upBusy = true; upState = 'busy'; if (panelOpen) render();
     api(l, { action: 'push', items: q }).then(function () {
-      var o = load(), ts = Date.now(); q.forEach(function (x) { if (x[1]) { o.up[x[0]] = x[1]; o.sent[x[0]] = ts; } else { delete o.up[x[0]]; delete o.sent[x[0]]; } });
+      var o = load(), ts = Date.now(); q.forEach(function (x) { if (x[1]) { o.up[x[0]] = x[1]; o.sent[x[0]] = ts; var p = x[0].split('|'), e = ((o.days[p[0]] || {})[p[1]] || {})[p[2]]; if (e && !e.t) e.t = x[1]; } else { delete o.up[x[0]]; delete o.sent[x[0]]; } });
       var ks = Object.keys(o.days).sort(), min = ks[0] || today(); Object.keys(o.up).forEach(function (id) { if (id.split('|')[0] < min) delete o.up[id]; });
-      save(o); upBusy = false; upState = ''; if (panelOpen) render(); if (diff().length) pushSoon(300);
+      settle(o); save(o); upBusy = false; upState = ''; if (panelOpen) render(); count(); if (diff().length) pushSoon(300);
     }, function (e) { upBusy = false; upState = String(e && e.message) === 'key' ? 'key' : 'err'; if (panelOpen) render(); });
   }
   setInterval(function () { if (link() && !D.hidden) push(); }, 45000);
@@ -137,7 +146,7 @@
     X.map.forEach(function (m) {
       var nk = keyOf[m.m.c] || m.m.c, a = m.k + '|' + m.n, b = nk + '|' + m.m.n; if (S[a]) { S[b] = (S[b] || 0) + S[a]; S[a] = 0; }
       /* مشاركة اليوم تنتقل مع الطالب إلى فصله واسمه الصحيحين، ويُرسل التصحيح إلى السجل */
-      var e = (td[m.k] || {})[m.n]; if (e) { var t = td[nk] = td[nk] || {}; if (t[m.m.n]) t[m.m.n].n += e.n; else t[m.m.n] = e; delete td[m.k][m.n]; }
+      var e = (td[m.k] || {})[m.n]; if (e) { var t = td[nk] = td[nk] || {}; if (t[m.m.n]) { t[m.m.n].n += e.n; t[m.m.n].z = (t[m.m.n].z || 0) + (e.z || 0); } else t[m.m.n] = e; delete td[m.k][m.n]; }
     });
     o.days[today()] = td; save(o);
     /* الكتابة على الكشف الكامل مباشرة: لكل الصفوف */
@@ -262,7 +271,7 @@
   function pulse() { if (!btn) return; btn.classList.remove('pp'); void btn.offsetWidth; btn.classList.add('pp'); count(); }
   function count() {
     if (!btn) return; var o = load(), dd = o.days[today()] || {}, s = 0;
-    myClasses().forEach(function (c) { s += Object.keys(dd[c] || {}).length; });
+    myClasses().forEach(function (c) { s += Object.keys(dd[c] || {}).filter(function (nm) { return fresh(dd[c][nm]) > 0; }).length; });
     var b = btn.querySelector('b'); if (b) b.textContent = n(s);
   }
   var css = D.createElement('style');
@@ -302,6 +311,7 @@
     var bd0 = R.querySelector('.bd'), keepTop = bd0 ? bd0.scrollTop : 0;
     var o = load(), day = today(), dd = o.days[day] || {}, cs = myClasses(), r = roster();
     var names = (r.classes && r.classes[cls]) || [], got = dd[cls] || {}, att = (attLoad()[day] || {})[cls] || {};
+    var isUp = function (x) { return !!(got[x] && o.up[day + '|' + cls + '|' + x]); }, moved = names.filter(isUp).length, nNew = names.filter(function (x) { return fresh(got[x]) > 0; }).length;
     var part = names.filter(function (x) { return got[x]; }).length, extra = Object.keys(got).filter(function (x) { return names.indexOf(x) < 0; });
     var pct = names.length ? Math.round(part / names.length * 100) : 0;
     var pend = Object.keys(o.days).sort().reverse().map(function (dk) {
@@ -336,9 +346,9 @@
       '.lk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2ff;border:2px solid #6366f1;border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;color:#312e81}.lk.col{flex-direction:column;align-items:stretch}.lk input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #a5b4fc}.ul{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:14px;color:#64748b;text-decoration:underline;cursor:pointer}' +
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' + linkHTML() +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
-        '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 يبدأ العدّ من الصفر كل يوم، وكل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
-        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g ? g.n : 0) + '</b>' + (g && o.up[day + '|' + cls + '|' + x] ? '<u title="وصلت إلى السجل">✓</u>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+        (link() ? '<span class="st">جديد: ' + n(nNew) + '</span><span class="pd ok">✓ نُقل اليوم إلى السجل: ' + n(moved) + ' من ' + n(names.length) + '</span>' : '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span>') + '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 بعد وصول الدرجة إلى السجل يعود عدد الطالب إلى الصفر وتبقى علامة ✓. كل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
+        '<div class="gr">' + names.map(function (x, i) { var g = fresh(got[x]); return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g) + '</b>' + (isUp(x) ? '<u title="وصلت إلى السجل">✓</u>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
       '</div><div class="ft"' + (link() ? ' hidden style="display:none"' : '') + '><button class="go" data-t>📋 انقل المشاركات للسجل (ثم تصفير)</button>' +
@@ -386,10 +396,10 @@
     /* حل جذري للتعديل: لمس الاسم لا يغيّر الدرجة، بل يفتح بطاقة كبيرة بزرين واضحين ＋ و − */
     function edHTML() {
       if (edit == null || !names[edit]) return '';
-      var nm = names[edit], g = got[nm], v = g ? g.n : 0;
-      return '<div class="edb" data-edb><div class="ed"><h3>' + esc(nm) + '</h3><div class="sub">الفصل ' + esc(kz(cls)) + ' · مشاركات اليوم' + (att[nm] ? ' · محاولات: ' + n(att[nm]) : '') + '</div>' +
+      var nm = names[edit], g = got[nm], v = fresh(g), u = isUp(nm);
+      return '<div class="edb" data-edb><div class="ed"><h3>' + esc(nm) + '</h3><div class="sub">الفصل ' + esc(kz(cls)) + (u ? ' · ✓ درجة اليوم وصلت إلى السجل' : ' · مشاركات اليوم') + (att[nm] ? ' · محاولات: ' + n(att[nm]) : '') + '</div>' +
         '<div class="ctr"><button class="big pl" data-pl aria-label="زيادة">＋</button><div class="num">' + n(v) + '<small>مشاركة</small></div><button class="big mi" data-mi aria-label="إنقاص"' + (v ? '' : ' disabled') + '>−</button></div>' +
-        '<div class="rw"><button class="dn" data-dn>تم ✔</button>' + (v ? '<button class="z" data-z>تصفير درجة اليوم</button>' : '') + '</div></div></div>';
+        '<div class="rw"><button class="dn" data-dn>تم ✔</button>' + (u ? '<button class="z" data-z>↩ سحب درجة اليوم من السجل</button>' : v ? '<button class="z" data-z>تصفير درجة اليوم</button>' : '') + '</div></div></div>';
     }
     R.querySelectorAll('.nm').forEach(function (b) { b.onclick = function () { edit = +b.dataset.i; render(); }; });
     var eb = $('[data-edb]');
