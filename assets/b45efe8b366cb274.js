@@ -354,7 +354,6 @@ function stIcon(k){return k==='g'?'<path d="M0 -10c5.5 0 9 4.200 9 8.600 0 5-5 9
  :'<path d="M-9 -4L-3 -9H9V4L3 9H-9z" fill="#64748b" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M-9 -4L-3 -9H9L3 -4z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M3 -4L9 -9V4L3 9z" fill="#475569" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/>';}
 const stKey=e=>e.syn?'y':e.st;
 const STK={s:'صلب',l:'سائل',g:'غاز',y:'مُصنَّع'};
-const stLegend=()=>`<div class="c6-leg c6-sic">${['s','l','g','y'].map(k=>`<span><svg viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true">${stIcon(k)}</svg>${STK[k]}</span>`).join('')}</div>`;
 /* جدول مكبّر للمجموعات 13–18: الاسم والرمز والعدد الذري ورمز الحالة في كل خانة */
 function zoomSVG(mode){const cw=116,ch=52,x0=34,y0=26;let t=`<svg viewBox="0 0 ${x0+6*cw+4} ${y0+7*ch+4}" role="img" aria-label="عناصر المجموعات 13 إلى 18 مع رمز حالة كل عنصر" style="direction:ltr;display:block">`;
  const F='font-family="IBM Plex Sans Arabic"';
@@ -364,6 +363,19 @@ function zoomSVG(mode){const cw=116,ch=52,x0=34,y0=26;let t=`<svg viewBox="0 0 $
   t+=`<g><rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${ch-4}" rx="7" fill="${st?(k==='y'?'#e2e8f0':SZ[k]):CCOL[e.c]}" stroke="#334155" stroke-width="1.400"/><text x="${x+8}" y="${y+18}" font-size="13" font-weight="700" fill="#0f172a" ${F}>${e.z}</text><text x="${x+50}" y="${y+27}" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a" ${F}>${e.s}</text><text x="${x+50}" y="${y+44}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" ${F}>${e.n}</text><g transform="translate(${x+cw-19} ${y+(st?26:18)}) scale(${st?1.350:1})">${stIcon(k)}</g></g>`;});
  return t+'</svg>';}
 const SZ={s:'#d5dde2',l:'#a9d4f5',g:'#fbc9c4'};
+/* مفتاح موحّد يتكرر في كل المجموعات: دلالة اللون ثم دلالة الحالة، بالترتيب والشكل نفسيهما */
+function colorKey(mode){const L=mode==='st'?['s','l','g','y'].map(k=>[STK[k],k==='y'?'#e2e8f0':SZ[k]]):['m','n','d','u'].map(k=>[CAT[k],CCOL[k]]);
+ return `<div class="pkey"><b>🎨 دلالة اللون</b><div>${L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div></div>`;}
+const stateKey=()=>`<div class="pkey"><b>🧊 دلالة الحالة</b><div>${['s','l','g','y'].map(k=>`<span><svg viewBox="-12 -12 24 24" aria-hidden="true">${stIcon(k)}</svg>${STK[k]}</span>`).join('')}</div></div>`;
+const keys=mode=>colorKey(mode)+stateKey();
+/* بطاقة مجموعة: عناصرها بالترتيب من أعلى إلى أسفل + المفتاحان. لمس العنصر يكشف نوعه وحالته للتحقق */
+function groupCard(gs,title,note,extra){
+ const two=gs.length>1,cw=two?300:470,ch=52,gap=two?14:0,E2=EL.filter(e=>gs.includes(e.g)&&e.f==null),p0=Math.min(...E2.map(e=>e.p)),rows=8-p0,top=two?26:4,F='font-family="IBM Plex Sans Arabic"';
+ let t=`<svg viewBox="0 0 ${gs.length*cw+(gs.length-1)*gap} ${top+rows*ch}" role="img" aria-label="${title}" style="direction:ltr">`;
+ if(two)gs.forEach((g,i)=>{t+=`<text x="${i*(cw+gap)+cw/2}" y="19" text-anchor="middle" font-size="20" font-weight="800" fill="var(--accent)" ${F}>المجموعة ${g}</text>`;});
+ E2.forEach(e=>{const x=gs.indexOf(e.g)*(cw+gap),y=top+(e.p-p0)*ch,k=stKey(e);
+  t+=`<g class="gtile" style="cursor:pointer" onclick="const n=this.querySelector('[data-n]'),a=n.textContent;n.textContent=n.dataset.n;n.dataset.n=a"><rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${ch-4}" rx="10" fill="${CCOL[e.c]}" stroke="#334155" stroke-width="1.600"/><text x="${x+14}" y="${y+21}" font-size="16" font-weight="700" fill="#0f172a" ${F}>${e.z}</text><text x="${x+(two?68:88)}" y="${y+38}" text-anchor="middle" font-size="34" font-weight="800" fill="#0f172a" ${F}>${e.s}</text><text x="${x+(two?172:262)}" y="${y+35}" text-anchor="middle" font-size="${two?21:26}" font-weight="800" fill="#0f172a" direction="rtl" ${F} data-n="${e.c==='u'?'غير مؤكد':CAT[e.c]} · ${STK[k]}">${e.n}</text><g transform="translate(${x+cw-(two?28:38)} ${y+26}) scale(${two?1.600:1.750})">${stIcon(k)}</g></g>`;});
+ return `<div class="card s4z gcard" data-atom><div class="s4side"><h3>${title}</h3>${keys()}<p class="s4t">${note||''}${note?'<br>':''}👆 المس العنصر لتتحقق من نوعه وحالته.</p>${extra||''}</div><div class="gpt">${t}</svg></div></div>`;}
 /* صندوق مفتاح العنصر بصيغة SVG */
 function keyBox(e,o){o=o||{};const w=o.w||150,h=o.h||170;const stIc=stIcon(stKey(e));
  return `<svg viewBox="0 0 ${w} ${h}" style="max-width:${w}px;width:100%" role="img" aria-label="مفتاح عنصر ${e.n}"><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="10" fill="${o.fill||CCOL[e.c]}" stroke="#334155" stroke-width="3"/>
@@ -393,7 +405,7 @@ C.champ=C.champ||{n:'تحدي الأبطال',ic:'⚔',why:'منافسة عاد�
 C.who=C.who||{n:'من أنا؟',ic:'🕵',why:'ألغاز بأدلة متدرجة تنشّط الاستدعاء وتربط العنصر بخواصه واستخداماته.',steps:['يُعرض الدليل الأول.','يحاول الطلاب التخمين؛ كل دليل إضافي يقلل النقاط.','يُكشف العنصر ويُلخّص موقعه وخواصه.'],time:'٥ دقائق',role:'محقق يستنتج'};
 C.time=C.time||{n:'آلة الزمن (الخط الزمني)',ic:'⏳',why:'ترتيب الأحداث زمنيًّا يوضح أن المعرفة العلمية تراكمية وقابلة للتطور.',steps:['تُعرض بطاقات الأحداث مبعثرة.','يرتبها الطلاب زمنيًّا.','يناقشون ماذا أضاف كل عالم لمن قبله.'],time:'٤ دقائق',role:'يرتّب ويربط'};
 C.mbox=C.mbox||{n:'الصندوق الغامض',ic:'🎁',why:'عنصر المفاجأة يثير الفضول ويجعل المراجعة ممتعة.',steps:['يختار الفريق صندوقًا برقمه.','يُفتح الصندوق على سؤال مفاجئ.','تُمنح النقاط عند الإجابة الصحيحة.'],time:'٨ دقائق',role:'يختار ويجيب'};
-window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend,stIcon,stLegend,zoomSVG};
+window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend,stIcon,zoomSVG,keys,groupCard};
 })();
 
 /* ===== أدوات تقويم مشتركة ===== */
@@ -544,7 +556,6 @@ const P=(n,c)=>[n,c];
 const fig=(n,c,w)=>`<figure class="c6-fig" style="max-width:${w||220}px;text-align:center">${pic(n,c)}<figcaption class="step-text">${c}</figcaption></figure>`;
 const grid=a=>`<div class="c6-grid">${a.map(([n,c])=>`<figure style="margin:0;text-align:center">${pic(n,c)}<figcaption class="step-text">${c}</figcaption></figure>`).join('')}</div>`;
 const gIcon=t=>`<rect x="14" y="10" width="52" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="6"/><text x="40" y="52" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${t}</text>`;
-const col=(g,txt)=>`<div class="stage" style="padding:6px">${PT.ptSVG({mode:'cat',hl:e=>e.g===g})}</div><p class="hint-line">${txt||'المجموعة '+g+' مبرزة على الجدول.'}</p>`;
 const ICO={doc:'<rect x="14" y="10" width="52" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="6"/><path d="M24 28h32M24 40h32M24 52h20" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',check:'<rect x="14" y="8" width="52" height="64" rx="6" fill="none" stroke="currentColor" stroke-width="6"/><path d="M24 30l6 6 12-12M24 54l6 6 12-12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'};
 
 /* ================= INTRO ================= */
@@ -573,7 +584,7 @@ def('goals',{n:'الأهداف والمفردات',eyebrow:'الكتاب صفح�
 /* ================= S1: المجموعتان 1 و2 ================= */
 def('s1',{n:'1 · المجموعتان 1 و2',eyebrow:'المحطة 1 · حي الفلزات النشطة · الكتاب صفحة 185',title:'المجموعتان 1 و2: الفلزات النشطة',goal:'لماذا لا نجد عناصر المجموعتين 1 و2 منفردة في الطبيعة؟',plan:5,core:1,icon:gIcon('1·2'),
  body:`<div class="two"><div class="card"><h3>المجموعتان 1، 2</h3><p class="step-text">توجد عناصر المجموعتين 1، 2 في الطبيعة <b>دائمًا متحدة مع عناصر أخرى</b>، وتعرف بالفلزات النشطة؛ بسبب ميلها إلى الاتحاد بعناصر أخرى لتكوين مواد جديدة. وجميع عناصرها فلزات ما عدا الهيدروجين، الذي يقع في المجموعة الأولى.</p><div class="c6-q"><b>علّل:</b> تُعرف عناصر المجموعتين 1، 2 بالفلزات النشطة.<br><button class="tbtn" type="button" id="s1rev">إظهار الإجابة</button> <span class="c6-ans" id="s1ans" hidden>لأنها تميل إلى الاتحاد مع عناصر أخرى لتكوين مواد جديدة.</span></div></div>
-  <div class="card"><div class="stage" style="padding:6px">${PT.ptSVG({mode:'cat',hl:e=>e.g===1||e.g===2})}</div><p class="hint-line">المجموعتان 1 و2 مبرزتان. لاحظ الهيدروجين: لا فلز في أعلى المجموعة الأولى.</p><div id="s1q"></div></div></div>`,
+  </div>${PT.groupCard([1,2],'عناصر المجموعتين 1 و2','لاحظ الهيدروجين: لا فلز في أعلى المجموعة الأولى.')}<div id="s1q"></div>`,
  init(){$('#s1rev').onclick=()=>{$('#s1ans').hidden=false;SFX.pop();};
   mcq($('#s1q'),{q:'العنصر الوحيد غير الفلزي في المجموعة الأولى:',o:['الليثيوم','الهيدروجين','الصوديوم','البوتاسيوم'],a:1},'s1',()=>G.complete('s1'));},
  quiz:[{q:'توجد عناصر المجموعتين 1 و2 في الطبيعة:',o:['منفردة','متحدة مع عناصر أخرى دائمًا','على شكل غازات','في الفضاء فقط'],a:1}],
@@ -581,7 +592,7 @@ def('s1',{n:'1 · المجموعتان 1 و2',eyebrow:'المحطة 1 · حي ا
 
 /* ================= S2: الفلزات القلوية ================= */
 def('s2',{n:'2 · الفلزات القلوية',eyebrow:'المحطة 2 · حي القلويات · الكتاب صفحة 185–186',title:'الفلزات القلوية: المجموعة الأولى',goal:'تعرّف خصائص الفلزات القلوية واستخداماتها، ولاحظ كيف يزداد نشاطها كلما نزلنا في المجموعة.',plan:7,core:1,icon:gIcon('Na'),
- body:`<div class="card" id="s2sl"></div><div class="two"><div class="card"><h3>سؤال</h3><div id="s2q"></div></div>
+ body:`${PT.groupCard([1],'عناصر المجموعة 1','الفلزات القلوية: كل عناصرها عدا الهيدروجين.')}<div class="card" id="s2sl"></div><div class="two"><div class="card"><h3>سؤال</h3><div id="s2q"></div></div>
   <div class="card c6-enr"><b>إثراء من العرض · السيزيوم (Cs)</b><p class="step-text">عنصر كيميائي فلزي أبيض فضي لين وشديد التفاعل، يقع في المجموعة الأولى (الفلزات القلوية)، ورقمه الذري 55. يكاد يكون سائلًا عند درجة حرارة الغرفة (ينصهر عند نحو 28°س)، وهو شديد التفاعل مع الماء والهواء.</p><ul class="step-text" style="margin:0"><li>يستخدم في الساعات الذرية لتحديد الوقت بدقة عالية.</li><li>يدخل في تطبيقات طبية وصناعية، مثل الخلايا الشمسية وأجهزة التنقيب عن النفط.</li></ul>${grid([['s09_f4d463c9','السيزيوم'],['s09_6ad51d8c','ساعة ذرية'],['s09_44de4039','خلايا شمسية']])}</div></div>`,
  init(){slides($('#s2sl'),[
    {k:'الفلزات القلوية Alkali metals',t:'أربع خصائص',im:[P('s07_6208361e','اتجاه النشاط في الجدول')],html:'<p>تُسمّى عناصر المجموعة الأولى <b>الفلزات القلوية</b>، وهي:</p><ol><li>لامعة وصلبة.</li><li>لها كثافة منخفضة.</li><li>لها درجة انصهار منخفضة.</li><li>يزداد نشاطها كلما نزلنا إلى أسفل المجموعة.</li></ol><p>وميلها إلى الاتحاد مع عناصر أخرى كبير.</p>'},
@@ -606,7 +617,7 @@ def('vid2',{after:'s2',n:'🎬 فيديو: القلويات والماء',eyebro
 
 /* ================= S3: القلوية الأرضية ================= */
 def('s3',{n:'3 · الفلزات القلوية الأرضية',eyebrow:'المحطة 3 · حي القلويات الأرضية · الكتاب صفحة 185–186',title:'الفلزات القلوية الأرضية: المجموعة 2',goal:'قارن الفلزات القلوية الأرضية بالفلزات القلوية، وسمِّ عناصرها.',plan:5,core:1,icon:gIcon('Mg'),
- body:`<div class="two"><div class="card"><h3>الفلزات القلوية الأرضية Alkaline earth metals</h3><p class="step-text">تقع إلى جوار العناصر القلوية في المجموعة 2. وتمتاز الفلزات القلوية الأرضية بأنها <b>أكثر كثافة وصلابة، وذات درجات انصهار عالية</b> مقارنة بالفلزات القلوية، وهي عناصر نشطة أيضًا، ولكن ليست بمثل نشاط عناصر الفلزات القلوية.</p>${fig('s10_1f7d09c7','عناصر المجموعة الثانية توجد في الكثير من الأشياء، فالبريليوم موجود في الزمرد والزبرجد، أمّا الماغنسيوم فيوجد في كلوروفيل النباتات الخضراء.',420)}</div>
+ body:`<div class="two"><div class="card"><h3>الفلزات القلوية الأرضية Alkaline earth metals</h3><p class="step-text">تقع إلى جوار العناصر القلوية في المجموعة 2. وتمتاز الفلزات القلوية الأرضية بأنها <b>أكثر كثافة وصلابة، وذات درجات انصهار عالية</b> مقارنة بالفلزات القلوية، وهي عناصر نشطة أيضًا، ولكن ليست بمثل نشاط عناصر الفلزات القلوية.</p>${fig('s10_1f7d09c7','عناصر المجموعة الثانية توجد في الكثير من الأشياء، فالبريليوم موجود في الزمرد والزبرجد، أمّا الماغنسيوم فيوجد في كلوروفيل النباتات الخضراء.',420)}</div></div>${PT.groupCard([2],'عناصر المجموعة 2')}<div class="two">
   <div class="card"><h3>ماذا قرأت؟ ما أسماء العناصر التي تنتمي إلى مجموعة الفلزات القلوية الأرضية؟</h3><div id="s3sort"></div><h3 class="mt">قارن</h3><div id="s3q"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s3');};
   sortGame($('#s3sort'),{bins:['قلوية أرضية (المجموعة 2)','ليست منها'],items:[['بريليوم',0],['ماغنسيوم',0],['كالسيوم',0],['سترونتيوم',0],['باريوم',0],['راديوم',0],['صوديوم',1,'الصوديوم فلز قلوي (المجموعة 1).'],['ألومنيوم',1,'الألومنيوم في المجموعة 13.']],hint:'العناصر الستة في العمود الثاني.'},'s3',c);
@@ -617,15 +628,15 @@ def('s3',{n:'3 · الفلزات القلوية الأرضية',eyebrow:'الم�
 /* ================= S4: المجموعات 13–18 ================= */
 def('s4',{n:'4 · المجموعات 13–18',eyebrow:'المحطة 4 · الأحياء الستة · الكتاب صفحة 186',title:'المجموعات 13–18: تنوّع كبير',goal:'لاحظ عناصر المجموعات 13–18: هل جميعها صلبة كالمجموعتين 1 و2؟',plan:4,core:1,icon:gIcon('13'),
  body:`<div class="card"><p class="step-text">لاحظ أنّ العناصر في المجموعات 13–18 في الجدول الدوري <b>ليست جميعها صلبة</b>، كما هو الحال في عناصر المجموعتين الأولى والثانية. وسوف تجد أنّ هناك مجموعة واحدة تضم فلزات ولافلزات وأشباه فلزات، وتوجد في حالات المادة الثلاث الصلبة والسائلة والغازية.</p><div id="s4q"></div></div>
-  <div class="card s4z" data-atom><div class="s4side"><div class="row-actions" id="s4b"><button class="tbtn" type="button" data-m="cat" aria-pressed="true">فلز / لا فلز / شبه فلز</button><button class="tbtn" type="button" data-m="st" aria-pressed="false">الحالة</button></div><div id="s4leg"></div><b class="s4h">رمز حالة العنصر:</b>${PT.stLegend()}<p class="s4t" id="s4t"></p></div><div id="s4pt"></div></div>`,
- init(){const d=m=>{$('#s4pt').innerHTML=PT.zoomSVG(m);$('#s4leg').innerHTML=m==='cat'?PT.legend(m):'';$('#s4t').textContent=m==='st'?'ابحث: ما العنصر السائل الوحيد هنا؟ وأيّ مجموعة كل عناصرها الطبيعية غازات؟':'';};d('cat');
+  <div class="card s4z" data-atom><div class="s4side"><div class="row-actions" id="s4b"><button class="tbtn" type="button" data-m="cat" aria-pressed="true">فلز / لا فلز / شبه فلز</button><button class="tbtn" type="button" data-m="st" aria-pressed="false">الحالة</button></div><div id="s4leg"></div><p class="s4t" id="s4t"></p></div><div id="s4pt"></div></div>`,
+ init(){const d=m=>{$('#s4pt').innerHTML=PT.zoomSVG(m);$('#s4leg').innerHTML=PT.keys(m);$('#s4t').textContent=m==='st'?'ابحث: ما العنصر السائل الوحيد هنا؟ وأيّ مجموعة كل عناصرها الطبيعية غازات؟':'';};d('cat');
   $$('#s4b [data-m]').forEach(b=>b.onclick=()=>{$$('#s4b [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));d(b.dataset.m);SFX.tick();});
   mcq($('#s4q'),{q:'أي مما يلي تلاحظه في عناصر المجموعات من 13 إلى 18:',o:['جميعها صلبة','جميعها فلزات','توجد في حالات المادة الثلاث','جميعها مُصنّعة'],a:2,why:'لوّن الجدول حسب الحالة: صلبة وسائلة (البروم) وغازية.'},'s4',()=>G.complete('s4'));},
  explain:'<p>المجموعات 13–18 متنوعة: فيها فلزات ولافلزات وأشباه فلزات، وتوجد في الحالات الثلاث.</p>'});
 
 /* ================= S5: المجموعة 13 ================= */
 def('s5',{n:'5 · المجموعة 13',eyebrow:'المحطة 5 · عائلة البورون · الكتاب صفحة 186',title:'المجموعة 13: عائلة البورون',goal:'تعرّف عناصر عائلة البورون واستخداماتها، وصمّم خريطة مفاهيم لأهم استخداماتها.',plan:7,core:1,icon:gIcon('B'),
- body:`<div class="card" id="s5sl"></div><div class="card" data-atom><h3>صمّم خريطة مفاهيم لأهم استخدامات عناصر مجموعة البورون</h3><div id="s5map"></div></div><div class="two"><div class="card"><h3>سؤال 1</h3><div id="s5q1"></div><h3 class="mt">سؤال 2</h3><div id="s5q2"></div></div></div>`,
+ body:`${PT.groupCard([13],'عناصر المجموعة 13')}<div class="card" id="s5sl"></div><div class="card" data-atom><h3>صمّم خريطة مفاهيم لأهم استخدامات عناصر مجموعة البورون</h3><div id="s5map"></div></div><div class="two"><div class="card"><h3>سؤال 1</h3><div id="s5q1"></div><h3 class="mt">سؤال 2</h3><div id="s5q2"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=3)G.complete('s5');};
   slides($('#s5sl'),[
    {k:'المجموعة 13',t:'تُسمّى عائلة البورون',im:[P('s13_2e2550d4','البورون'),P('s17_c32c1533','عائلة البورون')],html:'<p><b>جميع عناصر المجموعة 13 فلزية صلبة</b>، ما عدا البورون الذي هو شبه فلز أسود وهش.</p><p>وتُستخدم عناصر هذه العائلة في صناعة بعض المنتجات.</p>'},
@@ -652,7 +663,7 @@ def('s5',{n:'5 · المجموعة 13',eyebrow:'المحطة 5 · عائلة ا�
 
 /* ================= S6: المجموعة 14 ================= */
 def('s6',{n:'6 · المجموعة 14',eyebrow:'المحطة 6 · مجموعة الكربون · الكتاب صفحة 187',title:'المجموعة 14: مجموعة الكربون',goal:'لاحظ عناصر المجموعة 14 ثم أجب: ما اسمها؟ كم عنصرًا فيها؟ صنّفها. ماذا تستنتج؟',plan:8,core:1,icon:gIcon('C'),
- body:`<div class="two"><div class="card"><h3>لاحظ عناصر المجموعة 14 ثم أجب</h3>${col(14,'المجموعة 14 مبرزة.')}<div id="s6sort"></div></div>
+ body:`${PT.groupCard([14],'عناصر المجموعة 14','لاحظ العناصر ثم أجب.')}<div class="two"><div class="card"><h3>صنّف عناصر المجموعة 14</h3><div id="s6sort"></div></div>
   <div class="card"><div id="s6qs"></div></div></div><div class="card" id="s6sl"></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s6');};
   STN.s6.sol=solutions($('#s6qs'),[{k:'1',q:'اقترح اسمًا مناسبًا لهذه المجموعة.',a:[['الإجابة','مجموعة الكربون.']]},{k:'2',q:'عدّد عناصر هذه المجموعة.',a:[['الإجابة','الكربون، السيليكون، الجرمانيوم، القصدير، الرصاص.']]},{k:'3',q:'صنّف عناصرها إلى: فلزات – لا فلزات – أشباه فلزات.',a:[['لا فلز','الكربون'],['أشباه فلزات','السيليكون والجرمانيوم'],['فلزات','القصدير والرصاص']]},{k:'4',q:'ماذا تستنتج من السؤال السابق؟',a:[['الإجابة','لاحظنا التنوع في عناصر هذه المجموعة: فيها لا فلز وأشباه فلزات وفلزات.']]}],'s6',c);
@@ -670,7 +681,7 @@ def('s6',{n:'6 · المجموعة 14',eyebrow:'المحطة 6 · مجموعة �
 
 /* ================= S7: المجموعة 15 ================= */
 def('s7',{n:'7 · المجموعة 15',eyebrow:'المحطة 7 · مجموعة النيتروجين · الكتاب صفحة 188',title:'المجموعة 15: مجموعة النيتروجين',goal:'لماذا النيتروجين والفوسفور ضروريان للمخلوقات الحية؟ وكيف نحصل على النيتروجين رغم أننا نتنفسه؟',plan:8,core:1,icon:gIcon('N'),
- body:`<div class="card" id="s7sl"></div><div class="two"><div class="card"><h3>سؤال</h3><div id="s7q"></div></div><div class="card"><h3>علّل</h3><p class="step-text">يجب إبعاد الفوسفور الأبيض عن الأكسجين.</p><div id="s7q2"></div></div></div>`,
+ body:`${PT.groupCard([15],'عناصر المجموعة 15')}<div class="card" id="s7sl"></div><div class="two"><div class="card"><h3>سؤال</h3><div id="s7q"></div></div><div class="card"><h3>علّل</h3><p class="step-text">يجب إبعاد الفوسفور الأبيض عن الأكسجين.</p><div id="s7q2"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s7');};
   slides($('#s7sl'),[
    {k:'المجموعة 15',t:'تُسمّى مجموعة النيتروجين',im:[P('s24_b620a502','النيتروجين'),P('s24_38a4d364','تسميد النبات')],html:'<p>نجد في أعلى المجموعة الخامسة عشرة عنصرين لافلزين هما <b>النيتروجين والفوسفور</b>، وهما ضروريان للمخلوقات الحية، ويدخلان في تركيب المواد الحيوية التي تعمل على تخزين المعلومات الجينية والطاقة في الجسم. كما يدخلان في الكثير من الصناعات.</p><p>النيتروجين والفوسفور ضروريان لنمو النباتات.</p>'},
@@ -686,7 +697,7 @@ def('s7',{n:'7 · المجموعة 15',eyebrow:'المحطة 7 · مجموعة �
 
 /* ================= S8: المجموعة 16 ================= */
 def('s8',{n:'8 · المجموعة 16',eyebrow:'المحطة 8 · عائلة الأكسجين · الكتاب صفحة 188–189',title:'المجموعة 16: عائلة الأكسجين',goal:'فكّر معنا: غاز عديم اللون والرائحة والطعم يشكل حوالي 21% من الغلاف الجوي للأرض. من هو؟',plan:7,core:1,icon:gIcon('O'),
- body:`<div class="card" id="s8sl"></div><div class="two"><div class="card"><h3>ماذا تعرف عن أهمية الأكسجين؟</h3><div id="s8sort"></div></div><div class="card"><h3>علّل</h3><p class="step-text">يُستخدم عنصر السيلينيوم في آلات التصوير الضوئي.</p><div id="s8q"></div></div></div>
+ body:`${PT.groupCard([16],'عناصر المجموعة 16')}<div class="card" id="s8sl"></div><div class="two"><div class="card"><h3>ماذا تعرف عن أهمية الأكسجين؟</h3><div id="s8sort"></div></div><div class="card"><h3>علّل</h3><p class="step-text">يُستخدم عنصر السيلينيوم في آلات التصوير الضوئي.</p><div id="s8q"></div></div></div>
   <div class="card c6-enr"><b>من العرض · الربط مع التاريخ: تراكم السموم</b><p class="step-text">من المعروف أنّ الزرنيخ (As) يعطّل وظائف المخلوقات الحية؛ وذلك بتعطيل عمليات الأيض. ولأنّ الزرنيخ يتراكم في الشعر فإنّ الطب الجنائي يتمكن من اكتشاف حالات التسمم بالزرنيخ عن طريق فحص عينات من الشعر. وتذكر بعض كتب التاريخ أن نابليون (القائد الفرنسي) قُتل بتسميمه بالزرنيخ الذي وُجدت آثاره بعد فحص عينة من شعره. ابحث في الكتب المرجعية عن شخصية نابليون، وعن سبب قيام أحدهم بتسميمه بالزرنيخ.</p><p class="hint-line">الزرنيخ من عناصر المجموعة 15 (شبه فلز)، وقد ورد في العرض في هذا الموضع. سبب وفاة نابليون ما زال موضع خلاف بين المؤرخين.</p></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s8');};
   slides($('#s8sl'),[
@@ -701,7 +712,7 @@ def('s8',{n:'8 · المجموعة 16',eyebrow:'المحطة 8 · عائلة ا�
 
 /* ================= S9: المجموعة 17 ================= */
 def('s9',{n:'9 · المجموعة 17',eyebrow:'المحطة 9 · مجموعة الهالوجينات · الكتاب صفحة 190',title:'المجموعة 17: مجموعة الهالوجينات',goal:'لماذا سُمّيت «مكوّنات الأملاح»؟ وما استخدامات الكلور واليود والفلور؟',plan:7,core:1,icon:gIcon('Cl'),
- body:`<div class="two"><div class="card"><h3>سؤال</h3><div id="s9q"></div></div><div class="card">${col(17,'المجموعة 17: أكثر عناصرها نشاطًا الفلور، وأقلها نشاطًا الأستاتين.')}</div></div><div class="card" id="s9sl"></div>
+ body:`${PT.groupCard([17],'عناصر المجموعة 17','أكثر عناصرها نشاطًا الفلور، وأقلها نشاطًا الأستاتين.')}<div class="card"><h3>سؤال</h3><div id="s9q"></div></div><div class="card" id="s9sl"></div>
   <div class="card"><h3>ماذا قرأت؟ ماذا ينتج عن اتحاد الهالوجينات مع الفلزات القلوية؟</h3><div id="s9q2"></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s9');};
   mcq($('#s9q'),{q:'ماذا تُسمّى عناصر المجموعة 17 في الجدول الدوري؟',o:['الفلزات القلوية','الفلزات القلوية الأرضية','الهالوجينات','الغازات النبيلة'],a:2},'s9',c);
@@ -717,7 +728,7 @@ def('s9',{n:'9 · المجموعة 17',eyebrow:'المحطة 9 · مجموعة �
 
 /* ================= S10: المجموعة 18 ================= */
 def('s10',{n:'10 · المجموعة 18',eyebrow:'المحطة 10 · الغازات النبيلة · الكتاب صفحة 190–191',title:'المجموعة 18: الغازات النبيلة',goal:'ما سبب التسمية؟ ولماذا تُستخدم في الإضاءة والبالونات؟',plan:8,core:1,icon:gIcon('Ne'),
- body:`<div class="card" id="s10sl"></div><div class="two"><div class="card"><h3>سؤال: أيهما أخف، غاز الأكسجين أم الهيليوم؟</h3><div id="s10q1"></div><h3 class="mt">إذن، لماذا يُستخدم الهيليوم بدلًا من الأكسجين في ملء البالونات والمناطيد؟</h3><div id="s10q2"></div></div>
+ body:`${PT.groupCard([18],'عناصر المجموعة 18')}<div class="card" id="s10sl"></div><div class="two"><div class="card"><h3>سؤال: أيهما أخف، غاز الأكسجين أم الهيليوم؟</h3><div id="s10q1"></div><h3 class="mt">إذن، لماذا يُستخدم الهيليوم بدلًا من الأكسجين في ملء البالونات والمناطيد؟</h3><div id="s10q2"></div></div>
   <div class="card"><h3>ماذا قرأت؟ لماذا تستخدم الغازات النبيلة في الإضاءة؟</h3>${fig('s46_baea9dbf','ألوان الغازات النبيلة عند التفريغ الكهربائي',420)}<div id="s10q3"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=3)G.complete('s10');};
   slides($('#s10sl'),[
@@ -738,7 +749,7 @@ def('s10',{n:'10 · المجموعة 18',eyebrow:'المحطة 10 · الغاز�
 def('sum',{n:'الخلاصة',eyebrow:'الخلاصة · الكتاب صفحة 191',title:'الخلاصة',goal:'أهم أفكار الدرس كما في العرض.',plan:2,icon:ICO.doc,
  body:`<div class="two"><div class="card"><h3>المجموعتان 1، 2</h3><ul class="step-text" style="margin:0;line-height:1.9"><li>تتحد عناصر المجموعتين 1، 2 مع عناصر أخرى.</li><li>عناصر هذه المجموعات فلزات ما عدا الهيدروجين.</li><li>عناصر الفلزات القلوية الأرضية أقل نشاطًا من عناصر الفلزات القلوية.</li></ul></div>
   <div class="card"><h3>المجموعات 13–18</h3><ul class="step-text" style="margin:0;line-height:1.9"><li>نجد في المجموعة الواحدة من هذه المجموعات 13–18 عناصر فلزية ولا فلزية وأشباه فلزات.</li><li>النيتروجين والفوسفور ضروريان للمخلوقات الحية.</li><li>تكوّن الهالوجينات أملاحًا مع الفلزات القلوية.</li></ul></div></div>
-  <div class="card"><div class="stage" style="padding:6px">${PT.ptSVG({mode:'cat',hl:e=>e.reg==='ممثلة'})}</div>${PT.legend('cat')}</div>`,init(){},enter(){G.complete('sum');},reset(){},explain:'<p>خلاصة الدرس كما في العرض.</p>'});
+  <div class="card s4z" data-atom><div class="s4side">${PT.keys()}</div><div class="gpt">${PT.ptSVG({mode:'cat',hl:e=>e.reg==='ممثلة'})}</div></div>`,init(){},enter(){G.complete('sum');},reset(){},explain:'<p>خلاصة الدرس كما في العرض.</p>'});
 def('self',{n:'اختبر نفسك',eyebrow:'الكتاب صفحة 191 · تسليم الواجب يوم الخميس',title:'اختبر نفسك وتطبيق المهارات',goal:'أسئلة «اختبر نفسك» مع حلول نموذجية، ثم سؤال «تطبيق المهارات».',plan:3,icon:ICO.check,body:'<div class="card" id="selfBox"></div>',
  init(){STN.self.s=solutions($('#selfBox'),[
   {k:'قارن',q:'قارن بين عناصر المجموعة 1 وعناصر المجموعة 17.',a:[['المجموعة 1','فلزات قلوية (عدا الهيدروجين) لامعة، صلبة، موصلة، شديدة النشاط ويزداد نشاطها نزولًا في المجموعة.'],['المجموعة 17','هالوجينات لافلزية (عدا الأستاتين شبه فلز)، رديئة التوصيل، نشطة ويقل نشاطها نزولًا في المجموعة.'],['وجه الشبه','كلتاهما نشطة، وتتحدان معًا لتكوين الأملاح مثل كلوريد الصوديوم.']]},
