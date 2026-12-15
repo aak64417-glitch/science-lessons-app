@@ -100,6 +100,53 @@
   window.addEventListener('online', function () { pushSoon(500); });
   setTimeout(function () { pushSoon(500); }, 3000);
 
+  /* ===== كشف الأسماء من سجل المتابعة =====
+     السجل هو المرجع: يرسل كشوفه إلى الصندوق، ويعرض الدرس الفروق ليعتمدها المعلم بضغطة واحدة. */
+  var RIN = 'durus-roster-in', showDiff = false;
+  function rin() { try { return JSON.parse(localStorage.getItem(RIN) || 'null') || { seq: 0, v: 0, c: {} }; } catch (e) { return { seq: 0, v: 0, c: {} }; } }
+  function fetchRoster(cb) {
+    var l = link(); if (!l) return; var R0 = rin();
+    api(l, { action: 'pull', since: R0.seq }).then(function (j) {
+      var V = 0, L = []; (j.items || []).forEach(function (x) { var p = x[0].split('|'), m = /^R(\d\/\d)$/.exec(p[1]), q = String(x[1]).split(','); if (!m || !+q[0]) return; L.push([+q[0], kz(m[1]), p[2], +q[1]]); V = Math.max(V, +q[0]); });
+      R0.seq = j.seq; if (V > R0.v) { R0.v = V; R0.c = {}; L.filter(function (x) { return x[0] === V; }).sort(function (a, b) { return a[3] - b[3]; }).forEach(function (x) { (R0.c[x[1]] = R0.c[x[1]] || []).push(window.durusFixName ? window.durusFixName(x[2]) : x[2]); }); }
+      try { localStorage.setItem(RIN, JSON.stringify(R0)); } catch (e) { } if (panelOpen) render(); cb && cb();
+    }, function () { cb && cb(); });
+  }
+  setTimeout(function () { fetchRoster(); }, 6000);
+  function toks(x) { var T = String(x || '').trim().split(/\s+/), o = []; for (var i = 0; i < T.length; i++) { var w = T[i]; if (/^(بن|ابن|إبن)$/.test(w)) continue; if (/^(عبد|ال|آل)$/.test(w) && T[i + 1]) { w += T[i + 1]; i++; } o.push(NORM(w)); } return o; }
+  function same(a, b) { if (a.join('') === b.join('')) return 2; var s = a.length < b.length ? a : b, l = s === a ? b : a; if (s.length < 3 || s[0] !== l[0] || s[1] !== l[1] || s[s.length - 1] !== l[l.length - 1]) return 0; var j = 0; l.forEach(function (w) { if (w === s[j]) j++; }); return j === s.length ? 1 : 0; }
+  function fullRoster() { try { return JSON.parse((window.__durusFullRaw ? window.__durusFullRaw() : localStorage.getItem('durus-classes')) || '{}') || {}; } catch (e) { return {}; } }
+  /* الفروق بين كشف الدروس وكشف السجل للصف المعروض (أو كل الصفوف): نقل، تصحيح كتابة، إضافة، حذف */
+  function rosterDiff(all) {
+    var N = rin().c, D = fullRoster(), O = D.classes || {}, ok = function (c) { return all || !GDIG || c.split('/')[1] === AR[GDIG]; };
+    var nw = [], od = [], map = [], added = [], gone = [], grades = {};
+    Object.keys(N).filter(ok).forEach(function (c) { grades[c.split('/')[1]] = 1; N[c].forEach(function (nm) { nw.push({ c: c, n: nm, t: toks(nm) }); }); });
+    Object.keys(O).forEach(function (k) { var c = kz(k).replace(/\s/g, ''); if (!grades[c.split('/')[1]]) return; (O[k] || []).forEach(function (nm) { od.push({ k: k, c: c, n: nm, t: toks(nm) }); }); });
+    var pass = function (lv, sameCls) { od.forEach(function (o) { if (o.m) return; var h = nw.filter(function (x) { return !x.m && x.c.split('/')[1] === o.c.split('/')[1] && (!sameCls || x.c === o.c) && same(o.t, x.t) >= lv; }); if (h.length !== 1) return; var rev = od.filter(function (y) { return !y.m && y.c.split('/')[1] === o.c.split('/')[1] && (!sameCls || y.c === o.c) && same(y.t, h[0].t) >= lv; }); if (rev.length === 1) { o.m = h[0]; h[0].m = o; } }); };
+    pass(2, true); pass(1, true); pass(2, false); pass(1, false);
+    od.forEach(function (o) { if (!o.m) { if (N[o.c]) gone.push(o); } else if (o.m.c !== o.c || o.m.n !== o.n) map.push(o); });
+    nw.forEach(function (x) { if (!x.m) added.push(x); });
+    return { N: N, D: D, od: od, map: map, added: added, gone: gone, k: map.length + added.length + gone.length, grades: grades };
+  }
+  function applyRoster() {
+    var X = rosterDiff(true), D = X.D, S = D.stars || {}, C = {}; if (!Object.keys(X.grades).length) return;
+    Object.keys(D.classes || {}).forEach(function (k) { if (!X.N[kz(k).replace(/\s/g, '')]) C[k] = (D.classes[k] || []).filter(function (nm) { return !X.map.some(function (m) { return m.k === k && m.n === nm; }); }); });
+    var keyOf = {}; Object.keys(D.classes || {}).forEach(function (k) { keyOf[kz(k).replace(/\s/g, '')] = k; });
+    Object.keys(X.N).forEach(function (c) { C[keyOf[c] || c] = X.N[c].slice(); });
+    var o = load(), td = o.days[today()] || {};
+    X.map.forEach(function (m) {
+      var nk = keyOf[m.m.c] || m.m.c, a = m.k + '|' + m.n, b = nk + '|' + m.m.n; if (S[a]) { S[b] = (S[b] || 0) + S[a]; S[a] = 0; }
+      /* مشاركة اليوم تنتقل مع الطالب إلى فصله واسمه الصحيحين، ويُرسل التصحيح إلى السجل */
+      var e = (td[m.k] || {})[m.n]; if (e) { var t = td[nk] = td[nk] || {}; if (t[m.m.n]) t[m.m.n].n += e.n; else t[m.m.n] = e; delete td[m.k][m.n]; }
+    });
+    o.days[today()] = td; save(o);
+    /* الكتابة على الكشف الكامل مباشرة: لكل الصفوف */
+    var cur = D.cur && C[D.cur] ? D.cur : Object.keys(C)[0] || '', G = D.curG || {}; Object.keys(G).forEach(function (g) { if (!C[G[g]]) delete G[g]; });
+    D.classes = C; D.stars = S; D.cur = cur; D.curG = G; D.moves = {};
+    var fr = null; try { fr = document.createElement('iframe'); fr.style.display = 'none'; document.body.appendChild(fr); fr.contentWindow.localStorage.setItem('durus-classes', JSON.stringify(D)); } catch (e) { try { localStorage.setItem('durus-classes', JSON.stringify(D)); } catch (e2) { } } if (fr) fr.remove();
+    try { window.dispatchEvent(new Event('durus-roster')); } catch (e) { }
+    edit = null; showDiff = false; pushSoon(300); render(); count();
+  }
   /* زر «✔ اعتماد الدرجة» المشترك لأسئلة «تحقّق من فهمك»: الصحيحة لا تُحسب إلا بعد اعتماد المعلم */
   window.durusAnswer = function (box, name, ok) {
     if (!box || !name) return; if (!ok) { attempt(name); return; } if (!find(name)) return;
@@ -240,7 +287,7 @@
       R = host.attachShadow({ mode: 'open' });
     }
     var cs = myClasses(), r = roster(); cls = cs.indexOf(cls) >= 0 ? cls : (cs.indexOf(r.cur) >= 0 ? r.cur : cs[0] || '');
-    panelOpen = true; render();
+    panelOpen = true; render(); fetchRoster();
   }
   /* نص النقل: على الآيباد لكل تطبيق مثبّت تخزين مستقل، فتنتقل المشاركات إلى السجل بالنسخ واللصق */
   function payload(D0) {
@@ -308,8 +355,20 @@
         (setup ? '<div class="lk col"><span>من «سجل المتابعة» ← «📥 مشاركات الدروس» ← «🔗 الربط الآلي» انسخ <b>رمز الربط</b>، ثم الصقه هنا مرة واحدة فقط:</span><input data-li placeholder="DURUS-LINK:…" dir="ltr" autocomplete="off"><span data-lm></span></div>' : '');
       return '<div class="lk"><b>🔗 ترصد آليًّا في:</b><select data-tm><option value="">— اختر الفترة —</option>' + Object.keys(TERMS).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + TERMS[k] + '</option>'; }).join('') + '</select>' +
         (!t ? '<span class="pd">اختر الفترة ليبدأ النقل' + (noT ? ' (' + n(noT) + ' بانتظارك)' : '') + '</span>' : upState === 'key' ? '<span class="pd">رمز الربط لم يعد صالحًا: ألغِ الربط وأعد لصقه من السجل</span>' : upState === 'err' ? '<span class="pd">⚠ تعذّر الاتصال، ' + n(q) + ' محفوظة هنا وستُرسل تلقائيًّا</span><button class="go go2" data-ps>أرسل الآن</button>' : q ? '<span class="pd">⏳ جارٍ الإرسال: ' + n(q) + '</span>' : '<span class="pd ok">✓ كل المشاركات المعتمدة أُرسلت إلى السجل</span>') +
-        '<button class="ul" data-ul>إلغاء الربط</button></div>';
+        '<button class="ul" data-ul>إلغاء الربط</button></div>' + rosterHTML();
     }
+    function rosterHTML() {
+      var X = rosterDiff(false); if (!X.k) return '';
+      var li = function (t, A, f) { return A.length ? '<div><b>' + t + ' (' + n(A.length) + '):</b> ' + A.slice(0, 40).map(f).join('، ') + '</div>' : ''; };
+      return '<div class="lk" style="background:#fff7ed;border-color:#f59e0b;color:#7c2d12"><b>👥 أسماء الدروس تختلف عن سجل المتابعة في ' + n(X.k) + ' موضعًا</b><button class="go go2" data-rv>' + (showDiff ? 'إخفاء' : 'عرض الفروق') + '</button><button class="go" data-ra>✔ اعتمد أسماء السجل</button>' +
+        (showDiff ? '<div style="flex:1 1 100%;font-size:17px;line-height:1.8">' +
+          li('↔ نقل إلى فصله في السجل', X.map.filter(function (m) { return m.m.c !== m.c; }), function (m) { return esc(m.m.n) + ' من ' + esc(m.c) + ' إلى ' + esc(m.m.c); }) +
+          li('✎ تصحيح الكتابة', X.map.filter(function (m) { return m.m.c === m.c; }), function (m) { return esc(m.n) + ' ← ' + esc(m.m.n); }) +
+          li('＋ إضافة', X.added, function (x) { return esc(x.n) + ' (' + esc(x.c) + ')'; }) +
+          li('✕ حذف من الدروس (غير موجود في السجل)', X.gone, function (x) { return esc(x.n) + ' (' + esc(x.c) + ')'; }) + '</div>' : '') + '</div>';
+    }
+    if ($('[data-rv]')) $('[data-rv]').onclick = function () { showDiff = !showDiff; render(); };
+    if ($('[data-ra]')) $('[data-ra]').onclick = function () { if (!this.dataset.s) { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; return; } applyRoster(); };
     if ($('[data-lk]')) $('[data-lk]').onclick = function () { setup = !setup; render(); };
     if ($('[data-li]')) $('[data-li]').oninput = function () {
       var l = decodeLink(this.value), m = $('[data-lm]'); if (!this.value.trim()) { m.textContent = ''; return; } if (!l) { m.textContent = 'الرمز غير مكتمل. انسخه من السجل كما هو.'; return; }
