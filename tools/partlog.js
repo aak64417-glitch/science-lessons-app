@@ -55,7 +55,12 @@
      • إنقاص الدرجة إلى صفر أو تغيير الفترة لليوم نفسه يُرسل تصحيحًا إلى السجل. */
   var LINK = 'durus-link-v1', TERM = 'durus-part-term', TERMS = { '1|1': 'الفصل الأول · الفترة الأولى', '1|2': 'الفصل الأول · الفترة الثانية', '2|1': 'الفصل الثاني · الفترة الأولى', '2|2': 'الفصل الثاني · الفترة الثانية' };
   var upState = '', upBusy = false, upT = 0, setup = false;
-  function link() { try { var l = JSON.parse(localStorage.getItem(LINK) || 'null'); return l && l.u && l.k ? l : null; } catch (e) { return null; } }
+  /* نسخة ثانية من الربط في IndexedDB لأن التخزين المحلي قد يكون ممتلئًا */
+  var LM = null;
+  function ldb(cb) { try { var q = indexedDB.open('durus-link', 1); q.onupgradeneeded = function () { q.result.createObjectStore('kv'); }; q.onsuccess = function () { cb(q.result); }; } catch (e) { } }
+  function saveLink(l) { LM = l; try { if (l) localStorage.setItem(LINK, JSON.stringify(l)); else localStorage.removeItem(LINK); } catch (e) { } ldb(function (d) { try { d.transaction('kv', 'readwrite').objectStore('kv').put(l ? JSON.stringify(l) : '', 'link'); } catch (e) { } }); }
+  ldb(function (d) { try { var g = d.transaction('kv').objectStore('kv').get('link'); g.onsuccess = function () { try { var l = JSON.parse(g.result || 'null'); if (l && l.u && l.k && !link()) { LM = l; pushSoon(800); } } catch (e) { } }; } catch (e) { } });
+  function link() { if (LM) return LM; try { var l = JSON.parse(localStorage.getItem(LINK) || 'null'); return l && l.u && l.k ? l : null; } catch (e) { return null; } }
   function term() { var t = ''; try { t = localStorage.getItem(TERM) || ''; } catch (e) { } return TERMS[t] ? t : ''; }
   function setTerm(t) {
     try { localStorage.setItem(TERM, t); } catch (e) { }
@@ -309,11 +314,11 @@
     if ($('[data-li]')) $('[data-li]').oninput = function () {
       var l = decodeLink(this.value), m = $('[data-lm]'); if (!this.value.trim()) { m.textContent = ''; return; } if (!l) { m.textContent = 'الرمز غير مكتمل. انسخه من السجل كما هو.'; return; }
       m.textContent = '⏳ جارٍ التحقق من الربط…';
-      api(l, { action: 'ping' }).then(function () { localStorage.setItem(LINK, JSON.stringify(l)); setup = false; upState = ''; render(); pushSoon(300); }, function () { m.textContent = '⚠ لم ينجح الاتصال. تأكد من الإنترنت ثم الصق الرمز مرة أخرى.'; });
+      api(l, { action: 'ping' }).then(function () { saveLink(l); setup = false; upState = ''; render(); pushSoon(300); }, function () { m.textContent = '⚠ لم ينجح الاتصال. تأكد من الإنترنت ثم الصق الرمز مرة أخرى.'; });
     };
     if ($('[data-tm]')) $('[data-tm]').onchange = function () { setTerm(this.value); render(); };
     if ($('[data-ps]')) $('[data-ps]').onclick = push;
-    if ($('[data-ul]')) $('[data-ul]').onclick = function () { if (this.dataset.s) { localStorage.removeItem(LINK); upState = ''; render(); } else { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; } };
+    if ($('[data-ul]')) $('[data-ul]').onclick = function () { if (this.dataset.s) { saveLink(null); upState = ''; render(); } else { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; } };
     var bd1 = R.querySelector('.bd'); if (bd1 && keepTop) bd1.scrollTop = keepTop;
     $('[data-x]').onclick = close;
     $('[data-sp]').onclick = function () { try { localStorage.setItem(SPK, spkOn() ? '0' : '1'); } catch (e) { } lastPick = 0; if (spkOn()) pickVoice(); render(); };
