@@ -62,21 +62,23 @@
   }
   function lbl(k) { var p = kz(k).split('/'); return 'الفصل ' + (p.length === 2 ? p[0] + '/' + p[1] : kz(k)); }
   function stuBar(el) {
-    var ks = classes(); if (!ks.length) { el.innerHTML = ''; el.style.display = 'none'; return { spin: function () { } }; }
+    var ks = classes(); if (!ks.length) { el.innerHTML = ''; el.style.display = 'none'; return { spin: function () { }, who: function () { return ''; } }; }
     var cur = localStorage.getItem(SK + '-cls'); if (ks.indexOf(cur) < 0) cur = ks[0];
     el.style.display = '';
     el.innerHTML = '<span>🎲 من يجيب؟</span><select>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + lbl(k) + '</option>'; }).join('') + '</select><b class="nm">—</b><button type="button" class="gq-nav">🎲 طالب آخر</button>';
-    var nm = $('.nm', el), used = {};
-    function spin() { (window.durusSpinWait || function (f) { f(); })(run); }
+    var nm = $('.nm', el), used = {}, who = '';
+    /* اختيار الاسم لا يُحسب مشاركة: تُحسب بعد الإجابة الصحيحة واعتماد المعلم */
+    el.setAttribute('data-prt-off', '');
+    function spin() { who = ''; (window.durusSpinWait || function (f) { f(); })(run); }
     function run() {
       var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
       var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
       var pick = left[Math.floor(Math.random() * left.length)], t = 0; nm.classList.add('spin');
-      var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1; nm.classList.remove('spin');  } }, 60);
+      var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1; who = pick; nm.classList.remove('spin');  } }, 60);
     }
     $('select', el).onchange = function () { cur = this.value; try { localStorage.setItem(SK + '-cls', cur); } catch (e) { } spin(); };
     $('button', el).onclick = spin;
-    return { spin: spin };
+    return { spin: spin, who: function () { return who; } };
   }
 
   /* ---- النافذة تتسع للشاشة دائمًا: لا نزول ولا صعود ---- */
@@ -132,7 +134,7 @@
     function draw() {
       var q = qs[k]; $('[data-g]', box).textContent = 'الهدف ' + n(q.g); $('[data-c]', box).textContent = 'السؤال ' + n(k + 1) + ' من ' + n(qs.length);
       $('[data-pv]', box).disabled = k === 0; $('[data-nx]', box).textContent = k < qs.length - 1 ? 'التالي ←' : (opts.endTxt || 'إنهاء');
-      render($('[data-q]', box), q, function (ok) { opts.onAnswer && opts.onAnswer(ok, q); });
+      render($('[data-q]', box), q, function (ok) { var w = sb.who(); if (w && window.durusAnswer) window.durusAnswer($('.gq-x', box), w, ok); opts.onAnswer && opts.onAnswer(ok, q); });
       sb.spin(); fitModal(box);
     }
     $('[data-nx]', box).onclick = function () { if (k < qs.length - 1) { k++; draw(); } else if (opts.onEnd) opts.onEnd(); };

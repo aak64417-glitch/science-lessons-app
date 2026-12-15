@@ -155,19 +155,21 @@
     $('.rst', M).onclick = function () { store(sk(), {}); meter(); };
   }
 
+  var who = '';
   function stuBar() {
+    who = '';
     var el = $('.stu', O), ks = classes();
     if (!ks.length) { el.style.display = 'none'; return function () { }; }
     var cur = load('gq-cls-' + (G.grade || ''), ks[0]); if (ks.indexOf(cur) < 0) cur = ks[0];
-    el.style.display = '';
+    el.style.display = ''; el.setAttribute('data-prt-off', '');   // اختيار الاسم لا يُحسب مشاركة: تُحسب بعد الإجابة الصحيحة واعتماد المعلم
     el.innerHTML = '<span>🎲 من يجيب؟</span><select>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + lbl(k) + '</option>'; }).join('') + '</select><b class="nm">—</b><button type="button">🎲 طالب آخر</button>';
     var nm = $('.nm', el);
-    function spin() { var vis = O && O.isConnected && O.getClientRects().length; if (vis && window.durusSpinWait) window.durusSpinWait(run); else run(); }
+    function spin() { who = ''; var vis = O && O.isConnected && O.getClientRects().length; if (vis && window.durusSpinWait) window.durusSpinWait(run); else run(); }
     function run() {
       var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
       var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
       var pick = left[Math.floor(Math.random() * left.length)], t = 0;
-      var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1;  if (O && O.isConnected && O.getClientRects().length && getComputedStyle(O).display !== 'none') try { window.dispatchEvent(new CustomEvent('durus-part', { detail: { name: pick } })); } catch (e) { } } }, 55);
+      var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1; who = pick; } }, 55);
     }
     $('select', el).onchange = function () { cur = this.value; store('gq-cls-' + (G.grade || ''), cur); spin(); };
     $('button', el).onclick = spin;
@@ -197,6 +199,7 @@
           var ok = +bt.dataset.i === q.a; bt.classList.add(ok ? 'ok' : 'no');
           if (!ok) $$('.o', O).forEach(function (c) { if (+c.dataset.i === q.a) c.classList.add('ok'); });
           fb.className = 'fb on ' + (ok ? 'ok' : 'no'); fb.innerHTML = (ok ? '✔ إجابة صحيحة. ' : '✗ الإجابة الصحيحة: ' + q.o[q.a] + '. ') + (q.x || '');
+          if (who && window.durusAnswer) window.durusAnswer(fb, who, ok);
           res[k] = { g: q.g, ok: ok };
           var st = stats(), m = st[q.g] || [0, 0]; m[1]++; if (ok) m[0]++; st[q.g] = m; store(sk(), st); meter();
           try { if (window.E && E.sfx) E.sfx(ok ? 'ok' : 'no'); } catch (e) { }

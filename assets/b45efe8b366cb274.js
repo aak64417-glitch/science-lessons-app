@@ -347,8 +347,25 @@ const CCOL={m:'#7cc4ea',n:'#f6d04d',d:'#9fd18b',u:'#c9ced3'};
 const RCOL={'ممثلة':'#f4a261','انتقالية':'#5fb3d9','انتقالية داخلية':'#b48ee8'};
 const SCOL={s:'#a8b5bd',l:'#4aa3df',g:'#f28b82'};
 const bySym=s=>EL.find(e=>e.s===s);
+/* رموز حالة العنصر كما في مفتاح الجدول الدوري بالكتاب: مكعب=صلب، قطرة=سائل، بالون=غاز، دائرة داخل دائرة=مُصنَّع */
+function stIcon(k){return k==='g'?'<path d="M0 -10c5.5 0 9 4.200 9 8.600 0 5-5 9-9 9s-9-4-9-9c0-4.400 3.500-8.600 9-8.600z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/><path d="M-2.500 10L0 7L2.500 10z" fill="#7f1d1d"/><ellipse cx="-3" cy="-4.500" rx="2" ry="3" fill="#fff" opacity=".65"/>'
+ :k==='l'?'<path d="M0 -11C4 -5 8 -1 8 3.500A8 7.500 0 0 1 -8 3.500C-8 -1 -4 -5 0 -11z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/><ellipse cx="-3" cy="3" rx="1.800" ry="3" fill="#fff" opacity=".6"/>'
+ :k==='y'?'<circle r="9" fill="#fff" stroke="#0f172a" stroke-width="2.200"/><circle r="4" fill="#0f172a"/>'
+ :'<path d="M-9 -4L-3 -9H9V4L3 9H-9z" fill="#64748b" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M-9 -4L-3 -9H9L3 -4z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M3 -4L9 -9V4L3 9z" fill="#475569" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/>';}
+const stKey=e=>e.syn?'y':e.st;
+const STK={s:'صلب',l:'سائل',g:'غاز',y:'مُصنَّع'};
+const stLegend=()=>`<div class="c6-leg c6-sic">${['s','l','g','y'].map(k=>`<span><svg viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true">${stIcon(k)}</svg>${STK[k]}</span>`).join('')}</div>`;
+/* جدول مكبّر للمجموعات 13–18: الاسم والرمز والعدد الذري ورمز الحالة في كل خانة */
+function zoomSVG(mode){const cw=116,ch=52,x0=34,y0=26;let t=`<svg viewBox="0 0 ${x0+6*cw+4} ${y0+7*ch+4}" role="img" aria-label="عناصر المجموعات 13 إلى 18 مع رمز حالة كل عنصر" style="direction:ltr;display:block">`;
+ const F='font-family="IBM Plex Sans Arabic"';
+ for(let g=13;g<=18;g++)t+=`<text x="${x0+(g-13)*cw+cw/2}" y="18" text-anchor="middle" font-size="18" font-weight="800" fill="var(--accent)" ${F}>${g}</text>`;
+ for(let q=1;q<=7;q++)t+=`<text x="16" y="${y0+(q-1)*ch+ch/2+6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--muted)" ${F}>${q}</text>`;
+ EL.filter(e=>e.g>=13&&e.f==null).forEach(e=>{const x=x0+(e.g-13)*cw,y=y0+(e.p-1)*ch,k=stKey(e),st=mode==='st';
+  t+=`<g><rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${ch-4}" rx="7" fill="${st?(k==='y'?'#e2e8f0':SZ[k]):CCOL[e.c]}" stroke="#334155" stroke-width="1.400"/><text x="${x+8}" y="${y+18}" font-size="13" font-weight="700" fill="#0f172a" ${F}>${e.z}</text><text x="${x+50}" y="${y+27}" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a" ${F}>${e.s}</text><text x="${x+50}" y="${y+44}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" ${F}>${e.n}</text><g transform="translate(${x+cw-19} ${y+(st?26:18)}) scale(${st?1.350:1})">${stIcon(k)}</g></g>`;});
+ return t+'</svg>';}
+const SZ={s:'#d5dde2',l:'#a9d4f5',g:'#fbc9c4'};
 /* صندوق مفتاح العنصر بصيغة SVG */
-function keyBox(e,o){o=o||{};const w=o.w||150,h=o.h||170;const stIc=e.st==='g'?'<path d="M0 -9c5 0 8 4 8 8 0 5-8 12-8 12s-8-7-8-12c0-4 3-8 8-8z" fill="#ef4444"/>':e.st==='l'?'<path d="M0 -10 L7 2 A7 7 0 1 1 -7 2z" fill="#3b82f6"/>':'<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#475569"/>';
+function keyBox(e,o){o=o||{};const w=o.w||150,h=o.h||170;const stIc=stIcon(stKey(e));
  return `<svg viewBox="0 0 ${w} ${h}" style="max-width:${w}px;width:100%" role="img" aria-label="مفتاح عنصر ${e.n}"><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="10" fill="${o.fill||CCOL[e.c]}" stroke="#334155" stroke-width="3"/>
   <text x="${w/2}" y="${h*.18}" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="700" font-size="${h*.1}" fill="#0f172a">${e.n}</text>
   <text x="${w*.2}" y="${h*.36}" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="700" font-size="${h*.11}" fill="#0f172a" direction="ltr">${e.z}</text>
@@ -363,7 +380,7 @@ function ptSVG(o){o=o||{};const cw=40,ch=44,x0=30,y0=26,gap=14;const W=x0+18*cw+
  for(let p=1;p<=7;p++)s+=`<text x="${x0-12}" y="${y0+(p-1)*ch+ch/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)" font-family="IBM Plex Sans Arabic">${p}</text>`;
  EL.forEach(e=>{let x,y;if(e.f!=null){x=x0+(e.f+3)*cw;y=y0+7*ch+gap+(e.p-6)*ch;}else{x=x0+(e.g-1)*cw;y=y0+(e.p-1)*ch;}
   const dim=o.hl&&!o.hl(e);const on=o.sel===e.z;
-  s+=`<g class="pt-el" data-z="${e.z}" style="cursor:pointer" opacity="${dim?.18:1}"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${col(e)}" stroke="${on?'#e11d48':'#475569'}" stroke-width="${on?3:.8}"/><text x="${x+4}" y="${y+12}" font-size="9" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.z}</text><text x="${x+cw/2}" y="${y+31}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.s}</text></g>`;});
+  s+=`<g class="pt-el" data-z="${e.z}" style="cursor:pointer" opacity="${dim?.18:1}"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${col(e)}" stroke="${on?'#e11d48':'#475569'}" stroke-width="${on?3:.8}"/><text x="${x+4}" y="${y+12}" font-size="9" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.z}</text><text x="${x+cw/2}" y="${y+31}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.s}</text><g transform="translate(${x+cw-9} ${y+9}) scale(.55)">${stIcon(stKey(e))}</g></g>`;});
  s+=`<text x="${x0+2*cw+cw/2}" y="${y0+7*ch+gap+ch/2+4}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="IBM Plex Sans Arabic">اللانثانيدات</text><text x="${x0+2*cw+cw/2}" y="${y0+8*ch+gap+ch/2+4}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="IBM Plex Sans Arabic">الأكتنيدات</text>`;
  return s+'</svg>';}
 const legend=(mode)=>{const L=mode==='reg'?Object.entries(RCOL):mode==='st'?Object.entries(SCOL).map(([k,v])=>[ST[k],v]):mode==='syn'?[['مُصنَّع','#f9a8d4'],['طبيعي','#e2e8f0']]:Object.entries(CCOL).map(([k,v])=>[CAT[k],v]);
@@ -376,7 +393,7 @@ C.champ=C.champ||{n:'تحدي الأبطال',ic:'⚔',why:'منافسة عاد�
 C.who=C.who||{n:'من أنا؟',ic:'🕵',why:'ألغاز بأدلة متدرجة تنشّط الاستدعاء وتربط العنصر بخواصه واستخداماته.',steps:['يُعرض الدليل الأول.','يحاول الطلاب التخمين؛ كل دليل إضافي يقلل النقاط.','يُكشف العنصر ويُلخّص موقعه وخواصه.'],time:'٥ دقائق',role:'محقق يستنتج'};
 C.time=C.time||{n:'آلة الزمن (الخط الزمني)',ic:'⏳',why:'ترتيب الأحداث زمنيًّا يوضح أن المعرفة العلمية تراكمية وقابلة للتطور.',steps:['تُعرض بطاقات الأحداث مبعثرة.','يرتبها الطلاب زمنيًّا.','يناقشون ماذا أضاف كل عالم لمن قبله.'],time:'٤ دقائق',role:'يرتّب ويربط'};
 C.mbox=C.mbox||{n:'الصندوق الغامض',ic:'🎁',why:'عنصر المفاجأة يثير الفضول ويجعل المراجعة ممتعة.',steps:['يختار الفريق صندوقًا برقمه.','يُفتح الصندوق على سؤال مفاجئ.','تُمنح النقاط عند الإجابة الصحيحة.'],time:'٨ دقائق',role:'يختار ويجيب'};
-window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend};
+window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend,stIcon,stLegend,zoomSVG};
 })();
 
 /* ===== أدوات تقويم مشتركة ===== */
@@ -599,16 +616,16 @@ def('s3',{n:'3 · الفلزات القلوية الأرضية',eyebrow:'الم�
 
 /* ================= S4: المجموعات 13–18 ================= */
 def('s4',{n:'4 · المجموعات 13–18',eyebrow:'المحطة 4 · الأحياء الستة · الكتاب صفحة 186',title:'المجموعات 13–18: تنوّع كبير',goal:'لاحظ عناصر المجموعات 13–18: هل جميعها صلبة كالمجموعتين 1 و2؟',plan:4,core:1,icon:gIcon('13'),
- body:`<div class="two"><div class="card"><p class="step-text">لاحظ أنّ العناصر في المجموعات 13–18 في الجدول الدوري <b>ليست جميعها صلبة</b>، كما هو الحال في عناصر المجموعتين الأولى والثانية. وسوف تجد أنّ هناك مجموعة واحدة تضم فلزات ولافلزات وأشباه فلزات، وتوجد في حالات المادة الثلاث الصلبة والسائلة والغازية.</p><div id="s4q"></div></div>
-  <div class="card"><div class="row-actions" id="s4b"><button class="tbtn" type="button" data-m="cat" aria-pressed="true">فلز / لا فلز / شبه فلز</button><button class="tbtn" type="button" data-m="st" aria-pressed="false">الحالة</button></div><div class="stage" id="s4pt" style="padding:6px"></div><div id="s4leg"></div></div></div>`,
- init(){const d=m=>{$('#s4pt').innerHTML=PT.ptSVG({mode:m,hl:e=>e.g>=13&&e.f==null});$('#s4leg').innerHTML=PT.legend(m);};d('cat');
+ body:`<div class="card"><p class="step-text">لاحظ أنّ العناصر في المجموعات 13–18 في الجدول الدوري <b>ليست جميعها صلبة</b>، كما هو الحال في عناصر المجموعتين الأولى والثانية. وسوف تجد أنّ هناك مجموعة واحدة تضم فلزات ولافلزات وأشباه فلزات، وتوجد في حالات المادة الثلاث الصلبة والسائلة والغازية.</p><div id="s4q"></div></div>
+  <div class="card s4z" data-atom><div class="s4side"><div class="row-actions" id="s4b"><button class="tbtn" type="button" data-m="cat" aria-pressed="true">فلز / لا فلز / شبه فلز</button><button class="tbtn" type="button" data-m="st" aria-pressed="false">الحالة</button></div><div id="s4leg"></div><b class="s4h">رمز حالة العنصر:</b>${PT.stLegend()}<p class="s4t" id="s4t"></p></div><div id="s4pt"></div></div>`,
+ init(){const d=m=>{$('#s4pt').innerHTML=PT.zoomSVG(m);$('#s4leg').innerHTML=m==='cat'?PT.legend(m):'';$('#s4t').textContent=m==='st'?'ابحث: ما العنصر السائل الوحيد هنا؟ وأيّ مجموعة كل عناصرها الطبيعية غازات؟':'';};d('cat');
   $$('#s4b [data-m]').forEach(b=>b.onclick=()=>{$$('#s4b [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));d(b.dataset.m);SFX.tick();});
   mcq($('#s4q'),{q:'أي مما يلي تلاحظه في عناصر المجموعات من 13 إلى 18:',o:['جميعها صلبة','جميعها فلزات','توجد في حالات المادة الثلاث','جميعها مُصنّعة'],a:2,why:'لوّن الجدول حسب الحالة: صلبة وسائلة (البروم) وغازية.'},'s4',()=>G.complete('s4'));},
  explain:'<p>المجموعات 13–18 متنوعة: فيها فلزات ولافلزات وأشباه فلزات، وتوجد في الحالات الثلاث.</p>'});
 
 /* ================= S5: المجموعة 13 ================= */
 def('s5',{n:'5 · المجموعة 13',eyebrow:'المحطة 5 · عائلة البورون · الكتاب صفحة 186',title:'المجموعة 13: عائلة البورون',goal:'تعرّف عناصر عائلة البورون واستخداماتها، وصمّم خريطة مفاهيم لأهم استخداماتها.',plan:7,core:1,icon:gIcon('B'),
- body:`<div class="card" id="s5sl"></div><div class="two"><div class="card"><h3>صمّم خريطة مفاهيم لأهم استخدامات عناصر مجموعة البورون</h3><div id="s5map"></div></div><div class="card"><h3>سؤال 1</h3><div id="s5q1"></div><h3 class="mt">سؤال 2</h3><div id="s5q2"></div></div></div>`,
+ body:`<div class="card" id="s5sl"></div><div class="card" data-atom><h3>صمّم خريطة مفاهيم لأهم استخدامات عناصر مجموعة البورون</h3><div id="s5map"></div></div><div class="two"><div class="card"><h3>سؤال 1</h3><div id="s5q1"></div><h3 class="mt">سؤال 2</h3><div id="s5q2"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=3)G.complete('s5');};
   slides($('#s5sl'),[
    {k:'المجموعة 13',t:'تُسمّى عائلة البورون',im:[P('s13_2e2550d4','البورون'),P('s17_c32c1533','عائلة البورون')],html:'<p><b>جميع عناصر المجموعة 13 فلزية صلبة</b>، ما عدا البورون الذي هو شبه فلز أسود وهش.</p><p>وتُستخدم عناصر هذه العائلة في صناعة بعض المنتجات.</p>'},
@@ -616,11 +633,18 @@ def('s5',{n:'5 · المجموعة 13',eyebrow:'المحطة 5 · عائلة ا�
    {k:'استخداماتها',t:'الألومنيوم',im:[P('s15_a155056f','الألومنيوم'),P('s15_5b36c8dc','هياكل الطائرات')],html:'<p>يستخدم الألومنيوم في صناعة:</p><ul><li>علب المشروبات الغازية.</li><li>أواني الطهي.</li><li>هياكل الطائرات.</li><li>ورق الألومنيوم.</li><li>الأبواب والنوافذ.</li></ul>'},
    {k:'استخداماتها',t:'الجاليوم',im:[P('s16_61697912','الجاليوم في راحة اليد'),P('s16_ab36eb58','بطاقة الجاليوم')],html:'<p>من عناصر هذه المجموعة أيضًا فلز الجاليوم الصلب، الذي له درجة انصهار منخفضة جدًّا؛ فقد ينصهر إذا وضعته في يدك.</p><p><b>ماذا تستنتج؟</b> لأن له درجة انصهار منخفضة جدًّا (نحو 29.8°س، أقل من درجة حرارة الجسم 37°س).</p><p>ويُستخدم الجاليوم في صناعة رقاقات الحاسوب.</p>'}],'s5',c);
   const U=[['البورون','أواني طهي تنتقل من الثلاجة إلى الفرن'],['الألومنيوم','علب المشروبات الغازية'],['الألومنيوم','هياكل الطائرات'],['الألومنيوم','ورق الألومنيوم والأبواب والنوافذ'],['الجاليوم','رقاقات الحاسوب']];
-  const box=$('#s5map');let s=`<svg viewBox="0 0 560 370" role="img" aria-label="خريطة مفاهيم"><rect x="200" y="125" width="160" height="50" rx="14" fill="var(--accent)"/><text x="280" y="157" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="IBM Plex Sans Arabic">عائلة البورون</text>`;
-  const pos=[[110,40],[450,40],[110,260],[450,260],[280,330]];
-  U.forEach((u,i)=>{const [x,y]=pos[i];s+=`<line x1="280" y1="150" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="3"/><g class="mp" data-i="${i}" style="cursor:pointer"><rect x="${x-95}" y="${y-24}" width="190" height="48" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" font-family="IBM Plex Sans Arabic" data-t>؟ المس لكشف الاستخدام</text></g>`;});
+  /* خريطة مفاهيم بعرض الشاشة وخط كبير؛ الخطوط تُرسم أولًا خلف المربعات */
+  const done5=c;const box=$('#s5map'),F='font-family="IBM Plex Sans Arabic"',EC={'البورون':['#15803d','#e5f6ea'],'الألومنيوم':['#1d5fa8','#e4f0fb'],'الجاليوم':['#9a5b00','#fdf1dc']};
+  const pos=[[844,52,540],[276,52,540],[937,292,362],[560,292,376],[183,292,362]];
+  let s='<svg viewBox="0 0 1120 346" role="img" aria-label="خريطة مفاهيم" style="width:100%;display:block">';
+  pos.forEach(p=>{s+=`<line x1="560" y1="172" x2="${p[0]}" y2="${p[1]}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;});
+  s+=`<rect x="395" y="132" width="330" height="80" rx="24" fill="var(--accent)"/><text x="560" y="185" text-anchor="middle" font-size="38" font-weight="800" fill="#fff" ${F}>عائلة البورون</text>`;
+  U.forEach((u,i)=>{const [x,y,w]=pos[i];s+=`<g class="mp" data-i="${i}" style="cursor:pointer"><rect x="${x-w/2}" y="${y-50}" width="${w}" height="100" rx="16" fill="#fff" stroke="var(--accent)" stroke-width="4" stroke-dasharray="10 7"/><g data-t><text x="${x}" y="${y+10}" text-anchor="middle" font-size="27" font-weight="800" fill="#14222b" ${F}>؟ المس لكشف الاستخدام</text></g></g>`;});
   box.innerHTML=s+'</svg>';let open=0;
-  box.querySelectorAll('.mp').forEach(g=>g.onclick=()=>{const t=g.querySelector('[data-t]');if(t.dataset.o)return;t.dataset.o=1;const u=U[+g.dataset.i];t.textContent=u[0]+': '+u[1];t.setAttribute('font-size','11.5');SFX.pop();G.add(2,'s5');if(++open===U.length)c();});
+  box.querySelectorAll('.mp').forEach(g=>g.onclick=()=>{const t=g.querySelector('[data-t]');if(t.dataset.o)return;t.dataset.o=1;const i=+g.dataset.i,u=U[i],[x,y]=pos[i],c=EC[u[0]],q=g.querySelector('rect');
+   q.setAttribute('fill',c[1]);q.setAttribute('stroke',c[0]);q.removeAttribute('stroke-dasharray');
+   t.innerHTML=`<text x="${x}" y="${y-10}" text-anchor="middle" font-size="31" font-weight="800" fill="${c[0]}" ${F}>${u[0]}</text><text x="${x}" y="${y+30}" text-anchor="middle" font-size="${i<2?28:24}" font-weight="700" fill="#14222b" ${F}>${u[1]}</text>`;
+   SFX.pop();G.add(2,'s5');if(++open===U.length)done5();});
   mcq($('#s5q1'),{q:'أي العناصر التالية لا ينتمي للمجموعة 13 في الجدول الدوري؟',o:['الكربون','الألومنيوم','البورون','الجاليوم'],a:0,why:'الكربون في المجموعة 14.'},'s5',c);
   mcq($('#s5q2'),{q:'عدّد ثلاثة من استخدامات الألومنيوم:',o:['هياكل الطائرات، علب المشروبات الغازية، الأبواب والنوافذ','رقاقات الحاسوب، الساعات الذرية، المصابيح','الأسمدة، حمض الكبريتيك، الزجاج','البطاريات، ملح الطعام، الأسنان'],a:0},'s5');},
  quiz:[{q:'العنصر الذي قد ينصهر في راحة يدك:',o:['البورون','الجاليوم','الألومنيوم','الثاليوم'],a:1},{q:'البورون:',o:['فلز لامع','شبه فلز أسود وهش','غاز نبيل','لا فلز سائل'],a:1}],

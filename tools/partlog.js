@@ -17,7 +17,7 @@
   var GRADE = (LESSON.match(/^g([789])/) || [])[1];
   var GDIG = GRADE ? String(+GRADE - 6) : '';          // g7→١ ، g8→٢ ، g9→٣ (آخر رقم في مفتاح الفصل)
 
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.days = o.days || {}; o.sent = o.sent || {}; return o; } catch (e) { return { days: {}, sent: {} }; } }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); o.days = o.days || {}; o.sent = o.sent || {}; o.up = o.up || {}; return o; } catch (e) { return { days: {}, sent: {}, up: {} }; } }
   function save(o) {
     var ks = Object.keys(o.days).sort(); while (ks.length > KEEP) delete o.days[ks.shift()];
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { }
@@ -40,11 +40,70 @@
   function add(cls, nm, d) {
     var o = load(), day = today(), dd = o.days[day] || (o.days[day] = {}), c = dd[cls] || (dd[cls] = {});
     var e = c[nm] || (c[nm] = { n: 0, l: {} });
+    if (!e.t) e.t = term();
     e.n = Math.max(0, e.n + (d || 1)); if (d > 0 && LESSON) e.l[LESSON] = 1;
     if (!e.n) delete c[nm];
     delete o.sent[day + '|' + cls];
-    save(o); if (panelOpen) render();
+    save(o); pushSoon(1200); if (panelOpen) render();
   }
+
+  /* ===== الربط الآلي بسجل المتابعة =====
+     بعد «✔ اعتماد الدرجة» تُرسل المشاركة تلقائيًّا إلى صندوق خاص بالمعلم في حسابه (Google Apps Script)،
+     ويستلمها «سجل المتابعة» ويرصدها في الفصل الدراسي والفترة المختارين. لا نسخ ولا لصق.
+     • العنوان والمفتاح يحفظهما المعلم على جهازه فقط (‹durus-link-v1›) ولا يوجدان في ملفات الموقع.
+     • ما لم يصل (انقطاع الإنترنت) يبقى في الجهاز ويُعاد إرساله تلقائيًّا.
+     • إنقاص الدرجة إلى صفر أو تغيير الفترة لليوم نفسه يُرسل تصحيحًا إلى السجل. */
+  var LINK = 'durus-link-v1', TERM = 'durus-part-term', TERMS = { '1|1': 'الفصل الأول · الفترة الأولى', '1|2': 'الفصل الأول · الفترة الثانية', '2|1': 'الفصل الثاني · الفترة الأولى', '2|2': 'الفصل الثاني · الفترة الثانية' };
+  var upState = '', upBusy = false, upT = 0, setup = false;
+  function link() { try { var l = JSON.parse(localStorage.getItem(LINK) || 'null'); return l && l.u && l.k ? l : null; } catch (e) { return null; } }
+  function term() { var t = ''; try { t = localStorage.getItem(TERM) || ''; } catch (e) { } return TERMS[t] ? t : ''; }
+  function setTerm(t) {
+    try { localStorage.setItem(TERM, t); } catch (e) { }
+    var o = load(), dd = o.days[today()] || {}; Object.keys(dd).forEach(function (c) { Object.keys(dd[c]).forEach(function (nm) { dd[c][nm].t = t; }); });   // اليوم كله في فترة واحدة
+    save(o); pushSoon(100);
+  }
+  function decodeLink(x) {
+    var m = String(x || '').match(/DURUS-LINK:([A-Za-z0-9+\/=]+)/); if (!m) return null;
+    try { var l = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(l.u) && l.k ? { u: l.u, k: l.k } : null; } catch (e) { return null; }
+  }
+  function api(l, body) {
+    body.key = l.k;
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+    return fetch(l.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(tm); if (!j || !j.ok) throw new Error(j && j.error || 'server'); return j; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  /* الفرق بين الموجود هنا وما وصل: [المعرّف، الحالة المطلوبة] */
+  function diff() {
+    var o = load(), now = term(), out = [], td = today();
+    Object.keys(o.days).forEach(function (d) { Object.keys(o.days[d] || {}).forEach(function (c) { if (o.sent[d + '|' + c]) return; Object.keys(o.days[d][c] || {}).forEach(function (nm) {
+      var id = d + '|' + c + '|' + nm, t = o.days[d][c][nm].t || now; if (!t || (o.sent[id] && !o.up[id])) return;   // نُقل سابقًا بالنسخ واللصق
+      if (o.up[id] !== t) out.push([id, t]); }); }); });
+    Object.keys(o.up).forEach(function (id) { var p = id.split('|'); if (p[0] === td && o.up[id] && !((o.days[p[0]] || {})[p[1]] || {})[p[2]]) out.push([id, '']); });
+    return out;
+  }
+  function pushSoon(ms) { if (!link()) return; clearTimeout(upT); upT = setTimeout(push, ms || 1200); }
+  function push() {
+    var l = link(); if (!l || upBusy) return; var q = diff().slice(0, 150); if (!q.length) { if (upState) { upState = ''; if (panelOpen) render(); } return; }
+    upBusy = true; upState = 'busy'; if (panelOpen) render();
+    api(l, { action: 'push', items: q }).then(function () {
+      var o = load(), ts = Date.now(); q.forEach(function (x) { if (x[1]) { o.up[x[0]] = x[1]; o.sent[x[0]] = ts; } else { delete o.up[x[0]]; delete o.sent[x[0]]; } });
+      var ks = Object.keys(o.days).sort(), min = ks[0] || today(); Object.keys(o.up).forEach(function (id) { if (id.split('|')[0] < min) delete o.up[id]; });
+      save(o); upBusy = false; upState = ''; if (panelOpen) render(); if (diff().length) pushSoon(300);
+    }, function (e) { upBusy = false; upState = String(e && e.message) === 'key' ? 'key' : 'err'; if (panelOpen) render(); });
+  }
+  setInterval(function () { if (link() && !D.hidden) push(); }, 45000);
+  window.addEventListener('online', function () { pushSoon(500); });
+  setTimeout(function () { pushSoon(500); }, 3000);
+
+  /* زر «✔ اعتماد الدرجة» المشترك لأسئلة «تحقّق من فهمك»: الصحيحة لا تُحسب إلا بعد اعتماد المعلم */
+  window.durusAnswer = function (box, name, ok) {
+    if (!box || !name) return; if (!ok) { attempt(name); return; } if (!find(name)) return;
+    var b = D.createElement('button'); b.type = 'button'; b.setAttribute('data-prt-off', '');
+    b.style.cssText = 'display:inline-block;margin:8px 10px 0 0;border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:800;background:#15803d;color:#fff;cursor:pointer;box-shadow:0 3px 0 #14532d';
+    b.textContent = '✔ اعتماد الدرجة لـ' + String(name).split(' ').slice(0, 2).join(' ');
+    b.onclick = function (e) { e.stopPropagation(); if (b.disabled) return; b.disabled = true; record(name); b.textContent = '✔ رُصدت الدرجة' + (link() && term() ? ' وتُرسل إلى السجل' : ''); b.style.opacity = .75; };
+    box.appendChild(b);
+  };
   var lastRec = {};
   function record(name) {
     var f = find(name); if (!f) return false;
@@ -181,10 +240,10 @@
   /* نص النقل: على الآيباد لكل تطبيق مثبّت تخزين مستقل، فتنتقل المشاركات إلى السجل بالنسخ واللصق */
   function payload(D0) {
     var o = load(), days = D0 || o.days, out = { v: 1, days: {} }, ks = Object.keys(days).sort().slice(-45);
-    ks.forEach(function (d) { var dd = days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
+    ks.forEach(function (d) { var dd = days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { if (o.up[d + '|' + c + '|' + nm]) return; m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
     return 'DURUS-PARTS:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
   }
-  function close() { panelOpen = false; edit = null; justSent = false; if (R) R.innerHTML = ''; count(); }
+  function close() { panelOpen = false; edit = null; setup = false; justSent = false; if (R) R.innerHTML = ''; count(); }
   function render() {
     if (!R) return;
     /* تثبيت القائمة: نحفظ موضع التمرير ونعيده بعد كل تحديث فلا تقفز إلى الأعلى */
@@ -208,7 +267,7 @@
       '.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}' +
       '.nm{display:flex;align-items:center;gap:6px;border:2px solid #e2e8f0;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:start;color:#334155}' +
       '.nm.on{background:#dcfce7;border-color:#22c55e;color:#14532d}.nm span{flex:1}.nm b{background:#16a34a;color:#fff;border-radius:99px;padding:0 8px;font-size:14px}.nm i{font-style:normal;border-radius:8px;padding:0 6px;background:#fee2e2;color:#991b1b;font-size:14px}.nm em{font-style:normal;border-radius:8px;padding:0 6px;background:#fef3c7;color:#92400e;font-size:13px}' +
-      '.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
+      '.nm u{text-decoration:none;color:#4338ca;font-weight:900}.ft{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #e5e7eb;background:#f8fafc}' +
       '.pn{position:relative}.nm{min-height:56px}.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm b{font-size:16px!important;padding:2px 10px!important;min-width:30px;text-align:center}.nm b.z0{visibility:hidden}' +
       '.edb{position:absolute;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:5}' +
       '.ed{width:min(560px,90%);background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 16px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}' +
@@ -222,19 +281,39 @@
       '.go{border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:18px;background:#7c3aed;color:#fff;cursor:pointer;box-shadow:0 3px 0 #4c1d95}.go2{background:#e2e8f0;color:#1e293b;box-shadow:none}' +
       '.cp{margin:0 18px 14px;padding:10px 14px;border-radius:14px;background:#ecfdf5;border:2px solid #10b981;color:#065f46;font-weight:700;font-size:17px;line-height:1.7}.cp textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;font-size:12px;direction:ltr;border-radius:8px;border:1px solid #a7f3d0}' +
       '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
-      '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' +
+      '.lk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2ff;border:2px solid #6366f1;border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;color:#312e81}.lk.col{flex-direction:column;align-items:stretch}.lk input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #a5b4fc}.ul{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:14px;color:#64748b;text-decoration:underline;cursor:pointer}' +
+      '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' + linkHTML() +
       (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −. بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.</div>' +
-        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g ? g.n : 0) + '</b>' + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 يبدأ العدّ من الصفر كل يوم، وكل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
+        '<div class="gr">' + names.map(function (x, i) { var g = got[x]; return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g ? g.n : 0) + '</b>' + (g && o.up[day + '|' + cls + '|' + x] ? '<u title="وصلت إلى السجل">✓</u>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +
-      '</div><div class="ft"><button class="go" data-t>📋 انقل المشاركات للسجل (ثم تصفير)</button>' +
+      '</div><div class="ft"' + (link() ? ' hidden style="display:none"' : '') + '><button class="go" data-t>📋 انقل المشاركات للسجل (ثم تصفير)</button>' +
       (o.arch ? '<span class="pd ok">✓ آخر نقل: ' + esc(o.arch.t) + ' (' + n(o.arch.k) + ' تسجيل) — صُفّرت وبدأ العدّ من جديد</span><button class="go go2" data-rc>📋 انسخ آخر نقل مرة أخرى</button><button class="go go2" data-ud>↩ تراجع عن التصفير</button>' : '') +
       (sent ? '<span class="pd ok">✓ نُقلت مشاركات اليوم لهذا الفصل</span>' : '') +
       (pend.length ? '<span class="pd">لم يُنقل بعد: ' + pend.slice(0, 4).map(function (p) { return esc(dayLabel(p.d)) + ' (' + esc(kz(p.c)) + '): ' + n(p.m); }).join(' • ') + (pend.length > 4 ? ' …' : '') + '</span>' : '') +
       '</div><div class="cp" data-cp' + (justSent ? '' : ' hidden') + '><b>✓ نُسخت المشاركات وصُفّرت هنا.</b> افتح «سجل المتابعة» من أيقونته، ثم اضغط «📥 مشاركات الدروس» ← «📋 لصق المشاركات المنسوخة».<textarea readonly data-code>' + (justSent && o.arch ? esc(o.arch.code) : '') + '</textarea></div>' + edHTML() + '</div></div>';
     var $ = function (s) { return R.querySelector(s); };
+    /* بطاقة الربط الآلي: الفترة + حالة الإرسال */
+    function linkHTML() {
+      var l = link(), t = term(), q = l ? diff().length : 0, noT = 0;
+      if (l && !t) Object.keys(dd).forEach(function (c) { noT += Object.keys(dd[c]).length; });
+      if (!l) return '<div class="lk"><b>🔗 النقل الآلي إلى سجل المتابعة غير مفعّل</b><button class="go go2" data-lk>تفعيل النقل الآلي</button></div>' +
+        (setup ? '<div class="lk col"><span>من «سجل المتابعة» ← «📥 مشاركات الدروس» ← «🔗 الربط الآلي» انسخ <b>رمز الربط</b>، ثم الصقه هنا مرة واحدة فقط:</span><input data-li placeholder="DURUS-LINK:…" dir="ltr" autocomplete="off"><span data-lm></span></div>' : '');
+      return '<div class="lk"><b>🔗 ترصد آليًّا في:</b><select data-tm><option value="">— اختر الفترة —</option>' + Object.keys(TERMS).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + TERMS[k] + '</option>'; }).join('') + '</select>' +
+        (!t ? '<span class="pd">اختر الفترة ليبدأ النقل' + (noT ? ' (' + n(noT) + ' بانتظارك)' : '') + '</span>' : upState === 'key' ? '<span class="pd">رمز الربط لم يعد صالحًا: ألغِ الربط وأعد لصقه من السجل</span>' : upState === 'err' ? '<span class="pd">⚠ تعذّر الاتصال، ' + n(q) + ' محفوظة هنا وستُرسل تلقائيًّا</span><button class="go go2" data-ps>أرسل الآن</button>' : q ? '<span class="pd">⏳ جارٍ الإرسال: ' + n(q) + '</span>' : '<span class="pd ok">✓ كل المشاركات المعتمدة أُرسلت إلى السجل</span>') +
+        '<button class="ul" data-ul>إلغاء الربط</button></div>';
+    }
+    if ($('[data-lk]')) $('[data-lk]').onclick = function () { setup = !setup; render(); };
+    if ($('[data-li]')) $('[data-li]').oninput = function () {
+      var l = decodeLink(this.value), m = $('[data-lm]'); if (!this.value.trim()) { m.textContent = ''; return; } if (!l) { m.textContent = 'الرمز غير مكتمل. انسخه من السجل كما هو.'; return; }
+      m.textContent = '⏳ جارٍ التحقق من الربط…';
+      api(l, { action: 'ping' }).then(function () { localStorage.setItem(LINK, JSON.stringify(l)); setup = false; upState = ''; render(); pushSoon(300); }, function () { m.textContent = '⚠ لم ينجح الاتصال. تأكد من الإنترنت ثم الصق الرمز مرة أخرى.'; });
+    };
+    if ($('[data-tm]')) $('[data-tm]').onchange = function () { setTerm(this.value); render(); };
+    if ($('[data-ps]')) $('[data-ps]').onclick = push;
+    if ($('[data-ul]')) $('[data-ul]').onclick = function () { if (this.dataset.s) { localStorage.removeItem(LINK); upState = ''; render(); } else { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; } };
     var bd1 = R.querySelector('.bd'); if (bd1 && keepTop) bd1.scrollTop = keepTop;
     $('[data-x]').onclick = close;
     $('[data-sp]').onclick = function () { try { localStorage.setItem(SPK, spkOn() ? '0' : '1'); } catch (e) { } lastPick = 0; if (spkOn()) pickVoice(); render(); };
@@ -276,7 +355,7 @@
         try { var IB = 'st_part_inbox_v1', b = JSON.parse(localStorage.getItem(IB) || '{}') || {}; b.days = b.days || {};
           Object.keys(o2.days).forEach(function (d) { Object.keys(o2.days[d] || {}).forEach(function (c) { var t = (b.days[d] = b.days[d] || {})[c] = b.days[d][c] || {}; Object.keys(o2.days[d][c] || {}).forEach(function (nm) { t[nm] = { n: o2.days[d][c][nm].n }; }); }); });
           localStorage.setItem(IB, JSON.stringify(b)); } catch (e) { }
-        o2.days = {}; o2.sent = {}; o2.copied = ''; save(o2); justSent = true;
+        o2.days = {}; o2.sent = {}; o2.up = {}; o2.copied = ''; save(o2); justSent = true;
         try { localStorage.setItem(ATK, '{}'); } catch (e) { }
         lastRec = {}; edit = null; render(); count();
       });
