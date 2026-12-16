@@ -138,7 +138,7 @@
     nw.forEach(function (x) { if (!x.m) added.push(x); });
     return { N: N, D: D, od: od, map: map, added: added, gone: gone, k: map.length + added.length + gone.length, grades: grades };
   }
-  /* ===== 🎯 أولوية الاختيار في «تحقّق من فهمك» =====
+  /* ===== 🎯 أولوية الاختيار في «تحقّق من فهمك» وعجلة الأسماء والأعواد و«من يجيب؟» =====
      «سجل المتابعة» يرسل درجة المشاركة (من ١٠) لكل طالب في كل فترة إلى الصندوق الخاص، ومنها:
      • من أكمل ١٠ من ١٠ في الفترة المختارة لا يظهر اسمه.   • الاختيار عشوائي بين الأقل مشاركة ممن لم يُختاروا اليوم.
      • من شارك اليوم أو اختير اليوم يتأخر دوره.   • ما اعتُمد هنا ولم يرصده السجل بعد يُضاف تقديرًا.
@@ -171,16 +171,20 @@
     var o = load(), td = today(), t = term(), c = ck(cls), K = Object.keys(TERMS), known = 0, pk = picked().c[c] || {};
     var raw = list.map(function (nm) { return scoreRow(c, nm); });
     if (!t) { K.forEach(function (k, i) { if (raw.some(function (r) { return r && r[3 + i] > 0; })) t = k; }); t = t || K[0]; }
-    var ti = K.indexOf(t), days = Object.keys(o.days);
+    var ti = K.indexOf(t), days = Object.keys(o.days), key = cls; Object.keys(roster().classes || {}).forEach(function (x) { if (ck(x) === c) key = x; });
     var R = list.map(function (nm, i) {
       var r = raw[i], cols = r && r[1 + (ti >> 1)] || 10, s = r ? r[3 + ti] : 0, at = r ? dstr(r[0] * 1000) : '', now = 0; if (r) known++;
-      days.forEach(function (d) { if (r && d !== td && d <= at) return; var e = ((o.days[d] || {})[cls] || {})[nm]; if (!e || !e.n || (e.t && e.t !== t)) return; s += 10 / cols; if (d === td) now = 1; });
+      days.forEach(function (d) { if (r && d !== td && d <= at) return; var e = ((o.days[d] || {})[key] || {})[nm]; if (!e || !e.n || (e.t && e.t !== t)) return; s += 10 / cols; if (d === td) now = 1; });
       return { nm: nm, s: s, k: !!r, now: now, p: pk[nm] || 0 };
     });
     /* طالب في الكشف ولم نجد درجته: يُعامل كمتوسط فصله، لا كأضعفهم */
     if (known) { var A = R.filter(function (x) { return x.k; }), av = A.reduce(function (a, x) { return a + x.s; }, 0) / A.length; R.forEach(function (x) { if (!x.k) x.s = Math.min(9, av + x.s); }); }
     R.forEach(function (x) { x.done = x.s >= 9.99; }); return { R: R, known: known, t: t };
   }
+  /* الأسماء المسموح ظهورها (دون من أكمل ١٠)، بترتيبها؛ وإن أكمل الفصل كله تعود الأسماء كلها */
+  window.durusEligible = function (cls, list) {
+    list = list || []; var E = list.length ? ranks(cls, list).R.filter(function (x) { return !x.done; }).map(function (x) { return x.nm; }) : []; return E.length ? E : list.slice();
+  };
   /* يعيد { pick: الاسم المختار، show: الأسماء التي تدور على الشاشة } */
   window.durusFocus = function (cls, list) {
     if (!list || !list.length) return null;
@@ -428,7 +432,7 @@
     /* أعداد فقط دون أسماء ولا درجات: اللوحة قد تظهر أمام الطلاب */
     function focusHTML() {
       if (!names.length) return ''; var X = ranks(cls, names), k = X.R.filter(function (x) { return x.done; }).length;
-      return '<div class="tip">🎯 <b>أولوية «تحقّق من فهمك»:</b> للأقل مشاركة في ' + TERMS[X.t] + '. المستبعَدون لاكتمال ١٠ درجات: <b>' + n(k) + '</b> من ' + n(names.length) + '.' +
+      return '<div class="tip">🎯 <b>أولوية اختيار الأسماء:</b> للأقل مشاركة في ' + TERMS[X.t] + '. المستبعَدون لاكتمال ١٠ درجات: <b>' + n(k) + '</b> من ' + n(names.length) + '.' +
         (X.known ? ' ✓ درجات السجل وصلت.' : ' ⚠ لم تصل درجات السجل بعد، فالاختيار بحسب مشاركات هذا الجهاز. افتح «سجل المتابعة» دقيقة وهو متصل بالإنترنت.') + '</div>';
     }
     function rosterHTML() {
