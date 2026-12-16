@@ -282,7 +282,7 @@ function slides(el,items,st,onAll){let i=0;const seen=new Set();
     el.querySelector('[data-p]').onclick=()=>{if(i>0){i--;SFX.pop();render();}};
     el.querySelector('[data-n]').onclick=()=>{if(i<items.length-1){i++;SFX.pop();render();}};
     el.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{i=+d.dataset.k;render();});}
-  render();return {reset(){i=0;seen.clear();render();}};}
+  render();setTimeout(()=>items.forEach(it=>(it.im||[]).forEach(n=>{const u=img(n[0]||n);if(u){const m=new Image();m.decoding='async';m.src=u;}})),4000);return {reset(){i=0;seen.clear();render();}};}
 
 /* ---------- before / after slider ---------- */
 function beforeAfter(el,cfg){

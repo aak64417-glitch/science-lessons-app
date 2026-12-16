@@ -218,6 +218,8 @@
         (STQ[st] = STQ[st] || []).push({ q: q.q, o: q.o, a: q.a, x: q.why || '', _st: st, _done: done, _in: 1 });
         if (el) {
           el.innerHTML = ''; el.style.display = 'none';
+          /* عنوان السؤال المنقول (مثل «قارن») لا يبقى وحده */
+          var ph = el.previousElementSibling; if (ph && /^H[2-4]$/.test(ph.tagName) && !el.nextElementSibling && ph.previousElementSibling) ph.style.display = 'none';
           /* بطاقة «سؤال» صارت فارغة: تُخفى كلها حتى لا يبقى عنوان بلا محتوى */
           setTimeout(function () { var c = el.closest && el.closest('.card'); if (!c) return; var t = c.cloneNode(true); $$('h1,h2,h3,h4,[style*="display: none"],[style*="display:none"]', t).forEach(function (x) { x.remove(); });
             if (!t.textContent.trim() && !t.querySelector('img,svg,canvas,video,button,input')) { c.style.display = 'none'; var tw = c.parentElement; if (tw && /\b(two|three)\b/.test(tw.className)) { var vis = Array.prototype.filter.call(tw.children, function (x) { return x.style.display !== 'none'; }); if (vis.length === 1) tw.style.gridTemplateColumns = 'minmax(0,1fr)'; } } }, 0);
