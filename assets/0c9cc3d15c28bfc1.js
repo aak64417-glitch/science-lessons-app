@@ -445,10 +445,9 @@ const AR='font-family="IBM Plex Sans Arabic"';
 const AM=[{s:'Li',n:'الليثيوم',k:1,g:1,col:'#b9c2c8',fl:null,t:'يطفو ويتفاعل ببطء مع فوران هادئ.'},{s:'Na',n:'الصوديوم',k:2,g:1,col:'#d6dbde',fl:'#ffb300',t:'ينصهر إلى كرة لامعة تنطلق فوق الماء بسرعة مع فوران شديد.'},{s:'K',n:'البوتاسيوم',k:3,g:1,col:'#cfd5d9',fl:'#c084fc',t:'يشتعل فورًا بلهب بنفسجي فاتح.'},{s:'Rb',n:'الروبيديوم',k:4,g:1,col:'#c9cfd3',fl:'#f472b6',t:'تفاعل عنيف جدًّا يتطاير معه الماء.'},{s:'Cs',n:'السيزيوم',k:5,g:1,col:'#e8d9a8',fl:'#60a5fa',t:'تفاعل انفجاري لحظي (لا يُجرى إلا افتراضيًّا).'},{s:'Mg',n:'الماغنسيوم',k:.3,g:2,col:'#aeb6bb',fl:null,t:'يكاد لا يتفاعل مع الماء البارد؛ فقاعات قليلة جدًّا.'},{s:'Ca',n:'الكالسيوم',k:.8,g:2,col:'#c8ccc5',fl:null,t:'يتفاعل بهدوء مع فقاعات منتظمة؛ أقل نشاطًا من الفلزات القلوية.'}];
 def('lab4',{after:'s2',n:'🧪 الفلزات والماء',eyebrow:'تجربة افتراضية · مقترحة',title:'حوض النشاط: الفلزات القلوية في الماء',goal:'أسقط قطعة صغيرة من كل فلز في حوض الماء، وقارن شدة التفاعل. هل يزداد النشاط كلما نزلنا في المجموعة؟',plan:7,core:1,
  icon:'<path d="M8 44h64v24H8z" fill="currentColor" opacity=".35"/><rect x="34" y="20" width="12" height="12" rx="2" fill="currentColor"/><path d="M40 8v8" stroke="currentColor" stroke-width="4"/>',
- body:`<div class="two"><div class="stage"><svg id="l4svg" viewBox="0 0 640 320" aria-label="حوض ماء"></svg>
-   <div class="toolbar" id="l4b" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"></div></div>
-  <div class="side"><div class="card"><h3>المشاهدة</h3><div id="l4o" class="step-text muted">اختر فلزًّا لتسقطه في الماء.</div><div class="c6-meter mt" aria-label="شدة التفاعل"><i id="l4m" style="width:0"></i></div><p class="hint-line">مؤشر شدة التفاعل</p></div>
-   <div class="card"><h3>⚠ سلامتي</h3><p class="step-text">تُحفظ الفلزات القلوية تحت الزيت، ولا تُلمس باليد، ولا تُجرى تجارب البوتاسيوم والروبيديوم والسيزيوم في المختبر المدرسي.</p></div></div></div>
+ body:`<div class="labx" data-atom><div class="stage"><svg id="l4svg" viewBox="0 0 640 320" aria-label="حوض ماء"></svg></div>
+  <div class="card"><h3>المشاهدة</h3><div id="l4o" class="step-text muted">اختر فلزًّا لتسقطه في الماء.</div><div class="c6-meter mt" aria-label="شدة التفاعل"><i id="l4m" style="width:0"></i></div><p class="hint-line">مؤشر شدة التفاعل</p><p class="labx-s"><b>⚠ سلامتي:</b> تُحفظ الفلزات القلوية تحت الزيت، ولا تُلمس باليد، ولا تُجرى تجارب البوتاسيوم والروبيديوم والسيزيوم في المختبر المدرسي.</p></div>
+  <div class="toolbar" id="l4b" style="--n:7"></div></div>
   <div class="card"><h3>بعد التجربة</h3><div id="l4q"></div></div>`,
  init(){let tm=null,t=0,cur=null;const seen=new Set();const svg=$('#l4svg');
   const draw=()=>{let s=`<rect width="640" height="320" fill="var(--wall)"/><rect x="70" y="120" width="500" height="170" rx="10" fill="rgba(125,200,240,.18)" stroke="#7aa9c4" stroke-width="4"/><rect x="74" y="150" width="492" height="136" fill="rgba(56,152,214,.45)"/>`;
@@ -457,8 +456,8 @@ def('lab4',{after:'s2',n:'🧪 الفلزات والماء',eyebrow:'تجربة 
     if(cur.fl&&t>3)s+=`<path d="M${x-26} ${y-14} Q${x} ${y-70-k*14-Math.sin(t)*10} ${x+26} ${y-14}z" fill="${cur.fl}" opacity=".9"/><path d="M${x-13} ${y-14} Q${x} ${y-40-k*7} ${x+13} ${y-14}z" fill="#fff9" />`;
     if(cur.k>=4&&t>4)for(let i=0;i<8;i++)s+=`<circle cx="${x+Math.cos(i)*k*9*Math.sin(t+i)}" cy="${y-20-Math.abs(Math.sin(t+i))*k*10}" r="5" fill="#7dd3fc"/>`;
     s+=`<rect x="${x-22}" y="${y-16}" width="44" height="26" rx="${cur.k>=2?12:4}" fill="${cur.col}" stroke="#555" stroke-width="2"/>`;
-    s+=`<text x="320" y="50" text-anchor="middle" ${AR} font-size="30" font-weight="800" fill="var(--ink)">${cur.n} (${cur.s}) · المجموعة ${cur.g}</text>`;}
-   else s+=`<text x="320" y="70" text-anchor="middle" ${AR} font-size="18" fill="var(--muted)">اختر فلزًّا من الأسفل</text>`;
+    s+=`<text x="320" y="50" text-anchor="middle" ${AR} style="direction:rtl;unicode-bidi:plaintext" font-size="30" font-weight="800" fill="var(--ink)">${cur.n} (${cur.s}) · المجموعة ${cur.g}</text>`;}
+   else s+=`<text x="320" y="70" text-anchor="middle" ${AR} font-size="30" font-weight="700" fill="var(--muted)">اختر فلزًّا من الأسفل</text>`;
    svg.innerHTML=s;};
   $('#l4b').innerHTML=AM.map(m=>`<button type="button" class="tool" data-s="${m.s}"><b style="font-size:1.3rem">${m.s}</b><span>${m.n}</span></button>`).join('');
   $$('#l4b [data-s]').forEach(b=>b.onclick=()=>{cur=AM.find(x=>x.s===b.dataset.s);t=0;seen.add(cur.s);clearInterval(tm);SFX.pop();$('#l4o').innerHTML=`<b>${cur.n}:</b> ${cur.t}`;$('#l4m').style.width=Math.min(100,cur.k*20)+'%';
@@ -474,12 +473,13 @@ def('lab4',{after:'s2',n:'🧪 الفلزات والماء',eyebrow:'تجربة 
 const MAT=[{id:'cu',n:'سلك نحاس (موصل)'},{id:'si',n:'رقاقة سيليكون (شبه موصل)'},{id:'gl',n:'ساق زجاج (عازل)'}];
 def('lab5',{after:'s6',n:'🧪 شبه الموصل',eyebrow:'تجربة افتراضية · الربط مع علم الفيزياء · مقترحة',title:'مختبر أشباه الموصلات: تحكّم في التوصيل',goal:'ضع المادة في الدائرة، ثم غيّر الحرارة والضوء والشوائب. أي مادة يتغير توصيلها كثيرًا؟',plan:7,core:1,
  icon:'<rect x="22" y="22" width="36" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="5"/><path d="M8 32h14M8 48h14M58 32h14M58 48h14" stroke="currentColor" stroke-width="4"/>',
- body:`<div class="two"><div class="stage"><svg id="l5svg" viewBox="0 0 640 300" aria-label="دائرة كهربائية"></svg></div>
-  <div class="side"><div class="card"><h3>المادة في الدائرة</h3><div class="c6-chips" id="l5m"></div>
+ body:`<div class="labx" data-atom><div class="stage"><svg id="l5svg" viewBox="0 0 640 300" aria-label="دائرة كهربائية"></svg></div>
+  <div class="card"><h3>غيّر العوامل</h3>
    <label class="step-text">🌡 درجة الحرارة: <b id="l5Tv">25</b> °س<input type="range" id="l5T" min="25" max="150" value="25" style="width:100%"></label>
    <label class="step-text">💡 شدة الضوء الساقط: <b id="l5Lv">0</b>%<input type="range" id="l5L" min="0" max="100" value="0" style="width:100%"></label>
    <label class="step-text" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l5D"> إضافة شوائب (مثل البورون أو الفوسفور)</label>
-   <p class="step-text">شدة التيار (وحدات نسبية): <b id="l5I">0</b></p><div id="l5fb"></div></div></div></div>
+   <p class="step-text">شدة التيار (وحدات نسبية): <b id="l5I">0</b></p></div>
+  <div class="labx-b"><b>المادة في الدائرة:</b><div class="c6-chips" id="l5m"></div></div><div class="labx-f" id="l5fb"></div></div>
   <div class="card"><h3>استنتج</h3><div id="l5q"></div></div>`,
  init(){let m='si',used=new Set();const svg=$('#l5svg');
   const I=()=>{const T=+$('#l5T').value,L=+$('#l5L').value,D=$('#l5D').checked;if(m==='cu')return Math.round(100-(T-25)*.12);if(m==='gl')return 0;return Math.min(100,Math.round(2*Math.exp((T-25)/32)+L*.45+(D?55:0)));};
@@ -501,8 +501,9 @@ def('lab5',{after:'s6',n:'🧪 شبه الموصل',eyebrow:'تجربة افتر
 const HL=[{s:'F',n:'الفلور',st:'غاز أصفر شاحب',col:'#fef3a3',k:5,salt:'فلوريد الصوديوم NaF'},{s:'Cl',n:'الكلور',st:'غاز أصفر مخضر',col:'#c7e86b',k:4,salt:'كلوريد الصوديوم NaCl (ملح الطعام)'},{s:'Br',n:'البروم',st:'سائل بني محمر',col:'#a2412a',k:3,salt:'بروميد الصوديوم NaBr'},{s:'I',n:'اليود',st:'صلب بنفسجي داكن',col:'#4c1d95',k:2,salt:'يوديد الصوديوم NaI'}];
 def('lab6',{after:'s9',n:'🧪 مصنع الأملاح',eyebrow:'تجربة افتراضية · مقترحة',title:'مصنع الأملاح: الهالوجينات مع الصوديوم',goal:'أدخل الصوديوم المسخّن إلى إناء كل هالوجين، وراقب شدة التفاعل والملح الناتج. ثم توقّع سلوك الأستاتين.',plan:6,core:1,
  icon:'<path d="M28 8h24v16l14 40H14l14-40z" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="40" cy="50" r="6" fill="currentColor"/>',
- body:`<div class="two"><div class="stage"><svg id="l6svg" viewBox="0 0 640 300" aria-label="إناء تفاعل"></svg><div class="toolbar" id="l6b" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div>
-  <div class="side"><div class="card"><h3>سجل المصنع</h3><div class="tablewrap"><table class="c6-table" id="l6t"></table></div></div></div></div>
+ body:`<div class="labx half" data-atom><div class="stage"><svg id="l6svg" viewBox="0 0 640 300" aria-label="إناء تفاعل"></svg></div>
+  <div class="card"><h3>سجل المصنع</h3><div class="tablewrap"><table class="c6-table" id="l6t"></table></div></div>
+  <div class="toolbar" id="l6b" style="--n:4"></div></div>
   <div class="card"><h3>توقّع (تطبيق المهارات)</h3><div id="l6q"></div></div>`,
  init(){const rec={};let tm=null,t=0,cur=null;
   const draw=()=>{let s=`<rect width="640" height="300" fill="var(--wall)"/><rect y="250" width="640" height="50" fill="var(--bench)"/>`;
@@ -525,9 +526,10 @@ const NG=[{s:'He',n:'الهيليوم',c:'#ffb38a'},{s:'Ne',n:'النيون',c:'
 const BL=[{n:'هيدروجين H₂',d:.07,fire:1},{n:'هيليوم He',d:.14},{n:'نيون Ne',d:.70},{n:'هواء',d:1},{n:'أكسجين O₂',d:1.10},{n:'أرجون Ar',d:1.38}];
 def('lab7',{after:'s10',n:'🧪 أضواء ومناطيد',eyebrow:'تجربة افتراضية · مقترحة',title:'أضواء ومناطيد: الغازات النبيلة',goal:'شغّل التفريغ الكهربائي في كل أنبوب ولاحظ لونه. ثم املأ بالونًا بغازات مختلفة: أيها يرتفع؟ وأيها آمن؟',plan:7,core:1,
  icon:'<rect x="30" y="8" width="20" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="5"/><path d="M40 64v10" stroke="currentColor" stroke-width="5"/><path d="M34 20h12M34 32h12M34 44h12" stroke="currentColor" stroke-width="3"/>',
- body:`<div class="card"><div class="nb-head"><h2>⚡ أنابيب التفريغ الكهربائي</h2><button class="tbtn" type="button" id="l7on" aria-pressed="false">تشغيل الجهد العالي</button></div><div class="stage"><svg id="l7a" viewBox="0 0 640 230" aria-label="أنابيب الغازات النبيلة"></svg></div><p class="hint-line">المس أنبوبًا لتعرف الغاز الذي فيه.</p><div id="l7fa"></div></div>
-  <div class="two"><div class="stage"><svg id="l7b" viewBox="0 0 640 320" aria-label="بالون"></svg><div class="toolbar" id="l7g" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div>
-  <div class="side"><div class="card"><h3>نتائج البالون</h3><div id="l7fb" class="step-text muted">اختر غازًا لملء البالون.</div><div class="row-actions"><button class="tbtn" type="button" id="l7fire">🕯 قرّب لهبًا (افتراضيًّا)</button></div></div></div></div>`,
+ body:`<div class="card labx-t" data-atom><div class="nb-head"><h2>⚡ أنابيب التفريغ الكهربائي</h2><button class="tbtn" type="button" id="l7on" aria-pressed="false">تشغيل الجهد العالي</button></div><div class="stage"><svg id="l7a" viewBox="0 0 640 230" aria-label="أنابيب الغازات النبيلة"></svg></div><p class="hint-line">المس أنبوبًا لتعرف الغاز الذي فيه.</p><div id="l7fa"></div></div>
+  <div class="labx" data-atom><div class="stage"><svg id="l7b" viewBox="0 0 640 320" aria-label="بالون"></svg></div>
+  <div class="card"><h3>نتائج البالون</h3><div id="l7fb" class="step-text muted">اختر غازًا لملء البالون.</div><div class="row-actions"><button class="tbtn" type="button" id="l7fire">🕯 قرّب لهبًا (افتراضيًّا)</button></div></div>
+  <div class="toolbar" id="l7g" style="--n:${BL.length}"></div></div>`,
  init(){let on=false,seen=new Set(),bal=null,y=0,tm=null,boom=false,balSeen=new Set();
   const da=()=>{let s=`<rect width="640" height="230" fill="#0b1020"/>`;NG.forEach((g,i)=>{const x=64+i*128;s+=`<g class="ng" data-i="${i}" style="cursor:pointer">${on?`<rect x="${x-26}" y="30" width="52" height="150" rx="26" fill="${g.c}" opacity=".35"/><rect x="${x-14}" y="40" width="28" height="130" rx="14" fill="${g.c}" opacity=".9"/>`:''}<rect x="${x-18}" y="36" width="36" height="138" rx="18" fill="none" stroke="#94a3b8" stroke-width="3"/><rect x="${x-6}" y="20" width="12" height="16" fill="#64748b"/><rect x="${x-6}" y="174" width="12" height="16" fill="#64748b"/><text x="${x}" y="215" text-anchor="middle" font-size="20" font-weight="800" fill="${on?g.c:'#cbd5e1'}">${g.s}</text></g>`;});$('#l7a').innerHTML=s;
    $$('#l7a .ng').forEach(e=>e.onclick=()=>{const g=NG[+e.dataset.i];if(!on){say($('#l7fa'),'info','شغّل الجهد العالي أولًا.');return;}seen.add(g.s);SFX.tick();say($('#l7fa'),'ok',`${g.n} (${g.s}) يتوهج بلونه المميز. شاهدت ${seen.size} من 5.`);chk();});};

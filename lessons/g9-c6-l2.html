@@ -600,6 +600,41 @@ img.auc-im,img.tf-im{max-height:190px;width:auto;max-width:100%;border-radius:12
 .c6-chip{border:2px solid var(--line);border-radius:999px;padding:4px 14px;background:var(--surface);font-weight:700;cursor:pointer;color:var(--ink);font:inherit}
 .c6-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
 .c6-chip:disabled{opacity:.4;cursor:default}
+/* تجربة في شاشة واحدة: الرسم وبجانبه النتيجة، وأدوات الاختيار تحتهما */
+.labx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.labx.half{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.labx>.stage{display:flex;align-items:center;justify-content:center}
+.labx>.toolbar,.labx>.labx-b,.labx>.labx-f{grid-column:1/-1}
+.labx>.card{margin:0;padding:12px 16px}
+.labx>.card h3{margin:0 0 6px}
+.labx>.toolbar{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:8px;border:1px solid var(--line);border-radius:16px}
+.labx>.toolbar .tool{font-size:1rem;min-height:64px;padding:4px 2px}
+.labx>.toolbar .tool b{line-height:1.2}
+.labx-b{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.labx-b .c6-chips{margin:0;flex:1}
+.labx-f:empty{display:none}
+.labx .c6-table th,.labx .c6-table td{padding:5px 6px;font-size:.9rem}
+.labx>.stage svg{height:clamp(150px,calc(100vh - 405px),380px);height:clamp(150px,calc(100dvh - 405px),380px)}
+.labx>.stage{background:var(--wall)}
+.labx-t{padding:10px 16px}.labx-t .stage{background:#0b1020}
+.labx-t .stage svg{height:clamp(140px,calc(100vh - 450px),400px);height:clamp(140px,calc(100dvh - 450px),400px)}
+.labx-t .hint-line{margin:4px 0}.labx-t #l7fa{min-height:56px}
+@media (max-width:700px){.labx,.labx.half{grid-template-columns:minmax(0,1fr)}.labx>.toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1100px){.labx .c6-table th,.labx .c6-table td{font-size:.78rem;padding:4px 5px}}
+.labx-s{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:.82rem;line-height:1.4}
+.labx .hint-line{margin:2px 0 0;line-height:1.3;max-width:none}
+.labx .step-text{color:var(--ink)}
+.labx #l4o{line-height:1.4;min-height:2.8em}.labx .c6-meter.mt{margin-top:6px}
+.labx .c6-table td:last-child{white-space:normal}
+/* رأس مختصر في شاشات التجارب ليبقى الخط كبيرًا */
+html.kslide .st:has(.labx) .st-head{column-gap:12px}
+html.kslide .st:has(.labx) .st-head .eyebrow,html.kslide .st:has(.labx) .st-head .goal{display:none!important}
+html.kslide .st:has(.labx) .st-head h2{font-size:1.2rem!important}
+html.kslide .st:has(.labx) .st-head .stgs{padding:3px 10px;border-width:2px;gap:6px}
+html.kslide .st:has(.labx) .st-head .stgs::before{font-size:.85rem}
+html.kslide .st:has(.labx) .st-head .stgs .stg{font-size:.85rem!important;padding:2px 9px!important}
+html.kslide .st:has(.labx) .st-head .kgoal{font-size:.85rem!important}
+html.kslide .st:has(.labx) .st-head .kgoal *{font-size:.82rem!important;line-height:1.35!important}
 .c6-meter{height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
 .c6-meter i{display:block;height:100%;background:var(--accent);transition:width .5s}
 .c6-fill select{width:auto!important;display:inline-block!important;min-width:7em;margin:2px 4px}
@@ -671,6 +706,6 @@ img.auc-im,img.tf-im{max-height:190px;width:auto;max-width:100%;border-radius:12
   <footer><span>متوسطة أبي الدرداء</span><span>معلم العلوم: علي طاهر البقاشي</span><span>العام الدراسي 1448هـ</span></footer>
 </div>
 <script src="../assets/c2fb567e1aaf2150.js"></script><script src="../tools/goalq/g9-c6-l2.js"></script><script src="../tools/goalcheck.js"></script>
-<script src="../assets/bb5ef05ae9b29e61.js"></script>
+<script src="../assets/0c9cc3d15c28bfc1.js"></script>
 <style id="fw600">body{font-weight:600}p,li,td,dd,label,small,input,textarea,select,.hint,.explain,.step-text{font-weight:600}</style><script src="../tools/kstd.js"></script><script src="../tools/guide/g9c6l2.js"></script><script src="../tools/guide.js"></script><script src="../tools/spot.js"></script><script src="../tools/partlog.js"></script><script src="../pen.js" defer></script><script src="../tools/lcard/g9-c6-l2.js"></script><script src="../tools/lessoncard.js"></script>
 </body></html>
