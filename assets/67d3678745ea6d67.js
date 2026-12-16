@@ -29,19 +29,19 @@ window.SIMS = (function () {
   }
   // مشغّل التجارب
   function lab(c, api, o) {
-    var cv = document.createElement('canvas'); cv.width = 1000; cv.height = o.h || 470; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
+    var DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), LH = o.h || 470; var cv = document.createElement('canvas'); cv.width = 1000 * DPR; cv.height = LH * DPR; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
     var panel = document.createElement('div'); panel.className = 'labp'; c.appendChild(panel);
     panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labend" hidden></div>';
     var st = o.init ? o.init() : {}, k = -1;
     st.T = 0; st.click = null; st.hover = null;
-    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; }
     cv.addEventListener('click', function (e) { st.click = pos(e); });
     cv.addEventListener('mousemove', function (e) { st.hover = pos(e); });
     cv.addEventListener('mouseleave', function () { st.hover = null; });
     function next() {
       k++; st.step = k; api && api.step && api.step(k);
       if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api && api.done && api.done(); return; }
-      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
       var bx = panel.querySelector('.labbtns'); bx.innerHTML = '';
       (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { if (st.busy) return; b[1](st, e); }; bx.appendChild(e); });
       if (s.bind) s.bind(st, bx);
@@ -50,7 +50,7 @@ window.SIMS = (function () {
     var on = true;
     (function loop(t) {
       if (!on) return; st.T = t;
-      x.save(); o.draw(x, st, t, k); x.restore();
+      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, st, t, k); x.restore();
       st.click = null;
       if (k < o.steps.length && o.steps[k].ok && o.steps[k].ok(st) && !st.busy) { if (!st._w) st._w = t; if (t - st._w > 800) { st._w = 0; next(); } }
       requestAnimationFrame(loop);
@@ -114,400 +114,343 @@ window.SIMS = (function () {
   function cabByPH(p) { return p < 2.5 ? 0 : p < 4.5 ? 1 : p < 6.5 ? 2 : p <= 7.5 ? 3 : p < 9.5 ? 4 : p < 11.5 ? 5 : 6; }
   function cabChart(x, X, Y) { x.fillStyle = '#fff'; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.stroke(); T(x, 'لون عصير الملفوف', X + 105, Y + 21, 14, '#4C1D95'); CAB.forEach(function (c, i) { x.fillStyle = c[0]; rr(x, X + 10, Y + 32 + i * 30, 52, 22, 5); x.fill(); T(x, c[1], X + 200, Y + 49 + i * 30, 14, '#0F172A', 'right', 600); }); }
 
-  var DATA6 = {heim:'../assets/7b7e2c04b7fb115e.webp',neph:'../assets/a6fda88dd7a2f448.webp',urin:'../assets/bd8920639bb5425f.webp',alv:'../assets/70653233b4ace4db.webp',vill:'../assets/f6d4994a3824e787.webp',enz:'../assets/f50354aa45255046.webp',gut:'../assets/e0974580262870c3.webp',lung:'../assets/74513a7532966476.webp'};
-  var IMG6 = {};
-  function im6(k) { if (!IMG6[k]) { IMG6[k] = new Image(); IMG6[k].src = DATA6[k]; } var i = IMG6[k]; return i.complete && i.naturalWidth ? i : null; }
-  /* ================= رسوم الفصل السادس «رحلة اللقمة والنَّفَس» ================= */
-  function gut(x, H) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#FFF7ED'], [1, '#FFEDD5']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(194,65,12,.05)'; for (var i = 0; i < 18; i++) { x.beginPath(); x.arc((i * 149) % 1000, (i * 97) % H, 18 + (i % 4) * 9, 0, 7); x.fill(); } }
-  function sky(x, H) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#F0F9FF'], [1, '#E0F2FE']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(3,105,161,.05)'; for (var i = 0; i < 16; i++) { x.beginPath(); x.arc((i * 167) % 1000, (i * 83) % H, 14 + (i % 3) * 10, 0, 7); x.fill(); } }
-  function card6(x, X, Y, w, h, col) { x.fillStyle = '#fff'; rr(x, X, Y, w, h, 14); x.fill(); x.strokeStyle = col || '#E2E8F0'; x.lineWidth = 2; rr(x, X, Y, w, h, 14); x.stroke(); }
-  function lungs(x, X, Y, k, col) {   // رئتان تتمددان بالمعامل k (0..1)
-    var s = .85 + .25 * k; x.fillStyle = col || '#F9A8D4'; x.strokeStyle = '#BE185D'; x.lineWidth = 2.5;
-    [-1, 1].forEach(function (d) { x.save(); x.translate(X + d * 52, Y); x.scale(s, s); x.beginPath(); x.moveTo(-d * 12, -70); x.bezierCurveTo(d * 60, -80, d * 70, 40, d * 40, 70); x.bezierCurveTo(d * 10, 80, -d * 18, 60, -d * 14, 20); x.closePath(); x.fill(); x.stroke(); x.restore(); });
-    x.strokeStyle = '#94A3B8'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y - 130); x.lineTo(X, Y - 70); x.moveTo(X, Y - 70); x.lineTo(X - 34, Y - 50); x.moveTo(X, Y - 70); x.lineTo(X + 34, Y - 50); x.stroke(); x.lineCap = 'butt';
+  var IMG7 = {};
+  function im7(k) { if (!window.IMG || !IMG[k]) return null; if (!IMG7[k]) { IMG7[k] = new Image(); IMG7[k].src = IMG[k]; } var i = IMG7[k]; return i.complete && i.naturalWidth ? i : null; }
+  function bp(x, H, a) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#F5F8FF'], [1, '#E9EEFB']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(67,56,202,.07)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 40) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
+  function card7(x, X, Y, w, h, col, fill) { x.save(); x.shadowColor = 'rgba(15,23,42,.12)'; x.shadowBlur = 10; x.fillStyle = fill || '#fff'; rr(x, X, Y, w, h, 14); x.fill(); x.restore(); x.strokeStyle = col || '#DCE3F5'; x.lineWidth = 2; rr(x, X, Y, w, h, 14); x.stroke(); }
+  function arrow7(x, X1, Y1, X2, Y2, col, w) { var a = Math.atan2(Y2 - Y1, X2 - X1); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w || 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2 - Math.cos(a) * 12, Y2 - Math.sin(a) * 12); x.stroke(); x.beginPath(); x.moveTo(X2, Y2); x.lineTo(X2 - Math.cos(a - .45) * 18, Y2 - Math.sin(a - .45) * 18); x.lineTo(X2 - Math.cos(a + .45) * 18, Y2 - Math.sin(a + .45) * 18); x.closePath(); x.fill(); x.lineCap = 'butt'; }
+  function hit(s, X, Y, r) { return s.click && Math.hypot(s.click[0] - X, s.click[1] - Y) < r; }
+  function inR(s, X, Y, w, h) { return s.click && s.click[0] > X && s.click[0] < X + w && s.click[1] > Y && s.click[1] < Y + h; }
+  function quiz(opts, ok) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }; }
+  function wrong(x, s, ok, X, Y) { if (s.q && s.q !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s.q === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
+  // عضلة على شكل مغزل بين نقطتين؛ k = درجة الانقباض (0..1)
+  function muscle(x, X1, Y1, X2, Y2, side, k, col) {
+    var mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2, a = Math.atan2(Y2 - Y1, X2 - X1), L = Math.hypot(X2 - X1, Y2 - Y1);
+    var len = L * (.78 - .12 * k), th = 16 + 20 * k;
+    x.save(); x.translate(mx, my); x.rotate(a); x.translate(0, side * (20 + 8 * k));
+    x.fillStyle = mix(col === 'b' ? 'F9A8B4' : 'FCA5A5', col === 'b' ? 'BE123C' : 'DC2626', k); x.strokeStyle = 'rgba(127,29,29,.6)'; x.lineWidth = 2;
+    x.beginPath(); x.ellipse(0, 0, len / 2, th, 0, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.5; for (var i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(-len / 2 + 14, i * th / 4.5); x.quadraticCurveTo(0, i * th / 3.2, len / 2 - 14, i * th / 4.5); x.stroke(); }
+    x.strokeStyle = '#E5E7EB'; x.lineWidth = 5; x.beginPath(); x.moveTo(-len / 2, 0); x.lineTo(-L / 2 + 6, -side * 14); x.moveTo(len / 2, 0); x.lineTo(L / 2 + 6, -side * 14); x.stroke();
+    x.restore();
+    return [mx + Math.cos(a + Math.PI / 2) * side * (20 + 8 * k), my + Math.sin(a + Math.PI / 2) * side * (20 + 8 * k)];
   }
-  function lungImg(x, AX, AY, W, k) {   // صورة الرئتين: تتمدد من أعلى القصبة؛ الحجاب الحاجز ينزل في الشهيق
-    var I = im6('lung'), H = W * 752 / 1100, ax = W * 410 / 1100, ay = W * 14 / 1100;
-    x.save(); x.translate(AX, AY); x.scale(1 + .05 * k, 1 + .08 * k);
-    if (I) x.drawImage(I, -ax, -ay, W, H); x.restore();
-  }
-  function arrow6(x, X1, Y1, X2, Y2, col, w) { var a = Math.atan2(Y2 - Y1, X2 - X1); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w || 4; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2 - Math.cos(a) * 10, Y2 - Math.sin(a) * 10); x.stroke(); x.beginPath(); x.moveTo(X2, Y2); x.lineTo(X2 - Math.cos(a - .45) * 16, Y2 - Math.sin(a - .45) * 16); x.lineTo(X2 - Math.cos(a + .45) * 16, Y2 - Math.sin(a + .45) * 16); x.fill(); }
-  function meter6(x, X, Y, w, v, lbl, col) { x.fillStyle = '#E2E8F0'; rr(x, X, Y, w, 16, 8); x.fill(); x.fillStyle = col; rr(x, X, Y, Math.max(8, w * Math.min(1, v)), 16, 8); x.fill(); T(x, lbl, X + w, Y - 6, 13, '#334155', 'right'); }
+  function boneSeg(x, X1, Y1, X2, Y2, w) { x.strokeStyle = '#E7DCC4'; x.lineWidth = w || 22; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.strokeStyle = '#FFFBF0'; x.lineWidth = (w || 22) * .45; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.fillStyle = '#F5EEDC'; x.strokeStyle = '#C9B98F'; x.lineWidth = 2; [[X1, Y1], [X2, Y2]].forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], (w || 22) * .62, 0, 7); x.fill(); x.stroke(); }); x.lineCap = 'butt'; }
 
-  /* ===== التجربة الاستهلالية: معدل التنفس ===== */
-  S.lab_breath = function (c, api) {
-    function count(s, lab) { s.cnt = Math.round(s.rate / 4); s.cT = s.T; s.lab = lab; s.busy = 1; }
-    return lab(c, api, {
-      init: function () { return { rate: 16, target: 16, mode: 'rest', cnt: 0, rows: [], rec: 0, rT: 0, recS: 0, q: '' }; },
-      steps: [
-        { say: 'ضع يدك على صدرك وعُدّ مرات تنفسك في <b>١٥ ثانية</b> وأنت في راحة، ثم اضرب في ٤. كرّر العدّ <b>مرتين</b> لتحسب المتوسط.', btns: [['⏱ عُدّ ١٥ ثانية', function (s) { if (!s.cnt) count(s, 'راحة ' + n(s.rows.length + 1)); }]], ok: function (s) { return s.rows.length >= 2; } },
-        { say: 'قم بنشاط رياضي (القفز في المكان) مدة دقيقة، ثم عُدّ تنفسك مرة أخرى.', btns: [['🤸 نشاط دقيقة', function (s) { if (s.mode === 'rest' && !s.cnt) { s.mode = 'run'; s.target = 32; s.rT = s.T; } }], ['⏱ عُدّ ١٥ ثانية', function (s) { if (s.mode === 'run' && !s.cnt && s.T - s.rT > 2500) count(s, 'بعد النشاط'); }]], ok: function (s) { return s.rows.length >= 3; } },
-        { say: 'استرح الآن، وقِس الوقت اللازم ليعود معدل تنفسك إلى وضعه الطبيعي.', btns: [['🪑 استرح وشغّل المؤقت', function (s) { if (s.mode === 'run' && !s.rec) { s.mode = 'rest2'; s.target = 16; s.rec = 1; s.rT = s.T; } }]], ok: function (s) { return s.recS > 0; } },
-        { say: 'التفكير الناقد: ما العلاقة بين معدل التنفس والنشاط الرياضي؟', bind: function (s, b) { [['يزداد مع النشاط', 'u'], ['يقل مع النشاط', 'd'], ['لا يتغير', 'n']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'u'; } }
-      ],
-      end: function (s) { return 'متوسط معدل التنفس في الراحة نحو <b>' + n(Math.round((s.rows[0][2] + s.rows[1][2]) / 2)) + ' مرة/دقيقة</b>، وزاد بعد النشاط ثم عاد إلى الطبيعي بعد الراحة. فالعضلات النشطة تحتاج إلى <b>أكسجين أكثر</b> لتحرير الطاقة، وتنتج <b>ثاني أكسيد كربون أكثر</b>؛ فيرسل الدماغ إشارات لزيادة سرعة التنفس، ولا يستطيع الجسم تخزين الأكسجين. (الأرقام في المحاكاة نموذجية؛ قِس تنفسك الحقيقي.)'; },
-      draw: function (x, s, t) {
-        sky(x);
-        s.rate += (s.target - s.rate) * (s.mode === 'rest2' ? .006 : .02);
-        if (s.rec && !s.recS && Math.abs(s.rate - 16) < .6) { s.recS = Math.round((s.T - s.rT) / 1000 * 25); s.rows.push(['زمن العودة', '—', n(s.recS) + ' ث']); }
-        var per = 60000 / s.rate / 6, ph = (t % per) / per, k = .5 - .5 * Math.cos(ph * 6.283);
-        lungImg(x, 200, 70, 430, k);
-        pill(x, k > .5 ? 'شهيق: الحجاب الحاجز ينقبض وينزل' : 'زفير: الحجاب الحاجز ينبسط ويرتفع', 230, 440, 15, '#0C4A6E');
-        if (s.mode === 'run' && s.T - s.rT < 2500) pill(x, 'نشاط رياضي… 🤸', 250, 30, 16, '#C2410C');
-        if (s.rec && !s.recS) pill(x, '⏱ ' + n(Math.round((s.T - s.rT) / 1000 * 25)) + ' ثانية', 250, 30, 16, '#0369A1');
-        // العداد
-        card6(x, 470, 40, 480, 120, '#BAE6FD'); T(x, n(Math.round(s.rate)) + ' مرة/دقيقة', 710, 100, 30, '#0369A1'); T(x, 'معدل التنفس الحالي (محاكاة)', 710, 138, 14, '#475569');
-        if (s.cnt) { var e = Math.min(1, (t - s.cT) / 3000); pill(x, 'العدّ: ' + n(Math.floor(e * s.cnt)) + ' نَفَس', 710, 190, 17, '#0369A1'); if (e >= 1 && s.busy) { s.busy = 0; s.rows.push([s.lab, s.cnt, s.cnt * 4]); s.cnt = 0; } }
-        ctable(x, 520, 220, [140, 120, 120], ['الحالة', 'في ١٥ ث', 'في الدقيقة'], s.rows.length ? s.rows : [['—', '—', '—']], { rh: 30, hc: '#0369A1', ds: 14, hs: 13 });
+  function skinG(x, X0, Y0, X1, Y1) { return lg(x, X0, Y0, X1, Y1, [[0, '#FBE3CF'], [.55, '#F2C4A2'], [1, '#DDA27C']]); }
+  function capsule(x, X1, Y1, X2, Y2, r1, r2) { var a = Math.atan2(Y2 - Y1, X2 - X1), nx = -Math.sin(a), ny = Math.cos(a); x.beginPath(); x.moveTo(X1 + nx * r1, Y1 + ny * r1); x.lineTo(X2 + nx * r2, Y2 + ny * r2); x.arc(X2, Y2, r2, a + Math.PI / 2, a - Math.PI / 2, true); x.lineTo(X1 - nx * r1, Y1 - ny * r1); x.arc(X1, Y1, r1, a - Math.PI / 2, a + Math.PI / 2, true); x.closePath(); }
+  function room(x, H, wall) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, wall || '#EEF2FF'], [.82, '#E2E8F7'], [.82, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, H * .82, 1000, 3); }
+  function table7(x, X, Y, W, H2) { x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 14; x.shadowOffsetY = 6; x.fillStyle = lg(x, 0, Y, 0, Y + 28, [[0, '#D9A066'], [.5, '#B9773E'], [1, '#8A5229']]); rr(x, X, Y, W, 28, 8); x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, X + 10, Y + 4, W - 20, 5, 3); x.fill(); [X + 24, X + W - 46].forEach(function (lx) { x.fillStyle = lg(x, lx, 0, lx + 22, 0, [[0, '#7A4520'], [.5, '#A8662F'], [1, '#6B3A18']]); x.fillRect(lx, Y + 28, 22, H2); }); }
+  function place(k, X, Y, W, H, al) { var I = im7(k); if (!I) return null; var s = Math.min(W / I.naturalWidth, H / I.naturalHeight), w = I.naturalWidth * s, h = I.naturalHeight * s; var dx = X + (al === 'r' ? W - w : al === 'l' ? 0 : (W - w) / 2), dy = Y + (H - h) / 2; return { I: I, x: dx, y: dy, w: w, h: h, s: s, p: function (ix, iy) { return [dx + ix * s, dy + iy * s]; } }; }
+  function drawP(x, P, shadow) { if (!P) return; x.save(); if (shadow !== false) { x.shadowColor = 'rgba(15,23,42,.22)'; x.shadowBlur = 18; x.shadowOffsetY = 6; } x.drawImage(P.I, P.x, P.y, P.w, P.h); x.restore(); }
+  function glow(x, X, Y, rx, ry, col, a) { x.save(); var g = x.createRadialGradient(X, Y, 0, X, Y, Math.max(rx, ry)); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); x.restore(); }
+  function ring(x, X, Y, r, t, col) { x.strokeStyle = col || 'rgba(15,118,110,' + (.45 + .4 * Math.sin(t / 200)) + ')'; x.lineWidth = 4; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); }
+  function pathAt(pts, f) { var L = [0], i; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); var d = f * L[L.length - 1]; for (i = 1; i < pts.length; i++) if (d <= L[i]) { var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; } return pts[pts.length - 1]; }
+  function stroke(x, pts, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.stroke(); x.lineCap = 'butt'; }
+  function quiz2(opts, key) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, key, o[1]); }); }); }; }
+  function wrong2(x, s, key, ok, X, Y) { if (s[key] && s[key] !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s[key] === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
+  function F2(P, fx, fy) { return [P.x + fx * P.w, P.y + fy * P.h]; }
+  function soft(x, H, a, b) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#FDF4FF'], [1, b || '#F5F3FF']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(219,39,119,.05)'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 137) % 1000, (i * 89) % H, 18 + (i % 4) * 9, 0, 7); x.fill(); } }
+  function wrapT(x, s, X, Y, w, sz, col, lh) { F(x, sz); var words = s.split(' '), line = '', yy = Y; words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > w && line) { T(x, line, X, yy, sz, col, 'right'); line = wd; yy += lh || sz * 1.45; } else line = t; }); if (line) T(x, line, X, yy, sz, col, 'right'); return yy; }
+  /* ================= «منصة الاستقصاء»: مكوّن المختبرات الاستقصائية (الفصول ١٠–١٢) =================
+     مشهد على طاولة المختبر + شريط تحكم (اختيارات ومنزلقات وأزرار) + شاشات قراءة رقمية + دفتر مختبر بمهام تُشطب تلقائيًّا */
+  function inq(c, api, o) {
+    var H = o.h || 430, DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
+    var root = document.createElement('div'); root.className = 'inq'; c.appendChild(root);
+    root.innerHTML = '<div class="inq-bench"><div class="inq-head"><span class="inq-led"></span><b>' + (o.icon || '🔬') + ' ' + o.name + '</b><span class="inq-sub">' + (o.sub || 'غيّر المتغيّر · لاحظ القراءات · سجّل') + '</span></div>' +
+      '<div class="inq-stage"><canvas></canvas><div class="inq-toast"></div></div><div class="inq-ctl"></div><div class="inq-read"></div></div>' +
+      '<aside class="inq-book"><div class="inq-bt">📓 دفتر المختبر <span class="inq-prog"></span></div><ol class="inq-tasks"></ol><div class="inq-tab"></div><div class="inq-quiz"></div><div class="inq-end" hidden></div></aside>';
+    var cv = root.querySelector('canvas'); cv.width = 1000 * DPR; cv.height = H * DPR; var x = cv.getContext('2d');
+    var s = o.init ? o.init() : {}; s.T = 0; s.click = null; s.down = false; s.mx = -1; s.my = -1; s.rows = s.rows || []; s.used = {};
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * H / r.height]; }
+    cv.addEventListener('pointerdown', function (e) { var p = pos(e); s.down = true; s.mx = p[0]; s.my = p[1]; s.press = p; });
+    cv.addEventListener('pointermove', function (e) { var p = pos(e); s.mx = p[0]; s.my = p[1]; });
+    window.addEventListener('pointerup', function () { s.down = false; });
+    cv.addEventListener('click', function (e) { s.click = pos(e); });
+    var toastEl = root.querySelector('.inq-toast'), tt = 0;
+    s.toast = function (m, bad) { toastEl.textContent = m; toastEl.className = 'inq-toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { toastEl.className = 'inq-toast'; }, 2200); };
+    // شريط التحكم
+    var ctl = root.querySelector('.inq-ctl');
+    (o.ctl || []).forEach(function (g) {
+      var w = document.createElement('div'); w.className = 'inq-g';
+      if (g.opts) {
+        w.innerHTML = '<span class="inq-gl">' + g.label + '</span><div class="inq-seg"></div>';
+        var seg = w.querySelector('.inq-seg');
+        g.opts.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = op[1]; b.dataset.v = op[0]; b.onclick = function () { s[g.k] = op[0]; (s.used[g.k] = s.used[g.k] || {})[op[0]] = 1; seg.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', z === b); }); if (g.on) g.on(s, op[0]); }; seg.appendChild(b); if (s[g.k] === op[0]) b.setAttribute('aria-pressed', true); });
+      } else {
+        w.innerHTML = '<span class="inq-gl">' + g.label + ' <output></output></span><input type="range" min="' + g.min + '" max="' + g.max + '" step="' + (g.step || 1) + '" value="' + s[g.k] + '">';
+        var r = w.querySelector('input'), out = w.querySelector('output');
+        var upd = function () { out.textContent = n(s[g.k]) + ' ' + (g.unit || ''); };
+        r.oninput = function () { s[g.k] = +r.value; (s.used[g.k] = s.used[g.k] || {})[r.value] = 1; upd(); if (g.on) g.on(s, +r.value); }; upd();
+        s['_set_' + g.k] = function (v) { r.value = v; r.oninput(); };
       }
+      ctl.appendChild(w);
     });
+    var acts = document.createElement('div'); acts.className = 'inq-acts'; ctl.appendChild(acts);
+    (o.act || []).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'inq-go'; b.innerHTML = a[0]; b.onclick = function () { a[1](s, b); }; acts.appendChild(b); });
+    if (o.cols) { var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'inq-go rec'; rb.innerHTML = '📌 سجّل في الجدول'; rb.onclick = function () { var r = o.rec(s); if (!r) return; var key = r.join('|'); if (s.rows.some(function (q) { return q.join('|') === key; })) { s.toast('هذه القراءة مسجلة من قبل'); return; } s.rows.push(r); if (s.rows.length > 8) s.rows.shift(); s.toast('✓ سُجّلت القراءة'); }; acts.appendChild(rb); }
+    // شاشات القراءة
+    var rd = root.querySelector('.inq-read'), tiles = (o.read || []).map(function (q) { var d = document.createElement('div'); d.className = 'inq-tile'; d.innerHTML = '<small>' + q[0] + '</small><b>—</b><i>' + (q[2] || '') + '</i>'; rd.appendChild(d); return d.querySelector('b'); });
+    if (!tiles.length) rd.remove();
+    // الدفتر: المهام
+    var tl = root.querySelector('.inq-tasks'), prog = root.querySelector('.inq-prog'), tab = root.querySelector('.inq-tab'), qz = root.querySelector('.inq-quiz'), endEl = root.querySelector('.inq-end');
+    var tasks = (o.tasks || []).map(function (t) { var li = document.createElement('li'); li.innerHTML = '<span class="inq-ck"></span><span>' + t[0] + '</span>'; tl.appendChild(li); return { li: li, ok: t[1], done: false }; });
+    var quiz = o.quiz || [], qi = 0, qdone = false, fin = false, lastTab = '', lastRead = [];
+    function showQuiz() {
+      if (qi >= quiz.length) { qdone = true; qz.innerHTML = ''; return; }
+      var q = quiz[qi]; qz.innerHTML = '<div class="inq-qh">❓ سؤال ' + n(qi + 1) + ' من ' + n(quiz.length) + '</div><div class="inq-qq">' + q.q + '</div><div class="inq-qo"></div><div class="inq-qf"></div>';
+      var box = qz.querySelector('.inq-qo'), fb = qz.querySelector('.inq-qf');
+      q.o.forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = t; b.onclick = function () { if (i === q.a) { b.className = 'ok'; fb.innerHTML = '✅ ' + (q.why || 'إجابة صحيحة!'); fb.className = 'inq-qf ok'; box.querySelectorAll('button').forEach(function (z) { z.disabled = true; }); setTimeout(function () { qi++; showQuiz(); }, 1400); } else { b.className = 'no'; fb.innerHTML = '🤔 ' + (q.hint || 'ارجع إلى قراءاتك وجرّب مرة أخرى.'); fb.className = 'inq-qf no'; } }; box.appendChild(b); });
+    }
+    var on = true, lastT = performance.now(), stepK = -1;
+    function progress() {
+      var k = tasks.filter(function (t) { return t.done; }).length;
+      prog.textContent = '(' + n(k) + '/' + n(tasks.length) + ')';
+      if (k !== stepK) { stepK = k; api.step(k); }
+      if (k === tasks.length && !qz.dataset.on) { qz.dataset.on = 1; qz.classList.add('show'); showQuiz(); }
+      if (k === tasks.length && qdone && !fin) { fin = true; endEl.hidden = false; endEl.innerHTML = '🔎 <b>الاستنتاج:</b> ' + o.end(s); root.classList.add('done'); api.done && api.done(); }
+    }
+    progress();
+    (function loop(t) {
+      if (!on) return; var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; s.T = t;
+      if (o.tick) o.tick(s, dt);
+      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, s, t); x.restore();
+      s.click = null; s.press = null;
+      tasks.forEach(function (q) { if (!q.done && q.ok(s)) { q.done = true; q.li.className = 'ok'; s.toast('✓ ' + q.li.textContent); } });
+      if (!fin) progress();
+      (o.read || []).forEach(function (q, i) { var v = q[1](s); if (v !== lastRead[i]) { lastRead[i] = v; tiles[i].textContent = v; } });
+      if (o.cols) { var h = s.rows.length ? '<table class="inq-t"><tr>' + o.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + s.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + n(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<div class="inq-empty">📋 جدول البيانات فارغ — سجّل قراءاتك</div>'; if (h !== lastTab) { tab.innerHTML = h; lastTab = h; } }
+      requestAnimationFrame(loop);
+    })(lastT);
+    return function () { on = false; };
+  }
+  // أدوات رسم مشتركة لمختبرات الاستقصاء
+  function benchBg(x, H, top, bot) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, top || '#F1F7FA'], [1, bot || '#E3EEF3']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(12,53,71,.05)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
+  function benchTop(x, Y, H) { x.fillStyle = lg(x, 0, Y, 0, Y + 18, [[0, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, Y, 1000, 18); x.fillStyle = '#64748B'; x.fillRect(0, Y + 18, 1000, (H || 470) - Y - 18); }
+  function gauge(x, X, Y, r, v, max, lab, col) { x.save(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(X, Y, r + 6, Math.PI, 0); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 10; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, 0); x.stroke(); x.strokeStyle = col || '#22D3EE'; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, Math.PI + Math.PI * Math.max(0, Math.min(1, v / max))); x.stroke(); var a = Math.PI + Math.PI * Math.max(0, Math.min(1, v / max)); x.strokeStyle = '#F8FAFC'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * (r - 14), Y + Math.sin(a) * (r - 14)); x.stroke(); T(x, lab, X, Y + 22, 15, '#0F172A'); x.restore(); }
+  function thermo(x, X, Y, h, v, max, col) { x.fillStyle = '#fff'; rr(x, X - 9, Y, 18, h, 9); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, X - 9, Y, 18, h, 9); x.stroke(); var f = Math.max(0.03, Math.min(1, v / max)); x.fillStyle = col || '#DC2626'; rr(x, X - 5, Y + h - (h - 8) * f - 4, 10, (h - 8) * f, 5); x.fill(); x.beginPath(); x.arc(X, Y + h + 8, 14, 0, 7); x.fill(); x.strokeStyle = '#475569'; x.stroke(); }
+  /* ================= مختبرات الفصل الحادي عشر «جمرة وطاقة» — منصة الاستقصاء ================= */
+  function sky(x, H, a, b) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, a], [1, b]]); x.fillRect(0, 0, 1000, H); }
+  function sunAt(x, X, Y, r, k) { glow(x, X, Y, r * 2.4, r * 2.4, '251,191,36', .35 * k); x.fillStyle = '#FBBF24'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); }
+  function tcol(t) { var u = Math.max(0, Math.min(1, (t + 20) / 120)); return u < .5 ? mix('2563EB', 'F59E0B', u * 2) : mix('F59E0B', 'DC2626', (u - .5) * 2); }
+  function bowl(x, X, Y, w, col, lab) { x.fillStyle = col; x.beginPath(); x.ellipse(X, Y, w / 2, 18, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(X - w / 2, Y); x.quadraticCurveTo(X, Y + 110, X + w / 2, Y); x.fill(); x.strokeStyle = 'rgba(15,23,42,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - w / 2 - 6, Y - 4); x.quadraticCurveTo(X, Y + 122, X + w / 2 + 6, Y - 4); x.stroke(); x.beginPath(); x.ellipse(X, Y - 4, w / 2 + 6, 20, 0, 0, 7); x.stroke(); if (lab) T(x, lab, X, Y + 100, 16, '#334155'); }
+
+  // ── ١) التجربة الاستهلالية: الأحواض الثلاثة ──
+  S.lab_hands = function (c, api) {
+    var B = [['hot', 'ساخن', 40, '#FCA5A5'], ['luke', 'فاتر', 25, '#E2E8F0'], ['cold', 'بارد بالثلج', 5, '#93C5FD']], BX = [200, 500, 800];
+    function feel(h) { if (!h.b) return '—'; var d = B[h.b][2] - h.skin; return d > 4 ? 'دافئ 🔥' : d < -4 ? 'بارد ❄' : 'معتدل'; }
+    return inq(c, api, { name: 'الأحواض الثلاثة', icon: '✋', sub: 'اختر اليد أو المقياس ثم اضغط على الحوض', h: 420,
+      init: function () { return { tool: 'R', R: { b: null, skin: 33, from: null }, L: { b: null, skin: 33, from: null }, meas: {}, coldFeel: 0, warmFeel: 0, therm: null }; },
+      ctl: [{ k: 'tool', label: 'ماذا تضع؟', opts: [['R', '✋ اليد اليمنى'], ['L', '🤚 اليد اليسرى'], ['th', '🌡 مقياس الحرارة']] }],
+      act: [['↺ أخرج اليدين', function (s) { s.R.b = s.L.b = null; s.R.skin = s.L.skin = 33; s.R.from = s.L.from = null; }]],
+      tick: function (s, dt) {
+        if (s.click) { var i = BX.findIndex(function (X) { return Math.abs(s.click[0] - X) < 120 && s.click[1] > 150; }); if (i >= 0) { if (s.tool === 'th') { s.therm = i; s.meas[i] = 1; } else { var h = s[s.tool]; if (h.b !== null && h.b !== i) h.from = h.b; h.b = i; h.t0 = 0; } } }
+        ['R', 'L'].forEach(function (k) { var h = s[k]; if (h.b === null) return; h.t0 = (h.t0 || 0) + dt; var d = feel(h); if (h.b === 1 && h.from === 0 && h.t0 > .3 && d.indexOf('بارد') === 0) s.coldFeel = 1; if (h.b === 1 && h.from === 2 && h.t0 > .3 && d.indexOf('دافئ') === 0) s.warmFeel = 1; if (h.t0 > .6 || h.b !== 1) h.skin += (B[h.b][2] - h.skin) * dt * .7; });
+      },
+      read: [['إحساس اليد اليمنى', function (s) { return feel(s.R); }, ''], ['إحساس اليد اليسرى', function (s) { return feel(s.L); }, ''], ['قراءة المقياس', function (s) { return s.therm === null ? '—' : n(B[s.therm][2]); }, '°س']],
+      tasks: [['ضع يدًا في الحوض الساخن، ثم انقلها إلى الحوض الفاتر.', function (s) { return s.coldFeel; }], ['ضع اليد الأخرى في الحوض البارد، ثم انقلها إلى الفاتر.', function (s) { return s.warmFeel; }], ['قِس درجة حرارة الأحواض الثلاثة بالمقياس.', function (s) { return s.meas[0] && s.meas[1] && s.meas[2]; }]],
+      quiz: [{ q: 'هل يمكن الاعتماد على حاسة اللمس مقياسًا لدرجة الحرارة؟', o: ['نعم، فهي دقيقة دائمًا', 'لا؛ لأن الإحساس نسبي يتأثر بما لمسته اليد قبله'], a: 1, why: 'الماء الفاتر نفسه بدا باردًا لإحدى اليدين ودافئًا للأخرى، والمقياس أعطى القيمة نفسها.' }, { q: 'لماذا شعرت اليد القادمة من الحوض الساخن ببرودة الماء الفاتر؟', o: ['لأن الطاقة الحرارية انتقلت من اليد الأسخن إلى الماء الأبرد', 'لأن درجة حرارة الماء الفاتر انخفضت فجأة', 'لأن البرودة انتقلت من الماء إلى اليد'], a: 0, why: 'تنتقل الطاقة الحرارية دائمًا من الأسخن إلى الأبرد.' }],
+      end: function () { return 'الماء الفاتر بقي ٢٥°س بحسب المقياس، لكنه بدا باردًا لليد القادمة من الماء الساخن ودافئًا للقادمة من البارد: <b>الإحساس بالسخونة والبرودة نسبي</b>، ولذلك نستخدم مقياس الحرارة.'; },
+      draw: function (x, s, t) {
+        benchBg(x, 420, '#FFF7ED', '#FFEDD5'); benchTop(x, 330, 420);
+        B.forEach(function (b, i) { var X = BX[i]; bowl(x, X, 200, 220, b[3], b[1]); if (i === 2) { x.fillStyle = 'rgba(255,255,255,.85)'; [[-50, 190], [-10, 200], [35, 192], [60, 205]].forEach(function (q) { rr(x, X + q[0], q[1], 24, 18, 4); x.fill(); }); } if (i === 0) for (var k = 0; k < 3; k++) { var u = ((t / 1400) + k / 3) % 1; x.strokeStyle = 'rgba(255,255,255,' + (.8 - u) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 30 + k * 30, 180 - u * 60); x.quadraticCurveTo(X - 20 + k * 30, 165 - u * 60, X - 30 + k * 30, 150 - u * 60); x.stroke(); } });
+        ['R', 'L'].forEach(function (k, j) { var h = s[k]; var X = h.b === null ? (j ? 120 : 880) : BX[h.b] + (j ? -40 : 40), Y = h.b === null ? 70 : 150; x.save(); x.translate(X, Y); x.fillStyle = mix('FDBA74', h.skin > 33 ? 'F87171' : '93C5FD', Math.min(1, Math.abs(h.skin - 33) / 25)); rr(x, -20, -70, 40, 90, 16); x.fill(); for (var f = 0; f < 4; f++) { rr(x, -20 + f * 10.5, 10, 9, 34, 4); x.fill(); } x.restore(); T(x, j ? 'اليسرى' : 'اليمنى', X, Y - 82, 14, '#7C2D12'); });
+        if (s.therm !== null) { var X = BX[s.therm] + 70; thermo(x, X, 90, 120, B[s.therm][2] + 10, 60, '#DC2626'); T(x, n(B[s.therm][2]) + '°س', X, 80, 16, '#7F1D1D'); }
+      } });
   };
 
-  /* ===== الإنزيم: يسرّع التفاعل ولا يتغير ===== */
-  S.lab_enzyme = function (c, api) {
-    return lab(c, api, {
-      init: function () { return { run: 0, rT: 0, n: 0, race: 0, raceT: 0, q: '' }; },
-      steps: [
-        { say: 'أضف الجزيئين <b>أ</b> و<b>ب</b> إلى الإنزيم وراقب ما يحدث (الشكل 1).', btns: [['➕ أضف الجزيئين', function (s) { if (!s.run) { s.run = 1; s.rT = s.T; } }]], ok: function (s) { return s.n >= 1; } },
-        { say: 'استعمل <b>الإنزيم نفسه</b> مرة بعد مرة. هل تغيّر أو نفد؟ (كرّر حتى ٣ تفاعلات)', btns: [['🔁 جزيئان جديدان', function (s) { if (!s.run) { s.run = 1; s.rT = s.T; } }]], ok: function (s) { return s.n >= 3; } },
-        { say: 'قارن سرعة التفاعل <b>بوجود الإنزيم</b> و<b>دونه</b> خلال الزمن نفسه.', btns: [['🏁 ابدأ المقارنة', function (s) { if (!s.race) { s.race = 1; s.raceT = s.T; } }]], ok: function (s) { return s.race && s.T - s.raceT > 4200; } },
-        { say: 'ماذا يحدث للإنزيم بعد انفصاله عن الجزيء الجديد؟', bind: function (s, b) { [['يتغير وينفد', 'a'], ['يبقى دون تغيير ويعمل مرة أخرى', 'b'], ['يصبح جزءًا من الجزيء ج', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'b'; } }
-      ],
-      end: function () { return 'الإنزيم بروتين يجمع الجزيئين في <b>شكل معقد مؤقت</b> فيقلل الطاقة اللازمة لبدء التفاعل فيسرّعه، ثم ينفصل الجزيء الجديد <b>ج</b> ويبقى الإنزيم <b>دون تغيير</b> فيعمل مرات كثيرة. ولولا الإنزيمات لكانت تفاعلات الهضم وغيرها بطيئة جدًّا.'; },
+  // ── ٢) التمدد الحراري ──
+  S.lab_expand = function (c, api) {
+    return inq(c, api, { name: 'مختبر التمدد الحراري', icon: '↔', sub: 'سخّن السائل والقضيب الفلزي معًا وقارن تمددهما (مقدار التمدد مكبَّر للتوضيح)', h: 420,
+      init: function () { return { set: 20, temp: 20, view: 'normal', hi: 0, lo: 0, vLo: 0, vHi: 0 }; },
+      ctl: [{ k: 'set', label: 'السخّان', min: 0, max: 100, step: 5, unit: '°س' }, { k: 'view', label: 'العرض', opts: [['normal', '👁 عادي'], ['mol', '🔬 الجزيئات']] }],
+      tick: function (s, dt) { s.temp += (s.set - s.temp) * dt * 1.2; if (s.temp >= 78) s.hi = 1; if (s.temp <= 12) s.lo = 1; if (s.view === 'mol') { if (s.temp < 30) s.vLo = 1; if (s.temp > 70) s.vHi = 1; } },
+      read: [['درجة الحرارة', function (s) { return n(s.temp.toFixed(0)); }, '°س'], ['تمدد السائل', function (s) { return n(((s.temp - 20) * .9).toFixed(1)); }, 'مم'], ['تمدد القضيب', function (s) { return n(((s.temp - 20) * .06).toFixed(1)); }, 'مم']],
+      tasks: [['ارفع درجة الحرارة إلى ٨٠°س أو أكثر.', function (s) { return s.hi; }], ['اخفض درجة الحرارة إلى ١٠°س أو أقل ولاحظ التقلص.', function (s) { return s.lo; }], ['اعرض الجزيئات عند حرارة منخفضة ثم مرتفعة.', function (s) { return s.vLo && s.vHi; }], ['سجّل ثلاث قراءات في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['الحرارة °س', 'تمدد السائل', 'تمدد القضيب'], rec: function (s) { return [Math.round(s.temp), ((s.temp - 20) * .9).toFixed(1), ((s.temp - 20) * .06).toFixed(1)]; },
+      quiz: [{ q: 'أي المادتين تمددت أكثر عند التسخين نفسه؟', o: ['السائل', 'القضيب الفلزي', 'تمددتا بالمقدار نفسه'], a: 0, why: 'السوائل تتمدد عادةً أكثر من المواد الصلبة.' }, { q: 'لماذا تتمدد المواد عندما تزداد درجة حرارتها؟', o: ['لأن عدد جزيئاتها يزداد', 'لأن سرعة جزيئاتها تزداد فيتباعد بعضها عن بعض', 'لأن جزيئاتها تكبر'], a: 1 }],
+      end: function () { return 'كلما ارتفعت درجة الحرارة زادت سرعة الجزيئات وتباعدت فتمددت المادة، وعند التبريد تقلصت. ويعتمد مقدار التمدد على <b>نوع المادة</b> و<b>مقدار التغير في درجة الحرارة</b>؛ فالسائل تمدد أكثر بكثير من القضيب.'; },
       draw: function (x, s, t) {
-        gut(x);
-        function enz(X, Y) { x.fillStyle = '#FBBF24'; x.strokeStyle = '#B45309'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y - 70); x.lineTo(X + 60, Y - 70); x.lineTo(X + 60, Y + 70); x.lineTo(X, Y + 70); x.lineTo(X, Y + 30); x.lineTo(X + 25, Y + 30); x.lineTo(X + 25, Y + 5); x.lineTo(X, Y + 5); x.lineTo(X, Y - 5); x.lineTo(X + 25, Y - 5); x.lineTo(X + 25, Y - 30); x.lineTo(X, Y - 30); x.closePath(); x.fill(); x.stroke(); T(x, 'إنزيم', X + 30, Y + 95, 16, '#B45309'); }
-        function mol(X, Y, col, lab, tabUp) { x.fillStyle = col; x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 2; rr(x, X - 60, Y - 30, 60, 60, 6); x.fill(); x.stroke(); x.fillRect(X - 4, tabUp ? Y - 30 : Y + 5, 26, 25); T(x, lab, X - 30, Y + 7, 18, '#fff'); }
-        var e = s.run ? Math.min(1, (t - s.rT) / 2600) : 0, EX = 520, EY = 200;
-        enz(EX, EY);
-        if (!s.run) { mol(260, 140, '#A21CAF', 'أ', 0); mol(260, 270, '#0891B2', 'ب', 1); }
-        else {
-          var a = Math.min(1, e / .4), ax = 260 + (EX - 260) * a, ay1 = 140 + (EY - 30 - 140) * a, ay2 = 270 + (EY + 30 - 270) * a;
-          if (e < .7) { mol(ax, ay1, '#A21CAF', 'أ', 0); mol(ax, ay2, '#0891B2', 'ب', 1); if (e > .4) pill(x, 'شكل معقد مؤقت', EX, 70, 16, '#7C2D12'); }
-          else { var b = (e - .7) / .3, px = EX - 20 - b * 300; x.fillStyle = '#DC2626'; rr(x, px - 60, EY - 60, 60, 120, 8); x.fill(); T(x, 'ج', px - 30, EY + 8, 22, '#fff'); pill(x, 'الجزيء الجديد ج', px - 30, EY - 80, 15, '#DC2626'); pill(x, 'الإنزيم لم يتغير ✓', EX + 30, 70, 15, '#15803D'); }
-          if (e >= 1) { s.run = 0; s.n++; }
-        }
-        card6(x, 680, 40, 280, 70, '#FED7AA'); T(x, 'تفاعلات بالإنزيم نفسه: ' + n(s.n), 820, 84, 18, '#C2410C');
-        if (!s.race) { var EI = im6('enz'); card6(x, 640, 130, 330, 270, '#FED7AA'); if (EI) x.drawImage(EI, 655, 145, 300, 575 * 300 / 807); T(x, 'الإنزيم يرتبط بالجزيئين ثم يُطلق جزيئًا جديدًا', 805, 385, 13, '#7C2D12'); }
-        if (s.race) {
-          var tt = Math.min(4000, t - s.raceT), A = Math.floor(tt / 4000 * 40), B = Math.floor(tt / 4000 * 3);
-          card6(x, 640, 140, 330, 250, '#FED7AA'); T(x, 'نواتج التفاعل في الزمن نفسه', 805, 172, 15, '#334155');
-          x.fillStyle = '#F97316'; rr(x, 820, 370 - A * 4.5, 80, A * 4.5 + 2, 6); x.fill(); x.fillStyle = '#94A3B8'; rr(x, 690, 370 - B * 4.5, 80, B * 4.5 + 2, 6); x.fill();
-          T(x, n(A), 860, 362 - A * 4.5, 16, '#C2410C'); T(x, n(B), 730, 362 - B * 4.5, 16, '#475569'); T(x, 'بالإنزيم', 860, 388, 14, '#C2410C'); T(x, 'دون إنزيم', 730, 388, 14, '#475569');
-        }
-        T(x, 'إنزيم + جزيء أ + جزيء ب ← شكل معقد مؤقت ← الإنزيم لم يتغير + جزيء ج', 500, 445, 16, '#7C2D12');
-      }
-    });
-  };
-
-  /* ===== رحلة اللقمة داخل القناة الهضمية (صورة الجهاز الهضمي) ===== */
-  S.lab_tract = function (c, api) {
-    // مواقع الأعضاء على صورة الجهاز الهضمي (1600×1000)
-    var PT = [[793, 104], [805, 265], [975, 450], [717, 577], [800, 800], [800, 647]];
-    var LENS = [[793, 150, 520], [810, 265, 460], [930, 470, 600], [800, 560, 700], [800, 800, 560], [740, 752, 760]];
-    var NM = ['الفم', 'المريء', 'المعدة', 'الاثنا عشر', 'الأمعاء الدقيقة', 'الأمعاء الغليظة'];
-    return lab(c, api, {
-      init: function () { return { st: 0, chew: 0, sal: 0, swal: 0, sw: 0, mix: 0, acid: 0, bile: 0, panc: 0, abs: 0, aT: 0, water: 0, wT: 0 }; },
-      steps: [
-        { say: '<b>الفم:</b> امضغ اللقمة (هضم ميكانيكي)، ثم أضف اللعاب (هضم كيميائي للنشا).', btns: [['🦷 امضغ', function (s) { s.chew = 1; }], ['💧 أضف اللعاب', function (s) { if (s.chew) s.sal = 1; }]], ok: function (s) { return s.sal; } },
-        { say: '<b>البلع والمريء:</b> ابلع اللقمة وراقب <b>لسان المزمار</b> و<b>الحركة الدودية</b>.', btns: [['⬇ ابلع', function (s) { if (!s.swal) { s.swal = 1; s.sw = s.T; s.st = 1; } }]], ok: function (s) { return s.swal && s.T - s.sw > 2600; } },
-        { say: '<b>المعدة:</b> حرّك عضلاتها، وأضف حمض الهيدروكلوريك وإنزيم الببسين.', btns: [['🔄 حرّك العضلات', function (s) { s.st = 2; s.mix = 1; }], ['🧪 حمض + ببسين', function (s) { if (s.mix) s.acid = 1; }]], ok: function (s) { return s.acid; } },
-        { say: '<b>الاثنا عشر:</b> أضف العصارة الصفراوية من الكبد (للدهون) وعصارة البنكرياس (إنزيمات + بيكربونات).', btns: [['🟢 العصارة الصفراوية', function (s) { s.st = 3; s.bile = 1; }], ['🟡 عصارة البنكرياس', function (s) { if (s.bile) s.panc = 1; }]], ok: function (s) { return s.panc; } },
-        { say: '<b>الأمعاء الدقيقة:</b> دع الخملات تمتص المواد الغذائية إلى الشعيرات الدموية.', btns: [['🧲 امتصاص', function (s) { if (!s.abs) { s.st = 4; s.abs = 1; s.aT = s.T; } }]], ok: function (s) { return s.abs && s.T - s.aT > 3000; } },
-        { say: '<b>الأمعاء الغليظة:</b> امتص الماء من البقايا للمحافظة على الاتزان الداخلي.', btns: [['💦 امتص الماء', function (s) { if (!s.water) { s.st = 5; s.water = 1; s.wT = s.T; } }]], ok: function (s) { return s.water && s.T - s.wT > 3000; } }
-      ],
-      end: function () { return 'مرت اللقمة بالمراحل الأربع: <b>البلع والهضم والامتصاص والتخلص من الفضلات</b>. الهضم الميكانيكي في الفم والمعدة، والكيميائي يبدأ باللعاب ويستمر في المعدة (الحمض والببسين للبروتين)، ومعظمه في <b>الاثني عشر</b> بمساعدة عصارة الكبد والبنكرياس، ثم تمتص <b>الخملات</b> المواد الغذائية إلى الدم، وتمتص <b>الأمعاء الغليظة</b> الماء فتصبح الفضلات شبه صلبة.'; },
-      draw: function (x, s, t) {
-        gut(x);
-        var G = im6('gut');
-        // الخريطة الكاملة
-        card6(x, 15, 15, 465, 440, '#FDBA74'); T(x, '🗺 مسار اللقمة', 248, 52, 19, '#7C2D12');
-        var MX = 25, MY = 95, MK = 445 / 1600;
-        if (G) x.drawImage(G, MX, MY, 445, 278);
-        var P = PT[s.st], px = MX + P[0] * MK, py = MY + P[1] * MK, r = 16 + Math.sin(t / 180) * 4;
-        x.strokeStyle = '#DC2626'; x.lineWidth = 4; x.beginPath(); x.arc(px, py, r, 0, 7); x.stroke(); x.fillStyle = 'rgba(220,38,38,.25)'; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
-        for (var i = 0; i < 6; i++) { var on = i === s.st, dn = i < s.st; x.fillStyle = on ? '#C2410C' : (dn ? '#16A34A' : '#E2E8F0'); rr(x, 333 - (i % 3) * 148, 385 + Math.floor(i / 3) * 34, 136, 28, 14); x.fill(); T(x, (dn ? '✓ ' : '') + NM[i], 401 - (i % 3) * 148, 405 + Math.floor(i / 3) * 34, 14, on || dn ? '#fff' : '#475569'); }
-        // العدسة المكبّرة
-        card6(x, 495, 15, 490, 440, '#FDBA74'); T(x, '🔍 عدسة الرحلة: ' + NM[s.st], 740, 52, 19, '#7C2D12');
-        var LX = 510, LY = 70, LW = 460, LH = 300, L = LENS[s.st], k = LW / L[2], SH = LH / k, x0 = L[0] - L[2] / 2, y0 = Math.max(0, Math.min(1000 - SH, L[1] - SH / 2));
-        function Q(a, b) { return [LX + (a - x0) * k, LY + (b - y0) * k]; }
-        x.save(); rr(x, LX, LY, LW, LH, 16); x.clip();
-        var wob = s.st === 2 && s.mix ? Math.sin(t / 220) * 6 : 0;
-        if (G) x.drawImage(G, x0, y0, L[2], SH, LX - wob, LY - wob, LW + 2 * wob, LH + 2 * wob); else { x.fillStyle = '#FFEDD5'; x.fillRect(LX, LY, LW, LH); }
-        var j, q;
-        if (s.st === 0) {
-          q = Q(793, 112); var n = s.chew ? 7 : 1;
-          for (j = 0; j < n; j++) { var a = j * .9, rad = s.chew ? 44 : 0; x.fillStyle = s.sal ? '#FBBF24' : '#A8A29E'; x.strokeStyle = '#78350F'; x.lineWidth = 2; x.beginPath(); x.arc(q[0] + Math.cos(a) * rad * 1.3, q[1] + Math.sin(a) * rad * .4, s.chew ? 14 : 30, 0, 7); x.fill(); x.stroke(); }
-          if (s.sal) for (j = 0; j < 26; j++) { x.fillStyle = 'rgba(14,165,233,.85)'; x.beginPath(); x.arc(q[0] - 100 + (j * 37) % 200, q[1] - 25 + (j * 53) % 60, 4.5, 0, 7); x.fill(); }
-        } else if (s.st === 1) {
-          var e = Math.min(1, (t - s.sw) / 2400), A = Q(793, 175), B = Q(825, 365), bx = A[0] + (B[0] - A[0]) * e, by = A[1] + (B[1] - A[1]) * e;
-          for (j = -1; j <= 1; j += 2) { x.strokeStyle = '#EA580C'; x.lineWidth = 6; x.beginPath(); x.arc(bx, by + j * 34, 30, 0, 7); x.stroke(); }
-          x.fillStyle = '#FBBF24'; x.strokeStyle = '#78350F'; x.lineWidth = 2; x.beginPath(); x.arc(bx, by, 20, 0, 7); x.fill(); x.stroke();
-        } else if (s.st === 2) {
-          q = Q(985, 470);
-          x.fillStyle = s.acid ? 'rgba(253,230,138,.85)' : 'rgba(251,191,36,.85)'; x.beginPath(); x.ellipse(q[0], q[1], 70, 38, -.3, 0, 7); x.fill();
-          if (s.acid) bubbles(x, q[0] - 60, q[0] + 60, q[1] - 30, q[1] + 30, t, 14, 4);
-        } else if (s.st === 3) {
-          q = Q(717, 590);
-          for (j = 0; j < (s.bile ? 12 : 4); j++) { x.fillStyle = '#FEF08A'; x.strokeStyle = '#CA8A04'; x.lineWidth = 1.5; x.beginPath(); x.arc(q[0] - 40 + (j * 29) % 80, q[1] - 25 + (j * 17) % 50, s.bile ? 6 : 15, 0, 7); x.fill(); x.stroke(); }
-          if (s.bile) { var lv = Q(600, 520); arrow6(x, lv[0], lv[1], q[0] - 20, q[1] - 20, '#15803D', 5); }
-          if (s.panc) { var pc = Q(1030, 560); arrow6(x, pc[0], pc[1], q[0] + 25, q[1], '#CA8A04', 5); }
-        } else if (s.st === 4) {
-          var e2 = Math.min(1, (t - s.aT) / 2800);
-          for (j = 0; j < 22; j++) { q = Q(700 + (j * 37) % 200, 740 + (j * 23) % 120); x.fillStyle = ['#F59E0B', '#22C55E', '#A855F7'][j % 3]; x.globalAlpha = 1 - e2 * .85; x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fill(); }
-          x.globalAlpha = 1;
-          // نافذة الخملات (صورة)
-          var VI = im6('vill'), vw = 270, vk = vw / 805, vh = 607 * vk;
-          x.fillStyle = '#fff'; x.strokeStyle = '#BE123C'; x.lineWidth = 3; rr(x, LX + 8, LY + 8, vw + 8, vh + 30, 12); x.fill(); x.stroke();
-          if (VI) x.drawImage(VI, LX + 12, LY + 34, vw, vh);
-          T(x, '🔬 مقطع مكبّر: الخملات', LX + 12 + vw / 2, LY + 27, 14, '#9F1239');
-          [175, 405, 615].forEach(function (cx, ii) { var yy = LY + 34 + (20 + ((e2 * 160 + ii * 30) % 160)) * vk; x.fillStyle = ['#F59E0B', '#22C55E', '#A855F7'][ii]; x.beginPath(); x.arc(LX + 12 + cx * vk, yy, 5, 0, 7); x.fill(); });
+        benchBg(x, 420); benchTop(x, 360, 420); var e = s.temp - 20;
+        x.fillStyle = '#334155'; rr(x, 380, 300, 240, 60, 10); x.fill(); var fl = Math.max(0, s.set / 100); for (var i = 0; i < 9; i++) { x.fillStyle = 'rgba(' + (fl > .05 ? '249,115,22,' + (.4 + .5 * fl) : '148,163,184,.4') + ')'; x.beginPath(); x.ellipse(400 + i * 25, 296 - Math.sin(t / 120 + i) * 4 * fl, 8, 14 * fl + 3, 0, 0, 7); x.fill(); } T(x, 'السخّان ' + n(Math.round(s.set)) + '°', 500, 340, 16, '#F8FAFC');
+        if (s.view === 'normal') {
+          x.fillStyle = '#fff'; rr(x, 180, 60, 26, 240, 13); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, 180, 60, 26, 240, 13); x.stroke(); var h = 90 + e * 1.6; x.fillStyle = '#DC2626'; rr(x, 186, 290 - h, 14, h, 7); x.fill(); x.beginPath(); x.arc(193, 300, 22, 0, 7); x.fill(); for (i = 0; i <= 10; i++) { x.fillStyle = '#475569'; x.fillRect(210, 290 - i * 22, i % 5 ? 8 : 14, 2); } T(x, 'سائل ملوّن', 193, 345, 16, '#7F1D1D');
+          var L = 300 + e * .6; x.fillStyle = lg(x, 0, 220, 0, 250, [[0, '#E5E7EB'], [1, '#6B7280']]); rr(x, 650, 225, L, 26, 6); x.fill(); x.strokeStyle = '#94A3B8'; x.setLineDash([5, 5]); x.beginPath(); x.moveTo(950, 200); x.lineTo(950, 270); x.stroke(); x.setLineDash([]); T(x, 'الطول الأصلي', 950, 190, 13, '#475569'); T(x, 'قضيب حديد', 800, 280, 16, '#334155');
         } else {
-          var e3 = Math.min(1, (t - s.wT) / 2800), W1 = Q(565, 800), W2 = Q(800, 655), W3 = Q(1040, 800), cx, cy;
-          if (e3 < .5) { cx = W1[0] + (W2[0] - W1[0]) * e3 * 2; cy = W1[1] + (W2[1] - W1[1]) * e3 * 2; } else { cx = W2[0] + (W3[0] - W2[0]) * (e3 - .5) * 2; cy = W2[1] + (W3[1] - W2[1]) * (e3 - .5) * 2; }
-          x.fillStyle = mix('B45309', '57301A', e3); x.beginPath(); x.ellipse(cx, cy, 20 - e3 * 5, 14 - e3 * 3, 0, 0, 7); x.fill();
-          for (j = 0; j < Math.round(14 * (1 - e3)); j++) { x.fillStyle = '#0EA5E9'; x.beginPath(); x.arc(cx - 40 + (j * 23) % 80, cy - 30 - (j * 11) % 30 - e3 * 20, 4, 0, 7); x.fill(); }
+          [[120, 60, 260, 230, 1], [600, 60, 340, 230, .25]].forEach(function (b, j) { x.strokeStyle = '#64748B'; x.lineWidth = 2; rr(x, b[0], b[1], b[2], b[3], 14); x.stroke(); var R = rnd(j + 4), sp = (s.temp + 30) / 60, gap = 26 + e * .12 * b[4] * 2; for (var q = 0; q < 40; q++) { var cx = b[0] + 25 + (q % 8) * gap * (b[2] / 230) * .9, cy = b[1] + 25 + Math.floor(q / 8) * gap * .9; if (cx > b[0] + b[2] - 12 || cy > b[1] + b[3] - 12) continue; var jx = Math.sin(t / (90 / sp) + q * 1.7) * 3 * sp * (j ? 1 : 2), jy = Math.cos(t / (80 / sp) + q) * 3 * sp * (j ? 1 : 2); x.fillStyle = tcol(s.temp); x.beginPath(); x.arc(cx + jx, cy + jy, 8, 0, 7); x.fill(); } T(x, j ? 'جزيئات القضيب' : 'جزيئات السائل', b[0] + b[2] / 2, b[1] + b[3] + 22, 16, '#334155'); });
         }
-        x.restore();
-        x.strokeStyle = '#FB923C'; x.lineWidth = 3; rr(x, LX, LY, LW, LH, 16); x.stroke();
-        // شرح ما يحدث
-        var msg = ['', '', '', '', '', ''];
-        msg[0] = s.sal ? 'إنزيمات اللعاب: النشا ← سكر' : (s.chew ? 'قطع صغيرة: هضم ميكانيكي' : 'لقمة كبيرة في الفم');
-        msg[1] = 'لسان المزمار يسد ممر الهواء · الحركة الدودية (لا هضم في المريء)';
-        msg[2] = s.acid ? 'HCl + ببسين ← الكيموس (هضم البروتين)' : (s.mix ? 'هضم ميكانيكي: مزج بحركة العضلات' : 'المعدة كيس عضلي');
-        msg[3] = s.panc ? 'البيكربونات تعادل الحموضة · الإنزيمات تهضم الغذاء' : (s.bile ? 'العصارة الصفراوية تجزّئ الدهون' : 'قطرات دهن كبيرة');
-        msg[4] = 'الخملات تزيد مساحة السطح ← امتصاص أكبر إلى الدم';
-        msg[5] = s.water && t - s.wT > 2800 ? 'فضلات شبه صلبة ← المستقيم ← فتحة الشرج' : 'امتصاص الماء = اتزان داخلي';
-        pill(x, msg[s.st], 740, 405, 15, s.st === 4 ? '#BE123C' : '#C2410C');
-        if (s.st === 5) meter6(x, 560, 430, 360, 1 - Math.min(1, (t - s.wT) / 2800) * .8, 'الماء في البقايا', '#0EA5E9');
-      }
-    });
+      } });
   };
 
-  /* ===== مقارنة محتوى الدهون في الأطعمة ===== */
-  S.lab_fat = function (c, api) {
-    var F = [['رقائق بطاطس', 1, '#FBBF24'], ['فستق', 1, '#A3E635'], ['جبن', 1, '#FDE047'], ['خضراوات', 0, '#22C55E'], ['لحم', 1, '#B91C1C'], ['فاكهة', 0, '#FB923C']];
-    function bx(i) { return 110 + (i % 3) * 300; } function by(i) { return i < 3 ? 70 : 255; }
-    return lab(c, api, {
-      init: function () { return { placed: 0, wait: 0, wT: 0, out: 0, oT: 0, sel: [0, 0, 0, 0, 0, 0] }; },
-      steps: [
-        { say: 'ضع قطع كل طعام في كيس ورقي بني مكتوب عليه اسمه (لا تتذوقها).', btns: [['🥜 ضع الأطعمة', function (s) { s.placed = 1; }]], ok: function (s) { return s.placed; } },
-        { say: 'اترك الأطعمة <b>٣٠ دقيقة</b>.', btns: [['⏩ انتظر ٣٠ دقيقة', function (s) { if (s.placed && !s.wait) { s.wait = 1; s.wT = s.T; } }]], ok: function (s) { return s.wait && s.T - s.wT > 3000; } },
-        { say: 'أخرج الأطعمة وتخلص منها، ثم لاحظ الأكياس وانتظر قليلًا حتى يجف الماء.', btns: [['🗑 أخرج الأطعمة', function (s) { if (!s.out) { s.out = 1; s.oT = s.T; } }]], ok: function (s) { return s.out && s.T - s.oT > 4500; } },
-        { say: 'انقر على الأكياس التي بقيت عليها <b>بقعة شفافة (دهنية)</b> بعد الجفاف.', ok: function (s) { return F.every(function (f, i) { return !!s.sel[i] === !!f[1]; }); } }
-      ],
-      end: function () { return 'البقعة الشفافة التي لا تجف تدل على <b>الدهون</b> (رقائق البطاطس والفستق والجبن واللحم)، أما البقعة المائية فتجف وتختفي فتدل على أن الطعام يحتوي على كمية كبيرة من <b>الماء</b> (الخضراوات والفاكهة). الدهون مخزون جيد للطاقة، لكن الإكثار من المشبعة منها يرفع الكولسترول.'; },
+  // ── ٣) مقاييس الحرارة الثلاثة ──
+  S.lab_scales = function (c, api) {
+    var SAM = { ice: ['ماء مثلج', 0], tap: ['ماء الصنبور', 25], body: ['جسم الإنسان', 37], desert: ['يوم صحراوي', 57], boil: ['ماء يغلي', 100] };
+    function F(cv) { return cv * 9 / 5 + 32; }
+    return inq(c, api, { name: 'مختبر مقاييس الحرارة', icon: '🌡', sub: 'اختر عينة أو حرّك المنزلق، وقارن قراءات المقاييس الثلاثة', h: 420,
+      init: function () { return { tc: 25, smp: 'tap', fr: 0, bo: 0, eq: 0, f86: 0, set: 25 }; },
+      ctl: [{ k: 'smp', label: 'العينة', opts: [['ice', '🧊 مثلج'], ['tap', '🚰 صنبور'], ['body', '🧍 الجسم'], ['desert', '🏜 صحراء'], ['boil', '♨ يغلي']], on: function (s, v) { s._set_set(SAM[v][1]); } }, { k: 'set', label: 'درجة حرارة حرة', min: -50, max: 120, unit: '°س' }],
+      tick: function (s, dt) { s.tc += (s.set - s.tc) * Math.min(1, dt * 10); var c = Math.round(s.tc); if (c === 0) s.fr = 1; if (c === 100) s.bo = 1; if (c === -40) s.eq = 1; if (Math.round(F(s.tc)) === 86) s.f86 = 1; },
+      read: [['سلسيوس', function (s) { return n(s.tc.toFixed(0)); }, '°س'], ['فهرنهايت', function (s) { return n(F(s.tc).toFixed(1).replace('.0', '')); }, '°ف'], ['كلفن', function (s) { return n((s.tc + 273).toFixed(0)); }, 'ك']],
+      tasks: [['اعرض درجة تجمد الماء على المقاييس الثلاثة.', function (s) { return s.fr; }], ['اعرض درجة غليان الماء.', function (s) { return s.bo; }], ['اجعل المقياس الفهرنهايتي يقرأ ٨٦°ف (مثال الكتاب).', function (s) { return s.f86; }], ['تحدٍّ: ابحث عن الدرجة التي يتساوى عندها السلسيوس والفهرنهايت.', function (s) { return s.eq; }], ['سجّل ثلاث قراءات في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['°س', '°ف', 'ك'], rec: function (s) { var c = Math.round(s.tc); return [c, (c * 9 / 5 + 32).toFixed(1).replace('.0', ''), c + 273]; },
+      quiz: [{ q: 'كم تساوي ٣٧°س على المقياس الفهرنهايتي؟', o: ['٦٩°ف', '٩٨٫٦°ف', '٣١٠°ف', '٧٢°ف'], a: 1, why: '(٩/٥)(٣٧) + ٣٢ = ٩٨٫٦°ف.' }, { q: 'أي المقاييس صفره يمثل الصفر المطلق؟', o: ['السلسيوسي', 'الفهرنهايتي', 'كلفن'], a: 2 }, { q: 'لماذا الدرجة السلسيوسية أكبر من الفهرنهايتية؟', o: ['لأن المسافة بين التجمد والغليان ١٠٠ جزء في السلسيوسي و١٨٠ في الفهرنهايتي', 'لأن السلسيوسي يبدأ من الصفر المطلق'], a: 0 }],
+      end: function () { return 'يتجمد الماء عند ٠°س = ٣٢°ف = ٢٧٣ك ويغلي عند ١٠٠°س = ٢١٢°ف = ٣٧٣ك. وللتحويل: <b>°ف = (٩/٥)°س + ٣٢</b> و<b>ك = °س + ٢٧٣</b>، والدرجة الكلفنية تساوي الدرجة السلسيوسية.'; },
       draw: function (x, s, t) {
-        gut(x);
-        if (s.click && s.step === 3) F.forEach(function (f, i) { var X = bx(i), Y = by(i); if (s.click[0] > X && s.click[0] < X + 180 && s.click[1] > Y && s.click[1] < Y + 160) s.sel[i] = s.sel[i] ? 0 : 1; });
-        var dry = s.out ? Math.min(1, (t - s.oT) / 4000) : 0;
-        F.forEach(function (f, i) {
-          var X = bx(i), Y = by(i); x.fillStyle = '#B08968'; rr(x, X, Y, 180, 160, 8); x.fill(); x.fillStyle = '#9C7656'; x.fillRect(X, Y, 180, 18);
-          if (s.wait && s.out) { var a = f[1] ? .55 : .5 * (1 - dry); if (a > .01) { x.fillStyle = f[1] ? 'rgba(254,243,199,' + a + ')' : 'rgba(30,58,138,' + a * .7 + ')'; x.beginPath(); x.ellipse(X + 90, Y + 95, 55, 36, 0, 0, 7); x.fill(); } }
-          if (s.placed && !s.out) for (var k = 0; k < 3; k++) { x.fillStyle = f[2]; x.beginPath(); x.arc(X + 50 + k * 40, Y + 95 + (k % 2) * 10, 16, 0, 7); x.fill(); }
-          T(x, f[0], X + 90, Y + 145, 16, '#fff');
-          if (s.sel[i]) { x.strokeStyle = '#16A34A'; x.lineWidth = 5; rr(x, X - 4, Y - 4, 188, 168, 10); x.stroke(); pill(x, '✓ دهنية', X + 150, Y + 40, 13, '#16A34A'); }
-        });
-        if (s.wait && !s.out) { var e = Math.min(1, (t - s.wT) / 2800); clock(x, 900, 430, 30, e * 6); pill(x, 'مرّ ' + n(Math.round(e * 30)) + ' دقيقة', 760, 440, 15, '#C2410C'); }
-        if (s.out) pill(x, dry < 1 ? 'تجف البقع المائية…' : 'بقيت البقع الدهنية فقط', 500, 448, 16, '#7C2D12');
-      }
-    });
+        benchBg(x, 420, '#FFF7ED', '#FFEDD5');
+        var top = 60, bot = 330, mn = -50, mx = 120; function Y(c) { return bot - (c - mn) / (mx - mn) * (bot - top); }
+        [[260, 'فهرنهايت °ف', function (c) { return F(c); }, [-40, 32, 98.6, 212]], [500, 'سلسيوس °س', function (c) { return c; }, [-40, 0, 37, 100]], [740, 'كلفن ك', function (c) { return c + 273; }, [233, 273, 310, 373]]].forEach(function (m, j) { var X = m[0]; x.fillStyle = '#fff'; rr(x, X - 16, top - 20, 32, bot - top + 40, 16); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, X - 16, top - 20, 32, bot - top + 40, 16); x.stroke(); x.fillStyle = '#DC2626'; var y = Y(s.tc); rr(x, X - 7, y, 14, bot + 10 - y, 7); x.fill(); x.beginPath(); x.arc(X, bot + 26, 20, 0, 7); x.fill();
+          [-40, 0, 37, 100].forEach(function (c, k) { var yy = Y(c); x.fillStyle = '#475569'; x.fillRect(X + 18, yy - 1, 16, 2); T(x, n(String(m[3][k])), X + 62, yy + 5, 14, '#334155'); }); T(x, m[1], X, 30, 17, '#7C2D12'); pill(x, n(m[2](s.tc).toFixed(1).replace('.0', '')), X, 395, 18, '#C2410C'); });
+        [[0, 'تجمد الماء'], [100, 'غليان الماء']].forEach(function (q) { x.strokeStyle = 'rgba(14,116,144,.5)'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(200, Y(q[0])); x.lineTo(820, Y(q[0])); x.stroke(); x.setLineDash([]); T(x, q[1], 120, Y(q[0]) + 5, 14, '#0E7490'); });
+        if (Math.round(s.tc) === -40) pill(x, '🎯 −٤٠°س = −٤٠°ف', 500, 360, 18, '#15803D');
+      } });
   };
 
-  /* ===== نموذج الرئتين والحجاب الحاجز ===== */
-  S.lab_lungs = function (c, api) {
-    return lab(c, api, {
-      init: function () { return { d: 0, tgt: 0, ins: 0, exh: 0, co2: 0, auto: 0, q: '' }; },
-      steps: [
-        { say: 'اجعل <b>الحجاب الحاجز</b> ينقبض فيتحرك إلى أسفل: ماذا يحدث لحجم التجويف الصدري وضغط الهواء والرئتين؟', btns: [['⬇ انقباض الحجاب الحاجز', function (s) { s.tgt = 1; s.ins = 1; }]], ok: function (s) { return s.ins && s.d > .95; } },
-        { say: 'اجعل الحجاب الحاجز ينبسط فيرتفع إلى أعلى: ماذا يحدث الآن؟', btns: [['⬆ انبساط الحجاب الحاجز', function (s) { if (s.ins) { s.tgt = 0; s.exh = 1; } }]], ok: function (s) { return s.exh && s.d < .05; } },
-        { say: 'ارفع نسبة <b>ثاني أكسيد الكربون</b> في الدم (كما في أثناء الجري) وراقب أوامر الدماغ.', btns: [['🧠 ارفع CO₂', function (s) { s.co2 = 1; s.auto = s.T; }]], ok: function (s) { return s.co2 && s.T - s.auto > 3500; } },
-        { say: 'عندما يزداد حجم التجويف الصدري، فإن ضغط الهواء داخله:', bind: function (s, b) { [['يقل فيدخل الهواء', 'a'], ['يزداد فيدخل الهواء', 'b'], ['لا يتغير', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'a'; } }
-      ],
-      end: function () { return 'ينقبض الحجاب الحاجز فيتحرك إلى أسفل فيزداد حجم التجويف الصدري ويقل ضغط الهواء داخله، فيتحرك الهواء من الضغط المرتفع (الخارج) إلى المنخفض فيدخل (<b>شهيق</b>)، وينبسط فيرتفع فيقل الحجم ويزداد الضغط فيخرج الهواء (<b>زفير</b>) — بطريقة مشابهة للضغط على قارورة بلاستيكية. وعند ارتفاع CO₂ في الدم يزيد الدماغ سرعة التنفس تلقائيًّا.'; },
+  // ── ٤) مقارنة معدلات الانصهار ──
+  S.lab_melt = function (c, api) {
+    return inq(c, api, { name: 'سباق الانصهار', icon: '🧊', sub: 'مكعب ثلج في الماء وآخر في الهواء: أيهما ينصهر أولًا؟ (نموذج مبسّط)', h: 420,
+      init: function () { return { wt: 'cold', run: 0, mW: 0, mA: 0, min: 0, runs: {} }; },
+      ctl: [{ k: 'wt', label: 'ماء الكوب', opts: [['cold', 'ماء الثلج المنصهر (١٠°س)'], ['room', 'ماء بحرارة الغرفة (٢٥°س)']], on: function (s) { s.run = 0; } }],
+      act: [['▶ ابدأ السباق', function (s) { s.run = 1; s.mW = s.mA = 0; s.min = 0; }]],
+      tick: function (s, dt) { if (!s.run) return; var tw = s.wt === 'cold' ? 10 : 25; s.min += dt * 14; s.mW = Math.min(1, s.mW + 25 * tw * dt * 14 / 18000); s.mA = Math.min(1, s.mA + 1.5 * 25 * dt * 14 / 18000); if (s.mW >= 1) { s.runs[s.wt] = 1; if (s.mA >= .999 || s.min > 70) s.run = 0; } },
+      read: [['انصهار مكعب الماء', function (s) { return n(Math.round(s.mW * 100)); }, '٪'], ['انصهار مكعب الهواء', function (s) { return n(Math.round(s.mA * 100)); }, '٪'], ['الزمن', function (s) { return n(Math.round(s.min)); }, 'دقيقة']],
+      tasks: [['شغّل السباق حتى ينصهر أحد المكعبين كليًّا.', function (s) { return s.runs.cold || s.runs.room; }], ['أعد التجربة بماء بحرارة الغرفة.', function (s) { return s.runs.cold && s.runs.room; }], ['سجّل نتيجتين في الجدول.', function (s) { return s.rows.length >= 2; }]],
+      cols: ['ماء الكوب', 'الزمن (دقيقة)', 'مكعب الهواء ٪'], rec: function (s) { if (s.mW < 1) { s.toast('انتظر حتى ينصهر مكعب الماء كليًّا', 1); return null; } return [s.wt === 'cold' ? '١٠°س' : '٢٥°س', Math.round(s.min), Math.round(s.mA * 100)]; },
+      quiz: [{ q: 'أي المكعبين انصهر أسرع؟', o: ['المكعب في الماء', 'المكعب في الهواء'], a: 0, why: 'الماء ينقل الطاقة الحرارية إلى الثلج أفضل من الهواء.' }, { q: 'أيهما أكثر عزلًا للحرارة: الماء أم الهواء؟', o: ['الماء', 'الهواء'], a: 1, why: 'لذلك تحتوي معظم المواد العازلة على فقاعات هوائية.' }],
+      end: function () { return 'انصهر المكعب الموجود في الماء أسرع من المكعب في الهواء حتى عندما كان الماء أبرد من الهواء؛ لأن <b>الماء أفضل توصيلًا للحرارة</b>، و<b>الهواء عازل جيد</b>.'; },
       draw: function (x, s, t) {
-        sky(x);
-        if (s.co2) s.tgt = .5 - .5 * Math.cos((t - s.auto) / 260);
-        s.d += (s.tgt - s.d) * .06;
-        var X = 230;
-        lungImg(x, X, 62, 540, s.d);
-        if (s.d > .5) T(x, '⬇ الحجاب الحاجز ينقبض ويتحرك إلى أسفل', 300, 462, 15, '#9F1239'); else T(x, '⬆ الحجاب الحاجز منبسط (إلى أعلى)', 300, 462, 15, '#9F1239');
-        var dv = s.tgt - s.d;
-        if (Math.abs(dv) > .02) { if (dv > 0) arrow6(x, X, 2, X, 52, '#16A34A', 6); else arrow6(x, X, 52, X, 2, '#DC2626', 6); pill(x, dv > 0 ? 'شهيق: يدخل الهواء' : 'زفير: يخرج الهواء', X - 120, 30, 15, dv > 0 ? '#16A34A' : '#DC2626'); }
-        card6(x, 600, 60, 360, 210, '#BAE6FD');
-        meter6(x, 630, 110, 300, .4 + s.d * .5, 'حجم التجويف الصدري', '#0369A1');
-        meter6(x, 630, 170, 300, .8 - s.d * .5, 'ضغط الهواء داخل التجويف', '#F97316');
-        T(x, 'حجم الهواء في التنفس العادي ≈ ٥٠٠ مل', 780, 245, 14, '#475569');
-        if (s.co2) { card6(x, 600, 300, 360, 120, '#FDE68A'); T(x, '🧠 CO₂ مرتفع في الدم', 780, 340, 17, '#B45309'); T(x, 'الدماغ يأمر عضلات الصدر والبطن', 780, 372, 14, '#334155'); T(x, 'بزيادة معدل التنفس تلقائيًّا', 780, 398, 14, '#334155'); }
-      }
-    });
+        benchBg(x, 420, '#F0F9FF', '#E0F2FE'); benchTop(x, 340, 420);
+        [[320, 1, s.mW], [680, 0, s.mA]].forEach(function (g) { var X = g[0]; x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 80, 140); x.lineTo(X - 66, 338); x.lineTo(X + 66, 338); x.lineTo(X + 80, 140); x.stroke(); var wl = g[1] ? 290 : 338 - g[2] * 14; if (g[1] || g[2] > 0) { x.fillStyle = 'rgba(96,165,250,.45)'; x.beginPath(); x.moveTo(X - 75, Math.min(wl, 336)); x.lineTo(X - 67, 336); x.lineTo(X + 67, 336); x.lineTo(X + 75, Math.min(wl, 336)); x.fill(); } var sz = 70 * Math.cbrt(Math.max(0, 1 - g[2])); if (sz > 2) { x.fillStyle = 'rgba(224,242,254,.95)'; x.strokeStyle = '#7DD3FC'; x.lineWidth = 2; rr(x, X - sz / 2, (g[1] ? 300 : 334) - sz, sz, sz, 8); x.fill(); x.stroke(); } T(x, g[1] ? 'مكعب في الماء' : 'مكعب في الهواء', X, 120, 18, '#0C4A6E'); x.fillStyle = '#0EA5E9'; rr(x, X - 60, 365, 120, 14, 7); x.fill(); x.fillStyle = '#22C55E'; rr(x, X - 60, 365, 120 * g[2], 14, 7); x.fill(); });
+        T(x, 'الهواء ٢٥°س', 500, 60, 16, '#475569');
+      } });
   };
 
-  /* ===== مقارنة مساحة السطح (الأنبوب والكرات) ===== */
-  S.lab_surface = function (c, api) {
-    var CNT = [48, 50, 49];
-    return lab(c, api, {
-      init: function () { return { tr: 0, fill: 0, fT: 0, rows: [], q: '' }; },
-      steps: [
-        { say: 'املأ الأنبوب الكرتوني بالكرات الزجاجية، ثم فرّغه وعُدّ الكرات. كرّر <b>ثلاث مرات</b>.', btns: [['⚪ املأ وعُدّ', function (s) { if (!s.fill && s.tr < 3) { s.fill = 1; s.fT = s.T; s.busy = 1; } }]], ok: function (s) { return s.rows.length >= 3; } },
-        { say: 'احسب مساحة سطح الكرات: المتوسط × ٨٫٠٦ سم²، وقارنها بمساحة سطح الأنبوب ١٦١٫٢٩ سم².', btns: [['🧮 احسب', function (s) { s.calc = 1; }]], ok: function (s) { return s.calc; } },
-        { say: 'إذا مثّل الأنبوب القصبة الهوائية، فماذا تمثل الكرات؟', bind: function (s, b) { [['الحويصلات الهوائية', 'a'], ['الأهداب', 'b'], ['خلايا الدم الحمراء', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'a'; } }
-      ],
-      end: function () { return 'متوسط الكرات ٤٩ كرة، ومساحة سطحها ≈ <b>٣٩٥ سم²</b>، أي نحو <b>مرتين ونصف</b> مساحة سطح الأنبوب، مع أنها تشغل الحيز نفسه. كذلك تجعل ملايين <b>الحويصلات الهوائية</b> (٣٠٠ مليون في كل رئة) مساحة سطح التبادل كبيرة جدًّا، فيتم تبادل الأكسجين وثاني أكسيد الكربون بفاعلية. (أعداد الكرات في المحاكاة نموذجية.)'; },
+  // ── ٥) ملاحظة الحمل الحراري ──
+  S.lab_convect = function (c, api) {
+    var P = [];
+    return inq(c, api, { name: 'كأس الحمل الحراري', icon: '🎨', sub: 'ضع قطرة صبغة قرب قاع الكأس ولاحظ حركتها', h: 420,
+      init: function () { return { coin: 'cool', tb: 22, ts: 22, dyeCool: 0, dyeHot: 0, top: 0 }; },
+      ctl: [{ k: 'coin', label: 'قطعة النقد تحت الكأس', opts: [['cool', 'بحرارة الغرفة'], ['hot', '♨ مسخّنة في ماء يغلي']] }],
+      act: [['💧 أضف قطرة الصبغة', function (s) { P = []; for (var i = 0; i < 140; i++) P.push([500 + (Math.random() - .5) * 16, 318 + (Math.random() - .5) * 10]); if (s.coin === 'hot') s.dyeHot = 1; else s.dyeCool = 1; s.dyeT = 0; }], ['↺ ماء جديد', function () { P = []; }]],
+      tick: function (s, dt) { var hot = s.coin === 'hot'; s.tb += ((hot ? 45 : 22) - s.tb) * dt * .5; s.ts += ((hot ? 30 : 22) - s.ts) * dt * .2; var k = Math.max(0, (s.tb - 22) / 23), hi = 0; s.dyeT = (s.dyeT || 0) + dt;
+        P.forEach(function (p) { var dx = p[0] - 500, vx = 0, vy = 0; if (k > .05) { if (Math.abs(dx) < 60 && p[1] > 120) vy = -60 * k; else if (Math.abs(dx) > 115) vy = 45 * k; else if (p[1] < 135) vx = (dx > 0 ? 1 : -1) * 55 * k; if (p[1] > 290 && Math.abs(dx) > 50) vx = (dx > 0 ? -1 : 1) * 90 * k; } p[0] += (vx + (Math.random() - .5) * 18) * dt; p[1] += (vy + (Math.random() - .5) * 18) * dt; p[0] = Math.max(345, Math.min(655, p[0])); p[1] = Math.max(108, Math.min(328, p[1])); if (p[1] < 150) hi++; });
+        if (P.length && hi / P.length > .15 && s.coin === 'hot') s.top = 1; s.hiF = P.length ? hi / P.length : 0; },
+      read: [['حرارة قاع الكأس', function (s) { return n(s.tb.toFixed(0)); }, '°س'], ['حرارة سطح الماء', function (s) { return n(s.ts.toFixed(0)); }, '°س'], ['صبغة وصلت السطح', function (s) { return n(Math.round((s.hiF || 0) * 100)); }, '٪']],
+      tasks: [['أضف الصبغة وقطعة النقد بحرارة الغرفة ولاحظ.', function (s) { return s.dyeCool && s.dyeT > 3; }], ['سخّن قطعة النقد ثم أضف قطرة صبغة جديدة.', function (s) { return s.dyeHot; }], ['لاحظ ارتفاع الصبغة إلى سطح الماء.', function (s) { return s.top; }]],
+      quiz: [{ q: 'ماذا حدث للصبغة فوق قطعة النقد الساخنة؟', o: ['بقيت في القاع', 'ارتفعت إلى أعلى ثم انتشرت وهبطت عند الجوانب', 'اختفت'], a: 1 }, { q: 'لماذا ارتفع الماء الساخن إلى أعلى؟', o: ['لأن كثافته قلّت عندما تباعدت جزيئاته', 'لأن كثافته زادت', 'لأن الصبغة أخف من الماء'], a: 0, why: 'هذا هو الحمل الحراري.' }],
+      end: function () { return 'مع قطعة النقد الساخنة سخن الماء في القاع فتباعدت جزيئاته وقلت كثافته فارتفع حاملًا الصبغة، وهبط الماء الأبرد عند الجوانب ليحل محله: <b>الحمل الحراري</b> ينقل الطاقة بحركة جزيئات المائع.'; },
       draw: function (x, s, t) {
-        sky(x);
-        x.fillStyle = '#D6B48A'; rr(x, 120, 60, 170, 340, 14); x.fill(); x.fillStyle = '#C49A6C'; x.fillRect(120, 60, 20, 340); T(x, 'الأنبوب (القصبة)', 205, 430, 15, '#7C2D12');
-        if (s.fill) { var e = Math.min(1, (t - s.fT) / 2600), k = Math.floor(e * CNT[s.tr]); for (var i = 0; i < k; i++) { var col = i % 5, row = Math.floor(i / 5); x.fillStyle = rg(x, 150 + col * 28 - 4, 385 - row * 30 - 4, 2, 14, [[0, '#E0F2FE'], [1, '#38BDF8']]); x.beginPath(); x.arc(150 + col * 28 + (row % 2) * 6, 385 - row * 30, 13, 0, 7); x.fill(); } pill(x, 'العدد: ' + n(k), 205, 40, 16, '#0369A1'); if (e >= 1 && s.busy) { s.busy = 0; s.fill = 0; s.rows.push(['المحاولة ' + n(s.tr + 1), CNT[s.tr]]); s.tr++; } }
-        ctable(x, 380, 60, [160, 120], ['المحاولة', 'عدد الكرات'], s.rows.length ? s.rows : [['—', '—']], { rh: 32, hc: '#0369A1', ds: 15, hs: 14 });
-        if (s.rows.length >= 3) T(x, 'المتوسط = ٤٩ كرة', 520, 230, 18, '#0C4A6E');
-        if (s.calc) {
-          var AI = im6('alv'); if (AI) { card6(x, 372, 300, 296, 160, '#BAE6FD'); x.drawImage(AI, 380, 306, 180, 607 * 180 / 807); T(x, 'الحويصلات', 620, 360, 15, '#0369A1'); T(x, 'مساحة سطح', 620, 388, 14, '#334155'); T(x, 'هائلة للتبادل', 620, 412, 14, '#334155'); }
-          card6(x, 680, 60, 290, 340, '#BAE6FD'); T(x, 'مقارنة مساحة السطح', 825, 88, 17, '#0C4A6E');
-          x.fillStyle = '#D6B48A'; rr(x, 720, 360 - 100, 80, 100, 6); x.fill(); x.fillStyle = '#38BDF8'; rr(x, 850, 360 - 225, 80, 225, 6); x.fill();
-          T(x, '١٦١٫٢٩', 760, 250, 15, '#7C2D12'); T(x, '≈ ٣٩٥', 890, 128, 15, '#0369A1'); T(x, 'الأنبوب', 760, 385, 14, '#334155'); T(x, 'الكرات', 890, 385, 14, '#334155');
-          T(x, '٤٩ × ٨٫٠٦ = ٣٩٤٫٩٤ سم²', 520, 272, 17, '#0369A1');
-        }
-      }
-    });
+        benchBg(x, 420, '#FEF2F2', '#FFE4E6'); benchTop(x, 352, 420);
+        x.fillStyle = tcol(s.tb); x.beginPath(); x.ellipse(500, 345, 50, 10, 0, 0, 7); x.fill(); if (s.coin === 'hot') glow(x, 500, 340, 120, 40, '239,68,68', .35);
+        x.fillStyle = 'rgba(219,234,254,.6)'; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(340, 90); x.lineTo(340, 334); x.lineTo(660, 334); x.lineTo(660, 90); x.fill(); x.stroke(); x.fillStyle = 'rgba(147,197,253,.25)'; x.fillRect(343, 104, 314, 228);
+        P.forEach(function (p) { x.fillStyle = 'rgba(190,24,93,.55)'; x.beginPath(); x.arc(p[0], p[1], 4, 0, 7); x.fill(); });
+        if (s.coin === 'hot' && s.tb > 30) { x.strokeStyle = 'rgba(220,38,38,.6)'; x.lineWidth = 3; [[500, 300, 500, 140], [520, 125, 610, 125], [630, 140, 630, 300], [480, 125, 390, 125], [370, 140, 370, 300]].forEach(function (a) { x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(a[2], a[3]); x.stroke(); var an = Math.atan2(a[3] - a[1], a[2] - a[0]); x.beginPath(); x.moveTo(a[2], a[3]); x.lineTo(a[2] - 12 * Math.cos(an - .4), a[3] - 12 * Math.sin(an - .4)); x.lineTo(a[2] - 12 * Math.cos(an + .4), a[3] - 12 * Math.sin(an + .4)); x.fill(); }); }
+        T(x, 'قطعة النقد', 500, 385, 15, '#F8FAFC'); T(x, 'كأس ٢٥٠ مل', 760, 120, 16, '#7F1D1D');
+      } });
   };
 
-  /* ===== الإسعاف: عملية الدفع البطني (صورة) ===== */
-  S.lab_choke = function (c, api) {
-    var IX = 30, IY = 12, IW = 560, K = IW / 805;
-    var Z = [['الصدر', 300], ['أعلى البطن', 455], ['أسفل البطن', 548]];
-    return lab(c, api, {
-      init: function () { return { zone: -1, n: 0, pT: 0, out: 0, q: '' }; },
-      steps: [
-        { say: 'المصاب لا يستطيع التنفس لأن قطعة طعام سدّت القصبة الهوائية. المسعف يقف خلفه؛ انقر على <b>الموضع الصحيح</b> لقبضة اليد.', ok: function (s) { return s.zone === 1; } },
-        { say: 'اضغط بقبضتك بحركة <b>حادة وقوية إلى أعلى</b> نحو الأضلاع، وكرّر عند الضرورة.', btns: [['⬆ دفعة قوية إلى أعلى', function (s) { if (s.zone === 1 && !s.out && s.T - s.pT > 700) { s.n++; s.pT = s.T; if (s.n >= 3) s.out = s.T; } }]], ok: function (s) { return s.out && s.T - s.out > 1500; } },
-        { say: 'لماذا تُخرج الدفعة قطعة الطعام؟', bind: function (s, b) { [['تدفع الحجاب الحاجز إلى أعلى فيقل حجم التجويف ويندفع الهواء بقوة', 'a'], ['تُدخل هواءً جديدًا إلى الرئتين', 'b'], ['تهضم الطعام', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'a'; } }
-      ],
-      end: function () { return 'في <b>الدفع البطني</b> توضع قبضة اليد تحت الأضلاع وفوق السرة، والدفع إلى أعلى يرفع الحجاب الحاجز بقوة فيقل حجم التجويف الصدري ويندفع الهواء عبر القصبة الهوائية فيُخرج قطعة الطعام، فيعود المصاب إلى التنفس. ⚠ لا تُستعمل إلا في الحالات الطارئة، ولا تتدرب عليها بقوة على زميلك.'; },
+  // ── ٦) الحرارة النوعية: الرمل والماء ──
+  S.lab_sand = function (c, api) {
+    return inq(c, api, { name: 'شاطئ التجارب: رمل وماء', icon: '🏖', sub: 'قارن تغيّر حرارة الرمل والماء نهارًا وليلًا (نموذج مبسّط)', h: 420,
+      init: function () { return { tod: 'day', sT: 25, wT: 25, hr: 0, dayH: 0, nightH: 0 }; },
+      ctl: [{ k: 'tod', label: 'الوقت', opts: [['day', '☀ نهار'], ['night', '🌙 ليل']] }],
+      act: [['⏩ مرّت ساعة', function (s) { var e = s.tod === 'day' ? 45 : 12; s.sT += (e - s.sT) * .35; s.wT += (e - s.wT) * .07; s.hr++; if (s.tod === 'day') s.dayH++; else s.nightH++; }], ['↺ من جديد', function (s) { s.sT = s.wT = 25; s.hr = s.dayH = s.nightH = 0; }]],
+      read: [['حرارة الرمل', function (s) { return n(s.sT.toFixed(1)); }, '°س'], ['حرارة الماء', function (s) { return n(s.wT.toFixed(1)); }, '°س'], ['الساعات', function (s) { return n(s.hr); }, '']],
+      tasks: [['مرّر ٣ ساعات نهارًا وقارن الحرارتين.', function (s) { return s.dayH >= 3; }], ['انتقل إلى الليل ومرّر ٣ ساعات.', function (s) { return s.nightH >= 3; }], ['سجّل قراءتين (نهار وليل) في الجدول.', function (s) { return s.rows.length >= 2; }]],
+      cols: ['الوقت', 'الرمل °س', 'الماء °س'], rec: function (s) { return [s.tod === 'day' ? 'نهار' : 'ليل', s.sT.toFixed(1), s.wT.toFixed(1)]; },
+      quiz: [{ q: 'أيهما سخن أسرع في النهار؟', o: ['الرمل', 'الماء'], a: 0 }, { q: 'لماذا تتغير حرارة الرمل أسرع من الماء؟', o: ['لأن حرارته النوعية أقل', 'لأن حرارته النوعية أعلى', 'لأنه أثقل'], a: 0, why: 'المواد ذات الحرارة النوعية العالية تحتاج إلى طاقة أكبر لرفع درجة حرارتها.' }, { q: 'في النهار، من أين تهب النسمات الباردة على الشاطئ؟', o: ['من البحر نحو اليابسة', 'من اليابسة نحو البحر'], a: 0, why: 'يسخن الهواء فوق اليابسة ويرتفع، ويحل محله الهواء البارد من فوق البحر.' }],
+      end: function () { return 'سخن الرمل نهارًا وبرد ليلًا أسرع بكثير من الماء؛ لأن <b>الحرارة النوعية للرمل أقل</b>. وهذا الفرق يسبب حركة الهواء على الشاطئ بالحمل الطبيعي.'; },
       draw: function (x, s, t) {
-        sky(x);
-        function zy(i) { return IY + Z[i][1] * K; } var zx = IX + 470 * K;
-        if (s.click && s.step === 0) Z.forEach(function (z, i) { if (Math.abs(s.click[1] - zy(i)) < 26 && Math.abs(s.click[0] - zx) < 80) s.zone = i; });
-        var jolt = s.T - s.pT < 250 ? -7 : 0, I = im6('heim');
-        card6(x, IX - 6, IY - 6, IW + 12, 615 * K + 12, '#BBF7D0');
-        if (I) x.drawImage(I, IX, IY + jolt, IW, 615 * K);
-        if (!s.out) { x.fillStyle = '#B45309'; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(IX + 468 * K, IY + 268 * K + jolt, 8, 0, 7); x.fill(); x.stroke(); pill(x, 'انسداد!', IX + 468 * K - 70, IY + 268 * K, 13, '#DC2626'); }
-        else { var e = Math.min(1, (t - s.out) / 900); x.fillStyle = '#B45309'; x.beginPath(); x.arc(IX + 510 * K + e * 120, IY + 228 * K - e * 120, 8, 0, 7); x.fill(); pill(x, 'خرجت قطعة الطعام ✓ يتنفس الآن', 300, 32, 15, '#16A34A'); }
-        if (s.step === 0) Z.forEach(function (z, i) { var h = s.hover && Math.abs(s.hover[1] - zy(i)) < 26 && Math.abs(s.hover[0] - zx) < 80; x.fillStyle = h ? 'rgba(249,115,22,.25)' : 'rgba(255,255,255,.35)'; x.strokeStyle = h ? '#F97316' : '#0C4A6E'; x.setLineDash([6, 5]); x.lineWidth = 3; rr(x, zx - 78, zy(i) - 24, 156, 48, 12); x.fill(); x.stroke(); x.setLineDash([]); pill(x, z[0], zx, zy(i) + 5, 13, '#0C4A6E'); });
-        if (s.zone >= 0 && s.zone !== 1) pill(x, 'ليس هذا الموضع', zx, zy(s.zone) + 40, 14, '#DC2626');
-        if (s.zone === 1 && s.step > 0) { x.strokeStyle = '#16A34A'; x.lineWidth = 4; x.beginPath(); x.arc(IX + 460 * K, IY + 455 * K + jolt, 34, 0, 7); x.stroke(); }
-        if (s.T - s.pT < 300 && s.n) arrow6(x, zx + 90, zy(1), zx + 90, zy(1) - 90, '#F97316', 7);
-        card6(x, 620, 110, 350, 250, '#BAE6FD'); T(x, 'الدفعات: ' + n(s.n), 795, 158, 22, '#0369A1');
-        T(x, 'أ. قف خلف المصاب ولف ذراعيك حول أعلى بطنه', 795, 205, 14, '#334155'); T(x, 'القبضة تحت الأضلاع وفوق السرة', 795, 235, 14, '#334155'); T(x, 'ب. اضغط بقوة إلى أعلى نحو الأضلاع', 795, 265, 14, '#334155'); T(x, '⚠ للحالات الطارئة فقط', 795, 315, 15, '#DC2626');
-      }
-    });
+        var day = s.tod === 'day'; sky(x, 420, day ? '#7DD3FC' : '#0F172A', day ? '#E0F2FE' : '#1E3A5F'); if (day) sunAt(x, 160, 70, 36, 1); else { x.fillStyle = '#F8FAFC'; x.beginPath(); x.arc(160, 70, 26, 0, 7); x.fill(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(172, 62, 24, 0, 7); x.fill(); }
+        x.fillStyle = mix('2563EB', 'F59E0B', Math.max(0, Math.min(1, (s.wT - 10) / 40))); x.fillRect(0, 260, 520, 160); x.fillStyle = mix('FDE68A', 'DC2626', Math.max(0, Math.min(1, (s.sT - 10) / 50))); x.beginPath(); x.moveTo(480, 420); x.lineTo(520, 260); x.lineTo(1000, 250); x.lineTo(1000, 420); x.fill();
+        thermo(x, 260, 120, 120, s.wT, 50, '#2563EB'); T(x, n(s.wT.toFixed(1)) + '°', 260, 108, 16, day ? '#0C4A6E' : '#E0F2FE'); thermo(x, 760, 110, 120, s.sT, 50, '#DC2626'); T(x, n(s.sT.toFixed(1)) + '°', 760, 98, 16, day ? '#7F1D1D' : '#FEE2E2');
+        var dir = s.sT > s.wT + .5 ? 1 : s.sT < s.wT - .5 ? -1 : 0; if (dir) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; for (var i = 0; i < 3; i++) { var u = ((t / 1600) + i / 3) % 1, X = dir > 0 ? 250 + u * 400 : 750 - u * 400; x.beginPath(); x.moveTo(X, 235); x.lineTo(X + 40 * dir, 235); x.stroke(); x.beginPath(); x.moveTo(X + 40 * dir, 235); x.lineTo(X + 28 * dir, 228); x.lineTo(X + 28 * dir, 242); x.fill(); } T(x, dir > 0 ? 'نسيم البحر ←' : '→ نسيم البر', 500, 215, 16, day ? '#0C4A6E' : '#E0F2FE'); }
+        pill(x, 'الماء', 260, 395, 17, '#1E3A8A'); pill(x, 'الرمل', 760, 395, 17, '#92400E');
+      } });
   };
 
-  /* ===== النفرون: الترشيح في الكلية (صورة) ===== */
-  S.lab_kidney = function (c, api) {
-    var P = []; for (var i = 0; i < 36; i++) P.push({ k: ['rbc', 'pro', 'w', 'w', 'w', 'sug', 'salt', 'urea', 'w'][i % 9], i: i });
-    var INFO = { rbc: ['خلايا الدم', '#DC2626', 9], pro: ['بروتينات', '#7C3AED', 8], w: ['ماء', '#0EA5E9', 5], sug: ['سكر', '#FACC15', 6], salt: ['أملاح', '#F8FAFC', 5], urea: ['فضلات', '#92400E', 6] };
-    var NX = 15, NY = 3, NW = 590, K = NW / 807;
-    function M(a, b) { return [NX + a * K, NY + b * K]; }
-    function L2(p, q, e) { return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e]; }
-    return lab(c, api, {
-      init: function () { return { ph: 0, pT: 0, drink: '', tried: {}, q: '' }; },
-      steps: [
-        { say: 'أدخل الدم من <b>الشريان الكلوي</b> إلى الشعيرات الدموية في التركيب الكأسي.', btns: [['🩸 أدخل الدم', function (s) { if (!s.ph) { s.ph = 1; s.pT = s.T; } }]], ok: function (s) { return s.ph === 1 && s.T - s.pT > 1500; } },
-        { say: '<b>الترشيح الأول:</b> ماذا يغادر الدم إلى التركيب الكأسي؟ وماذا يبقى؟', btns: [['⬇ الترشيح الأول', function (s) { if (s.ph === 1) { s.ph = 2; s.pT = s.T; } }]], ok: function (s) { return s.ph === 2 && s.T - s.pT > 2500; } },
-        { say: '<b>الترشيح الثاني:</b> تعيد الشعيرات المحيطة بالأنيبيبات امتصاص المواد المفيدة.', btns: [['↩ إعادة الامتصاص', function (s) { if (s.ph === 2) { s.ph = 3; s.pT = s.T; } }]], ok: function (s) { return s.ph === 3 && s.T - s.pT > 2500; } },
-        { say: 'جرّب الحالتين: <b>شرب ماء كثير</b> ثم <b>قلة الشرب</b>. كيف تتغير كمية البول؟ (منطقة تحت المهاد)', bind: function (s, b) { [['🥤 شرب ماء كثير', 'hi'], ['🏜 قلة الشرب', 'lo']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'drink', o[1]); s.tried[o[1]] = 1; }); }); }, ok: function (s) { return s.tried.hi && s.tried.lo; } },
-        { say: 'أيّ المواد لا يُعاد امتصاصها بعد مرورها في الكلية؟', bind: function (s, b) { [['الأملاح', 'a'], ['الفضلات', 'b'], ['السكر', 'c'], ['الماء', 'd']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'b'; } }
-      ],
-      end: function () { return 'في <b>الترشيح الأول</b> يغادر الماء والسكر والأملاح والفضلات الدم إلى التركيب الكأسي، وتبقى خلايا الدم والبروتينات. وفي <b>الترشيح الثاني</b> يعاد معظم الماء والسكر والأملاح إلى الدم، وتبقى <b>الفضلات</b> مع الماء الزائد بولًا يتجه إلى الأنبوب الجامع ثم الحالب فالمثانة. وعند كثرة الماء في الدم تفرز منطقة تحت المهاد قليلًا من الهرمون فيقل الماء المعاد امتصاصه وتزيد كمية البول.'; },
+  // ── ٧) المحرك الرباعي الأشواط ──
+  S.lab_engine = function (c, api) {
+    var ST = ['الحقن', 'الضغط', 'الاشتعال', 'العادم'];
+    function stroke(s, k) { if (s.anim > 0) return; if (s.auto) { s.toast('أوقف التشغيل التلقائي أولًا', 1); return; } if (k !== s.next) { s.bad++; s.toast('ليس هذا هو الشوط التالي! الشوط التالي يبدأ بـ' + ['الحقن', 'الضغط', 'الاشتعال', 'العادم'][s.next].slice(0, 1) + '…', 1); return; } s.anim = 1; s.cur = k; }
+    return inq(c, api, { name: 'ورشة المحرك الرباعي الأشواط', icon: '⚙', sub: 'شغّل الأشواط يدويًّا بالترتيب الصحيح، ثم شغّل المحرك تلقائيًّا', h: 420,
+      init: function () { return { type: 'gas', ang: 0, anim: 0, cur: 0, next: 0, cycles: 0, manual: 0, auto: 0, rpm: 2, bad: 0, diesel: 0, autoC: 0 }; },
+      ctl: [{ k: 'type', label: 'نوع المحرك', opts: [['gas', '⛽ بنزين'], ['diesel', '🛢 ديزل']] }, { k: 'rpm', label: 'السرعة', min: 1, max: 4, unit: '' }],
+      act: [['⬇ الحقن', function (s) { stroke(s, 0); }], ['⬆ الضغط', function (s) { stroke(s, 1); }], ['💥 الاشتعال', function (s) { stroke(s, 2); }], ['⬆ العادم', function (s) { stroke(s, 3); }], ['▶/⏸ تلقائي', function (s) { s.auto = 1 - s.auto; s.anim = 0; }]],
+      tick: function (s, dt) {
+        if (s.anim > 0) { var d = dt * Math.PI * 1.4; s.ang += d; s.anim -= d / Math.PI; if (s.anim <= 0) { s.anim = 0; s.ang = Math.round(s.ang / Math.PI) * Math.PI; s.next = (s.cur + 1) % 4; if (s.cur === 3) { s.cycles++; s.manual++; } } }
+        if (s.auto) { var before = Math.floor(s.ang / (4 * Math.PI)); s.ang += dt * s.rpm * 4; s.cur = Math.floor(s.ang / Math.PI) % 4; var after = Math.floor(s.ang / (4 * Math.PI)); if (after > before) { s.cycles++; s.autoC++; if (s.type === 'diesel') s.diesel++; } }
+      },
+      read: [['الشوط الحالي', function (s) { return ST[s.cur]; }, ''], ['الدورات الكاملة', function (s) { return n(s.cycles); }, ''], ['الصمامات', function (s) { return s.cur === 0 ? 'الحقن مفتوح' : s.cur === 3 ? 'العادم مفتوح' : 'مغلقان'; }, ''], ['الشرارة', function (s) { return s.type === 'diesel' ? 'لا (اشتعال بالضغط)' : s.cur === 2 ? 'نعم ⚡' : '—'; }, '']],
+      tasks: [['نفّذ دورة كاملة يدويًّا بالأشواط الأربعة بالترتيب الصحيح.', function (s) { return s.manual >= 1; }], ['شغّل المحرك تلقائيًّا ٥ دورات.', function (s) { return s.autoC >= 5; }], ['جرّب محرك الديزل تلقائيًّا ولاحظ غياب الشرارة.', function (s) { return s.diesel >= 2; }]],
+      quiz: [{ q: 'في أي شوط تدفع الغازات الحارة المكبس إلى أسفل؟', o: ['الحقن', 'الضغط', 'الاشتعال', 'العادم'], a: 2 }, { q: 'لماذا لا يحتاج محرك الديزل إلى شمعة احتراق؟', o: ['لأنه يضغط الهواء بدرجة عالية فترتفع حرارته ويشتعل الوقود', 'لأنه لا يحرق وقودًا', 'لأنه يعمل بالكهرباء'], a: 0 }, { q: 'ما التحول الرئيس للطاقة في المحرك الحراري؟', o: ['من حرارية إلى ميكانيكية', 'من ميكانيكية إلى حرارية', 'من كهربائية إلى ضوئية'], a: 0 }],
+      end: function () { return 'في كل دورة: <b>الحقن ← الضغط ← الاشتعال ← العادم</b>؛ وشوط الاشتعال وحده يدفع المكبس فيدير المحور الرئيس، فتتحول الطاقة الحرارية إلى طاقة ميكانيكية. ومحرك الديزل يشتعل وقوده بحرارة الهواء المضغوط دون شمعة.'; },
       draw: function (x, s, t) {
-        sky(x);
-        var I = im6('neph'); if (I) x.drawImage(I, NX, NY, NW, 635 * K);
-        var A = M(95, 100), G = M(195, 178), V = M(700, 192), U = M(415, 560), D = M(625, 615), e = Math.min(1, (t - s.pT) / 2200);
-        P.forEach(function (p, j) {
-          var I2 = INFO[p.k], X, filt = p.k !== 'rbc' && p.k !== 'pro', back = p.k === 'sug' || (p.k === 'salt' && j % 2) || (p.k === 'w' && j % 5);
-          var a0 = [A[0] + (j % 6) * 6 - 15, A[1] + Math.floor(j / 6) * 6 - 15], g = [G[0] + Math.cos(j) * 16, G[1] + Math.sin(j * 1.7) * 16], ring = [G[0] + Math.cos(j * 2.3) * 40, G[1] + Math.sin(j * 2.3) * 40], v = [V[0] - (j % 6) * 9, V[1] + 20 + (j % 3) * 8], R = M(330 + (j * 37) % 230, 330 + (j * 23) % 170);
-          if (!s.ph) X = a0;
-          else if (s.ph === 1) X = L2(a0, g, e);
-          else if (s.ph === 2) X = filt ? L2(g, ring, e) : L2(g, v, e);
-          else if (!filt) X = v;
-          else if (back) X = e < .5 ? L2(ring, R, e * 2) : L2(R, v, (e - .5) * 2);
-          else X = e < .5 ? L2(ring, U, e * 2) : L2(U, [D[0] + (j % 3) * 5, D[1] - (j % 4) * 6], (e - .5) * 2);
-          x.fillStyle = I2[1]; x.strokeStyle = '#1E293B'; x.lineWidth = 1.2; x.beginPath(); x.arc(X[0], X[1], I2[2], 0, 7); x.fill(); x.stroke();
-        });
-        if (s.ph === 2 && e >= 1) pill(x, 'بقيت خلايا الدم والبروتينات في الدم ← الوريد', 300, 455, 14, '#7C3AED');
-        if (s.ph === 3 && e >= 1) pill(x, 'عاد معظم الماء والسكر والأملاح إلى الدم · الفضلات ← الأنبوب الجامع', 310, 455, 13, '#2563EB');
-        card6(x, 640, 15, 340, 205, '#BAE6FD'); var ky = 48; Object.keys(INFO).forEach(function (k, ii) { var I3 = INFO[k], cx = ii < 3 ? 950 : 790, cy = 55 + (ii % 3) * 52; x.fillStyle = I3[1]; x.strokeStyle = '#1E293B'; x.beginPath(); x.arc(cx, cy, I3[2] + 2, 0, 7); x.fill(); x.stroke(); T(x, I3[0], cx - 18, cy + 5, 16, '#334155', 'right'); });
-        card6(x, 640, 232, 340, 228, '#FDE68A');
-        var U2 = im6('urin'), uw = 190, uk = uw / 805; if (U2) x.drawImage(U2, 650, 245, uw, 607 * uk);
-        if (s.ph === 3 && e >= 1 || s.drink) { var vol = s.drink === 'lo' ? .45 : (s.drink === 'hi' ? 1.25 : .8); x.fillStyle = 'rgba(250,204,21,.6)'; x.beginPath(); x.ellipse(650 + 400 * uk, 245 + 475 * uk, 26 * vol, 20 * vol, 0, 0, 7); x.fill(); }
-        if (s.drink) T(x, '🧠 تحت المهاد', 910, 300, 15, '#B45309'); else { T(x, 'مسار البول:', 910, 300, 15, '#B45309'); T(x, 'الكلية ← الحالب', 900, 335, 13, '#334155'); T(x, '← المثانة ← الإحليل', 900, 365, 13, '#334155'); }
-        if (s.drink) { T(x, s.drink === 'hi' ? 'ماء كثير في الدم' : 'ماء قليل في الدم', 910, 335, 14, '#334155'); T(x, s.drink === 'hi' ? 'هرمون قليل' : 'هرمون أكثر', 910, 365, 14, '#334155'); T(x, s.drink === 'hi' ? '← بول كثير' : '← بول قليل', 910, 400, 17, '#B45309'); }
-      }
-    });
+        benchBg(x, 420, '#EFF6FF', '#DBEAFE');
+        var cx = 420, cyTop = 70, crank = 330, R = 46, a = s.ang, py = crank - R * Math.cos(a) - 150; // موضع المكبس
+        x.fillStyle = '#CBD5E1'; rr(x, cx - 90, cyTop, 180, 250, 10); x.fill(); x.fillStyle = s.cur === 2 ? 'rgba(249,115,22,' + (.4 + .4 * Math.abs(Math.sin(t / 60))) + ')' : s.cur === 3 ? 'rgba(100,116,139,.5)' : s.cur === 0 ? 'rgba(125,211,252,.55)' : 'rgba(253,224,71,.5)'; x.fillRect(cx - 80, cyTop + 10, 160, py - cyTop - 10);
+        x.fillStyle = '#64748B'; rr(x, cx - 80, py, 160, 50, 6); x.fill(); x.fillStyle = '#475569'; x.fillRect(cx - 80, py + 10, 160, 4); x.fillRect(cx - 80, py + 22, 160, 4);
+        var kx = cx + R * Math.sin(a), ky = crank - R * Math.cos(a); x.strokeStyle = '#334155'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx, py + 40); x.lineTo(kx, ky); x.stroke(); x.lineWidth = 1; x.fillStyle = '#1E293B'; x.beginPath(); x.arc(cx, crank, 30, 0, 7); x.fill(); x.fillStyle = '#F59E0B'; x.beginPath(); x.arc(kx, ky, 9, 0, 7); x.fill();
+        [[cx - 50, s.cur === 0, 'صمام الحقن'], [cx + 50, s.cur === 3, 'صمام العادم']].forEach(function (v) { x.fillStyle = '#475569'; x.fillRect(v[0] - 4, cyTop - 40, 8, 40 + (v[1] ? 14 : 0)); x.fillStyle = v[1] ? '#22C55E' : '#64748B'; x.beginPath(); x.ellipse(v[0], cyTop + (v[1] ? 14 : 2), 18, 5, 0, 0, 7); x.fill(); T(x, v[2], v[0], cyTop - 50, 13, '#1E3A8A'); });
+        if (s.type === 'gas') { x.fillStyle = '#94A3B8'; x.fillRect(cx - 5, cyTop - 30, 10, 32); if (s.cur === 2) { x.strokeStyle = '#FDE047'; x.lineWidth = 3; for (var i = 0; i < 6; i++) { var an = i * 1.05 + t / 200; x.beginPath(); x.moveTo(cx, cyTop + 6); x.lineTo(cx + Math.cos(an) * 22, cyTop + 6 + Math.abs(Math.sin(an)) * 22); x.stroke(); } } }
+        if (s.cur === 0) for (i = 0; i < 6; i++) { var u = ((t / 700) + i / 6) % 1; x.fillStyle = 'rgba(14,165,233,.7)'; x.beginPath(); x.arc(cx - 50 + Math.sin(u * 6) * 8, cyTop + u * (py - cyTop), 4, 0, 7); x.fill(); }
+        if (s.cur === 3) for (i = 0; i < 6; i++) { u = ((t / 700) + i / 6) % 1; x.fillStyle = 'rgba(71,85,105,.7)'; x.beginPath(); x.arc(cx + 50, py - u * (py - cyTop + 40), 6, 0, 7); x.fill(); }
+        ST.forEach(function (n2, k) { var X = 640, Y = 90 + k * 64, on = s.cur === k; x.fillStyle = on ? ['#0EA5E9', '#EAB308', '#F97316', '#64748B'][k] : '#F1F5F9'; rr(x, X, Y, 300, 50, 12); x.fill(); x.strokeStyle = !s.auto && s.next === k ? '#1D4ED8' : 'transparent'; x.lineWidth = 3; rr(x, X, Y, 300, 50, 12); x.stroke(); T(x, n(k + 1) + '  شوط ' + n2, X + 150, Y + 33, 19, on ? '#fff' : '#334155'); });
+        if (!s.auto) T(x, 'الإطار الأزرق = الشوط التالي', 790, 365, 14, '#1D4ED8');
+        T(x, 'المحور الرئيس', cx, 395, 14, '#1E293B');
+      } });
   };
 
-  /* ===== اتزان الماء في الجسم ===== */
-  S.lab_water = function (c, api) {
-    return lab(c, api, {
-      init: function () { return { hot: 0, cups: 0, view: 0, q: '' }; },
-      steps: [
-        { say: 'اعرض يومًا عاديًّا: قارن الماء <b>المكتسب</b> بالماء <b>المفقود</b> (الجدولان أ وب).', btns: [['📊 اعرض اليوم', function (s) { s.view = 1; }]], ok: function (s) { return s.view; } },
-        { say: 'شخص يعمل في <b>درجة حرارة عالية جدًّا</b> فيتعرق كثيرًا. ماذا يحدث للميزان؟', btns: [['☀ العمل في الحر', function (s) { if (s.view) s.hot = 1; }]], ok: function (s) { return s.hot; } },
-        { say: 'شعر الشخص بالعطش. أعِد الاتزان بشرب أكواب الماء (٢٥٠ مل لكل كوب).', btns: [['🥛 اشرب كوبًا', function (s) { if (s.hot && s.cups < 6) s.cups++; }]], ok: function (s) { return s.cups === 4; } },
-        { say: 'في هذه الحالة، أيّ الأعضاء يسهم على نحو أكبر في فقد الماء؟', bind: function (s, b) { [['الجلد', 'a'], ['الرئتان', 'b'], ['الأمعاء', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'a'; } }
-      ],
-      end: function () { return 'في اليوم العادي يكتسب الجسم ٢٥٠٠ مل (السوائل ٦٠٪ المصدر الرئيس) ويفقد ٢٥٠٠ مل (البول ٦٠٪ المصدر الرئيس). وعند العمل في الحر يزداد الفقد بالتعرق عن طريق <b>الجلد</b>، فيرسل الجسم رسالة إلى الدماغ فتشعر بالعطش، وتشرب فيعود <b>الاتزان الداخلي</b>. (مقدار العرق الإضافي في المحاكاة توضيحي.)'; },
+  // ── ٨) دورة الثلاجة ──
+  S.lab_fridge = function (c, api) {
+    var PATH = [[260, 330, 'valve'], [260, 110, 'evap'], [420, 110, 'evap'], [420, 330, 'evap'], [600, 330, 'comp'], [760, 330, 'cond'], [760, 110, 'cond'], [900, 110, 'cond'], [900, 380, 'cond'], [260, 380, 'cond']];
+    var TT = { valve: -20, evap: -8, comp: 50, cond: 32 }, NM = { valve: 'صمام التمدد', evap: 'أنابيب التبخير داخل الثلاجة', comp: 'المضخة الضاغطة', cond: 'ملفات التكثيف خارج الثلاجة' };
+    function seg(u) { var L = PATH.length, i = Math.floor(u * L) % L, f = u * L - Math.floor(u * L), a = PATH[i], b = PATH[(i + 1) % L]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2]]; }
+    return inq(c, api, { name: 'دورة الثلاجة', icon: '❄', sub: 'شغّل الضاغطة، وتتبّع غاز التبريد، واضغط على الأجزاء لقراءة حرارته (قيم تقريبية للمحاكاة)', h: 420,
+      init: function () { return { on: 0, door: 'closed', tin: 24, tk: 24, u: 0, probe: null, probed: {}, cold: 0, open: 0 }; },
+      ctl: [{ k: 'door', label: 'باب الثلاجة', opts: [['closed', '🚪 مغلق'], ['open', '🚪 مفتوح']] }],
+      act: [['⏻ شغّل/أوقف الضاغطة', function (s) { s.on = 1 - s.on; }]],
+      tick: function (s, dt) { if (s.on) s.u = (s.u + dt * .07) % 1; var target = s.on ? (s.door === 'open' ? 18 : 3) : 24; s.tin += (target - s.tin) * dt * .25; s.tk += ((s.on ? (s.door === 'open' ? 26 : 24.4) : 24) - s.tk) * dt * .3; if (s.on && s.door === 'closed' && s.tin < 8) s.cold = 1; if (s.on && s.door === 'open' && s.tk > 25) s.open = 1;
+        if (s.click) { var best = null, bd = 60; [['valve', 260, 345], ['evap', 340, 200], ['comp', 600, 330], ['cond', 830, 220]].forEach(function (q) { var d = Math.hypot(s.click[0] - q[1], s.click[1] - q[2]); if (d < bd) { bd = d; best = q[0]; } }); if (best) { s.probe = best; s.probed[best] = 1; } } },
+      read: [['داخل الثلاجة', function (s) { return n(s.tin.toFixed(1)); }, '°س'], ['المطبخ', function (s) { return n(s.tk.toFixed(1)); }, '°س'], ['غاز التبريد هنا', function (s) { return s.probe && s.on ? n(TT[s.probe]) : '—'; }, '°س'], ['الجزء المختار', function (s) { return s.probe ? NM[s.probe].split(' ')[0] + ' ' + (NM[s.probe].split(' ')[1] || '') : '—'; }, '']],
+      tasks: [['شغّل الضاغطة وأغلق الباب حتى تنخفض الحرارة داخلها تحت ٨°س.', function (s) { return s.cold; }], ['اضغط على صمام التمدد ثم على المضخة الضاغطة لتقرأ حرارة الغاز في كلٍّ منهما.', function (s) { return s.probed.valve && s.probed.comp && s.on; }], ['اضغط على ملفات التكثيف خلف الثلاجة.', function (s) { return s.probed.cond; }], ['افتح الباب والضاغطة تعمل، وراقب حرارة المطبخ.', function (s) { return s.open; }]],
+      quiz: [{ q: 'هل يبرد المطبخ إذا تركنا باب الثلاجة مفتوحًا؟', o: ['نعم يبرد', 'لا؛ فالحرارة تُطرد في المطبخ نفسه وتزداد قليلًا'], a: 1 }, { q: 'أين يفقد غاز التبريد الطاقة الحرارية؟', o: ['في أنابيب التبخير داخل الثلاجة', 'في ملفات التكثيف خارج الثلاجة', 'في صمام التمدد'], a: 1 }, { q: 'ماذا يحدث لغاز التبريد عندما يُضغط في المضخة الضاغطة؟', o: ['يسخن أعلى من حرارة الغرفة', 'يبرد كثيرًا', 'يتجمد'], a: 0 }],
+      end: function () { return 'غاز التبريد يبرد كثيرًا بعد <b>صمام التمدد</b> فيمتص الطاقة الحرارية من داخل الثلاجة، ثم <b>تضغطه المضخة</b> فيسخن أعلى من حرارة الغرفة ويفقد الطاقة في <b>ملفات التكثيف</b> خارجها. فالثلاجة تنقل الحرارة ولا تبرد المطبخ.'; },
       draw: function (x, s, t) {
-        sky(x);
-        var G = [['أكسدة الغذاء', 250, '#A855F7'], ['الطعام', 750, '#F97316'], ['السوائل', 1500 + s.cups * 250, '#0EA5E9']], L = [['البول', 1500, '#EAB308'], ['الجلد', 500 + (s.hot ? 1000 : 0), '#EF4444'], ['الرئتان', 350, '#64748B'], ['البراز', 150, '#92400E']];
-        var g = G.reduce(function (a, b) { return a + b[1]; }, 0), l = L.reduce(function (a, b) { return a + b[1]; }, 0), tilt = s.view ? Math.max(-.25, Math.min(.25, (g - l) / 4000)) : 0;
-        x.save(); x.translate(500, 150); x.rotate(tilt); x.fillStyle = '#475569'; rr(x, -320, -8, 640, 16, 8); x.fill();
-        function pan(X, items, lbl, col) { x.strokeStyle = '#94A3B8'; x.lineWidth = 2; x.beginPath(); x.moveTo(X, 0); x.lineTo(X - 90, 80); x.moveTo(X, 0); x.lineTo(X + 90, 80); x.stroke(); var y = 80; items.forEach(function (it) { var h = it[1] / 25; x.fillStyle = it[2]; x.fillRect(X - 80, y - h, 160, h); if (h > 16) T(x, it[0] + ' ' + n(it[1]), X, y - h / 2 + 5, 12, '#fff'); y -= h; }); x.fillStyle = '#334155'; rr(x, X - 100, 80, 200, 12, 6); x.fill(); T(x, lbl, X, 115, 16, col); }
-        if (s.view) { pan(220, G, 'المكتسب: ' + n(g) + ' مل', '#0369A1'); pan(-220, L, 'المفقود: ' + n(l) + ' مل', '#B91C1C'); }
-        x.restore();
-        x.fillStyle = '#334155'; x.beginPath(); x.moveTo(500, 150); x.lineTo(470, 440); x.lineTo(530, 440); x.fill();
-        if (s.view) pill(x, Math.abs(g - l) < 1 ? 'متزن ✓' : (l > g ? 'الفقد أكبر من الاكتساب!' : 'الاكتساب أكبر'), 500, 30, 17, Math.abs(g - l) < 1 ? '#16A34A' : '#DC2626');
-        if (s.hot && g < l) { pill(x, '🧠 عطش!', 860, 420, 18, '#B45309'); }
-        if (s.hot) T(x, '☀ تعرّق إضافي', 160, 440, 16, '#DC2626');
-        for (var i = 0; i < s.cups; i++) { x.fillStyle = '#7DD3FC'; rr(x, 640 + i * 40, 400, 30, 40, 4); x.fill(); }
-      }
-    });
+        benchBg(x, 420, '#F8FAFC', '#E2E8F0');
+        x.fillStyle = mix('E0F2FE', 'FED7AA', Math.max(0, Math.min(1, (s.tin - 3) / 21))); rr(x, 200, 60, 280, 300, 16); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 4; rr(x, 200, 60, 280, 300, 16); x.stroke(); if (s.door === 'open') { x.fillStyle = 'rgba(203,213,225,.9)'; x.beginPath(); x.moveTo(200, 60); x.lineTo(120, 90); x.lineTo(120, 330); x.lineTo(200, 360); x.fill(); } T(x, 'داخل الثلاجة ' + n(s.tin.toFixed(1)) + '°', 340, 50, 16, '#0C4A6E');
+        x.strokeStyle = '#94A3B8'; x.lineWidth = 8; x.lineJoin = 'round'; x.beginPath(); PATH.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.stroke(); x.lineWidth = 1;
+        x.fillStyle = '#334155'; x.beginPath(); x.arc(600, 330, 30, 0, 7); x.fill(); T(x, 'الضاغطة', 600, 380, 14, '#334155'); if (s.on) { x.save(); x.translate(600, 330); x.rotate(t / 150); x.fillStyle = '#F8FAFC'; x.fillRect(-3, -22, 6, 44); x.restore(); }
+        x.fillStyle = '#B45309'; x.beginPath(); x.moveTo(250, 335); x.lineTo(270, 335); x.lineTo(260, 355); x.fill(); T(x, 'صمام التمدد', 300, 405, 14, '#B45309');
+        for (var i = 0; i < 6; i++) { x.strokeStyle = s.on ? 'rgba(239,68,68,.6)' : '#CBD5E1'; x.lineWidth = 5; x.beginPath(); x.moveTo(770, 130 + i * 40); x.lineTo(890, 130 + i * 40); x.stroke(); } T(x, 'ملفات التكثيف', 830, 95, 14, '#7F1D1D');
+        if (s.on) for (i = 0; i < 12; i++) { var p = seg((s.u + i / 12) % 1); x.fillStyle = tcol(TT[p[2]]); x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
+        if (s.on) { for (i = 0; i < 3; i++) { var u = ((t / 1500) + i / 3) % 1; x.strokeStyle = 'rgba(239,68,68,' + (.7 - u * .6) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(920, 150 + i * 60); x.lineTo(950 + u * 40, 150 + i * 60); x.stroke(); } }
+        if (s.probe) pill(x, '🌡 ' + NM[s.probe] + (s.on ? ': ' + n(TT[s.probe]) + '°س' : ' (الضاغطة متوقفة)'), 560, 30, 15, '#1D4ED8');
+        T(x, 'المطبخ ' + n(s.tk.toFixed(1)) + '°', 90, 400, 15, '#7C2D12');
+      } });
   };
 
-  /* ===== الاستقصاء: حجم الجسيمات والامتصاص ===== */
-  S.lab_sugar = function (c, api) {
-    var TM = [180, 60, 25], NM = ['مكعب السكر', 'حبيبات السكر', 'السكر المطحون'];
-    return lab(c, api, {
-      init: function () { return { grind: 0, weigh: 0, water: 0, go: 0, gT: 0, done: [0, 0, 0], q: '' }; },
-      steps: [
-        { say: 'ضع مكعب سكر في الهاون واطحنه بالمدق حتى يصبح مسحوقًا (انقر ٥ مرات).', btns: [['🔨 اطحن', function (s) { if (s.grind < 5) s.grind++; }]], ok: function (s) { return s.grind >= 5; } },
-        { say: 'قِس بالميزان كتلًا <b>متساوية</b> من المسحوق ومكعب السكر وحبيبات السكر، وضع ماءً دافئًا متساوي الحرارة في الكؤوس الثلاث.', btns: [['⚖ قِس الكتل', function (s) { s.weigh = 1; }], ['🌡 الماء الدافئ', function (s) { if (s.weigh) s.water = 1; }]], ok: function (s) { return s.water; } },
-        { say: 'ضع العينات الثلاث في الوقت نفسه، وشغّل ساعة الإيقاف، وحرّكها بالتساوي.', btns: [['⏱ ابدأ', function (s) { if (!s.go) { s.go = 1; s.gT = s.T; } }]], ok: function (s) { return s.done[0]; } },
-        { say: 'أيّ أشكال السكر ذاب أسرع؟', bind: function (s, b) { [['المكعب', 'a'], ['الحبيبات', 'b'], ['المطحون', 'c']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }, ok: function (s) { return s.q === 'c'; } }
-      ],
-      end: function () { return 'ذاب <b>المطحون</b> أسرع، ثم الحبيبات، وكان <b>المكعب</b> أبطأ؛ لأن الجسيمات الصغيرة مجموع مساحة سطحها المعرّض للماء أكبر. لذا يجب أن تمضغ طعامك جيدًا: فتصغير الجسيمات يزيد سطحها المعرّض للإنزيمات والعصارات فيُهضم ويُمتص أسرع. (الأزمنة في المحاكاة نموذجية ومسرّعة؛ سجّل أزمنتك الحقيقية.)'; },
+  // ── ٩) الاستقصاء: الأكواب العازلة ──
+  S.lab_cups = function (c, api) {
+    var KM = { al: [.09, 'ألومنيوم', '#9CA3AF'], gl: [.06, 'زجاج', '#BAE6FD'], pp: [.05, 'ورق', '#FEF3C7'], pl: [.045, 'بلاستيك', '#FBCFE8'], fm: [.02, 'فلين', '#F8FAFC'] };
+    return inq(c, api, { name: 'مختبر الأكواب العازلة', icon: '☕', sub: 'اسكب ماءً ساخنًا (٨٠°س) وقِس تبريده خلال ٢٠ دقيقة (نموذج مبسّط)', h: 420,
+      init: function () { return { cup: 'al', lid: 'no', run: 0, min: 0, temp: 25, curves: [], cur: [], mats: {}, lids: {} }; },
+      ctl: [{ k: 'cup', label: 'مادة الكوب', opts: [['al', 'ألومنيوم'], ['gl', 'زجاج'], ['pp', 'ورق'], ['pl', 'بلاستيك'], ['fm', 'فلين']], on: function (s) { s.run = 0; } }, { k: 'lid', label: 'الغطاء', opts: [['no', 'بدون'], ['yes', 'بغطاء']], on: function (s) { s.run = 0; } }],
+      act: [['☕ اسكب وابدأ القياس', function (s) { s.run = 1; s.min = 0; s.temp = 80; s.cur = [[0, 80]]; }]],
+      tick: function (s, dt) { if (!s.run || s.min >= 20) return; var k = KM[s.cup][0] * (s.lid === 'yes' ? .65 : 1); s.min = Math.min(20, s.min + dt * 2.5); s.temp = 25 + 55 * Math.exp(-k * s.min); if (s.cur.length === 0 || s.min - s.cur[s.cur.length - 1][0] > .5) s.cur.push([s.min, s.temp]); if (s.min >= 20) { s.curves.push({ c: KM[s.cup][2], p: s.cur.slice(), lab: KM[s.cup][1] + (s.lid === 'yes' ? '+غطاء' : '') }); if (s.curves.length > 5) s.curves.shift(); s.mats[s.cup] = 1; (s.lids[s.cup] = s.lids[s.cup] || {})[s.lid] = 1; } },
+      read: [['درجة الحرارة', function (s) { return n(s.temp.toFixed(1)); }, '°س'], ['الزمن', function (s) { return n(Math.round(s.min)); }, 'دقيقة'], ['مقدار الانخفاض', function (s) { return s.run ? n((80 - s.temp).toFixed(1)) : '—'; }, '°س']],
+      tasks: [['اختبر ثلاث مواد مختلفة حتى نهاية ٢٠ دقيقة.', function (s) { return Object.keys(s.mats).length >= 3; }], ['اختبر المادة نفسها بغطاء وبدون غطاء.', function (s) { return Object.keys(s.lids).some(function (k) { return s.lids[k].yes && s.lids[k].no; }); }], ['سجّل نتائج ثلاث تجارب في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['الكوب', 'الغطاء', 'بعد ٢٠ دقيقة °س'], rec: function (s) { if (!s.run || s.min < 20) { s.toast('انتظر حتى تنتهي ٢٠ دقيقة', 1); return null; } return [KM[s.cup][1], s.lid === 'yes' ? 'نعم' : 'لا', s.temp.toFixed(1)]; },
+      quiz: [{ q: 'كيف تعرف أفضل مادة عازلة من الرسم البياني؟', o: ['منحناها الأقل انحدارًا', 'منحناها الأكثر انحدارًا', 'منحناها الأقصر'], a: 0 }, { q: 'أي الأكواب كان أفضل عزلًا في هذه المحاكاة؟', o: ['الألومنيوم', 'الفلين', 'الزجاج', 'الورق'], a: 1, why: 'يحتوي الفلين على فقاعات هوائية، والهواء عازل جيد.' }, { q: 'لماذا يقلل الغطاء من تبريد المشروب؟', o: ['لأنه يقلل فقد الحرارة بالحمل والتبخر من السطح', 'لأنه يسخن الماء'], a: 0 }],
+      end: function () { return 'كوب الألومنيوم الموصل فقد الحرارة أسرع، وكوب الفلين المحتوي على فقاعات هوائية حافظ عليها أطول، والغطاء قلل الفقد أكثر. <b>معدل تغير درجة الحرارة يعتمد على نوع مادة الكوب</b>.'; },
       draw: function (x, s, t) {
-        bench(x, 470);
-        // الهاون
-        x.fillStyle = '#D6B48A'; x.beginPath(); x.moveTo(60, 300); x.lineTo(180, 300); x.lineTo(160, 370); x.lineTo(80, 370); x.fill(); x.fillStyle = '#B08968'; x.save(); x.translate(130, 260 + (s.grind % 2) * 15); x.rotate(.4); rr(x, -10, -70, 20, 90, 8); x.fill(); x.restore();
-        if (s.grind < 5) sugarCube(x, 120, 300, 30 - s.grind * 5); else grains(x, 120, 300, 60, 40, '#fff', 4);
-        T(x, 'هاون ومدق', 120, 395, 13, '#334155');
-        if (s.weigh) { x.fillStyle = '#334155'; rr(x, 30, 410, 180, 40, 8); x.fill(); T(x, 'الكتل متساوية تقريبًا ✓', 120, 436, 13, '#A7F3D0'); }
-        var el = s.go ? (t - s.gT) / 1000 * 30 : 0;
-        for (var i = 0; i < 3; i++) {
-          var X = 360 + i * 210, left = s.go ? Math.max(0, 1 - el / TM[i]) : 1;
-          beaker(x, X, 400, 130, 170, s.water ? .7 : 0, '#BAE6FD', {});
-          if (s.go && left > 0) { if (i === 0) sugarCube(x, X, 395, 40 * left + 6); else grains(x, X, 395, 80, Math.round(50 * left) + 2, '#fff', i + 7); }
-          if (s.water) thermo(x, X + 75, 380, 140, 40, 100, '');
-          T(x, NM[i], X, 440, 14, '#334155');
-          if (s.go && left <= 0 && !s.done[i]) s.done[i] = TM[i];
-          if (s.done[i]) pill(x, 'ذاب بعد ' + n(s.done[i]) + ' ث', X, 200, 14, '#0369A1');
-        }
-        if (s.go) { card6(x, 800, 20, 180, 60, '#BAE6FD'); T(x, '⏱ ' + n(Math.min(Math.round(el), 999)) + ' ث', 890, 60, 22, '#0369A1'); }
-      }
-    });
+        benchBg(x, 420, '#FFF7ED', '#FFEDD5'); benchTop(x, 340, 420);
+        var X = 200; x.fillStyle = KM[s.cup][2]; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 70, 170); x.lineTo(X - 55, 338); x.lineTo(X + 55, 338); x.lineTo(X + 70, 170); x.closePath(); x.fill(); x.stroke(); if (s.run) { x.fillStyle = tcol(s.temp); x.globalAlpha = .55; x.beginPath(); x.moveTo(X - 66, 195); x.lineTo(X - 56, 334); x.lineTo(X + 56, 334); x.lineTo(X + 66, 195); x.fill(); x.globalAlpha = 1; if (s.lid === 'no' && s.temp > 45) for (var i = 0; i < 3; i++) { var u = ((t / 1300) + i / 3) % 1; x.strokeStyle = 'rgba(148,163,184,' + (.8 - u) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 25 + i * 25, 180 - u * 60); x.quadraticCurveTo(X - 15 + i * 25, 165 - u * 60, X - 25 + i * 25, 150 - u * 60); x.stroke(); } }
+        if (s.lid === 'yes') { x.fillStyle = '#475569'; rr(x, X - 78, 158, 156, 14, 6); x.fill(); } T(x, 'كوب ' + KM[s.cup][1], X, 375, 17, '#7C2D12'); thermo(x, X + 30, 110, 150, s.temp - 20, 70, '#DC2626');
+        var gx = 420, gy = 50, gw = 540, gh = 260; x.fillStyle = '#fff'; rr(x, gx, gy, gw, gh, 12); x.fill(); x.strokeStyle = '#E2E8F0'; x.lineWidth = 1; for (var g = 0; g <= 4; g++) { x.beginPath(); x.moveTo(gx + 40, gy + 20 + g * (gh - 60) / 4); x.lineTo(gx + gw - 20, gy + 20 + g * (gh - 60) / 4); x.stroke(); } T(x, 'درجة الحرارة مع الزمن', gx + gw / 2, gy - 10, 15, '#7C2D12'); T(x, '٨٠', gx + 22, gy + 26, 12, '#64748B'); T(x, '٢٥', gx + 22, gy + gh - 36, 12, '#64748B'); T(x, 'الزمن (٠–٢٠ دقيقة)', gx + gw / 2, gy + gh - 8, 13, '#64748B');
+        function P(p) { return [gx + 40 + p[0] / 20 * (gw - 60), gy + 20 + (80 - p[1]) / 55 * (gh - 60)]; }
+        s.curves.concat(s.run && s.min < 20 ? [{ c: '#DC2626', p: s.cur, lab: '' }] : []).forEach(function (cv, j) { x.strokeStyle = cv.c === '#F8FAFC' || cv.c === '#FEF3C7' ? '#A16207' : cv.c; x.lineWidth = 3; x.beginPath(); cv.p.forEach(function (p, i) { var q = P(p); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); if (cv.lab) { var e = P(cv.p[cv.p.length - 1]); T(x, cv.lab, e[0] - 50, e[1] - 6 + (j % 2 ? 14 : 0), 12, '#334155'); } });
+      } });
   };
-
   return S;
 })();
 
@@ -528,11 +471,11 @@ window.SIMS = (function () {
     panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labtab"></div><div class="labend" hidden></div>';
     var st = o.init ? o.init() : {}, k = -1, lastTab = '';
     st.T = 0; st.click = null;
-    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; });
+    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; });
     function next() {
       k++; api.step(k);
       if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api.done && api.done(); return; }
-      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
       var bx = panel.querySelector('.labbtns'); bx.innerHTML = s.ui || '';
       (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { b[1](st, e); }; bx.appendChild(e); });
       if (s.bind) s.bind(st, bx);
@@ -1238,7 +1181,7 @@ window.STU = (function () {
       load();
     },
     wheel: function (body) {
-      var ns = names(), F = 1; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
+      var ns = names(), F = 1, gone = ''; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
       body.innerHTML = '<div class="stu-wheel"><div class="stu-wc"><canvas width="560" height="560"></canvas><i class="stu-ptr">▼</i></div><div class="stu-side"><button class="b c big stu-spin">🎡 أدِر العجلة</button><label class="stu-chk"><input type="checkbox" checked> استبعد من اختير</label><div class="stu-win"></div></div></div>';
       var cv = body.querySelector('canvas'), x = cv.getContext('2d'), ang = 0, v = 0, on = true, left = ns.slice(), chk = body.querySelector('input');
       function draw() {
@@ -1247,8 +1190,8 @@ window.STU = (function () {
         x.beginPath(); x.arc(280, 280, 34, 0, 6.3); x.fillStyle = '#fff'; x.fill();
       }
       (function loop() { if (!on) return; if (v > 0.0005) { ang += v * F; v *= 0.985; if (v <= 0.0005) { v = 0; pick(); } } draw(); requestAnimationFrame(loop); })();
-      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); if (chk.checked) { left.splice(i, 1); if (!left.length) left = ns.slice(); } }
-      body.querySelector('.stu-spin').onclick = function () { if (v) return; v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
+      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); gone = chk.checked ? nm : ''; }   // يبقى الاسم تحت المؤشر، ويُحذف عند الدورة التالية
+      body.querySelector('.stu-spin').onclick = function () { if (v) return; if (gone) { left = left.filter(function (z) { return z !== gone; }); gone = ''; if (!left.length) left = ns.slice(); } v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
       /* تتوقف العجلة عند الأقل مشاركة: نحسب مسار الدوران كله ثم نعدّل سرعته قليلًا ليقف المؤشر داخل خانة الاسم */
       function aim() {
         F = 1; var f = window.durusFocus && left.length ? window.durusFocus(D.cur, left) : null; if (!f) return;

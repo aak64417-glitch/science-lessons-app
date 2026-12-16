@@ -1,5 +1,5 @@
 /* partlog.js — «📊 المشاركون اليوم»: إحصائية الطلاب المشاركين في الدروس، تتجدد كل يوم.
-   تُسجَّل المشاركة تلقائيًا كلما اختيرت إحدى أدوات «من يجيب؟» اسم طالب (عجلة الأسماء، القرعة، أسئلة التحقق…)،
+   الدرجة لمن يجيب: اختيار الاسم لا يُحسب مشاركة في أي أداة. يظهر بجانب الاسم «✔ أجاب: اعتماد الدرجة» و«✗ لم يُجب»، والمعلم يعتمد.
    ويستطيع المعلم إضافة مشاركة أو حذفها بلمسة على الاسم.
    تُحفظ في localStorage ‹durus-part-log› على نطاق الموقع نفسه، فيقرؤها «سجل المتابعة» وينقلها إلى خانات المشاركة. */
 (function () {
@@ -291,18 +291,47 @@
   }
   window.durusAttempt = attempt;
   window.addEventListener('durus-part', function (e) { if (e.detail && e.detail.name) record(e.detail.name); });
-  D.addEventListener('stu-picked', function (e) { if (e.detail && e.detail.name) record(e.detail.name); }, true);
+  D.addEventListener('stu-picked', function (e) { var c = e.target, b = c && c.querySelector && c.querySelector('.stu-badge b'); if (b && e.detail && e.detail.name) offer(e.detail.name, b); }, true);
+
+  /* ===== الدرجة لمن يجيب =====
+     بعد توقف أي أداة عند اسم طالب يظهر زرا الاعتماد في شريط الأداة نفسه (وإلا ففي شريط عائم أسفل الشاشة). */
+  var chips = [];
+  function unchip(el) { chips = chips.filter(function (c) { if (!c.b.isConnected || c.el === el || !c.el.isConnected) { c.b.remove(); return false; } return true; }); }
+  function offer(name, el) {
+    var f = find(name); if (!f || !el || !el.isConnected) return;
+    var old = chips.filter(function (c) { return c.el === el && c.b.isConnected; })[0]; if (old && old.nm === f.nm && Date.now() - old.t < 3000) return;
+    unchip(el);
+    var b = D.createElement('span'), x; b.setAttribute('data-prt-off', ''); b.className = 'prtok';
+    b.innerHTML = '<button type="button" class="y">✔ أجاب: اعتماد الدرجة</button><button type="button" class="x">✗ لم يُجب</button>';
+    var Y = b.querySelector('.y'), X = b.querySelector('.x');
+    Y.onclick = function (e) { e.stopPropagation(); if (Y.disabled) return; Y.disabled = true; X.remove(); record(f.nm); Y.textContent = '✔ رُصدت الدرجة لـ' + f.nm.split(' ')[0]; done(); };
+    X.onclick = function (e) { e.stopPropagation(); if (X.disabled) return; X.disabled = true; Y.remove(); attempt(f.nm); X.textContent = 'سُجّلت محاولة دون درجة'; done(); };
+    function done() { if (b.classList.contains('fl')) setTimeout(function () { b.remove(); }, 1800); }
+    if ((x = el.closest('.qpbar,.stu-badge'))) x.appendChild(b);
+    else if ((x = el.closest('.stu-win')) && x.querySelector('.stu-row')) x.querySelector('.stu-row').appendChild(b);
+    else if (el.id === 'nm' && el.parentElement.querySelector('.sgacts')) { x = el.parentElement.querySelector('.sgacts'); x.parentNode.insertBefore(b, x); }
+    else if (el.id === 'stuN') el.parentNode.insertBefore(b, el.nextSibling);
+    else { D.querySelectorAll('.prtok.fl').forEach(function (z) { z.remove(); }); b.classList.add('fl'); var t = D.createElement('b'); t.textContent = f.nm; b.insertBefore(t, b.firstChild); (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); }
+    chips.push({ el: el, b: b, nm: f.nm, t: Date.now() });
+  }
+  /* أدوات تكتب الاسم مرة واحدة بلا دوران: نتيجة عجلة الأسماء والقرعة، وبطاقة «يجيب الآن» */
+  function fixedName(node) {
+    if (!node || node.nodeType !== 1 || !node.querySelector) return;
+    var e = node.matches('.stu-name,.stu-badge') ? node : node.querySelector('.stu-name,.stu-badge'); if (!e) return;
+    if (e.classList.contains('stu-badge')) { e = e.querySelector('b'); if (!e || e.classList.contains('sp')) return; }
+    setTimeout(function () { if (e.isConnected) offer(textOf(e), e); }, 0);
+  }
 
   /* التقاط تلقائي: أدوات «من يجيب؟» في الدروس تُدير الأسماء بسرعة ثم تتوقف عند اسم واحد.
-     نراقب كل عنصر يتغيّر نصه بسرعة (٣ مرات فأكثر) ثم يستقر ثانية: إن كان النص اسمًا من الكشف سُجّلت مشاركته. */
+     نراقب كل عنصر يتغيّر نصه بسرعة (٣ مرات فأكثر) ثم يستقر ثانية: إن كان النص اسمًا من الكشف ظهر بجانبه زر اعتماد الدرجة. */
   var watch = new Map();
   function textOf(el) { return (el.textContent || '').trim(); }
   function touch(el) {
     if (!el || el.nodeType !== 1 || el.closest('#prtHost') || el.closest('[data-prt-off]')) return;   // أسئلة الدروس: تُحتسب بالإجابة الصحيحة لا بالاختيار
+    if (chips.length && chips.some(function (c) { return c.el === el && textOf(el).indexOf(c.nm) < 0; })) unchip(el);   // بدأ اختيار جديد: لا تُعتمد درجة للاسم السابق
     var t = textOf(el); if (t.length < 3 || t.length > 60) return;
     var w = watch.get(el), now = Date.now();
     if (!w) { w = { c: 0, t0: now, tm: 0 }; watch.set(el, w); }
-    if (now - w.t0 > 4000) { w.c = 0; w.t0 = now; }
     w.c++; clearTimeout(w.tm);
     if (w.c === 3 && find(t) && vis(el)) pickVoice();
     w.tm = setTimeout(function () { var ok = w.c >= 3; watch.delete(el); if (ok) cand(el); }, 1100);
@@ -319,12 +348,13 @@
   }
   function flush() {
     var best = null, bv = 0; batch.forEach(function (el) { var v = vis(el); if (v > bv && find(textOf(el))) { bv = v; best = el; } }); batch = [];
-    if (best) record(textOf(best));
+    if (best) offer(textOf(best), best);
   }
   new MutationObserver(function (ms) {
     ms.forEach(function (m) {
       var el = m.type === 'characterData' ? m.target.parentElement : m.target;
       if (el && el.childElementCount <= 2) touch(el);
+      if (m.addedNodes) for (var i = 0; i < m.addedNodes.length; i++) fixedName(m.addedNodes[i]);
     });
   }).observe(D.documentElement, { subtree: true, childList: true, characterData: true });
 
@@ -337,7 +367,8 @@
     var b = btn.querySelector('b'); if (b) b.textContent = n(s);
   }
   var css = D.createElement('style');
-  css.textContent = '.prtb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0b4f4a;white-space:nowrap}.prtb b{background:#fff;color:#0f766e;border-radius:99px;padding:0 8px;font-size:15px}.prtb.pp{animation:prtP .6s}@keyframes prtP{40%{transform:scale(1.18)}}' +
+  css.textContent = '.prtok{display:inline-flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 6px;direction:rtl}.prtok button,.qpbar .prtok button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;color:#fff;background:#15803d;box-shadow:0 3px 0 #14532d;width:auto;height:auto}.prtok button.x,.qpbar .prtok button.x{background:#b91c1c;box-shadow:0 3px 0 #7f1d1d}.prtok button:disabled{opacity:.8;cursor:default}.prtok.fl{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#fffdf7;border:2px solid #0f766e;border-radius:18px;padding:8px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);margin:0;color:#1f2937;font-size:20px}' +
+    '.prtb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0b4f4a;white-space:nowrap}.prtb b{background:#fff;color:#0f766e;border-radius:99px;padding:0 8px;font-size:15px}.prtb.pp{animation:prtP .6s}@keyframes prtP{40%{transform:scale(1.18)}}' +
     '.ctl .prtb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center;position:relative}.ctl .prtb::before{content:"📊";font-size:22px}.ctl .prtb b{position:absolute;top:-6px;left:-6px;font-size:12px;padding:0 5px}' +
     'header.top .prtb{font-size:15px;padding:6px 10px;flex:0 0 auto}';
   D.head.appendChild(css);
@@ -409,7 +440,7 @@
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' + linkHTML() +
       (cs.length ? focusHTML() + '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         (link() ? '<span class="st">جديد: ' + n(nNew) + '</span><span class="pd ok">✓ نُقل اليوم إلى السجل: ' + n(moved) + ' من ' + n(names.length) + '</span>' : '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span>') + '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 بعد وصول الدرجة إلى السجل يعود عدد الطالب إلى الصفر وتبقى علامة ✓. كل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
+        '<div class="tip">✔ <b>الدرجة لمن يجيب:</b> اختيار الاسم وحده لا يُحسب في أي أداة. تُرصد الدرجة بعد ضغط المعلم «✔ اعتماد الدرجة»، وإجابة الخطأ أو «✗ لم يُجب» تظهر «محاولة» دون درجة. ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 بعد وصول الدرجة إلى السجل يعود عدد الطالب إلى الصفر وتبقى علامة ✓. كل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
         '<div class="gr">' + names.map(function (x, i) { var g = fresh(got[x]); return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g) + '</b>' + (isUp(x) ? '<u title="وصلت إلى السجل">✓</u>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
         (extra.length ? '<div class="tip">أسماء مسجلة ليست في كشف الفصل الحالي: ' + extra.map(esc).join('، ') + '</div>' : '')
         : '<div class="tip">لا توجد فصول بأسماء الطلاب بعد. أضفها من زر «🏫 الفصول».</div>') +

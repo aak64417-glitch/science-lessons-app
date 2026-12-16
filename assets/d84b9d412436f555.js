@@ -1,90 +1,460 @@
-/* محاكاة الفصل الثاني عشر: علم البيئة */
 window.SIMS = (function () {
   var S = {};
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function n(v) { return String(v).replace(/\d/g, function (d) { return AR[d]; }).replace('.', '٫'); }
-  function mk(c, w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; c.appendChild(cv); return cv; }
-  function ctrl(c, html) { var d = document.createElement('div'); d.className = 'ctrl'; d.innerHTML = html; c.appendChild(d); return d; }
-  function loop(f) { var on = true; (function k(t) { if (!on) return; f(t); requestAnimationFrame(k); })(performance.now()); return function () { on = false; }; }
-  function T(x, s, X, Y, sz, col, al) { x.font = '700 ' + sz + 'px Cairo, Tahoma, sans-serif'; x.fillStyle = col || '#fff'; x.textAlign = al || 'center'; x.direction = 'rtl'; x.fillText(s, X, Y); }
-  function E(x, s, X, Y, sz) { x.font = sz + 'px serif'; x.textAlign = 'center'; x.fillText(s, X, Y); }
-  function arrow(x, a, b, col, w) { var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; var A = [a[0] + ux * 42, a[1] + uy * 42], B = [b[0] - ux * 46, b[1] - uy * 46]; x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke(); x.beginPath(); x.moveTo(B[0], B[1]); x.lineTo(B[0] - ux * 14 - uy * 7, B[1] - uy * 14 + ux * 7); x.lineTo(B[0] - ux * 14 + uy * 7, B[1] - uy * 14 - ux * 7); x.fill(); }
-
-  // ١) الشبكة الغذائية في المحيط (الشكل 14): أزل مخلوقًا وتتبّع الأثر
-  S.foodweb = function (c) {
-    var cv = mk(c, 1000, 420), x = cv.getContext('2d');
-    var N = [['🦠', 'عوالق نباتية', 900, 90], ['🦐', 'كريل', 880, 300], ['🐟', 'سمكة', 640, 230], ['🦑', 'حبار', 420, 330], ['🐧', 'بطريق', 560, 70], ['🦭', 'فقمة', 140, 250], ['🐋', 'الحوت الرمادي', 230, 380], ['🐳', 'الحوت القاتل', 270, 80]];
-    var L = [[0, 1], [1, 2], [1, 3], [1, 6], [2, 5], [2, 4], [2, 7], [3, 5], [3, 4], [3, 7], [4, 7], [5, 7]];
-    var ct = ctrl(c, '<label>أزل: <select id="fS"><option value="-1">— لا شيء —</option>' + N.map(function (o, i) { return '<option value="' + i + '">' + o[0] + ' ' + o[1] + '</option>'; }).join('') + '</select></label><div class="read" id="fR"></div>');
-    var gone = -1;
-    ct.querySelector('#fS').onchange = function () { gone = +this.value; upd(); };
-    function upd() {
-      var R = ct.querySelector('#fR'); if (gone < 0) { R.innerHTML = 'السهم من المأكول إلى آكله (مسار الطاقة). أزل مخلوقًا وتتبّع الأثر.'; return; }
-      var eaters = L.filter(function (l) { return l[0] === gone; }).map(function (l) { return l[1]; });
-      var food = L.filter(function (l) { return l[1] === gone; }).map(function (l) { return l[0]; });
-      var starve = eaters.filter(function (e) { return L.filter(function (l) { return l[1] === e && l[0] !== gone; }).length === 0; });
-      R.innerHTML = '❌ أُزيل <b>' + N[gone][1] + '</b>. ' + (eaters.length ? 'يفقد <b>' + eaters.map(function (e) { return N[e][1]; }).join('، ') + '</b> مصدرًا للغذاء' + (starve.length ? '، و<b>' + starve.map(function (e) { return N[e][1]; }).join('، ') + '</b> لا يبقى له غذاء آخر فيتناقص بشدة' : '، فيعتمد على غذاء آخر في الشبكة') + '. ' : '') + (food.length ? 'وقد تزداد أعداد <b>' + food.map(function (f) { return N[f][1]; }).join('، ') + '</b> لقلة من يأكلها. ' : '') + (gone === 0 ? '⚠ العوالق النباتية هي <b>المنتج</b> الوحيد؛ بزوالها تنهار الشبكة كلها!' : '');
+  function F(x, sz, w) { x.font = (w || 700) + ' ' + sz + 'px "Readex Pro", Cairo, Tahoma, sans-serif'; }
+  function T(x, s, X, Y, sz, col, al, w) { F(x, sz, w); x.fillStyle = col || '#fff'; x.textAlign = al || 'center'; x.direction = 'rtl'; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); }
+  function rr(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  function lg(x, x0, y0, x1, y1, st) { var g = x.createLinearGradient(x0, y0, x1, y1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function rg(x, X, Y, r0, r1, st) { var g = x.createRadialGradient(X, Y, r0, X, Y, r1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function shadow(x, X, Y, w, h, a) { x.fillStyle = rg(x, X, Y, 0, w, [[0, 'rgba(0,0,0,' + (a || .28) + ')'], [1, 'rgba(0,0,0,0)']]); x.save(); x.translate(X, Y); x.scale(1, h / w); x.beginPath(); x.arc(0, 0, w, 0, 7); x.fill(); x.restore(); }
+  function pill(x, s, X, Y, sz, bg, fg) { F(x, sz); var w = x.measureText(s).width + sz * 1.2; x.fillStyle = bg; rr(x, X - w / 2, Y - sz * .95, w, sz * 1.5, sz * .75); x.fill(); T(x, s, X, Y + sz * .2, sz, fg || '#fff'); return w; }
+  function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function mix(a, b, t) { var A = a.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }), B = b.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }); return 'rgb(' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); }).join(',') + ')'; }
+  // جدول بيانات داخل المشهد (حتى يظهر دائمًا دون تمرير)
+  function ctable(x, X, Y, cw, head, rows, opt) {
+    opt = opt || {}; var rh = opt.rh || 30, hc = opt.hc || '#0F766E', w = cw.reduce(function (a, b) { return a + b; }, 0), h = rh * (rows.length + 1);
+    x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 10; x.fillStyle = '#fff'; rr(x, X, Y, w, h, 10); x.fill(); x.restore();
+    x.save(); rr(x, X, Y, w, h, 10); x.clip(); x.fillStyle = hc; x.fillRect(X, Y, w, rh);
+    var cx = X + w; head.forEach(function (hd, i) { T(x, hd, cx - cw[i] / 2, Y + rh * .7, opt.hs || 15, '#fff'); cx -= cw[i]; });
+    rows.forEach(function (r, j) { var y = Y + rh * (j + 1); if (j % 2) { x.fillStyle = '#F1F5F9'; x.fillRect(X, y, w, rh); } var cx2 = X + w; r.forEach(function (v, i) { T(x, n(v), cx2 - cw[i] / 2, y + rh * .7, opt.ds || 16, (opt.col && opt.col(j, i)) || '#0F172A'); cx2 -= cw[i]; }); });
+    x.restore(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, w, h, 10); x.stroke();
+  }
+  // عدسة مكبّرة تعرض تفاصيل
+  function lens(x, X, Y, r, draw, label) {
+    x.save(); x.beginPath(); x.arc(X, Y, r, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(X - r, Y - r, 2 * r, 2 * r); draw(X, Y, r); x.restore();
+    x.strokeStyle = '#334155'; x.lineWidth = 7; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); x.strokeStyle = '#94A3B8'; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, r - 4, 0, 7); x.stroke();
+    x.strokeStyle = '#475569'; x.lineWidth = 12; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + r * .72, Y + r * .72); x.lineTo(X + r * 1.15, Y + r * 1.15); x.stroke(); x.lineCap = 'butt';
+    if (label) pill(x, label, X, Y - r - 10, 15, '#334155');
+  }
+  // مشغّل التجارب
+  function lab(c, api, o) {
+    var DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), LH = o.h || 470; var cv = document.createElement('canvas'); cv.width = 1000 * DPR; cv.height = LH * DPR; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
+    var panel = document.createElement('div'); panel.className = 'labp'; c.appendChild(panel);
+    panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labend" hidden></div>';
+    var st = o.init ? o.init() : {}, k = -1;
+    st.T = 0; st.click = null; st.hover = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; }
+    cv.addEventListener('click', function (e) { st.click = pos(e); });
+    cv.addEventListener('mousemove', function (e) { st.hover = pos(e); });
+    cv.addEventListener('mouseleave', function () { st.hover = null; });
+    function next() {
+      k++; st.step = k; api && api.step && api.step(k);
+      if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api && api.done && api.done(); return; }
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
+      var bx = panel.querySelector('.labbtns'); bx.innerHTML = '';
+      (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { if (st.busy) return; b[1](st, e); }; bx.appendChild(e); });
+      if (s.bind) s.bind(st, bx);
     }
-    upd();
-    return loop(function (t) {
-      var g = x.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, '#E0F2FE'); g.addColorStop(1, '#0369A1'); x.fillStyle = g; x.fillRect(0, 0, 1000, 420);
-      L.forEach(function (l) { var on = l[0] !== gone && l[1] !== gone; arrow(x, [N[l[0]][2], N[l[0]][3]], [N[l[1]][2], N[l[1]][3]], on ? 'rgba(220,38,38,.85)' : 'rgba(100,116,139,.25)', on ? 4 : 2); });
-      N.forEach(function (o, i) { x.globalAlpha = i === gone ? .25 : 1; x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(o[2], o[3], 38, 0, 6.3); x.fill(); E(x, o[0], o[2], o[3] + 16, 44); T(x, o[1], o[2], o[3] + 58, 18, '#0F172A'); x.globalAlpha = 1; if (i === gone) T(x, '✖', o[2], o[3] + 12, 50, '#DC2626'); });
+    next();
+    var on = true;
+    (function loop(t) {
+      if (!on) return; st.T = t;
+      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, st, t, k); x.restore();
+      st.click = null;
+      if (k < o.steps.length && o.steps[k].ok && o.steps[k].ok(st) && !st.busy) { if (!st._w) st._w = t; if (t - st._w > 800) { st._w = 0; next(); } }
+      requestAnimationFrame(loop);
+    })(performance.now());
+    return function () { on = false; };
+  }
+  function pick(b, s, key, val) { b.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.v === String(val)); }); s[key] = val; }
+  function addBtn(b, html, v, fn) { var e = document.createElement('button'); e.className = 'btn sm'; e.dataset.v = v; e.innerHTML = html; e.onclick = fn; b.appendChild(e); return e; }
+
+
+  /* ================= رسوم مشتركة لمختبر المحاليل ================= */
+  var WATER = '#CFE8F7';
+  function bench(x, H) {
+    H = H || 470;
+    x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#F0FDFF'], [1, '#D5F3F7']]); x.fillRect(0, 0, 1000, H);
+    x.strokeStyle = 'rgba(14,116,144,.08)'; x.lineWidth = 1.5;
+    for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H - 70); x.stroke(); }
+    for (var j = 0; j < H - 70; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); }
+    x.fillStyle = lg(x, 0, H - 70, 0, H, [[0, '#334155'], [1, '#1E293B']]); x.fillRect(0, H - 70, 1000, 70);
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(0, H - 70, 1000, 4);
+  }
+  // كأس زجاجية مدرّجة: Y = القاع، lvl = نسبة الارتفاع (0..1)
+  function beaker(x, X, Y, w, h, lvl, col, o) {
+    o = o || {}; var L = X - w / 2, R = X + w / 2, Tp = Y - h, ly = Y - h * lvl;
+    shadow(x, X, Y + 4, w * .62, 10, .22);
+    if (lvl > 0) {
+      x.save(); x.beginPath(); x.moveTo(L + 3, ly); x.lineTo(L + 3, Y - 12); x.quadraticCurveTo(L + 3, Y - 3, L + 12, Y - 3); x.lineTo(R - 12, Y - 3); x.quadraticCurveTo(R - 3, Y - 3, R - 3, Y - 12); x.lineTo(R - 3, ly); x.closePath();
+      x.fillStyle = col; x.fill(); x.clip(); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(L, ly, w, 6); x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(R - 26, ly, 22, h); x.restore();
+      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2; x.beginPath(); x.ellipse(X, ly, w / 2 - 4, 4, 0, 0, 7); x.stroke();
+    }
+    x.fillStyle = 'rgba(224,242,254,.18)'; x.fillRect(L, Tp, w, h);
+    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 3; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(L - 7, Tp - 2); x.lineTo(L, Tp + 7); x.lineTo(L, Y - 12); x.quadraticCurveTo(L, Y, L + 12, Y); x.lineTo(R - 12, Y); x.quadraticCurveTo(R, Y, R, Y - 12); x.lineTo(R, Tp); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(L + 9, Tp + 16, 6, h - 40);
+    (o.marks || []).forEach(function (m) { var my = Y - h * m[0]; x.strokeStyle = 'rgba(51,65,85,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(R - 20, my); x.lineTo(R - 5, my); x.stroke(); if (m[1]) T(x, n(m[1]), R - 24, my + 5, 12, '#334155', 'right', 600); });
+    if (o.label) pill(x, o.label, X, Y + 34, o.ls || 16, o.lc || '#0E7490');
+    return ly;
+  }
+  // أنبوب اختبار: Yt = أعلى الأنبوب
+  function tube(x, X, Yt, w, h, lvl, col, o) {
+    o = o || {}; var L = X - w / 2, R = X + w / 2, B = Yt + h, ly = B - (h - w / 2) * lvl - w / 2 * (lvl > 0 ? 1 : 0);
+    if (lvl > 0) { x.save(); x.beginPath(); x.moveTo(L + 2, ly); x.lineTo(L + 2, B - w / 2); x.arc(X, B - w / 2, w / 2 - 2, Math.PI, 0, true); x.lineTo(R - 2, ly); x.closePath(); x.fillStyle = col; x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(L + 3, ly, w - 6, 3); }
+    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(L, Yt); x.lineTo(L, B - w / 2); x.arc(X, B - w / 2, w / 2, Math.PI, 0, true); x.lineTo(R, Yt); x.stroke();
+    x.beginPath(); x.ellipse(X, Yt, w / 2 + 2, 3, 0, 0, 7); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(L + 4, Yt + 10, 3, h - 30);
+    return ly;
+  }
+  function rod(x, X, Y1, Y2) { x.strokeStyle = 'rgba(203,213,225,.95)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y1); x.lineTo(X + 10, Y2); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X - 1, Y1 + 4); x.lineTo(X + 8, Y2 - 4); x.stroke(); x.lineCap = 'butt'; }
+  function thermo(x, X, Y, h, tC, max, lab) {
+    x.fillStyle = '#fff'; rr(x, X - 9, Y - h, 18, h, 9); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 2; rr(x, X - 9, Y - h, 18, h, 9); x.stroke();
+    var f = Math.max(0, Math.min(1, tC / (max || 100))); x.fillStyle = '#DC2626'; x.fillRect(X - 3, Y - 14 - (h - 26) * f, 6, (h - 26) * f + 4); x.beginPath(); x.arc(X, Y - 8, 11, 0, 7); x.fill();
+    pill(x, lab != null ? lab : n(Math.round(tC)) + '°س', X, Y - h - 16, 16, '#B91C1C');
+  }
+  function hotplate(x, X, Y, on) { x.fillStyle = '#475569'; rr(x, X - 120, Y, 240, 30, 8); x.fill(); x.fillStyle = on ? '#F97316' : '#94A3B8'; rr(x, X - 100, Y - 6, 200, 8, 4); x.fill(); x.fillStyle = on ? '#FDBA74' : '#CBD5E1'; x.beginPath(); x.arc(X + 90, Y + 15, 7, 0, 7); x.fill(); if (on) { x.fillStyle = 'rgba(249,115,22,.25)'; x.fillRect(X - 100, Y - 16, 200, 10); } }
+  function bubbles(x, X0, X1, Ytop, Ybot, t, k, sz) { x.fillStyle = 'rgba(255,255,255,.85)'; x.strokeStyle = 'rgba(148,163,184,.8)'; x.lineWidth = 1; for (var i = 0; i < k; i++) { var p = ((t / 1600) + i * 0.137) % 1, bx = X0 + ((i * 53) % 97) / 97 * (X1 - X0) + Math.sin(t / 300 + i) * 3, by = Ybot - p * (Ybot - Ytop); x.beginPath(); x.arc(bx, by, (sz || 3) * (0.6 + (i % 3) * .3), 0, 7); x.fill(); x.stroke(); } }
+  function sugarCube(x, X, Y, s, a) { x.globalAlpha = a == null ? 1 : a; var d = s * .35; x.fillStyle = '#FFFFFF'; x.fillRect(X - s / 2, Y - s, s, s); x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(X - s / 2, Y - s); x.lineTo(X - s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2, Y - s); x.fill(); x.fillStyle = '#CBD5E1'; x.beginPath(); x.moveTo(X + s / 2, Y - s); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - d); x.lineTo(X + s / 2, Y); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 1; x.strokeRect(X - s / 2, Y - s, s, s); var r = rnd(Math.round(X)); x.fillStyle = 'rgba(148,163,184,.5)'; for (var i = 0; i < s; i++) x.fillRect(X - s / 2 + r() * s, Y - s + r() * s, 1.5, 1.5); x.globalAlpha = 1; }
+  function grains(x, X, Y, w, k, col, seed) { var r = rnd(seed || 3); for (var i = 0; i < k; i++) { var a = r(), b = r(); x.fillStyle = col || '#fff'; x.fillRect(X + (a - .5) * w * (1 - b * .6), Y - b * w * .18, 2.5, 2.5); } }
+  function clock(x, X, Y, r, hrs) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 4; x.stroke(); for (var i = 0; i < 12; i++) { var a = i / 12 * 6.283; x.lineWidth = 2; x.beginPath(); x.moveTo(X + Math.sin(a) * r * .8, Y - Math.cos(a) * r * .8); x.lineTo(X + Math.sin(a) * r * .92, Y - Math.cos(a) * r * .92); x.stroke(); } var ah = hrs / 12 * 6.283, am = (hrs % 1) * 6.283 * 1; x.lineCap = 'round'; x.lineWidth = 5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(ah) * r * .5, Y - Math.cos(ah) * r * .5); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#0E7490'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(am * 12) * r * .75, Y - Math.cos(am * 12) * r * .75); x.stroke(); x.lineCap = 'butt'; }
+  // ألوان كاشف الملفوف البنفسجي (جدول الكتاب)
+  var CAB = [['#E11D2E', 'حمض قوي'], ['#BE123C', 'حمض متوسط القوة'], ['#B0178F', 'حمض ضعيف'], ['#5B5FB0', 'محلول متعادل'], ['#0E9F8E', 'قاعدة ضعيفة'], ['#16A34A', 'قاعدة متوسطة القوة'], ['#EAD20A', 'قاعدة قوية']];
+  function cabByPH(p) { return p < 2.5 ? 0 : p < 4.5 ? 1 : p < 6.5 ? 2 : p <= 7.5 ? 3 : p < 9.5 ? 4 : p < 11.5 ? 5 : 6; }
+  function cabChart(x, X, Y) { x.fillStyle = '#fff'; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.stroke(); T(x, 'لون عصير الملفوف', X + 105, Y + 21, 14, '#4C1D95'); CAB.forEach(function (c, i) { x.fillStyle = c[0]; rr(x, X + 10, Y + 32 + i * 30, 52, 22, 5); x.fill(); T(x, c[1], X + 200, Y + 49 + i * 30, 14, '#0F172A', 'right', 600); }); }
+
+  var IMG7 = {};
+  function im7(k) { if (!window.IMG || !IMG[k]) return null; if (!IMG7[k]) { IMG7[k] = new Image(); IMG7[k].src = IMG[k]; } var i = IMG7[k]; return i.complete && i.naturalWidth ? i : null; }
+  function bp(x, H, a) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#F5F8FF'], [1, '#E9EEFB']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(67,56,202,.07)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 40) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
+  function card7(x, X, Y, w, h, col, fill) { x.save(); x.shadowColor = 'rgba(15,23,42,.12)'; x.shadowBlur = 10; x.fillStyle = fill || '#fff'; rr(x, X, Y, w, h, 14); x.fill(); x.restore(); x.strokeStyle = col || '#DCE3F5'; x.lineWidth = 2; rr(x, X, Y, w, h, 14); x.stroke(); }
+  function arrow7(x, X1, Y1, X2, Y2, col, w) { var a = Math.atan2(Y2 - Y1, X2 - X1); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w || 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2 - Math.cos(a) * 12, Y2 - Math.sin(a) * 12); x.stroke(); x.beginPath(); x.moveTo(X2, Y2); x.lineTo(X2 - Math.cos(a - .45) * 18, Y2 - Math.sin(a - .45) * 18); x.lineTo(X2 - Math.cos(a + .45) * 18, Y2 - Math.sin(a + .45) * 18); x.closePath(); x.fill(); x.lineCap = 'butt'; }
+  function hit(s, X, Y, r) { return s.click && Math.hypot(s.click[0] - X, s.click[1] - Y) < r; }
+  function inR(s, X, Y, w, h) { return s.click && s.click[0] > X && s.click[0] < X + w && s.click[1] > Y && s.click[1] < Y + h; }
+  function quiz(opts, ok) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }; }
+  function wrong(x, s, ok, X, Y) { if (s.q && s.q !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s.q === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
+  // عضلة على شكل مغزل بين نقطتين؛ k = درجة الانقباض (0..1)
+  function muscle(x, X1, Y1, X2, Y2, side, k, col) {
+    var mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2, a = Math.atan2(Y2 - Y1, X2 - X1), L = Math.hypot(X2 - X1, Y2 - Y1);
+    var len = L * (.78 - .12 * k), th = 16 + 20 * k;
+    x.save(); x.translate(mx, my); x.rotate(a); x.translate(0, side * (20 + 8 * k));
+    x.fillStyle = mix(col === 'b' ? 'F9A8B4' : 'FCA5A5', col === 'b' ? 'BE123C' : 'DC2626', k); x.strokeStyle = 'rgba(127,29,29,.6)'; x.lineWidth = 2;
+    x.beginPath(); x.ellipse(0, 0, len / 2, th, 0, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.5; for (var i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(-len / 2 + 14, i * th / 4.5); x.quadraticCurveTo(0, i * th / 3.2, len / 2 - 14, i * th / 4.5); x.stroke(); }
+    x.strokeStyle = '#E5E7EB'; x.lineWidth = 5; x.beginPath(); x.moveTo(-len / 2, 0); x.lineTo(-L / 2 + 6, -side * 14); x.moveTo(len / 2, 0); x.lineTo(L / 2 + 6, -side * 14); x.stroke();
+    x.restore();
+    return [mx + Math.cos(a + Math.PI / 2) * side * (20 + 8 * k), my + Math.sin(a + Math.PI / 2) * side * (20 + 8 * k)];
+  }
+  function boneSeg(x, X1, Y1, X2, Y2, w) { x.strokeStyle = '#E7DCC4'; x.lineWidth = w || 22; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.strokeStyle = '#FFFBF0'; x.lineWidth = (w || 22) * .45; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.fillStyle = '#F5EEDC'; x.strokeStyle = '#C9B98F'; x.lineWidth = 2; [[X1, Y1], [X2, Y2]].forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], (w || 22) * .62, 0, 7); x.fill(); x.stroke(); }); x.lineCap = 'butt'; }
+
+  function skinG(x, X0, Y0, X1, Y1) { return lg(x, X0, Y0, X1, Y1, [[0, '#FBE3CF'], [.55, '#F2C4A2'], [1, '#DDA27C']]); }
+  function capsule(x, X1, Y1, X2, Y2, r1, r2) { var a = Math.atan2(Y2 - Y1, X2 - X1), nx = -Math.sin(a), ny = Math.cos(a); x.beginPath(); x.moveTo(X1 + nx * r1, Y1 + ny * r1); x.lineTo(X2 + nx * r2, Y2 + ny * r2); x.arc(X2, Y2, r2, a + Math.PI / 2, a - Math.PI / 2, true); x.lineTo(X1 - nx * r1, Y1 - ny * r1); x.arc(X1, Y1, r1, a - Math.PI / 2, a + Math.PI / 2, true); x.closePath(); }
+  function room(x, H, wall) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, wall || '#EEF2FF'], [.82, '#E2E8F7'], [.82, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, H * .82, 1000, 3); }
+  function table7(x, X, Y, W, H2) { x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 14; x.shadowOffsetY = 6; x.fillStyle = lg(x, 0, Y, 0, Y + 28, [[0, '#D9A066'], [.5, '#B9773E'], [1, '#8A5229']]); rr(x, X, Y, W, 28, 8); x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, X + 10, Y + 4, W - 20, 5, 3); x.fill(); [X + 24, X + W - 46].forEach(function (lx) { x.fillStyle = lg(x, lx, 0, lx + 22, 0, [[0, '#7A4520'], [.5, '#A8662F'], [1, '#6B3A18']]); x.fillRect(lx, Y + 28, 22, H2); }); }
+  function place(k, X, Y, W, H, al) { var I = im7(k); if (!I) return null; var s = Math.min(W / I.naturalWidth, H / I.naturalHeight), w = I.naturalWidth * s, h = I.naturalHeight * s; var dx = X + (al === 'r' ? W - w : al === 'l' ? 0 : (W - w) / 2), dy = Y + (H - h) / 2; return { I: I, x: dx, y: dy, w: w, h: h, s: s, p: function (ix, iy) { return [dx + ix * s, dy + iy * s]; } }; }
+  function drawP(x, P, shadow) { if (!P) return; x.save(); if (shadow !== false) { x.shadowColor = 'rgba(15,23,42,.22)'; x.shadowBlur = 18; x.shadowOffsetY = 6; } x.drawImage(P.I, P.x, P.y, P.w, P.h); x.restore(); }
+  function glow(x, X, Y, rx, ry, col, a) { x.save(); var g = x.createRadialGradient(X, Y, 0, X, Y, Math.max(rx, ry)); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); x.restore(); }
+  function ring(x, X, Y, r, t, col) { x.strokeStyle = col || 'rgba(15,118,110,' + (.45 + .4 * Math.sin(t / 200)) + ')'; x.lineWidth = 4; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); }
+  function pathAt(pts, f) { var L = [0], i; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); var d = f * L[L.length - 1]; for (i = 1; i < pts.length; i++) if (d <= L[i]) { var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; } return pts[pts.length - 1]; }
+  function stroke(x, pts, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.stroke(); x.lineCap = 'butt'; }
+  function quiz2(opts, key) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, key, o[1]); }); }); }; }
+  function wrong2(x, s, key, ok, X, Y) { if (s[key] && s[key] !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s[key] === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
+  function F2(P, fx, fy) { return [P.x + fx * P.w, P.y + fy * P.h]; }
+  function soft(x, H, a, b) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#FDF4FF'], [1, b || '#F5F3FF']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(219,39,119,.05)'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 137) % 1000, (i * 89) % H, 18 + (i % 4) * 9, 0, 7); x.fill(); } }
+  function wrapT(x, s, X, Y, w, sz, col, lh) { F(x, sz); var words = s.split(' '), line = '', yy = Y; words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > w && line) { T(x, line, X, yy, sz, col, 'right'); line = wd; yy += lh || sz * 1.45; } else line = t; }); if (line) T(x, line, X, yy, sz, col, 'right'); return yy; }
+  /* ================= «منصة الاستقصاء»: مكوّن المختبرات الاستقصائية (الفصول ١٠–١٢) =================
+     مشهد على طاولة المختبر + شريط تحكم (اختيارات ومنزلقات وأزرار) + شاشات قراءة رقمية + دفتر مختبر بمهام تُشطب تلقائيًّا */
+  function inq(c, api, o) {
+    var H = o.h || 430, DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
+    var root = document.createElement('div'); root.className = 'inq'; c.appendChild(root);
+    root.innerHTML = '<div class="inq-bench"><div class="inq-head"><span class="inq-led"></span><b>' + (o.icon || '🔬') + ' ' + o.name + '</b><span class="inq-sub">' + (o.sub || 'غيّر المتغيّر · لاحظ القراءات · سجّل') + '</span></div>' +
+      '<div class="inq-stage"><canvas></canvas><div class="inq-toast"></div></div><div class="inq-ctl"></div><div class="inq-read"></div></div>' +
+      '<aside class="inq-book"><div class="inq-bt">📓 دفتر المختبر <span class="inq-prog"></span></div><ol class="inq-tasks"></ol><div class="inq-tab"></div><div class="inq-quiz"></div><div class="inq-end" hidden></div></aside>';
+    var cv = root.querySelector('canvas'); cv.width = 1000 * DPR; cv.height = H * DPR; var x = cv.getContext('2d');
+    var s = o.init ? o.init() : {}; s.T = 0; s.click = null; s.down = false; s.mx = -1; s.my = -1; s.rows = s.rows || []; s.used = {};
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * H / r.height]; }
+    cv.addEventListener('pointerdown', function (e) { var p = pos(e); s.down = true; s.mx = p[0]; s.my = p[1]; s.press = p; });
+    cv.addEventListener('pointermove', function (e) { var p = pos(e); s.mx = p[0]; s.my = p[1]; });
+    window.addEventListener('pointerup', function () { s.down = false; });
+    cv.addEventListener('click', function (e) { s.click = pos(e); });
+    var toastEl = root.querySelector('.inq-toast'), tt = 0;
+    s.toast = function (m, bad) { toastEl.textContent = m; toastEl.className = 'inq-toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { toastEl.className = 'inq-toast'; }, 2200); };
+    // شريط التحكم
+    var ctl = root.querySelector('.inq-ctl');
+    (o.ctl || []).forEach(function (g) {
+      var w = document.createElement('div'); w.className = 'inq-g';
+      if (g.opts) {
+        w.innerHTML = '<span class="inq-gl">' + g.label + '</span><div class="inq-seg"></div>';
+        var seg = w.querySelector('.inq-seg');
+        g.opts.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = op[1]; b.dataset.v = op[0]; b.onclick = function () { s[g.k] = op[0]; (s.used[g.k] = s.used[g.k] || {})[op[0]] = 1; seg.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', z === b); }); if (g.on) g.on(s, op[0]); }; seg.appendChild(b); if (s[g.k] === op[0]) b.setAttribute('aria-pressed', true); });
+      } else {
+        w.innerHTML = '<span class="inq-gl">' + g.label + ' <output></output></span><input type="range" min="' + g.min + '" max="' + g.max + '" step="' + (g.step || 1) + '" value="' + s[g.k] + '">';
+        var r = w.querySelector('input'), out = w.querySelector('output');
+        var upd = function () { out.textContent = n(s[g.k]) + ' ' + (g.unit || ''); };
+        r.oninput = function () { s[g.k] = +r.value; (s.used[g.k] = s.used[g.k] || {})[r.value] = 1; upd(); if (g.on) g.on(s, +r.value); }; upd();
+        s['_set_' + g.k] = function (v) { r.value = v; r.oninput(); };
+      }
+      ctl.appendChild(w);
     });
+    var acts = document.createElement('div'); acts.className = 'inq-acts'; ctl.appendChild(acts);
+    (o.act || []).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'inq-go'; b.innerHTML = a[0]; b.onclick = function () { a[1](s, b); }; acts.appendChild(b); });
+    if (o.cols) { var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'inq-go rec'; rb.innerHTML = '📌 سجّل في الجدول'; rb.onclick = function () { var r = o.rec(s); if (!r) return; var key = r.join('|'); if (s.rows.some(function (q) { return q.join('|') === key; })) { s.toast('هذه القراءة مسجلة من قبل'); return; } s.rows.push(r); if (s.rows.length > 8) s.rows.shift(); s.toast('✓ سُجّلت القراءة'); }; acts.appendChild(rb); }
+    // شاشات القراءة
+    var rd = root.querySelector('.inq-read'), tiles = (o.read || []).map(function (q) { var d = document.createElement('div'); d.className = 'inq-tile'; d.innerHTML = '<small>' + q[0] + '</small><b>—</b><i>' + (q[2] || '') + '</i>'; rd.appendChild(d); return d.querySelector('b'); });
+    if (!tiles.length) rd.remove();
+    // الدفتر: المهام
+    var tl = root.querySelector('.inq-tasks'), prog = root.querySelector('.inq-prog'), tab = root.querySelector('.inq-tab'), qz = root.querySelector('.inq-quiz'), endEl = root.querySelector('.inq-end');
+    var tasks = (o.tasks || []).map(function (t) { var li = document.createElement('li'); li.innerHTML = '<span class="inq-ck"></span><span>' + t[0] + '</span>'; tl.appendChild(li); return { li: li, ok: t[1], done: false }; });
+    var quiz = o.quiz || [], qi = 0, qdone = false, fin = false, lastTab = '', lastRead = [];
+    function showQuiz() {
+      if (qi >= quiz.length) { qdone = true; qz.innerHTML = ''; return; }
+      var q = quiz[qi]; qz.innerHTML = '<div class="inq-qh">❓ سؤال ' + n(qi + 1) + ' من ' + n(quiz.length) + '</div><div class="inq-qq">' + q.q + '</div><div class="inq-qo"></div><div class="inq-qf"></div>';
+      var box = qz.querySelector('.inq-qo'), fb = qz.querySelector('.inq-qf');
+      q.o.forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = t; b.onclick = function () { if (i === q.a) { b.className = 'ok'; fb.innerHTML = '✅ ' + (q.why || 'إجابة صحيحة!'); fb.className = 'inq-qf ok'; box.querySelectorAll('button').forEach(function (z) { z.disabled = true; }); setTimeout(function () { qi++; showQuiz(); }, 1400); } else { b.className = 'no'; fb.innerHTML = '🤔 ' + (q.hint || 'ارجع إلى قراءاتك وجرّب مرة أخرى.'); fb.className = 'inq-qf no'; } }; box.appendChild(b); });
+    }
+    var on = true, lastT = performance.now(), stepK = -1;
+    function progress() {
+      var k = tasks.filter(function (t) { return t.done; }).length;
+      prog.textContent = '(' + n(k) + '/' + n(tasks.length) + ')';
+      if (k !== stepK) { stepK = k; api.step(k); }
+      if (k === tasks.length && !qz.dataset.on) { qz.dataset.on = 1; qz.classList.add('show'); showQuiz(); }
+      if (k === tasks.length && qdone && !fin) { fin = true; endEl.hidden = false; endEl.innerHTML = '🔎 <b>الاستنتاج:</b> ' + o.end(s); root.classList.add('done'); api.done && api.done(); }
+    }
+    progress();
+    (function loop(t) {
+      if (!on) return; var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; s.T = t;
+      if (o.tick) o.tick(s, dt);
+      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, s, t); x.restore();
+      s.click = null; s.press = null;
+      tasks.forEach(function (q) { if (!q.done && q.ok(s)) { q.done = true; q.li.className = 'ok'; s.toast('✓ ' + q.li.textContent); } });
+      if (!fin) progress();
+      (o.read || []).forEach(function (q, i) { var v = q[1](s); if (v !== lastRead[i]) { lastRead[i] = v; tiles[i].textContent = v; } });
+      if (o.cols) { var h = s.rows.length ? '<table class="inq-t"><tr>' + o.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + s.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + n(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<div class="inq-empty">📋 جدول البيانات فارغ — سجّل قراءاتك</div>'; if (h !== lastTab) { tab.innerHTML = h; lastTab = h; } }
+      requestAnimationFrame(loop);
+    })(lastT);
+    return function () { on = false; };
+  }
+  // أدوات رسم مشتركة لمختبرات الاستقصاء
+  function benchBg(x, H, top, bot) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, top || '#F1F7FA'], [1, bot || '#E3EEF3']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(12,53,71,.05)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
+  function benchTop(x, Y, H) { x.fillStyle = lg(x, 0, Y, 0, Y + 18, [[0, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, Y, 1000, 18); x.fillStyle = '#64748B'; x.fillRect(0, Y + 18, 1000, (H || 470) - Y - 18); }
+  function gauge(x, X, Y, r, v, max, lab, col) { x.save(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(X, Y, r + 6, Math.PI, 0); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 10; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, 0); x.stroke(); x.strokeStyle = col || '#22D3EE'; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, Math.PI + Math.PI * Math.max(0, Math.min(1, v / max))); x.stroke(); var a = Math.PI + Math.PI * Math.max(0, Math.min(1, v / max)); x.strokeStyle = '#F8FAFC'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * (r - 14), Y + Math.sin(a) * (r - 14)); x.stroke(); T(x, lab, X, Y + 22, 15, '#0F172A'); x.restore(); }
+  function thermo(x, X, Y, h, v, max, col) { x.fillStyle = '#fff'; rr(x, X - 9, Y, 18, h, 9); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, X - 9, Y, 18, h, 9); x.stroke(); var f = Math.max(0.03, Math.min(1, v / max)); x.fillStyle = col || '#DC2626'; rr(x, X - 5, Y + h - (h - 8) * f - 4, 10, (h - 8) * f, 5); x.fill(); x.beginPath(); x.arc(X, Y + h + 8, 14, 0, 7); x.fill(); x.strokeStyle = '#475569'; x.stroke(); }
+  /* ================= مختبرات الفصل العاشر «كوكب مستدام» — بأسلوب الاستقصاء (مثل «مختبر المادة العجيب») ================= */
+  function sky(x, H, a, b) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, a], [1, b]]); x.fillRect(0, 0, 1000, H); }
+  function sunAt(x, X, Y, r, k) { glow(x, X, Y, r * 2.4, r * 2.4, '251,191,36', .35 * k); x.fillStyle = '#FBBF24'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); }
+  function cloud(x, X, Y, s, a) { x.fillStyle = 'rgba(255,255,255,' + (a || .95) + ')'; [[0, 0, 26], [26, -12, 30], [56, 0, 24], [28, 8, 26]].forEach(function (c) { x.beginPath(); x.arc(X + c[0] * s, Y + c[1] * s, c[2] * s, 0, 7); x.fill(); }); }
+  function house(x, X, Y, lit) { x.fillStyle = '#F1F5F9'; x.fillRect(X, Y, 70, 50); x.fillStyle = '#B45309'; x.beginPath(); x.moveTo(X - 8, Y); x.lineTo(X + 35, Y - 32); x.lineTo(X + 78, Y); x.fill(); x.fillStyle = lit > 0 ? 'rgba(250,204,21,' + (.35 + .65 * lit) + ')' : '#334155'; x.fillRect(X + 10, Y + 12, 18, 16); x.fillRect(X + 42, Y + 12, 18, 16); if (lit > 0) glow(x, X + 35, Y + 20, 60, 40, '250,204,21', .25 * lit); x.fillStyle = '#78350F'; x.fillRect(X + 28, Y + 30, 14, 20); }
+
+  // ── ١) التجربة الاستهلالية: تعرية التربة ──
+  S.lab_erosion = function (c, api) {
+    return inq(c, api, { name: 'نموذج التل والوادي', icon: '⛰', sub: 'قارن التربة المكشوفة بالمغطاة بالحزازيات', h: 420,
+      init: function () { return { side: 'bare', rain: 2, raining: 0, lossB: 0, lossM: 0, ev: 0, drops: [], heavyB: 0, heavyM: 0, last: null, didB: 0, didM: 0 }; },
+      ctl: [{ k: 'side', label: 'أين ترش الماء؟', opts: [['bare', '🟫 الجزء المكشوف'], ['moss', '🌿 الجزء المغطى']] }, { k: 'rain', label: 'شدة المطر', opts: [[1, 'خفيف'], [2, 'متوسط'], [3, 'غزير']] }],
+      act: [['🌧 رُشّ الماء', function (s) { if (s.raining > 0) return; s.raining = 2.6; s.ev = 0; }], ['↺ نموذج جديد', function (s) { s.lossB = s.lossM = 0; s.last = null; s.toast('شُكّل نموذج جديد'); }]],
+      tick: function (s, dt) {
+        if (s.raining > 0) { s.raining -= dt; var r = s.rain * s.rain * 3.2 * dt; if (s.side === 'bare') { s.lossB += r; s.ev += r; } else { s.lossM += r * .07; s.ev += r * .07; }
+          for (var i = 0; i < s.rain * 3; i++) s.drops.push([(s.side === 'bare' ? 70 : 530) + Math.random() * 400, -10, 6 + Math.random() * 4]);
+          if (s.raining <= 0) { s.last = [s.side === 'bare' ? 'مكشوف' : 'مغطى', ['خفيف', 'متوسط', 'غزير'][s.rain - 1], s.ev.toFixed(1)]; if (s.side === 'bare') { s.didB = 1; if (s.rain === 3) s.heavyB = 1; } else { s.didM = 1; if (s.rain === 3) s.heavyM = 1; } } }
+        s.drops = s.drops.filter(function (d) { d[1] += d[2] * 60 * dt; return d[1] < 300; });
+      },
+      read: [['تربة منجرفة (مكشوف)', function (s) { return n(s.lossB.toFixed(1)); }, 'جم'], ['تربة منجرفة (مغطى)', function (s) { return n(s.lossM.toFixed(1)); }, 'جم'], ['عكارة الوادي', function (s) { return n(Math.min(100, Math.round((s.lossB + s.lossM) * 2))); }, '٪']],
+      tasks: [['رُشّ الماء على الجزء المكشوف من التربة.', function (s) { return s.didB; }], ['رُشّ الماء على الجزء المغطى بالحزازيات.', function (s) { return s.didM; }], ['جرّب المطر الغزير على الجزأين وقارن.', function (s) { return s.heavyB && s.heavyM; }], ['سجّل قراءتين على الأقل في الجدول.', function (s) { return s.rows.length >= 2; }]],
+      cols: ['الجزء', 'المطر', 'المنجرف (جم)'], rec: function (s) { if (!s.last) { s.toast('رُشّ الماء أولًا', 1); return null; } return s.last; },
+      quiz: [{ q: 'أي الجزأين فقد كمية أكبر من التربة؟', o: ['الجزء المكشوف', 'الجزء المغطى بالحزازيات', 'فقدا الكمية نفسها'], a: 0, why: 'التربة المكشوفة لا يحميها غطاء نباتي من قطرات المطر وجريان الماء.' }, { q: 'ما دور الغطاء النباتي في التجربة؟', o: ['يزيد انجراف التربة', 'يحمي التربة السطحية من الأمطار والرياح', 'لا تأثير له'], a: 1, why: 'تحمي النباتات التربة السطحية الغنية بالمواد المغذية.' }],
+      end: function (s) { return 'انجرف من الجزء المكشوف ' + n(s.lossB.toFixed(1)) + ' جم مقابل ' + n(s.lossM.toFixed(1)) + ' جم فقط من الجزء المغطى: <b>النباتات تحمي الطبقة السطحية من التربة</b>، وعندما تكون التربة غير محمية تنجرف بالأمطار إلى الوادي.'; },
+      draw: function (x, s, t) {
+        sky(x, 420, '#DBEAFE', '#F0F9FF'); benchTop(x, 360, 420);
+        x.fillStyle = '#CBD5E1'; rr(x, 40, 300, 920, 64, 14); x.fill();
+        [[70, s.lossB, 0], [530, s.lossM, 1]].forEach(function (m) { var X = m[0], h = 150 - Math.min(85, m[1] * .8);
+          function hy(px) { var u = (px - X - 150) / 95; return 300 - h * Math.exp(-u * u); }
+          x.fillStyle = lg(x, 0, 300 - h, 0, 300, [[0, '#A16207'], [1, '#713F12']]); x.beginPath(); x.moveTo(X, 300); for (var px = X; px <= X + 400; px += 8) x.lineTo(px, hy(px)); x.lineTo(X + 400, 300); x.closePath(); x.fill();
+          var dep = Math.min(30, m[1] * .35); x.fillStyle = '#7C4A12'; x.beginPath(); x.ellipse(X + 330, 300, 40 + dep * 2, 4 + dep * .55, 0, Math.PI, 0); x.fill();
+          if (m[1] > 2) { x.fillStyle = 'rgba(146,98,40,' + Math.min(.7, m[1] / 40) + ')'; x.beginPath(); x.ellipse(X + 330, 304, 70, 6, 0, 0, 7); x.fill(); }
+          if (m[2]) for (var i = 0; i < 30; i++) { var qx = X + 40 + i * 11, qy = hy(qx); x.fillStyle = i % 2 ? '#15803D' : '#22C55E'; x.beginPath(); x.ellipse(qx, qy - 3, 8, 7, 0, 0, 7); x.fill(); }
+          pill(x, m[2] ? 'مغطى بالحزازيات' : 'تربة مكشوفة', X + 200, 395, 17, m[2] ? '#15803D' : '#92400E'); });
+        x.fillStyle = 'rgba(96,165,250,.9)'; s.drops.forEach(function (d) { x.fillRect(d[0], d[1], 2.5, 9); });
+        if (s.raining > 0) { x.save(); x.translate(s.side === 'bare' ? 270 : 730, 40); T(x, '🚿', 0, 20, 46); x.restore(); }
+      } });
   };
 
-  // ٢) تمثيل الجماعات: البوم والفئران (الجدول 1) أو الأرانب والقطط البرية (مراجعة الفصل)
-  S.popcycle = function (c) {
-    var cv = mk(c, 1000, 400), x = cv.getContext('2d');
-    var SETS = { owl: { lab: ['الشهر ١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], a: [6, 5, 4, 3, 3, 4, 5, 4, 6], b: [2, 3, 4, 4, 2, 1, 4, 3, 4], na: 'الفأر', nb: 'البوم', max: 8 }, rab: { lab: ['١٩٧٠', '١٩٧٥', '١٩٨٠', '١٩٨٥', '١٩٩٠'], a: [100, 133, 94, 65, 80], b: [39, 80, 61, 63, 45], na: 'الأرانب', nb: 'القطط البرية', max: 150 } };
-    var ct = ctrl(c, '<select id="pS"><option value="owl">🦉 البوم والفئران</option><option value="rab">🐇 الأرانب والقطط البرية</option></select> <button class="btn sm" id="pN">➕ نقطة</button> <button class="btn sm" id="pA">⏩ الكل</button><div class="read" id="pR"></div>');
-    var cur = 'owl', k = 1;
-    ct.querySelector('#pS').onchange = function () { cur = this.value; k = 1; };
-    ct.querySelector('#pN').onclick = function () { k = Math.min(SETS[cur].a.length, k + 1); };
-    ct.querySelector('#pA').onclick = function () { k = SETS[cur].a.length; };
-    return loop(function () {
-      var D = SETS[cur], m = D.a.length; x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 400);
-      var X0 = 110, X1 = 940, Y0 = 340, Y1 = 40;
-      x.strokeStyle = '#E2E8F0'; x.lineWidth = 1; for (var g = 0; g <= 4; g++) { var yy = Y0 - (Y0 - Y1) * g / 4; x.beginPath(); x.moveTo(X0, yy); x.lineTo(X1, yy); x.stroke(); T(x, n(Math.round(D.max * g / 4)), X0 - 30, yy + 6, 16, '#475569'); }
-      function px(i) { return X0 + (X1 - X0) * i / (m - 1); } function py(v) { return Y0 - (Y0 - Y1) * v / D.max; }
-      D.lab.forEach(function (l, i) { T(x, l, px(i), Y0 + 30, 16, '#334155'); });
-      [[D.a, '#2563EB', D.na], [D.b, '#DC2626', D.nb]].forEach(function (s, j) { x.strokeStyle = s[1]; x.lineWidth = 4; x.beginPath(); for (var i = 0; i < k; i++) i ? x.lineTo(px(i), py(s[0][i])) : x.moveTo(px(i), py(s[0][i])); x.stroke(); for (i = 0; i < k; i++) { x.fillStyle = s[1]; x.beginPath(); x.arc(px(i), py(s[0][i]), 6, 0, 6.3); x.fill(); } x.fillRect(780 - j * 170, 14, 26, 10); T(x, s[2], 760 - j * 170, 26, 18, s[1], 'right'); });
-      ct.querySelector('#pR').innerHTML = k < m ? 'أضف النقاط: ماذا يحدث للمفترس بعد تغيّر الفريسة؟' : (cur === 'owl' ? 'تزداد <b>الفئران</b> فيزداد <b>البوم</b> بعدها، ثم تقل الفئران بالافتراس فيقل البوم.' : 'تزداد <b>الأرانب</b> فتزداد <b>القطط</b>، ثم تقل الأرانب بالافتراس فتقل القطط.');
-    });
+  // ── ٢) تجربة التعدين: منجم الكعكة ──
+  S.lab_mine = function (c, api) {
+    var R = rnd(7), chips = [];
+    for (var i = 0; i < 6; i++) chips.push({ x: 330 + R() * 340, y: 150 + R() * 70, d: 1, k: 0, got: 0 });
+    for (i = 0; i < 4; i++) chips.push({ x: 360 + R() * 280, y: 255 + R() * 50, d: 4, k: 0, got: 0 });
+    return inq(c, api, { name: 'منجم الكعكة', icon: '🍪', sub: 'اضغط على الكعكة لتحفر وتستخرج الترسبات', h: 420,
+      init: function () { return { tool: 'pick', holes: [], digs: 0, fixed: 0, fixK: 0, tools: {} }; },
+      ctl: [{ k: 'tool', label: 'أداة الحفر', opts: [['pick', '🪥 عود أسنان'], ['spoon', '🥄 ملعقة']] }],
+      act: [['🔧 أصلح الأرض', function (s) { if (!s.holes.length) { s.toast('احفر أولًا', 1); return; } s.fixed = 1; s.fixK = 1; s.toast('حاولت إرجاع الكعكة إلى شكلها…'); }]],
+      tick: function (s) { if (s.click) { var p = s.click; if (Math.hypot(p[0] - 500, (p[1] - 230) * 1.45) < 205) { var r = s.tool === 'pick' ? 16 : 34; s.holes.push([p[0], p[1], r, s.fixK ? .5 : 1]); s.digs++; s.tools[s.tool] = 1;
+        chips.forEach(function (ch) { if (!ch.got && Math.hypot(ch.x - p[0], ch.y - p[1]) < r + 12) { ch.k++; if (ch.k >= ch.d) { ch.got = 1; s.toast(ch.d > 1 ? '⛏ استخرجت ترسبًا عميقًا بعد ' + n(ch.k) + ' ضربات!' : '✨ ترسب قريب من السطح'); } } }); } } },
+      read: [['ترسبات قريبة', function () { return n(chips.filter(function (q) { return q.got && q.d === 1; }).length) + '/٦'; }, ''], ['ترسبات عميقة', function () { return n(chips.filter(function (q) { return q.got && q.d > 1; }).length) + '/٤'; }, ''], ['مرات الحفر', function (s) { return n(s.digs); }, ''], ['الضرر في الكعكة', function (s) { var a = s.holes.reduce(function (z, h) { return z + h[2] * h[2] * h[3]; }, 0); return n(Math.min(100, Math.round(a / 1300))); }, '٪']],
+      tasks: [['استخرج ٣ ترسبات قريبة من السطح.', function () { return chips.filter(function (q) { return q.got && q.d === 1; }).length >= 3; }], ['استخرج ترسبًا عميقًا واحدًا على الأقل (لاحظ عدد الضربات).', function () { return chips.some(function (q) { return q.got && q.d > 1; }); }], ['جرّب أداتي الحفر.', function (s) { return s.tools.pick && s.tools.spoon; }], ['اضغط «أصلح الأرض» ولاحظ: هل عادت كما كانت؟', function (s) { return s.fixed; }]],
+      quiz: [{ q: 'هل استطعت إرجاع الكعكة (الأرض) إلى شكلها السابق تمامًا؟', o: ['نعم تمامًا', 'لا، بقيت آثار الحفر'], a: 1, why: 'لا يمكن إصلاح الأرض بعد التعدين كما كانت.' }, { q: 'أي الترسبات احتاجت حفرًا وتخريبًا أكثر؟', o: ['القريبة من السطح', 'العميقة في القشرة'], a: 1, why: 'العميقة تتطلب إزالة الطبقات التي فوقها.' }],
+      end: function (s) { return 'حفرت ' + n(s.digs) + ' مرة. الترسبات القريبة أسهل استخراجًا لكنها تُتلف السطح، والعميقة تحتاج إلى حفر أكثر وتخريب أكبر، ولم تعد الأرض كما كانت بعد الإصلاح: <b>التعدين يزيل طبقات التربة والصخور ويدمر النظام البيئي</b>.'; },
+      draw: function (x, s, t) {
+        benchBg(x, 420, '#FFF7ED', '#FDE7CF'); benchTop(x, 372, 420);
+        x.fillStyle = '#F8FAFC'; x.beginPath(); x.ellipse(500, 300, 290, 70, 0, 0, 7); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 3; x.stroke();
+        x.save(); x.beginPath(); x.ellipse(500, 230, 205, 141, 0, 0, 7); x.clip();
+        x.fillStyle = lg(x, 0, 90, 0, 370, [[0, '#E9B872'], [.4, '#D4964E'], [1, '#A86A2C']]); x.fillRect(290, 80, 420, 300);
+        x.strokeStyle = 'rgba(120,53,15,.25)'; x.setLineDash([6, 8]); x.beginPath(); x.moveTo(295, 240); x.lineTo(705, 240); x.stroke(); x.setLineDash([]);
+        chips.forEach(function (ch) { if (ch.got) return; var vis = ch.d === 1 ? 1 : .18 + .2 * ch.k; x.fillStyle = 'rgba(69,26,3,' + vis + ')'; rr(x, ch.x - 11, ch.y - 9, 22, 18, 5); x.fill(); });
+        s.holes.forEach(function (h) { x.fillStyle = h[3] < 1 ? 'rgba(120,53,15,.55)' : '#5B2E0E'; x.beginPath(); x.arc(h[0], h[1], h[2] * h[3], 0, 7); x.fill(); x.fillStyle = 'rgba(253,230,138,.35)'; x.beginPath(); x.arc(h[0] - 3, h[1] - 3, h[2] * h[3] * .5, 0, 7); x.fill(); });
+        if (s.fixed) s.holes.forEach(function (h) { x.fillStyle = 'rgba(214,150,78,.65)'; x.beginPath(); x.arc(h[0] + 2, h[1] + 2, h[2] * .6, 0, 7); x.fill(); });
+        x.restore();
+        T(x, 'القشرة الأرضية', 160, 150, 17, '#92400E'); T(x, 'ترسبات قريبة ↑', 160, 190, 15, '#78350F'); T(x, 'ترسبات عميقة ↓', 160, 280, 15, '#78350F');
+        if (s.mx > 300 && s.mx < 700 && s.my > 90 && s.my < 370) { x.strokeStyle = 'rgba(15,23,42,.5)'; x.lineWidth = 2; x.beginPath(); x.arc(s.mx, s.my, s.tool === 'pick' ? 16 : 34, 0, 7); x.stroke(); }
+        var got = chips.filter(function (q) { return q.got; }).length; for (var i = 0; i < got; i++) { x.fillStyle = '#451A03'; rr(x, 760 + (i % 5) * 40, 120 + Math.floor(i / 5) * 34, 28, 22, 6); x.fill(); } T(x, 'ما استخرجته', 850, 105, 16, '#78350F');
+      } });
   };
 
-  // ٣) كثافة الجماعة = عدد الأفراد ÷ المساحة
-  S.density = function (c) {
-    var cv = mk(c, 1000, 380), x = cv.getContext('2d');
-    var ct = ctrl(c, '<div>🥬 العدد: <b id="dNv"></b></div><input type="range" id="dN" min="10" max="300" step="10" value="100"><div>📐 المساحة (كم²): <b id="dAv"></b></div><input type="range" id="dA" min="1" max="6" value="1"><div class="read" id="dR"></div>');
-    var pts = []; for (var i = 0; i < 300; i++) pts.push([Math.random(), Math.random()]);
-    return loop(function () {
-      var N = +ct.querySelector('#dN').value, A = +ct.querySelector('#dA').value; ct.querySelector('#dNv').textContent = n(N); ct.querySelector('#dAv').textContent = n(A);
-      x.fillStyle = '#F0FDF4'; x.fillRect(0, 0, 1000, 380);
-      var side = 120 * Math.sqrt(A); side = Math.min(side, 340); var X0 = 330 - side / 2, Y0 = 190 - side / 2;
-      x.fillStyle = '#BBF7D0'; x.fillRect(X0, Y0, side, side); x.strokeStyle = '#15803D'; x.lineWidth = 3; x.strokeRect(X0, Y0, side, side);
-      x.font = '16px serif'; x.textAlign = 'center'; for (var i = 0; i < N; i++) x.fillText('🥬', X0 + 8 + pts[i][0] * (side - 16), Y0 + 16 + pts[i][1] * (side - 20));
-      T(x, n(A) + ' كم²', 330, Y0 + side + 26, 20, '#14532D');
-      var d = N / A; T(x, 'الكثافة = العدد ÷ المساحة', 760, 110, 26, '#14532D'); T(x, n(N) + ' ÷ ' + n(A) + ' = ' + n(Math.round(d * 10) / 10), 760, 170, 34, '#B45309'); T(x, 'نبتة خس لكل كم²', 760, 215, 22, '#14532D');
-      ct.querySelector('#dR').innerHTML = 'عدد أكبر في المساحة نفسها ← كثافة أعلى وتنافس أشد.';
-    });
+  // ── ٣) محطة الطاقة: الوقود الأحفوري وبدائله ──
+  S.lab_power = function (c, api) {
+    var NM = { solar: 'شمسية', wind: 'رياح', hydro: 'كهرومائية', tidal: 'مد وجزر', geo: 'حرارة جوفية', coal: 'فحم حجري' };
+    function P(s) { var v; switch (s.src) { case 'solar': v = 80 * [1, .35, 0][s.skyK]; break; case 'wind': v = s.wind < 32 ? 0 : Math.min(100, 20 + (s.wind - 32) * 3); break; case 'hydro': v = s.dam * .9; break; case 'tidal': v = Math.round(70 * Math.abs(Math.sin(s.T / 2600))); break; case 'geo': v = 65; break; default: v = 90; } return Math.round(v); }
+    return inq(c, api, { name: 'غرفة التحكم بمحطات الكهرباء', icon: '⚡', sub: 'اختر مصدر الطاقة وغيّر الظروف وراقب القدرة المنتجة (قيم تقريبية للمحاكاة)', h: 420,
+      init: function () { return { src: 'solar', skyK: 0, wind: 20, dam: 50, seen: {}, sunDay: 0, sunNight: 0, wLow: 0, wHigh: 0, damA: null, damB: 0, ang: 0 }; },
+      ctl: [{ k: 'src', label: 'المصدر', opts: [['solar', '☀ شمسية'], ['wind', '🌬 رياح'], ['hydro', '💧 سد'], ['tidal', '🌊 مد وجزر'], ['geo', '♨ جوفية'], ['coal', '🏭 فحم']] }, { k: 'skyK', label: 'السماء', opts: [[0, 'نهار مشمس'], [1, 'غائم'], [2, 'ليل']] }, { k: 'wind', label: 'سرعة الرياح', min: 0, max: 60, unit: 'كم/س' }, { k: 'dam', label: 'ارتفاع الماء خلف السد', min: 0, max: 100, step: 5, unit: 'م' }],
+      tick: function (s, dt) { s.seen[s.src] = 1; var p = P(s); s.p = p; if (s.src === 'solar') { if (s.skyK === 0) s.sunDay = 1; if (s.skyK === 2) s.sunNight = 1; } if (s.src === 'wind') { if (s.wind >= 25 && s.wind < 32) s.wLow = 1; if (s.wind >= 32 && s.wind <= 40) s.wHigh = 1; } if (s.src === 'hydro') { if (s.damA === null) s.damA = s.dam; else if (Math.abs(s.dam - s.damA) >= 30) s.damB = 1; } s.ang += dt * (s.src === 'wind' ? p / 12 : 0); },
+      read: [['القدرة المنتجة', function (s) { return n(s.p || 0); }, 'ميجاواط'], ['انبعاثات ملوِّثة', function (s) { return s.src === 'coal' ? 'نعم ⚠' : 'لا'; }, ''], ['نوع المورد', function (s) { return s.src === 'coal' ? 'غير متجدد' : 'متجدد'; }, '']],
+      tasks: [['شغّل الخلايا الشمسية نهارًا ثم ليلًا.', function (s) { return s.sunDay && s.sunNight; }], ['اكتشف سرعة الرياح التي تبدأ عندها التوربينات بالإنتاج.', function (s) { return s.wLow && s.wHigh; }], ['غيّر ارتفاع الماء خلف السد ولاحظ القدرة.', function (s) { return s.damB; }], ['شغّل محطة الفحم الحجري ولاحظ الانبعاثات.', function (s) { return s.seen.coal; }], ['جرّب المد والجزر والحرارة الجوفية.', function (s) { return s.seen.tidal && s.seen.geo; }], ['سجّل ثلاث قراءات في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['المصدر', 'القدرة', 'تلوث؟'], rec: function (s) { return [NM[s.src], s.p, s.src === 'coal' ? 'نعم' : 'لا']; },
+      quiz: [{ q: 'عند أي سرعة رياح بدأت التوربينات بإنتاج الكهرباء؟', o: ['١٠ كم/س', '٢٠ كم/س', '٣٢ كم/س', '٥٥ كم/س'], a: 2, why: 'لا تنتج الكهرباء إلا عندما تصل سرعة الرياح إلى ٣٢ كم/ساعة على الأقل.' }, { q: 'أي المصادر أطلق غازات ملوِّثة للهواء؟', o: ['الرياح', 'الفحم الحجري', 'الشمس', 'الحرارة الجوفية'], a: 1, why: 'يجب أن يُحرق الوقود الأحفوري لتحرير طاقته فتنتج غازات ملوثة.' }, { q: 'لماذا توقفت الخلايا الشمسية عن الإنتاج ليلًا؟', o: ['لأنها تولد الكهرباء من ضوء الشمس مباشرة', 'لأن البطارية تعطلت', 'لأن الرياح توقفت'], a: 0, why: 'لذا البطاريات ضرورية لتخزين الكهرباء ليلًا.' }],
+      end: function () { return 'جميع البدائل التي جرّبتها أنتجت الكهرباء دون انبعاثات، لكن لكلٍّ منها قيود: الشمس تتوقف ليلًا، والرياح تحتاج إلى ٣٢ كم/س على الأقل، والسد يحتاج إلى ارتفاع ماء كافٍ. أما <b>الفحم الحجري فمورد غير متجدد ويلوث الهواء</b>.'; },
+      draw: function (x, s, t) {
+        var night = s.src === 'solar' && s.skyK === 2; sky(x, 420, night ? '#0F172A' : '#BAE6FD', night ? '#1E3A5F' : '#F0F9FF');
+        if (s.src === 'solar' && s.skyK < 2) sunAt(x, 860, 70, 34, s.skyK ? .4 : 1); if (night) { x.fillStyle = '#F8FAFC'; x.beginPath(); x.arc(860, 70, 26, 0, 7); x.fill(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(872, 62, 24, 0, 7); x.fill(); }
+        if (s.src === 'solar' && s.skyK === 1) { cloud(x, 790, 60, 1.3); cloud(x, 600, 90, 1); }
+        x.fillStyle = '#86EFAC'; x.fillRect(0, 320, 1000, 100); x.fillStyle = '#4ADE80'; x.fillRect(0, 320, 1000, 8);
+        var p = s.p || 0;
+        if (s.src === 'solar') for (var i = 0; i < 5; i++) { var X = 120 + i * 90; x.fillStyle = '#1E3A8A'; x.save(); x.translate(X, 280); x.transform(1, 0, -.35, 1, 0, 0); x.fillRect(0, 0, 80, 40); x.strokeStyle = '#93C5FD'; x.lineWidth = 1; for (var g = 1; g < 4; g++) { x.beginPath(); x.moveTo(g * 20, 0); x.lineTo(g * 20, 40); x.stroke(); } x.restore(); x.fillStyle = '#64748B'; x.fillRect(X + 22, 320, 6, 10); }
+        if (s.src === 'wind') for (i = 0; i < 3; i++) { X = 150 + i * 160; var Y = 130 + i * 15; x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(X - 6, 320); x.lineTo(X - 2, Y); x.lineTo(X + 2, Y); x.lineTo(X + 6, 320); x.fill(); for (var b = 0; b < 3; b++) { var a = s.ang + b * 2.094 + i; x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = '#F8FAFC'; x.strokeStyle = '#94A3B8'; x.beginPath(); x.ellipse(0, -38, 6, 38, 0, 0, 7); x.fill(); x.stroke(); x.restore(); } x.fillStyle = '#475569'; x.beginPath(); x.arc(X, Y, 6, 0, 7); x.fill(); }
+        if (s.src === 'wind') { x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 3; for (i = 0; i < Math.round(s.wind / 8); i++) { var yy = 60 + i * 28, xx = ((t / 4) * (s.wind / 20) + i * 140) % 1100 - 100; x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + 60, yy); x.stroke(); } }
+        if (s.src === 'hydro' || s.src === 'tidal') { var lv = s.src === 'hydro' ? s.dam : 50 + 40 * Math.sin(t / 2600); x.fillStyle = '#3B82F6'; x.fillRect(0, 320 - lv * 2.2, 330, lv * 2.2 + 10); x.fillStyle = '#9CA3AF'; x.beginPath(); x.moveTo(330, 320); x.lineTo(330, 90); x.lineTo(370, 90); x.lineTo(430, 320); x.fill(); x.fillStyle = '#60A5FA'; x.fillRect(430, 300, 220, 22); if (p > 0) { x.fillStyle = 'rgba(255,255,255,.8)'; for (i = 0; i < 6; i++) x.fillRect(440 + ((t / 3 + i * 40) % 200), 306, 16, 4); } T(x, s.src === 'tidal' ? (Math.cos(t / 2600) > 0 ? 'المد ↑' : 'الجزر ↓') : 'خزان السد', 160, 110, 18, '#1E3A8A'); }
+        if (s.src === 'geo' || s.src === 'coal') { x.fillStyle = '#CBD5E1'; x.fillRect(180, 230, 180, 90); x.fillStyle = '#94A3B8'; x.beginPath(); x.moveTo(380, 320); x.quadraticCurveTo(395, 210, 380, 150); x.lineTo(460, 150); x.quadraticCurveTo(445, 210, 460, 320); x.fill(); for (i = 0; i < 7; i++) { var q = ((t / 1500) + i / 7) % 1; x.fillStyle = s.src === 'coal' ? 'rgba(55,65,81,' + (.7 - q * .6) + ')' : 'rgba(255,255,255,' + (.8 - q * .7) + ')'; x.beginPath(); x.arc(420 + q * 80 + Math.sin(q * 6 + i) * 10, 140 - q * 120, 18 + q * 30, 0, 7); x.fill(); } if (s.src === 'coal') { x.fillStyle = '#1F2937'; for (i = 0; i < 8; i++) { x.beginPath(); x.arc(220 + i * 14, 330, 9, 0, 7); x.fill(); } } else { x.strokeStyle = '#DC2626'; x.lineWidth = 6; x.beginPath(); x.moveTo(260, 320); x.lineTo(260, 410); x.stroke(); T(x, 'خزان حراري جوفي', 300, 405, 15, '#7F1D1D'); } }
+        x.strokeStyle = '#1F2937'; x.lineWidth = 3; x.beginPath(); x.moveTo(680, 120); x.lineTo(760, 110); x.lineTo(860, 120); x.stroke(); [680, 760, 860].forEach(function (X) { x.fillStyle = '#475569'; x.fillRect(X - 3, 120, 6, 200); });
+        if (p > 0) { var f = (t / 300) % 1; x.fillStyle = '#FBBF24'; [0, .33, .66].forEach(function (o) { var u = (f + o) % 1; x.beginPath(); x.arc(680 + u * 180, 115 + Math.sin(u * 3) * 6, 5, 0, 7); x.fill(); }); }
+        house(x, 880, 270, p / 100);
+        gauge(x, 560, 110, 60, p, 100, 'القدرة', p > 0 ? '#22D3EE' : '#475569');
+        if (s.src === 'coal') pill(x, '⚠ غازات ملوِّثة: الضباب الدخاني والمطر الحمضي', 500, 400, 17, '#B91C1C');
+      } });
   };
 
-  // ٤) عامل محدد في البركة: الأمطار ← البعوض ← الضفادع (نموذج توضيحي)
-  S.pond = function (c) {
-    var cv = mk(c, 1000, 380), x = cv.getContext('2d');
-    var ct = ctrl(c, '<div>🌧 الأمطار: <b id="rV"></b></div><input type="range" id="rR" min="0" max="100" value="70"><div class="read" id="rT"></div>');
-    var m = 60, f = 30;
-    return loop(function (t) {
-      var r = +ct.querySelector('#rR').value; ct.querySelector('#rV').textContent = r < 25 ? 'قليلة جدًا' : r < 55 ? 'قليلة' : r < 80 ? 'معتدلة' : 'وفيرة';
-      m += (r * 0.9 - m) * 0.02; f += (m * 0.5 - f) * 0.012;
-      x.fillStyle = '#ECFEFF'; x.fillRect(0, 0, 1000, 380);
-      var pw = 100 + r * 1.4; x.fillStyle = '#7DD3FC'; x.beginPath(); x.ellipse(260, 290, pw, 40 + r * .35, 0, 0, 6.3); x.fill(); T(x, 'البركة', 260, 300, 20, '#075985');
-      for (var i = 0; i < Math.round(r / 12); i++) { var X = 80 + (i * 97 + t / 6) % 400, Y = (t / 3 + i * 53) % 200; x.fillStyle = '#38BDF8'; x.fillRect(X, Y, 3, 14); }
-      [[m, '#64748B', '🦟 البعوض', 600], [f, '#16A34A', '🐸 الضفادع', 800]].forEach(function (b) { var h = b[0] * 2.6; x.fillStyle = b[1]; x.fillRect(b[3] - 50, 330 - h, 100, h); T(x, b[2], b[3], 360, 20, '#0F172A'); T(x, n(Math.round(b[0])), b[3], 320 - h, 20, b[1]); });
-      T(x, 'نموذج توضيحي', 900, 30, 16, '#64748B');
-      ct.querySelector('#rT').innerHTML = 'قلّة المطر ← يقل البعوض ← تقل الضفادع: <b>عوامل محددة</b>.';
-    });
+  // ── ٤) قياس الرقم الهيدروجيني ──
+  S.lab_ph = function (c, api) {
+    var SM = { rain: ['ماء المطر', 5, '#F59E0B'], tap: ['ماء الصنبور', 7.5, '#84CC16'], dist: ['الماء المقطر', 7, '#22C55E'] };
+    function col(v) { var C = ['#DC2626', '#EF4444', '#F97316', '#FB923C', '#F59E0B', '#FACC15', '#A3E635', '#22C55E', '#14B8A6', '#06B6D4', '#3B82F6', '#2563EB', '#4F46E5', '#6D28D9', '#7C3AED']; return C[Math.round(v)] || '#22C55E'; }
+    return inq(c, api, { name: 'مختبر الحموضة', icon: '🧪', sub: 'اغمس ورقة الكاشف، ثم اضغط على اللون المطابق في المقياس (قيم افتراضية للمحاكاة)', h: 420,
+      init: function () { return { smp: 'rain', dip: 0, dipK: 0, strip: null, match: {}, tried: {} }; },
+      ctl: [{ k: 'smp', label: 'العينة', opts: [['rain', '🌧 ماء المطر'], ['tap', '🚰 ماء الصنبور'], ['dist', '⚗ ماء مقطر']], on: function (s) { s.dip = 0; s.strip = null; } }],
+      act: [['🧻 اغمس ورقة الكاشف', function (s) { s.dip = 1; s.dipK = 0; s.strip = s.smp; s.tried[s.smp] = 1; }]],
+      tick: function (s, dt) { if (s.dip) s.dipK = Math.min(1, s.dipK + dt * 1.2);
+        if (s.click && s.strip && s.dipK >= 1 && s.click[1] > 330 && s.click[1] < 380) { var v = Math.floor((s.click[0] - 80) / (840 / 15)); if (v >= 0 && v <= 14) { var ok = Math.abs(v - SM[s.strip][1]) <= .5; if (ok) { s.match[s.strip] = SM[s.strip][1]; s.toast('✓ الرقم الهيدروجيني = ' + n(String(SM[s.strip][1]).replace('.', '.'))); } else s.toast('اللون غير مطابق، قارن مرة أخرى', 1); } } },
+      read: [['الرقم الهيدروجيني', function (s) { return s.strip && s.match[s.strip] != null ? n(s.match[s.strip]) : '؟'; }, 'pH'], ['التصنيف', function (s) { var v = s.strip && s.match[s.strip]; return v == null || v === false ? '—' : v < 5.6 ? 'مطر حمضي' : v < 7 ? 'حمضي' : v === 7 ? 'متعادل' : 'قاعدي قليلًا'; }, ''], ['عينات مختبرة', function (s) { return n(Object.keys(s.match).length) + '/٣'; }, '']],
+      tasks: [['اختبر ماء المطر وطابق لون الكاشف.', function (s) { return s.match.rain != null; }], ['اختبر ماء الصنبور.', function (s) { return s.match.tap != null; }], ['اختبر الماء المقطر.', function (s) { return s.match.dist != null; }], ['سجّل العينات الثلاث في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['العينة', 'pH', 'التصنيف'], rec: function (s) { var v = s.strip && s.match[s.strip]; if (v == null) { s.toast('اختبر العينة وطابق اللون أولًا', 1); return null; } return [SM[s.strip][0], v, v < 5.6 ? 'حمضي' : v === 7 ? 'متعادل' : 'قاعدي قليلًا']; },
+      quiz: [{ q: 'هل ماء المطر في هذه المحاكاة مطر حمضي؟', o: ['نعم؛ لأن رقمه الهيدروجيني أقل من ٥٫٦', 'لا؛ لأنه متعادل'], a: 0, why: 'الرقم الهيدروجيني للمطر الحمضي أقل من ٥٫٦.' }, { q: 'أي العينات كانت متعادلة تمامًا؟', o: ['ماء المطر', 'الماء المقطر', 'ماء الصنبور'], a: 1 }],
+      end: function () { return 'ماء المطر هنا أكثر حموضة من ماء الصنبور والماء المقطر؛ لأن <b>ملوثات الهواء الناتجة عن حرق الوقود الأحفوري تتفاعل مع الماء في الغلاف الجوي مكوّنة أحماضًا</b>. والقيم في المحاكاة افتراضية، أما في التجربة الحقيقية فسجّل ما تقيسه بنفسك.'; },
+      draw: function (x, s, t) {
+        benchBg(x, 420, '#F5F3FF', '#EDE9FE'); benchTop(x, 300, 420);
+        ['rain', 'tap', 'dist'].forEach(function (k, i) { var X = 200 + i * 240, sel = s.smp === k; x.save(); if (sel) { x.shadowColor = 'rgba(14,116,144,.5)'; x.shadowBlur = 18; } x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = sel ? '#0E7490' : '#94A3B8'; x.lineWidth = sel ? 4 : 2; x.beginPath(); x.moveTo(X - 50, 150); x.lineTo(X - 42, 296); x.lineTo(X + 42, 296); x.lineTo(X + 50, 150); x.stroke(); x.restore(); x.fillStyle = k === 'rain' ? 'rgba(186,230,253,.8)' : 'rgba(219,234,254,.75)'; x.beginPath(); x.moveTo(X - 46, 200); x.lineTo(X - 42, 294); x.lineTo(X + 42, 294); x.lineTo(X + 46, 200); x.fill(); T(x, SM[k][0], X, 140, 17, '#312E81'); });
+        if (s.strip) { var i = ['rain', 'tap', 'dist'].indexOf(s.strip), X = 200 + i * 240, d = s.dip ? Math.min(1, s.dipK * 2) : 0, Y = 60 + d * 120; x.fillStyle = '#FEF3C7'; x.fillRect(X - 9, Y, 18, 130); var cc = s.dipK > .5 ? col(SM[s.strip][1]) : '#FDE68A'; x.fillStyle = cc; x.fillRect(X - 9, Y + 80, 18, 50 * Math.min(1, s.dipK * 1.5)); if (s.dipK >= 1) { x.fillStyle = cc; rr(x, 870, 40, 90, 120, 12); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, 870, 40, 90, 120, 12); x.stroke(); T(x, 'لون الكاشف', 915, 180, 15, '#312E81'); } }
+        var w = 840 / 15; for (var v = 0; v <= 14; v++) { x.fillStyle = col(v); rr(x, 80 + v * w + 2, 335, w - 4, 40, 6); x.fill(); T(x, n(v), 80 + v * w + w / 2, 400, 15, '#F8FAFC'); }
+        T(x, '← أكثر حمضية', 160, 325, 14, '#7F1D1D'); T(x, 'أكثر قاعدية →', 850, 325, 14, '#1E3A8A'); x.fillStyle = '#F8FAFC'; x.fillRect(80 + 5.6 * w, 330, 3, 50); T(x, '٥٫٦', 80 + 5.6 * w, 322, 13, '#B91C1C');
+        if (s.strip && s.dipK >= 1 && s.match[s.strip] == null) pill(x, '👆 اضغط على المربع الذي يطابق لون الكاشف', 500, 30, 16, '#0E7490');
+      } });
+  };
+
+  // ── ٥) الاحتباس الحراري: البيت الزجاجي ──
+  S.lab_greenhouse = function (c, api) {
+    return inq(c, api, { name: 'نموذج البيت الزجاجي', icon: '🌡', sub: 'وعاءان تحت مصباح: الأول مكشوف، والثاني تتحكم في غطائه وغازاته', h: 420,
+      init: function () { return { lamp: 0, lid: 'none', co2: 'low', tA: 25, tB: 25, min: 0, lidOn: 0, co2Hi: 0, lamped: 0 }; },
+      ctl: [{ k: 'lid', label: 'غطاء الوعاء الثاني', opts: [['none', 'بلا غطاء'], ['glass', '🪟 غطاء زجاجي']] }, { k: 'co2', label: 'CO₂ في الوعاء الثاني', opts: [['low', 'عادي'], ['high', 'مرتفع']] }],
+      act: [['💡 شغّل/أطفئ المصباح', function (s) { s.lamp = 1 - s.lamp; if (s.lamp) s.lamped = 1; }], ['↺ برّد الوعاءين', function (s) { s.tA = s.tB = 25; s.min = 0; }]],
+      tick: function (s, dt) { var eA = 25 + s.lamp * 9, eB = 25 + s.lamp * (9 + (s.lid === 'glass' ? 7 : 0) + (s.co2 === 'high' ? (s.lid === 'glass' ? 4 : 1.5) : 0)); s.tA += (eA - s.tA) * dt * .35; s.tB += (eB - s.tB) * dt * .35; if (s.lamp) s.min += dt * 2; if (s.lamp && s.lid === 'glass' && s.tB - s.tA > 4) s.lidOn = 1; if (s.lamp && s.lid === 'glass' && s.co2 === 'high' && s.tB - s.tA > 9) s.co2Hi = 1; },
+      read: [['الوعاء المكشوف', function (s) { return n(s.tA.toFixed(1)); }, '°س'], ['الوعاء الثاني', function (s) { return n(s.tB.toFixed(1)); }, '°س'], ['الفرق', function (s) { return n((s.tB - s.tA).toFixed(1)); }, '°س'], ['الزمن', function (s) { return n(Math.round(s.min)); }, 'دقيقة']],
+      tasks: [['شغّل المصباح وراقب درجتي الحرارة.', function (s) { return s.lamped && s.min > 3; }], ['غطِّ الوعاء الثاني بالزجاج وقارن الحرارة.', function (s) { return s.lidOn; }], ['زِد CO₂ في الوعاء المغطى ولاحظ الفرق.', function (s) { return s.co2Hi; }], ['سجّل قراءتين في الجدول.', function (s) { return s.rows.length >= 2; }]],
+      cols: ['الغطاء', 'CO₂', 'حرارة الوعاء الثاني'], rec: function (s) { if (!s.lamped) { s.toast('شغّل المصباح أولًا', 1); return null; } return [s.lid === 'glass' ? 'زجاج' : 'بلا', s.co2 === 'high' ? 'مرتفع' : 'عادي', s.tB.toFixed(1)]; },
+      quiz: [{ q: 'أي الوعاءين ارتفعت حرارته أكثر؟', o: ['المكشوف', 'المغطى بالزجاج'], a: 1, why: 'الزجاج يحتجز الحرارة فيسخن الهواء في الداخل.' }, { q: 'ماذا يمثل الغطاء الزجاجي في الغلاف الجوي للأرض؟', o: ['غازات الدفيئة مثل CO₂', 'طبقة الأوزون', 'بخار الماء في السحب فقط'], a: 0, why: 'تحتجز غازات الدفيئة الحرارة قرب سطح الأرض.' }],
+      end: function (s) { return 'ارتفعت حرارة الوعاء المغطى أكثر من المكشوف، وزادت أكثر عند زيادة CO₂: هذا هو <b>الاحتباس الحراري</b>؛ تحتجز غازات الدفيئة الحرارة قرب سطح الأرض، وزيادتها بحرق الوقود الأحفوري تسبب <b>الاحترار العالمي</b>.'; },
+      draw: function (x, s, t) {
+        benchBg(x, 420); benchTop(x, 330, 420);
+        x.fillStyle = '#334155'; x.fillRect(480, 0, 40, 40); x.fillStyle = s.lamp ? '#FDE047' : '#CBD5E1'; x.beginPath(); x.arc(500, 62, 26, 0, 7); x.fill(); if (s.lamp) { glow(x, 500, 60, 300, 200, '253,224,71', .35); x.strokeStyle = 'rgba(250,204,21,.35)'; x.lineWidth = 3; for (var i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(500 + i * 10, 90); x.lineTo(500 + i * 85, 210); x.stroke(); } }
+        [[250, s.tA, 0], [750, s.tB, 1]].forEach(function (j) { var X = j[0]; x.fillStyle = 'rgba(219,234,254,.55)'; x.strokeStyle = '#64748B'; x.lineWidth = 3; rr(x, X - 110, 180, 220, 150, 14); x.fill(); x.stroke(); x.fillStyle = '#A16207'; x.fillRect(X - 106, 300, 212, 28);
+          if (j[2] && s.lid === 'glass') { x.fillStyle = 'rgba(186,230,253,.75)'; rr(x, X - 122, 166, 244, 16, 6); x.fill(); x.strokeStyle = '#0284C7'; x.stroke(); }
+          if (j[2] && s.co2 === 'high') for (i = 0; i < 14; i++) { var px = X - 90 + ((i * 53 + t / 20) % 180), py = 200 + ((i * 37) % 90); x.fillStyle = '#475569'; x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill(); x.fillStyle = '#DC2626'; x.beginPath(); x.arc(px - 7, py, 3.5, 0, 7); x.arc(px + 7, py, 3.5, 0, 7); x.fill(); }
+          thermo(x, X + 80, 195, 90, j[1] - 15, 35, '#DC2626'); T(x, n(j[1].toFixed(1)) + '°', X + 80, 186, 16, '#7F1D1D');
+          if (s.lamp && j[2] && s.lid === 'glass') for (i = 0; i < 3; i++) { var u = ((t / 900) + i / 3) % 1; x.strokeStyle = 'rgba(239,68,68,.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 60 + i * 50, 290 - u * 110); x.lineTo(X - 50 + i * 50, 280 - u * 110); x.stroke(); }
+          pill(x, j[2] ? 'الوعاء الثاني' : 'الوعاء المكشوف', X, 370, 17, j[2] ? '#0E7490' : '#64748B'); });
+      } });
+  };
+
+  // ── ٦) تلوث الماء: بحيرة الطحالب ──
+  S.lab_algae = function (c, api) {
+    function week(s) { var g = Math.min(40, s.nut * 6); s.alg = Math.max(4, Math.min(100, s.alg + g - (s.alg > 70 ? 25 : 0))); s.dead = s.dead * .7 + (s.alg > 60 ? s.alg * .5 : 1); s.nut = Math.max(0, s.nut * .6 - g * .05); s.o2 = Math.max(.5, Math.min(9, 8.6 - s.dead * .12)); if (s.o2 < 3) s.fish = Math.max(0, s.fish - 6); else if (s.o2 > 6 && s.fish < 20) s.fish++; s.wk++; if (!s.fert) s.clean++; if (s.o2 < 3) s.low = 1; }
+    return inq(c, api, { name: 'بحيرة تحت المراقبة', icon: '🐟', sub: 'أضف الأسمدة ومياه الصرف ثم تقدّم أسبوعًا بعد أسبوع (نموذج مبسّط للمحاكاة)', h: 420,
+      init: function () { return { bags: 8, nut: 0, alg: 5, dead: 1, o2: 8.5, fish: 20, wk: 0, fert: 0, clean: 0, big: 0, low: 0 }; },
+      ctl: [{ k: 'bags', label: 'كمية الأسمدة', min: 1, max: 10, unit: 'أكياس' }],
+      act: [['🚜 صُبّ الأسمدة ومياه الصرف', function (s) { s.nut += s.bags; s.fert = 1; if (s.bags >= 6) s.big = 1; s.toast('تسربت الأسمدة الغنية بالنيتروجين إلى البحيرة'); }], ['⏩ تقدّم أسبوعًا', function (s) { week(s); }], ['↺ بحيرة نظيفة', function (s) { s.nut = 0; s.alg = 5; s.dead = 1; s.o2 = 8.5; s.fish = 20; s.wk = 0; s.fert = 0; }]],
+      read: [['الأسبوع', function (s) { return n(s.wk); }, ''], ['الطحالب', function (s) { return n(Math.round(s.alg)); }, '٪'], ['الأكسجين الذائب', function (s) { return n(s.o2.toFixed(1)); }, 'ملجم/لتر'], ['الأسماك', function (s) { return n(s.fish); }, '']],
+      tasks: [['تقدّم ٣ أسابيع دون أسمدة ولاحظ ثبات البحيرة.', function (s) { return s.clean >= 3; }], ['صُبّ كمية كبيرة من الأسمدة (٦ أكياس فأكثر).', function (s) { return s.big; }], ['تابع الأسابيع حتى ينخفض الأكسجين تحت ٣ ملجم/لتر.', function (s) { return s.low; }], ['سجّل ثلاث قراءات أسبوعية في الجدول.', function (s) { return s.rows.length >= 3; }]],
+      cols: ['الأسبوع', 'الطحالب ٪', 'الأكسجين', 'الأسماك'], rec: function (s) { return [s.wk, Math.round(s.alg), s.o2.toFixed(1), s.fish]; },
+      quiz: [{ q: 'لماذا ماتت الأسماك في البحيرة؟', o: ['بسبب نقص الأكسجين الذائب', 'بسبب برودة الماء', 'بسبب كثرة الضوء'], a: 0 }, { q: 'ما الذي استهلك الأكسجين الذائب؟', o: ['الأسماك وحدها', 'البكتيريا التي تحلل الطحالب الميتة', 'النباتات على الشاطئ'], a: 1, why: 'عندما تموت الطحالب تحللها أعداد كبيرة من البكتيريا فتستهلك الأكسجين.' }],
+      end: function () { return 'الأسمدة ومياه الصرف الغنية بالنيتروجين زادت الطحالب بسرعة، وعندما ماتت حللتها البكتيريا فاستهلكت <b>الأكسجين الذائب</b> فماتت الأسماك. لذا تطالب القوانين بمعالجة المياه قبل وصولها إلى مجاري المياه.'; },
+      draw: function (x, s, t) {
+        sky(x, 420, '#E0F2FE', '#F0F9FF'); x.fillStyle = '#A3E635'; x.fillRect(0, 120, 1000, 30);
+        x.fillStyle = lg(x, 0, 140, 0, 420, [[0, mix('38BDF8', '4D7C0F', Math.min(1, s.alg / 90)).replace('rgb', 'rgb')], [1, mix('1E3A8A', '1A2E05', Math.min(1, s.alg / 90))]]); x.beginPath(); x.moveTo(60, 140); x.quadraticCurveTo(500, 470, 940, 140); x.fill();
+        var R = rnd(3); for (var i = 0; i < Math.round(s.alg * .9); i++) { x.fillStyle = 'rgba(101,163,13,' + (.5 + R() * .4) + ')'; x.beginPath(); x.arc(110 + R() * 780, 146 + R() * 22, 5 + R() * 8, 0, 7); x.fill(); }
+        R = rnd(11); for (i = 0; i < 20; i++) { var X = 220 + R() * 560, Y = 210 + R() * 110, alive = i < s.fish; x.save(); x.translate(X + (alive ? Math.sin(t / 600 + i) * 20 : 0), alive ? Y : 330 + R() * 20); if (!alive) x.rotate(Math.PI); x.fillStyle = alive ? '#FB923C' : '#94A3B8'; x.beginPath(); x.ellipse(0, 0, 16, 8, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(-14, 0); x.lineTo(-26, -8); x.lineTo(-26, 8); x.fill(); x.restore(); }
+        R = rnd(5); for (i = 0; i < Math.round(s.o2 * 2); i++) { var u = ((t / 3000) + R()) % 1; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5; x.beginPath(); x.arc(200 + R() * 600, 330 - u * 170, 3 + R() * 3, 0, 7); x.stroke(); }
+        if (s.dead > 8) { R = rnd(9); for (i = 0; i < Math.min(40, s.dead / 2); i++) { x.fillStyle = 'rgba(120,53,15,.6)'; x.beginPath(); x.arc(300 + R() * 400, 345 + R() * 20, 3, 0, 7); x.fill(); } pill(x, '🦠 بكتيريا تحلل الطحالب الميتة', 500, 395, 15, '#78350F'); }
+        x.fillStyle = '#65A30D'; x.fillRect(820, 70, 120, 50); T(x, '🌾 مزرعة', 880, 102, 18, '#fff'); if (s.fert && s.nut > 1) { x.strokeStyle = 'rgba(132,204,22,.8)'; x.lineWidth = 6; x.setLineDash([10, 8]); x.lineDashOffset = -t / 30; x.beginPath(); x.moveTo(860, 120); x.quadraticCurveTo(800, 150, 760, 160); x.stroke(); x.setLineDash([]); }
+        gauge(x, 110, 80, 55, s.o2, 9, 'الأكسجين', s.o2 < 3 ? '#EF4444' : '#22D3EE');
+      } });
+  };
+
+  // ── ٧) إعادة التدوير: محطة الفرز ──
+  S.lab_recycle = function (c, api) {
+    var ITEMS = [['🧃', 'علبة عصير PETE ١', 'pl'], ['🥫', 'علبة ألومنيوم', 'mt'], ['📰', 'جريدة قديمة', 'pp'], ['🍾', 'قارورة زجاجية', 'gl'], ['🍌', 'قشور فواكه', 'cp'], ['🔋', 'بطارية', 'hz'], ['🛍', 'كيس بلاستيك ٤', 'pl'], ['📦', 'كرتون مقوى', 'pp'], ['🎨', 'بقايا علبة دهان', 'hz'], ['🍂', 'أوراق شجر وعشب', 'cp'], ['🔩', 'خردة حديد', 'mt'], ['🧴', 'عبوة بلاستيك ٧', 'no']];
+    var BINS = [['pl', 'بلاستيك', '#2563EB'], ['mt', 'معادن', '#6B7280'], ['pp', 'ورق', '#16A34A'], ['gl', 'زجاج', '#0891B2'], ['cp', 'سماد طبيعي', '#92400E'], ['hz', 'نفايات خطرة', '#DC2626'], ['no', 'لا يُدوَّر', '#1F2937']];
+    return inq(c, api, { name: 'محطة الفرز والتدوير', icon: '♻', sub: 'اضغط على الحاوية المناسبة لكل مادة تصل على السير', h: 420,
+      init: function () { return { i: 0, ok: 0, bad: 0, rec: 0, hz: 0, cp: 0, fly: null, sh: 0, done: [] }; },
+      tick: function (s, dt) { if (s.fly) { s.fly.k += dt * 2.5; if (s.fly.k >= 1) s.fly = null; } if (s.sh > 0) s.sh -= dt;
+        if (s.click && s.i < ITEMS.length && !s.fly) { var bw = 130; BINS.forEach(function (b, j) { var X = 45 + j * 133; if (s.click[0] > X && s.click[0] < X + bw && s.click[1] > 270 && s.click[1] < 400) { var it = ITEMS[s.i]; if (it[2] === b[0]) { s.ok++; if (b[0] === 'hz') s.hz++; else if (b[0] === 'cp') s.cp++; else if (b[0] !== 'no') s.rec++; s.fly = { k: 0, to: X + bw / 2, e: it[0] }; s.done.push(1); s.i++; s.toast('✓ ' + it[1] + ' ← ' + b[1]); } else { s.bad++; s.sh = .4; s.toast(it[2] === 'no' ? 'هذا النوع خليط لا يمكن تدويره' : 'ليست الحاوية المناسبة، فكّر مرة أخرى', 1); } } }); } },
+      read: [['فرز صحيح', function (s) { return n(s.ok); }, '/١٢'], ['محاولات خاطئة', function (s) { return n(s.bad); }, ''], ['مواد أُعيد تدويرها', function (s) { return n(s.rec); }, '']],
+      tasks: [['صنّف ٤ مواد قابلة للتدوير في حاوياتها الصحيحة.', function (s) { return s.rec >= 4; }], ['ضع النفايات الخطرة في حاويتها الخاصة.', function (s) { return s.hz >= 1; }], ['ضع قشور الفواكه والأعشاب في حاوية السماد الطبيعي.', function (s) { return s.cp >= 1; }], ['أكمل فرز المواد الاثنتي عشرة.', function (s) { return s.i >= ITEMS.length; }]],
+      quiz: [{ q: 'أي أنواع البلاستيك لا يمكن تدويرها مطلقًا؟', o: ['النوع ١', 'النوعان ٢ و٤', 'النوعان ٦ و٧'], a: 2, why: 'لأنهما مصنوعان من خليط من عدة أنواع.' }, { q: 'كيف تختلف إعادة التدوير عن إعادة الاستخدام؟', o: ['التدوير يحتاج إلى معالجة أو إعادة تصنيع', 'لا فرق بينهما', 'إعادة الاستخدام تحتاج إلى مصنع'], a: 0 }],
+      end: function (s) { return 'فرزت المواد بـ' + n(s.bad) + ' محاولات خاطئة. البلاستيك والمعادن والورق والزجاج تُدوَّر، وبقايا الطعام (ما عدا اللحوم) والأعشاب تصبح <b>سمادًا طبيعيًّا</b>، أما البطاريات والدهانات فهي <b>نفايات خطرة</b> تُفصل عن القمامة وتُعالج بطرائق خاصة.'; },
+      draw: function (x, s, t) {
+        benchBg(x, 420, '#F0FDF4', '#DCFCE7');
+        x.fillStyle = '#334155'; rr(x, 40, 150, 920, 40, 20); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 3; for (var i = 0; i < 24; i++) { var X = 50 + ((i * 40 + t / 20) % 900); x.beginPath(); x.moveTo(X, 155); x.lineTo(X, 185); x.stroke(); }
+        if (s.i < ITEMS.length && !s.fly) { var it = ITEMS[s.i], sx = 500 + (s.sh > 0 ? Math.sin(t / 20) * 10 : 0); x.fillStyle = '#fff'; rr(x, sx - 120, 50, 240, 96, 18); x.fill(); x.strokeStyle = '#0E7490'; x.lineWidth = 3; rr(x, sx - 120, 50, 240, 96, 18); x.stroke(); T(x, it[0], sx, 108, 50); T(x, it[1], sx, 138, 17, '#0F172A'); T(x, 'المادة ' + n(s.i + 1) + ' من ' + n(ITEMS.length), sx, 40, 15, '#0E7490'); }
+        if (s.fly) { var k = s.fly.k, fx = 500 + (s.fly.to - 500) * k, fy = 100 + 200 * k - 120 * Math.sin(k * Math.PI); T(x, s.fly.e, fx, fy, 44); }
+        if (s.i >= ITEMS.length) pill(x, '🎉 أنهيت الفرز!', 500, 100, 24, '#15803D');
+        BINS.forEach(function (b, j) { var X = 45 + j * 133, hv = s.mx > X && s.mx < X + 130 && s.my > 270; x.fillStyle = b[2]; rr(x, X + 6, 290, 118, 110, 12); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; rr(x, X, 270 - (hv ? 6 : 0), 130, 26, 10); x.fill(); x.fillStyle = b[2]; rr(x, X, 270 - (hv ? 6 : 0), 130, 22, 10); x.fill(); T(x, b[1], X + 65, 352, 17, '#fff'); T(x, b[0] === 'hz' ? '☣' : b[0] === 'cp' ? '🌱' : b[0] === 'no' ? '✖' : '♻', X + 65, 325, 22, '#fff'); });
+      } });
+  };
+
+  // ── ٨) الاستقصاء: الطبخ بالطاقة الشمسية ──
+  S.lab_cooker = function (c, api) {
+    var RN = { none: 'بدون', foil: 'ألومنيوم', dish: 'قرص عاكس' };
+    return inq(c, api, { name: 'ورشة الطباخ الشمسي', icon: '☀', sub: 'صمّم الطباخ ثم ابدأ التسخين وقِس الحرارة (نموذج مبسّط للمحاكاة)', h: 420,
+      init: function () { return { refl: 'foil', pot: 'shiny', cover: 'none', angle: 40, run: 0, temp: 30, min: 0, max: 30, boil: 0, best: 0, aimed: 0, designs: {} }; },
+      ctl: [{ k: 'refl', label: 'العاكس', opts: [['none', 'بدون'], ['foil', 'ورق ألومنيوم'], ['dish', 'قرص عاكس']], on: function (s) { s.run = 0; } }, { k: 'pot', label: 'الوعاء', opts: [['black', '⚫ أسود'], ['shiny', '⚪ لامع']], on: function (s) { s.run = 0; } }, { k: 'cover', label: 'الغطاء', opts: [['bag', 'كيس شفاف'], ['none', 'بدون']], on: function (s) { s.run = 0; } }, { k: 'angle', label: 'الانحراف عن الشمس', min: 0, max: 80, step: 10, unit: '°', on: function (s) { s.run = 0; } }],
+      act: [['▶ ابدأ التسخين', function (s) { s.run = 1; s.temp = 30; s.min = 0; s.max = 30; }]],
+      tick: function (s, dt) { var g = { none: 12, foil: 48, dish: 100 }[s.refl] * (s.pot === 'black' ? 1 : .55) * (s.cover === 'bag' ? 1.25 : 1) * Math.cos(s.angle * Math.PI / 180), eq = Math.min(140, 30 + g); if (s.run) { s.top = Math.max(s.top || 0, s.temp); if (s.min < 30) { s.min += dt * 4; s.temp += (eq - s.temp) * dt * .45; } s.max = Math.max(s.max, s.temp); if (s.temp >= 100) s.boil = 1; if (s.pot === 'black' && s.cover === 'bag' && s.refl !== 'none' && s.min > 5) s.best = 1; if (s.angle <= 10 && s.min > 5) s.aimed = 1; if (s.min >= 30) s.designs[s.refl + s.pot + s.cover + s.angle] = 1; } },
+      read: [['درجة الحرارة', function (s) { return n(s.temp.toFixed(0)); }, '°س'], ['الزمن', function (s) { return n(Math.min(30, s.min).toFixed(0)); }, 'دقيقة'], ['الماء', function (s) { return s.temp >= 100 ? 'يغلي 🔥' : s.temp > 60 ? 'ساخن' : 'دافئ'; }, '']],
+      tasks: [['جرّب وعاءً أسود مع غطاء شفاف وعاكس.', function (s) { return s.best; }], ['وجّه الطباخ نحو الشمس (انحراف ١٠° أو أقل).', function (s) { return s.aimed; }], ['اختبر ثلاثة تصاميم مختلفة حتى نهاية ٣٠ دقيقة وسجّلها.', function (s) { return s.rows.length >= 3; }], ['اجعل الماء يصل إلى الغليان (١٠٠°س).', function (s) { return s.boil; }]],
+      cols: ['العاكس', 'الوعاء', 'الغطاء', 'أعلى حرارة'], rec: function (s) { if (!s.run || s.min < 30) { s.toast('انتظر حتى تنتهي ٣٠ دقيقة من التسخين', 1); return null; } return [RN[s.refl], s.pot === 'black' ? 'أسود' : 'لامع', s.cover === 'bag' ? 'كيس' : 'بدون', Math.round(s.max)]; },
+      quiz: [{ q: 'أي لون للوعاء جعل الطباخ أكثر فاعلية؟', o: ['الأسود', 'اللامع'], a: 0, why: 'اللون الأسود يمتص الحرارة أكثر.' }, { q: 'لماذا يزيد الكيس الشفاف من فاعلية الطباخ؟', o: ['لأنه يحتجز الحرارة حول الوعاء', 'لأنه يعكس الضوء بعيدًا', 'لأنه يبرد الوعاء'], a: 0 }, { q: 'لماذا تكون الطباخات الشمسية أكثر فائدة في المناطق الصحراوية؟', o: ['لأن أشعة الشمس قوية ومتوافرة معظم أيام السنة', 'لأن الرياح فيها قوية', 'لأن الخشب متوافر فيها'], a: 0 }],
+      end: function (s) { return 'أعلى حرارة وصلت إليها في تجاربك ' + n(Math.round(s.top || s.max)) + '°س. التصميم الأكثر فاعلية: <b>عاكس يجمع الأشعة نحو الوعاء، ووعاء أسود يمتص الحرارة، وغطاء شفاف يحتجزها، وتوجيه مباشر نحو الشمس</b>. والطباخ الشمسي لا يحتاج إلى خشب ولا يلوث الهواء.'; },
+      draw: function (x, s, t) {
+        sky(x, 420, '#FDE68A', '#FFFBEB'); sunAt(x, 120, 70, 40, 1);
+        x.fillStyle = '#FCD34D'; x.fillRect(0, 330, 1000, 90); x.fillStyle = '#F59E0B'; x.fillRect(0, 330, 1000, 6);
+        var cx = 560, cy = 280, a = s.angle * Math.PI / 180;
+        x.save(); x.translate(cx, cy); x.rotate(-a * .5);
+        if (s.refl === 'dish') { x.fillStyle = lg(x, -160, 0, 160, 0, [[0, '#E5E7EB'], [.5, '#F8FAFC'], [1, '#9CA3AF']]); x.beginPath(); x.ellipse(0, 10, 170, 60, 0, 0, Math.PI); x.fill(); x.strokeStyle = '#6B7280'; x.lineWidth = 3; x.stroke(); }
+        if (s.refl === 'foil') { [-1, 1].forEach(function (d) { x.fillStyle = lg(x, 0, -80, d * 120, 0, [[0, '#F1F5F9'], [1, '#94A3B8']]); x.beginPath(); x.moveTo(d * 70, 0); x.lineTo(d * 150, -90); x.lineTo(d * 150, -20); x.lineTo(d * 70, 30); x.fill(); }); }
+        x.fillStyle = '#B45309'; rr(x, -80, 0, 160, 50, 8); x.fill();
+        x.fillStyle = s.pot === 'black' ? '#111827' : '#CBD5E1'; rr(x, -38, -34, 76, 42, 10); x.fill(); x.fillStyle = s.pot === 'black' ? '#374151' : '#F1F5F9'; rr(x, -44, -40, 88, 10, 5); x.fill();
+        if (s.cover === 'bag') { x.fillStyle = 'rgba(224,242,254,.45)'; x.strokeStyle = 'rgba(14,116,144,.6)'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, -10, 70, 48, 0, Math.PI, 0); x.lineTo(70, 30); x.lineTo(-70, 30); x.closePath(); x.fill(); x.stroke(); }
+        if (s.run && s.temp > 70) for (var i = 0; i < 4; i++) { var u = ((t / 1200) + i / 4) % 1; x.strokeStyle = 'rgba(255,255,255,' + (.8 - u) + ')'; x.lineWidth = 4; x.beginPath(); x.moveTo(-20 + i * 14, -44 - u * 60); x.quadraticCurveTo(-10 + i * 14, -60 - u * 60, -20 + i * 14, -76 - u * 60); x.stroke(); }
+        x.restore();
+        x.strokeStyle = 'rgba(245,158,11,' + (.35 + .35 * Math.cos(a)) + ')'; x.lineWidth = 4; for (i = 0; i < 5; i++) { x.beginPath(); x.moveTo(150 + i * 12, 100 + i * 10); x.lineTo(cx - 60 + i * 30, cy - 50); x.stroke(); }
+        thermo(x, 860, 120, 170, s.temp - 20, 120, s.temp >= 100 ? '#DC2626' : '#F97316'); T(x, n(s.temp.toFixed(0)) + '°س', 860, 108, 20, '#7C2D12'); x.fillStyle = '#7C2D12'; x.fillRect(840, 120 + 170 - (100 - 20) / 120 * 162 - 4, 40, 2); T(x, '١٠٠', 905, 120 + 170 - (80 / 120) * 162, 13, '#7C2D12');
+        x.fillStyle = 'rgba(15,23,42,.08)'; rr(x, 620, 60, 190, 90, 12); x.fill(); x.strokeStyle = '#B45309'; x.lineWidth = 2; x.beginPath(); x.moveTo(630, 140); x.lineTo(800, 140); x.stroke(); if (s.run) { x.strokeStyle = '#DC2626'; x.lineWidth = 3; x.beginPath(); x.moveTo(630, 140); x.lineTo(630 + Math.min(30, s.min) / 30 * 170, 140 - (s.temp - 30) / 110 * 75); x.stroke(); } T(x, 'منحنى الحرارة', 715, 80, 14, '#7C2D12');
+        if (!s.run) pill(x, 'صمّم الطباخ ثم اضغط «ابدأ التسخين»', 500, 30, 17, '#B45309');
+      } });
   };
   return S;
 })();
@@ -106,11 +476,11 @@ window.SIMS = (function () {
     panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labtab"></div><div class="labend" hidden></div>';
     var st = o.init ? o.init() : {}, k = -1, lastTab = '';
     st.T = 0; st.click = null;
-    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; });
+    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; });
     function next() {
       k++; api.step(k);
       if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api.done && api.done(); return; }
-      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
       var bx = panel.querySelector('.labbtns'); bx.innerHTML = s.ui || '';
       (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { b[1](st, e); }; bx.appendChild(e); });
       if (s.bind) s.bind(st, bx);
@@ -816,7 +1186,7 @@ window.STU = (function () {
       load();
     },
     wheel: function (body) {
-      var ns = names(), F = 1; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
+      var ns = names(), F = 1, gone = ''; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
       body.innerHTML = '<div class="stu-wheel"><div class="stu-wc"><canvas width="560" height="560"></canvas><i class="stu-ptr">▼</i></div><div class="stu-side"><button class="b c big stu-spin">🎡 أدِر العجلة</button><label class="stu-chk"><input type="checkbox" checked> استبعد من اختير</label><div class="stu-win"></div></div></div>';
       var cv = body.querySelector('canvas'), x = cv.getContext('2d'), ang = 0, v = 0, on = true, left = ns.slice(), chk = body.querySelector('input');
       function draw() {
@@ -825,8 +1195,8 @@ window.STU = (function () {
         x.beginPath(); x.arc(280, 280, 34, 0, 6.3); x.fillStyle = '#fff'; x.fill();
       }
       (function loop() { if (!on) return; if (v > 0.0005) { ang += v * F; v *= 0.985; if (v <= 0.0005) { v = 0; pick(); } } draw(); requestAnimationFrame(loop); })();
-      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); if (chk.checked) { left.splice(i, 1); if (!left.length) left = ns.slice(); } }
-      body.querySelector('.stu-spin').onclick = function () { if (v) return; v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
+      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); gone = chk.checked ? nm : ''; }   // يبقى الاسم تحت المؤشر، ويُحذف عند الدورة التالية
+      body.querySelector('.stu-spin').onclick = function () { if (v) return; if (gone) { left = left.filter(function (z) { return z !== gone; }); gone = ''; if (!left.length) left = ns.slice(); } v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
       /* تتوقف العجلة عند الأقل مشاركة: نحسب مسار الدوران كله ثم نعدّل سرعته قليلًا ليقف المؤشر داخل خانة الاسم */
       function aim() {
         F = 1; var f = window.durusFocus && left.length ? window.durusFocus(D.cur, left) : null; if (!f) return;

@@ -1,3 +1,4 @@
+/* تجارب الفصل الثالث (علوم ثاني متوسط): حالات المادة */
 window.SIMS = (function () {
   var S = {};
   var AR = '٠١٢٣٤٥٦٧٨٩';
@@ -115,8 +116,8 @@ window.SIMS = (function () {
   function cabChart(x, X, Y) { x.fillStyle = '#fff'; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.stroke(); T(x, 'لون عصير الملفوف', X + 105, Y + 21, 14, '#4C1D95'); CAB.forEach(function (c, i) { x.fillStyle = c[0]; rr(x, X + 10, Y + 32 + i * 30, 52, 22, 5); x.fill(); T(x, c[1], X + 200, Y + 49 + i * 30, 14, '#0F172A', 'right', 600); }); }
 
 
-  /* ================= رسوم الفصل الرابع «الطاقة وتحولاتها» ================= */
-  var EC = { ke: '#0E7490', pe: '#B45309', th: '#DC2626', ch: '#16A34A', el: '#7C3AED', li: '#EAB308', tot: '#334155' };
+  /* ================= رسوم الفصل الثالث ================= */
+  // لوحة رسم بياني عامة (المحور الأفقي يبدأ من اليسار)
   function graph(x, X, Y, W, H, o) {
     x.fillStyle = '#fff'; rr(x, X - 50, Y - 34, W + 70, H + 84, 12); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X - 50, Y - 34, W + 70, H + 84, 12); x.stroke();
     T(x, o.title, X + W / 2, Y - 12, 14, o.col || '#334155');
@@ -124,423 +125,354 @@ window.SIMS = (function () {
     x.lineWidth = 1; (o.yt || []).forEach(function (v) { x.strokeStyle = v === 0 ? '#94A3B8' : '#F1F5F9'; x.beginPath(); x.moveTo(X, gy(v)); x.lineTo(X + W, gy(v)); x.stroke(); T(x, n(v), X - 6, gy(v) + 4, 11, '#64748B', 'right', 600); });
     (o.xt || []).forEach(function (v) { T(x, n(v), gx(v), Y + H + 15, 11, '#64748B', 'center', 600); });
     T(x, o.xl, X + W / 2, Y + H + 36, 12, '#475569');
-    (o.series || []).forEach(function (sr) { if (!sr.pts.length) return; x.strokeStyle = sr.c; x.lineWidth = 3; x.beginPath(); sr.pts.forEach(function (p, i) { if (i) x.lineTo(gx(p[0]), gy(p[1])); else x.moveTo(gx(p[0]), gy(p[1])); }); x.stroke(); if (sr.dots) sr.pts.forEach(function (p) { x.fillStyle = sr.c; x.beginPath(); x.arc(gx(p[0]), gy(p[1]), 5, 0, 7); x.fill(); }); });
+    (o.series || []).forEach(function (sr) { if (!sr.pts.length) return; x.strokeStyle = sr.c; x.lineWidth = 3; x.beginPath(); sr.pts.forEach(function (p, i) { if (i) x.lineTo(gx(p[0]), gy(p[1])); else x.moveTo(gx(p[0]), gy(p[1])); }); x.stroke(); if (sr.dots) sr.pts.forEach(function (p) { x.fillStyle = sr.c; x.beginPath(); x.arc(gx(p[0]), gy(p[1]), 4, 0, 7); x.fill(); }); });
     return { gx: gx, gy: gy };
   }
-  function room(x, H) {   // خلفية مختبر الطاقة: جدار دافئ وأرضية
-    H = H || 470;
-    x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#FFFBEB'], [1, '#FEF3C7']]); x.fillRect(0, 0, 1000, H);
-    x.strokeStyle = 'rgba(180,83,9,.07)'; x.lineWidth = 2;
-    for (var i = 0; i < 1000; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, H - 60); x.stroke(); }
-    x.fillStyle = lg(x, 0, H - 60, 0, H, [[0, '#92400E'], [1, '#78350F']]); x.fillRect(0, H - 60, 1000, 60);
-    x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(0, H - 60, 1000, 4);
+  function particles(x, X, Y, w, h, mode, t, k, col) {   // نموذج الجسيمات داخل مستطيل
+    x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip(); var r = rnd(17), N = k || 30;
+    for (var i = 0; i < N; i++) {
+      var px, py;
+      if (mode === 'solid') { var cols = Math.round(Math.sqrt(N * w / h)), c = i % cols, rw = Math.floor(i / cols); px = X + 14 + c * ((w - 28) / (cols - 1 || 1)) + Math.sin(t / 60 + i) * 1.8; py = Y + h - 14 - rw * 22 + Math.cos(t / 55 + i * 2) * 1.8; }
+      else if (mode === 'liquid') { var cols2 = Math.round(w / 22), c2 = i % cols2, rw2 = Math.floor(i / cols2); px = X + 12 + c2 * 22 + Math.sin(t / 400 + i * 1.7) * 8; py = Y + h - 12 - rw2 * 21 + Math.cos(t / 350 + i) * 4; }
+      else { var a = r() * 7, sp = .05 + r() * .06, bx = r() * (w - 20), by = r() * (h - 20), tt = t * sp; px = X + 10 + Math.abs(((bx + tt * Math.cos(a) * 3) % (2 * (w - 20)) + 2 * (w - 20)) % (2 * (w - 20)) - (w - 20)); py = Y + 10 + Math.abs(((by + tt * Math.sin(a) * 3) % (2 * (h - 20)) + 2 * (h - 20)) % (2 * (h - 20)) - (h - 20)); }
+      x.fillStyle = rg(x, px - 3, py - 3, 1, 9, [[0, '#FDE68A'], [1, col || '#EA580C']]); x.beginPath(); x.arc(px, py, 8, 0, 7); x.fill();
+    }
+    x.restore();
   }
-  // أعمدة طاقة متحركة
-  function bars(x, X, Y, h, items, max, title) {
-    var w = 46, gap = 18, W = items.length * (w + gap) + gap;
-    x.save(); x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowBlur = 10; x.fillStyle = '#fff'; rr(x, X, Y - 34, W, h + 92, 12); x.fill(); x.restore();
-    if (title) T(x, title, X + W / 2, Y - 12, 14, '#334155');
-    items.forEach(function (it, i) {
-      var bx = X + W - gap - (i + 1) * w - i * gap, f = Math.max(0, Math.min(1, it[1] / max));
-      x.fillStyle = '#F1F5F9'; rr(x, bx, Y, w, h, 8); x.fill();
-      if (f > 0.003) { x.fillStyle = it[2]; rr(x, bx, Y + h * (1 - f), w, h * f, 8); x.fill(); }
-      T(x, n(Math.round(it[1])), bx + w / 2, Y + h * (1 - f) - 6, 14, it[2]);
-      T(x, it[0], bx + w / 2, Y + h + 22, 13, '#334155');
-      if (it[3]) T(x, it[3], bx + w / 2, Y + h + 40, 11, '#64748B', 'center', 600);
-    });
-  }
-  // سلسلة تحولات الطاقة (من اليمين إلى اليسار)
-  function chain(x, X, Y, W, items, on, sz) {
-    var k = items.length, bw = (W - (k - 1) * 26) / k, h = 46;
-    items.forEach(function (it, i) {
-      var bx = X + W - (i + 1) * bw - i * 26, lit = i < on;
-      x.fillStyle = lit ? it[1] : '#E2E8F0'; rr(x, bx, Y, bw, h, 12); x.fill();
-      T(x, it[0], bx + bw / 2, Y + 29, sz || 14, lit ? '#fff' : '#94A3B8');
-      if (i < k - 1) T(x, '←', bx - 13, Y + 31, 22, i < on - 1 ? '#334155' : '#CBD5E1');
-    });
-  }
-  function ball(x, X, Y, r, c1, c2, shine) {
-    x.fillStyle = rg(x, X - r * .35, Y - r * .35, r * .1, r * 1.1, [[0, c1], [1, c2]]); x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill();
-    if (shine !== false) { x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(X - r * .35, Y - r * .4, r * .22, 0, 7); x.fill(); }
-  }
-  function flame(x, X, Y, s, t) {
-    var f = 1 + Math.sin(t / 90) * .08 + Math.sin(t / 37) * .05;
-    x.fillStyle = rg(x, X, Y - 18 * s, 2, 42 * s, [[0, 'rgba(254,240,138,.55)'], [1, 'rgba(254,240,138,0)']]); x.beginPath(); x.arc(X, Y - 18 * s, 42 * s, 0, 7); x.fill();
-    x.fillStyle = lg(x, X, Y, X, Y - 46 * s * f, [[0, '#F97316'], [.6, '#FACC15'], [1, 'rgba(254,249,195,.9)']]);
-    x.beginPath(); x.moveTo(X - 11 * s, Y); x.quadraticCurveTo(X - 14 * s, Y - 22 * s, X, Y - 46 * s * f); x.quadraticCurveTo(X + 14 * s, Y - 22 * s, X + 11 * s, Y); x.closePath(); x.fill();
-    x.fillStyle = '#60A5FA'; x.beginPath(); x.ellipse(X, Y - 5 * s, 5 * s, 8 * s, 0, 0, 7); x.fill();
-  }
-  function arrowH(x, X1, Y, X2, col, lw) { x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw || 4; x.beginPath(); x.moveTo(X1, Y); x.lineTo(X2, Y); x.stroke(); var d = X2 > X1 ? 1 : -1; x.beginPath(); x.moveTo(X2 + d * 10, Y); x.lineTo(X2 - d * 4, Y - 8); x.lineTo(X2 - d * 4, Y + 8); x.closePath(); x.fill(); }
-  function wave(x, X, Y, col, t, k) { x.strokeStyle = col; x.lineWidth = 3; x.lineCap = 'round'; for (var i = 0; i < (k || 3); i++) { var yy = Y - i * 14 - ((t / 40) % 14); x.globalAlpha = 1 - i / (k || 3) * .6; x.beginPath(); x.moveTo(X - 8, yy); x.quadraticCurveTo(X, yy - 6, X + 8, yy); x.stroke(); } x.globalAlpha = 1; x.lineCap = 'butt'; }
 
-  /* ===== التجربة الاستهلالية: الكرة الزجاجية والطاقة ===== */
-  S.lab_ramp = function (c, api) {
-    var EDGE = 520, TOP = 300, FLOOR = 410, PXM = 640;   // ١ م = ٦٤٠ بكسل
-    function dist(h) { var v = Math.sqrt(10 / 7 * 9.8 * h / 100), t = Math.sqrt(2 * .75 / 9.8); return v * t * 100; }   // سم
+  /* ===== التجربة الاستهلالية: تجربة مع سائل متجمد ===== */
+  S.lab_freeze = function (c, api) {
+    function temp(m) {   // m بالدقائق
+      var k = 1.3, tf = -k * Math.log(10 / 30);   // زمن الوصول إلى صفر
+      if (m < tf) return -10 + 30 * Math.exp(-m / k);
+      if (m < tf + 3) return 0;
+      return -10 + 10 * Math.exp(-(m - tf - 3) / 1.6);
+    }
+    var TF = -1.3 * Math.log(10 / 30);
     return lab(c, api, {
-      init: function () { return { h: 0, ball: 'g', run: 0, rT: 0, d: 0, rows: [], pred: '', vary: [0.6, -0.5, 0.4, -0.3, 0.5, -0.6, 0.2] }; },
+      init: function () { return { tab: 0, th: 0, go: 0, goT: 0, rows: [] }; },
       steps: [
-        { say: 'ارفع طرف المسار على كتاب واحد (٥ سم)، ثم اترك الكرة الزجاجية تتدحرج مرتين، وتُقاس المسافة على الأرض من أسفل حافة الطاولة إلى نقطة الاصطدام.', btns: [['📚 كتاب واحد (٥ سم)', function (s) { s.h = 5; }], ['▶ اترك الكرة', function (s) { if (s.h) go(s); }]], ok: function (s) { return cnt(s, 5, 'g') >= 2; } },
-        { say: 'أعد الخطوة بارتفاعين آخرين: كتابان (١٠ سم) ثم ثلاثة كتب (١٥ سم)، مرتين لكل ارتفاع.', btns: [['📚📚 ١٠ سم', function (s) { s.h = 10; }], ['📚📚📚 ١٥ سم', function (s) { s.h = 15; }], ['▶ اترك الكرة', function (s) { go(s); }]], ok: function (s) { return cnt(s, 10, 'g') >= 2 && cnt(s, 15, 'g') >= 2; } },
-        { say: 'توقّع: إذا استخدمت كرة فولاذية أثقل من الارتفاع نفسه (١٥ سم)، فأين ستسقط؟ ثم اختبر توقعك.', bind: function (s, b) { [['أبعد', 'أبعد'], ['أقرب', 'أقرب'], ['المسافة نفسها تقريبًا', 'نفسها']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'pred', o[1]); }); }); addBtn(b, '🔩 اترك الكرة الفولاذية', 'go', function () { if (!s.pred || s.busy) return; s.h = 15; s.ball = 's'; go(s); }); }, ok: function (s) { return cnt(s, 15, 's') >= 1; } }
+        { say: 'صمّم جدولًا لتسجيل درجة الحرارة والمظهر الخارجي، وضع أنبوب السائل المجهول على الحامل داخل حوض التبريد.', btns: [['📋 صمّم الجدول', function (s) { s.tab = 1; }]], ok: function (s) { return s.tab; } },
+        { say: 'أدخل مقياس الحرارة في السائل. ⚠ لا تدع المقياس يلمس قعر الأنبوب.', btns: [['🌡 أدخل المقياس', function (s) { s.th = 1; }]], ok: function (s) { return s.th; } },
+        { say: 'ابدأ ملاحظة درجة الحرارة والمظهر كل ٣٠ ثانية (تُسجَّل تلقائيًّا في الجدول والرسم)، وواصل حتى يُطلب إليك التوقف.', btns: [['⏱ ابدأ التسجيل', function (s) { if (!s.go) { s.go = 1; s.goT = s.T; } }]], ok: function (s) { return s.rows.length >= 17; } }
       ],
-      end: function (s) { return 'كلما <b>زاد ارتفاع المسار</b> زادت سرعة الكرة عند أسفله وزادت المسافة التي تقطعها (نحو ' + n(Math.round(dist(5))) + ' ثم ' + n(Math.round(dist(10))) + ' ثم ' + n(Math.round(dist(15))) + ' سم)؛ لأن الكرة المرفوعة تختزن طاقة أكبر تتحول إلى حركة. والكرة الفولاذية الأثقل سقطت على المسافة نفسها تقريبًا (توقعك: ' + (s.pred === 'نفسها' ? 'صحيح ✓' : 'راجعه') + ')، لكنها تحمل طاقة أكبر لأن كتلتها أكبر، فتُحدث تغييرًا أكبر إذا اصطدمت بشيء.'; },
+      end: function () { return 'انخفضت درجة حرارة السائل ثم <b>ثبتت عند صفر°س</b> نحو ٣ دقائق رغم استمرار التبريد، وفي أثنائها ظهرت بلورات الجليد حتى تجمد السائل كله، ثم عادت الحرارة إلى الانخفاض. هذا هو «الشيء غير العادي»: <b>درجة الحرارة تبقى ثابتة في أثناء تغير الحالة</b>، ودرجة تجمد هذا السائل صفر°س؛ إذن هو الماء.'; },
       draw: function (x, s, t) {
-        room(x);
-        // الطاولة
-        x.fillStyle = lg(x, 0, TOP, 0, TOP + 18, [[0, '#B45309'], [1, '#78350F']]); x.fillRect(EDGE, TOP, 480, 18);
-        x.fillStyle = '#78350F'; x.fillRect(EDGE + 20, TOP + 18, 16, FLOOR - TOP - 18); x.fillRect(960, TOP + 18, 16, FLOOR - TOP - 18);
-        // الكتب والمسار
-        var nb = s.h / 5, ramp = s.h * 4.2, RX = 930, BX = 700;
-        for (var i = 0; i < nb; i++) { x.fillStyle = ['#2563EB', '#DC2626', '#16A34A'][i]; rr(x, RX - 40, TOP - 21 * (i + 1), 90, 19, 3); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(RX - 34, TOP - 21 * (i + 1) + 8, 78, 3); }
-        var Ry = TOP - 4 - ramp;
-        x.strokeStyle = '#A16207'; x.lineWidth = 7; x.beginPath(); x.moveTo(RX + 20, Ry); x.lineTo(BX, TOP - 4); x.lineTo(EDGE, TOP - 4); x.stroke();
-        x.strokeStyle = '#FDE68A'; x.lineWidth = 2; x.beginPath(); x.moveTo(RX + 20, Ry - 4); x.lineTo(BX, TOP - 8); x.lineTo(EDGE, TOP - 8); x.stroke();
-        if (s.h) { x.strokeStyle = '#0F172A'; x.lineWidth = 1.5; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(RX + 60, Ry); x.lineTo(RX + 60, TOP); x.stroke(); x.setLineDash([]); pill(x, 'الارتفاع ' + n(s.h) + ' سم', RX - 10, Ry - 46, 15, '#B45309'); }
-        // الشريط المتري على الأرض
-        x.fillStyle = '#FDE047'; x.fillRect(EDGE - 480, FLOOR + 4, 480, 16);
-        for (var cm = 0; cm <= 70; cm += 5) { var mx = EDGE - cm / 100 * PXM; x.fillStyle = '#713F12'; x.fillRect(mx - 1, FLOOR + 4, 2, cm % 10 ? 7 : 12); if (cm % 10 === 0) T(x, n(cm), mx, FLOOR + 34, 11, '#FEF3C7'); }
-        T(x, 'سم', EDGE - 470, FLOOR + 34, 11, '#FEF3C7');
-        // آثار الاصطدام السابقة
-        s.rows.forEach(function (r) { var mx = EDGE - r[2] / 100 * PXM; x.fillStyle = r[1] === 's' ? '#475569' : '#0EA5E9'; x.beginPath(); x.moveTo(mx, FLOOR + 2); x.lineTo(mx - 6, FLOOR - 8); x.lineTo(mx + 6, FLOOR - 8); x.closePath(); x.fill(); });
-        // الكرة
-        var bxp = RX + 6, byp = Ry - 12, R = s.ball === 's' ? 13 : 12;
-        if (s.run) {
-          var el = (t - s.rT) / 1000, L1 = Math.hypot(RX + 6 - BX, ramp), a1 = 9.8 * 5 / 7 * (ramp / L1) * 180, tt = Math.sqrt(2 * L1 / a1), v1 = a1 * tt;
-          var t2 = (BX - EDGE) / v1, tf = Math.sqrt(2 * .75 / 9.8) * 1.6;
-          if (el < tt) { var d1 = .5 * a1 * el * el, f = d1 / L1; bxp = RX + 6 - (RX + 6 - BX) * f; byp = Ry - 12 + ramp * f; }
-          else if (el < tt + t2) { bxp = BX - v1 * (el - tt); byp = TOP - 16; }
-          else { var e3 = Math.min(1, (el - tt - t2) / tf), dx = s.d / 100 * PXM; bxp = EDGE - dx * e3; byp = TOP - 16 + (FLOOR - TOP + 4) * e3 * e3; if (e3 >= 1 && s.busy) { s.busy = 0; s.run = 0; s.rows.push([s.h, s.ball, s.d]); } }
+        bench(x);
+        var m = s.go ? (t - s.goT) / 1000 * 0.5 : 0; // كل ثانية = ٣٠ ثانية
+        if (s.go) { var need = Math.floor(m / 0.5) + 1; while (s.rows.length < Math.min(need, 17)) { var mm = s.rows.length * 0.5, T0 = temp(mm); s.rows.push([mm, T0, T0 > 0.05 ? 'سائل' : (mm < TF + 3 - 0.01 ? 'سائل + جليد' : 'صلب')]); } }
+        var Tn = s.go ? temp(Math.min(m, 8)) : 20, frac = s.go ? (m < TF ? 0 : Math.min(1, (m - TF) / 3)) : 0;
+        // حوض التبريد
+        beaker(x, 210, 395, 240, 190, .7, 'rgba(191,219,254,.75)', { label: 'حوض تبريد (ثلج وملح)' });
+        for (var i = 0; i < 14; i++) { x.fillStyle = 'rgba(255,255,255,.85)'; x.strokeStyle = '#BAE6FD'; x.lineWidth = 1; var ix = 108 + (i * 37) % 200, iy = 270 + (i * 23) % 100; x.save(); x.translate(ix, iy); x.rotate(i); x.fillRect(-9, -9, 18, 18); x.strokeRect(-9, -9, 18, 18); x.restore(); }
+        x.fillStyle = '#64748B'; x.fillRect(360, 40, 10, 360); x.fillRect(220, 70, 150, 8);
+        var ly = tube(x, 210, 80, 40, 260, .6, s.go && frac > 0 ? mix('#DBEAFE', '#F8FAFC', frac) : 'rgba(219,234,254,.95)');
+        if (frac > 0) { for (var j = 0; j < 30 * frac; j++) { x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 2; var cx = 196 + (j * 7) % 28, cy = 320 - (j * 11) % 90; x.beginPath(); x.moveTo(cx - 4, cy); x.lineTo(cx + 4, cy); x.moveTo(cx, cy - 4); x.lineTo(cx, cy + 4); x.stroke(); } }
+        if (s.th) { x.fillStyle = '#fff'; rr(x, 203, 50, 14, 270, 7); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 1.5; rr(x, 203, 50, 14, 270, 7); x.stroke(); var f = (Tn + 20) / 60; x.fillStyle = '#DC2626'; x.fillRect(207, 312 - 230 * f, 6, 230 * f); x.beginPath(); x.arc(210, 312, 8, 0, 7); x.fill(); pill(x, n(Tn.toFixed(1)) + '°س', 210, 34, 17, '#B91C1C'); T(x, '(لا يلمس القعر)', 300, 330, 12, '#475569'); }
+        if (s.tab) {
+          var rows = s.rows.slice(-8).map(function (r) { return [n(r[0].toFixed(1)), n(r[1].toFixed(1)), r[2]]; });
+          ctable(x, 400, 30, [70, 70, 100], ['الزمن (د)', 'الحرارة °س', 'المظهر'], rows.length ? rows : [['—', '—', '—']], { rh: 26, hc: '#4338CA', ds: 13, hs: 13 });
         }
-        ball(x, bxp, byp, R, s.ball === 's' ? '#F8FAFC' : '#BAE6FD', s.ball === 's' ? '#475569' : '#0284C7');
-        // جدول + رسم
-        var rows = [5, 10, 15].map(function (h) { var a = s.rows.filter(function (r) { return r[0] === h && r[1] === 'g'; }).map(function (r) { return r[2]; }); return [h, a[0] != null ? a[0].toFixed(1) : '—', a[1] != null ? a[1].toFixed(1) : '—', a.length === 2 ? ((a[0] + a[1]) / 2).toFixed(1) : '—']; });
-        var st = s.rows.filter(function (r) { return r[1] === 's'; });
-        rows.push(['١٥ فولاذ', st[0] ? st[0][2].toFixed(1) : '—', '—', st[0] ? st[0][2].toFixed(1) : '—']);
-        ctable(x, 20, 20, [86, 74, 74, 74], ['الارتفاع (سم)', 'المحاولة ١', 'المحاولة ٢', 'المتوسط'], rows, { rh: 27, hc: '#B45309', ds: 13, hs: 12 });
-        var pts = [5, 10, 15].map(function (h) { var a = s.rows.filter(function (r) { return r[0] === h && r[1] === 'g'; }); return a.length === 2 ? [h, (a[0][2] + a[1][2]) / 2] : null; }).filter(Boolean);
-        if (pts.length) graph(x, 420, 70, 170, 120, { title: 'المسافة مع الارتفاع', col: '#B45309', x1: 15, y0: 0, y1: 70, yt: [0, 35, 70], xt: [0, 5, 10, 15], xl: 'الارتفاع (سم)', series: [{ c: '#B45309', dots: 1, pts: [[0, 0]].concat(pts) }] });
-      }
-    });
-    function cnt(s, h, b) { return s.rows.filter(function (r) { return r[0] === h && r[1] === b; }).length; }
-    function go(s) { if (s.busy || !s.h) return; if (s.ball === 's' && s.h !== 15) return; var k = s.rows.length; s.d = dist(s.h) + s.vary[k % s.vary.length]; s.run = 1; s.rT = s.T; s.busy = 1; }
-  };
-
-  /* ===== طاقة الحركة: البولنج ===== */
-  S.lab_bowl = function (c, api) {
-    var B = { b: { n: 'كرة البولنج', m: 6, r: 22, c1: '#C084FC', c2: '#581C87' }, v: { n: 'الكرة الطائرة', m: 0.27, r: 21, c1: '#FFFFFF', c2: '#93C5FD' } };
-    var PINS = [[160, 235], [190, 218], [190, 252], [220, 201], [220, 235], [220, 269], [250, 184], [250, 218], [250, 252], [250, 286]];
-    return lab(c, api, {
-      init: function () { return { ball: 'b', sp: 3, run: 0, rT: 0, down: [], rows: [], knock: 0 }; },
-      steps: [
-        { say: 'دحرج <b>كرة البولنج</b> ببطء (٣ م/ث) نحو القوارير، ولاحظ عدد القوارير التي تسقط وطاقة الكرة.', btns: [['🎳 دحرج ببطء', function (s) { roll(s, 'b', 3); }]], ok: function (s) { return has(s, 'b', 3); } },
-        { say: 'أعد القوارير ودحرج كرة البولنج <b>بسرعة كبيرة</b> (٦ م/ث) كما يفعل اللاعب المحترف.', btns: [['🎳 دحرج بسرعة', function (s) { roll(s, 'b', 6); }]], ok: function (s) { return has(s, 'b', 6); } },
-        { say: 'جرّب <b>الكرة الطائرة</b> بالسرعة الكبيرة نفسها (٦ م/ث). كتلتها أقل كثيرًا من كتلة كرة البولنج.', btns: [['🏐 دحرج الكرة الطائرة', function (s) { roll(s, 'v', 6); }]], ok: function (s) { return has(s, 'v', 6); } }
-      ],
-      end: function () { return 'كرة البولنج <b>الأسرع</b> أسقطت قوارير أكثر وقذفتها أبعد؛ فالطاقة الحركية تزداد بازدياد <b>السرعة</b>. والكرة الطائرة بالسرعة نفسها لم تُسقط إلا قارورة واحدة؛ لأن <b>كتلتها</b> أقل كثيرًا، فالطاقة الحركية تزداد بازدياد الكتلة. <b>الطاقة الحركية تعتمد على كتلة الجسم وسرعته.</b>'; },
-      draw: function (x, s, t) {
-        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#1E1B4B'], [1, '#312E81']]); x.fillRect(0, 0, 1000, 470);
-        // المسار (منظر علوي)
-        x.fillStyle = lg(x, 0, 150, 0, 320, [[0, '#FCD34D'], [.5, '#FDE68A'], [1, '#F59E0B']]); x.fillRect(100, 160, 860, 150);
-        x.strokeStyle = 'rgba(146,64,14,.25)'; x.lineWidth = 1; for (var i = 170; i < 310; i += 12) { x.beginPath(); x.moveTo(100, i); x.lineTo(960, i); x.stroke(); }
-        x.fillStyle = '#1E293B'; x.fillRect(100, 146, 860, 14); x.fillRect(100, 310, 860, 14);
-        for (var a = 0; a < 7; a++) { x.fillStyle = '#B45309'; x.beginPath(); x.moveTo(600 + a * 20, 205 + a * 4); x.lineTo(592 + a * 20, 220 + a * 4); x.lineTo(608 + a * 20, 220 + a * 4); x.closePath(); x.fill(); }
-        var el = s.run ? (t - s.rT) / 1000 : 0, b = B[s.ball], bx = 900 - s.sp * 120 * el, hitT = (900 - 270) / (s.sp * 120);
-        // القوارير
-        PINS.forEach(function (p, i) {
-          var d = s.down.indexOf(i) >= 0 && el > hitT + i * .02, px = p[0], py = p[1], ang = 0;
-          if (d) { var e = Math.min(1, (el - hitT) / .7), fly = s.sp === 6 && s.ball === 'b' ? 90 : 35; px -= fly * e + (i % 3) * 8 * e; py += ((i % 2) ? 1 : -1) * (30 + i * 4) * e; ang = (i % 2 ? 1 : -1) * 1.5 * e; }
-          x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(3, 3, d ? 18 : 11, 11, 0, 0, 7); x.fill();
-          if (d) { x.fillStyle = '#fff'; rr(x, -18, -8, 36, 16, 8); x.fill(); x.fillStyle = '#DC2626'; x.fillRect(4, -8, 4, 16); }
-          else { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 11, 0, 7); x.fill(); x.strokeStyle = '#DC2626'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 6, 0, 7); x.stroke(); }
-          x.restore();
-        });
-        // الكرة
-        if (s.run) { var cx = Math.max(bx, 90), cy = 235; if (cx < 280 && s.ball === 'v') { cx = 280 + (280 - bx) * .2; cy = 235 - (280 - bx) * .15; } ball(x, cx, cy, b.r, b.c1, b.c2); if (s.ball === 'v') { x.strokeStyle = '#3B82F6'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, b.r - 2, .5, 2.6); x.stroke(); } if (el > hitT + 1.2 && s.busy) { s.busy = 0; s.rows.push([s.ball, s.sp, .5 * b.m * s.sp * s.sp, s.knock]); } }
-        else { ball(x, 900, 235, 22, '#C084FC', '#581C87'); }
-        // عداد
-        var ke = s.run ? .5 * b.m * s.sp * s.sp : 0;
-        bars(x, 30, 40, 70, [['حركية', ke, EC.ke, 'جول']], 110, '');
-        pill(x, s.run ? b.n + ' · ' + n(b.m) + ' كجم · ' + n(s.sp) + ' م/ث' : 'اختر طريقة الدحرجة', 500, 120, 17, '#4338CA');
-        if (s.run && el > hitT + .4) pill(x, 'سقط ' + n(s.knock) + ' من ١٠', 230, 370, 18, s.knock >= 9 ? '#16A34A' : s.knock ? '#B45309' : '#DC2626');
-        ctable(x, 620, 345, [110, 70, 90, 80], ['الكرة', 'السرعة', 'الطاقة (جول)', 'سقط'], s.rows.length ? s.rows.map(function (r) { return [B[r[0]].n, n(r[1]) + ' م/ث', r[2].toFixed(r[2] < 10 ? 1 : 0), r[3]]; }) : [['—', '—', '—', '—']], { rh: 26, hc: '#0E7490', ds: 13, hs: 12 });
-      }
-    });
-    function has(s, b, v) { return s.rows.some(function (r) { return r[0] === b && r[1] === v; }); }
-    function roll(s, b, v) { if (s.busy) return; s.ball = b; s.sp = v; s.run = 1; s.rT = s.T; s.busy = 1; s.knock = b === 'b' ? (v === 6 ? 10 : 5) : 1; s.down = b === 'b' ? (v === 6 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 4, 7]) : [0]; }
-  };
-
-  /* ===== طاقة الوضع: الإناءان على الرفوف ===== */
-  S.lab_shelf = function (c, api) {
-    var SH = [{ h: 0.4, y: 330 }, { h: 0.9, y: 250 }, { h: 1.4, y: 170 }, { h: 1.9, y: 90 }];
-    return lab(c, api, {
-      init: function () { return { red: -1, blue: -1, ans: '', drop: null, dT: 0, dents: {}, heavy: 0 }; },
-      steps: [
-        { say: 'ضع الإناء <b style="color:#DC2626">الأحمر</b> على الرف الثاني، والإناء <b style="color:#2563EB">الأزرق</b> على الرف الأعلى (كتلة كل منهما ١ كجم). راقب طاقة الوضع.', btns: [['🔴 الأحمر على الرف ٢', function (s) { s.red = 1; }], ['🔵 الأزرق على الرف ٤', function (s) { s.blue = 3; }]], ok: function (s) { return s.red === 1 && s.blue === 3; } },
-        { say: 'أيّ الإناءين له طاقة وضع أكبر؟ ثم أسقط كلًّا منهما على الوسادة لترى أثر طاقته.', bind: function (s, b) { addBtn(b, 'الأحمر', 'r', function () { pick(b, s, 'ans', 'r'); }); addBtn(b, 'الأزرق', 'b', function () { pick(b, s, 'ans', 'b'); }); addBtn(b, '⬇ أسقط الأحمر', 'dr', function () { drop(s, 'red'); }); addBtn(b, '⬇ أسقط الأزرق', 'db', function () { drop(s, 'blue'); }); }, ok: function (s) { return s.ans && s.dents.red != null && s.dents.blue != null; } },
-        { say: 'بدّل الإناء الأزرق بإناء أثقل (٢ كجم) على الرف الأعلى نفسه، وأسقطه.', btns: [['🏺 ضع الإناء الثقيل', function (s) { if (s.busy) return; s.heavy = 1; s.blue = 3; s.dents.heavy = null; }], ['⬇ أسقطه', function (s) { if (s.heavy && s.blue === 3) drop(s, 'heavy'); }]], ok: function (s) { return s.dents.heavy != null; } }
-      ],
-      end: function (s) { return 'الإناء الأزرق على الرف الأعلى له طاقة وضع أكبر (' + (s.ans === 'b' ? 'إجابتك صحيحة ✓' : 'الإجابة الصحيحة: الأزرق') + ')؛ لأن ارتفاعه أكبر، فترك أثرًا أعمق عند سقوطه. والإناء الأثقل على الارتفاع نفسه طاقة وضعه ضعف ذلك. <b>طاقة الوضع تعتمد على كتلة الجسم وارتفاعه</b>، وعند السقوط تتحول إلى طاقة حركية.'; },
-      draw: function (x, s, t) {
-        room(x);
-        // الخزانة
-        x.fillStyle = lg(x, 380, 0, 640, 0, [[0, '#7C2D12'], [.5, '#9A3412'], [1, '#7C2D12']]); rr(x, 380, 30, 260, 380, 6); x.fill();
-        x.fillStyle = '#431407'; x.fillRect(396, 46, 228, 350);
-        SH.forEach(function (sh, i) { x.fillStyle = '#9A3412'; x.fillRect(390, sh.y, 240, 12); T(x, 'الرف ' + n(i + 1) + ' · ' + n(sh.h) + ' م', 668, sh.y + 8, 13, '#78350F', 'left'); });
-        x.strokeStyle = '#78350F'; x.lineWidth = 2; x.beginPath(); x.moveTo(660, 410); x.lineTo(660, 70); x.stroke();
-        // الوسادة
-        x.fillStyle = '#FDBA74'; rr(x, 120, 380, 200, 30, 12); x.fill(); T(x, 'وسادة', 220, 400, 13, '#7C2D12');
-        ['red', 'blue', 'heavy'].forEach(function (k) { if (s.dents[k] != null) { var w = 20 + s.dents[k] * 2.2, cx = k === 'red' ? 160 : k === 'blue' ? 220 : 280; x.fillStyle = 'rgba(124,45,18,.35)'; x.beginPath(); x.ellipse(cx, 384, w / 2, 3 + s.dents[k] / 4, 0, 0, Math.PI); x.fill(); T(x, k === 'red' ? 'أحمر' : k === 'blue' ? 'أزرق' : 'ثقيل', cx, 430, 12, '#FEF3C7'); } });
-        function vase(X, Y, col, big) { var k = big ? 1.3 : 1; x.fillStyle = rg(x, X - 8, Y - 30 * k, 3, 34 * k, [[0, mix(col, 'FFFFFF', .4)], [1, '#' + col]]); x.beginPath(); x.moveTo(X - 9 * k, Y - 56 * k); x.quadraticCurveTo(X - 28 * k, Y - 30 * k, X - 12 * k, Y); x.lineTo(X + 12 * k, Y); x.quadraticCurveTo(X + 28 * k, Y - 30 * k, X + 9 * k, Y - 56 * k); x.closePath(); x.fill(); x.fillStyle = '#' + col; x.fillRect(X - 11 * k, Y - 60 * k, 22 * k, 6); }
-        function pos(k) { var sh = k === 'red' ? s.red : s.blue; return sh < 0 ? null : [k === 'red' ? 460 : 560, SH[sh].y]; }
-        var pe = { red: s.red >= 0 ? 1 * 10 * SH[s.red].h : 0, blue: s.blue >= 0 ? (s.heavy ? 2 : 1) * 10 * SH[s.blue].h : 0 }, ke = { red: 0, blue: 0 };
-        ['red', 'blue'].forEach(function (k) {
-          var p = pos(k), col = k === 'red' ? 'DC2626' : '2563EB', big = k === 'blue' && s.heavy;
-          var dk = s.drop && (s.drop === k || (s.drop === 'heavy' && k === 'blue'));
-          if (!p) { vase(k === 'red' ? 60 : 350, 440, col, false); return; }
-          if (dk) {
-            var el = (t - s.dT) / 1000, h0 = SH[k === 'red' ? s.red : s.blue].h, tf = Math.sqrt(2 * h0 / 9.8) * 1.8, e = Math.min(1, el / tf), X0 = p[0], Y0 = p[1], X1 = s.drop === 'red' ? 160 : s.drop === 'blue' ? 220 : 280;
-            var m = big ? 2 : 1, tot = m * 10 * h0; pe[k] = tot * (1 - e * e); ke[k] = tot * e * e;
-            vase(X0 + (X1 - X0) * e, Y0 + (380 - Y0) * e * e, col, big);
-            if (e >= 1 && s.busy) { s.dents[s.drop] = tot; s.busy = 0; s.drop = null; if (k === 'red') s.red = -1; else s.blue = -1; }
-          } else vase(p[0], p[1], col, big);
-        });
-        bars(x, 760, 60, 220, [['وضع أحمر', pe.red, '#DC2626', 'جول'], ['وضع أزرق', pe.blue, '#2563EB', 'جول'], ['حركية', ke.red + ke.blue, EC.ke, 'جول']], 40, 'الطاقة (جول)');
-      }
-    });
-    function drop(s, k) { if (s.busy) return; if (k === 'red' && s.red < 0) return; if ((k === 'blue' || k === 'heavy') && s.blue < 0) return; if (k === 'blue' && s.heavy) return; s.drop = k; s.dT = s.T; s.busy = 1; }
-  };
-
-  /* ===== أشكال أخرى للطاقة: حرارية وكيميائية وإشعاعية وكهربائية ===== */
-  S.lab_forms = function (c, api) {
-    var CUPS = [{ n: 'كاكاو ساخن', T: 70, c: '#78350F', x: 150 }, { n: 'ماء بارد', T: 15, c: '#BAE6FD', x: 270 }, { n: 'قطعة جليد', T: -5, c: '#F0F9FF', x: 390 }];
-    return lab(c, api, {
-      init: function () { return { meas: [], rank: [], fire: 0, fT: 0, heat: 0, hT: 0 }; },
-      steps: [
-        { say: '<b>الطاقة الحرارية:</b> اضغط على كل كأس لقياس درجة حرارته (الكتلة نفسها)، ثم رتّبها من الأكبر طاقة حرارية إلى الأقل.', bind: function (s, b) { CUPS.forEach(function (cp, i) { addBtn(b, '🌡 ' + cp.n, 'm' + i, function () { if (s.meas.indexOf(i) < 0) s.meas.push(i); }); }); addBtn(b, '⬆ رتّب: الكاكاو ← الماء ← الجليد', 'rk', function () { if (s.meas.length === 3) s.rank = [0, 1, 2]; }); }, ok: function (s) { return s.rank.length === 3; } },
-        { say: '<b>الطاقة الكيميائية:</b> أشعل الشمعة، ولاحظ إلى أيّ أشكال الطاقة تتحول الطاقة المخزونة في الشمع.', btns: [['🔥 أشعل الشمعة', function (s) { if (!s.fire) { s.fire = 1; s.fT = s.T; } }]], ok: function (s) { return s.fire && s.T - s.fT > 2500; } },
-        { say: '<b>الطاقة الكهربائية والإشعاعية:</b> شغّل المدفأة، وراقب سلك الملف حتى يتوهج.', btns: [['🔌 شغّل المدفأة', function (s) { if (!s.heat) { s.heat = 1; s.hT = s.T; } }]], ok: function (s) { return s.heat && s.T - s.hT > 4500; } }
-      ],
-      end: function () { return '<b>الطاقة الحرارية</b> تزداد بازدياد درجة الحرارة: الكاكاو الساخن أكبر من الماء البارد، والماء أكبر من الجليد (بالكتلة نفسها). <b>الطاقة الكيميائية</b> في الشمع تتحول عند احتراقه إلى طاقة حرارية وضوئية. وفي المدفأة تتحول <b>الطاقة الكهربائية</b> إلى حرارية، وبازدياد سخونة السلك يبدأ في إطلاق <b>الطاقة الإشعاعية</b> (الضوء).'; },
-      draw: function (x, s, t) {
-        room(x);
-        x.fillStyle = '#E7E5E4'; x.fillRect(40, 300, 440, 12); T(x, '① الطاقة الحرارية', 260, 40, 17, '#B45309');
-        CUPS.forEach(function (cp, i) {
-          var X = cp.x, Y = 300;
-          if (i < 2) { x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = '#94A3B8'; x.lineWidth = 2.5; rr(x, X - 40, Y - 110, 80, 110, 8); x.fill(); x.stroke(); x.fillStyle = cp.c; rr(x, X - 36, Y - 90, 72, 86, 6); x.fill(); x.strokeStyle = '#94A3B8'; x.beginPath(); x.arc(X + 46, Y - 58, 18, -1.3, 1.3); x.stroke(); if (i === 0) wave(x, X, Y - 120, 'rgba(120,113,108,.6)', t, 3); }
-          else { x.fillStyle = 'rgba(240,249,255,.95)'; x.strokeStyle = '#BAE6FD'; x.lineWidth = 2; rr(x, X - 34, Y - 70, 68, 70, 10); x.fill(); x.stroke(); x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect(X - 22, Y - 60, 10, 46); }
-          T(x, cp.n, X, Y + 34, 14, '#78350F');
-          if (s.meas.indexOf(i) >= 0) thermo(x, X, Y - 40, 150, cp.T + 10, 90, n(cp.T) + '°س');
-          if (s.rank.length) pill(x, ['الأكبر', 'متوسطة', 'الأقل'][i], X, Y + 62, 14, ['#DC2626', '#F59E0B', '#0EA5E9'][i]);
-        });
-        // الشمعة
-        T(x, '② الطاقة الكيميائية', 600, 40, 17, '#16A34A');
-        x.fillStyle = lg(x, 570, 0, 630, 0, [[0, '#FDE68A'], [.5, '#FEF9C3'], [1, '#FCD34D']]); rr(x, 572, 200, 56, 110, 8); x.fill(); x.fillStyle = '#1F2937'; x.fillRect(598, 190, 4, 12);
-        if (s.fire) { flame(x, 600, 192, 1.2, t); if (t - s.fT > 900) { pill(x, 'كيميائية', 600, 110, 13, EC.ch); T(x, '↙', 570, 140, 18, '#334155'); T(x, '↘', 630, 140, 18, '#334155'); pill(x, 'حرارية', 545, 165, 13, EC.th); pill(x, 'ضوئية', 655, 165, 13, EC.li, '#422006'); } }
-        // المدفأة
-        T(x, '③ الكهربائية والإشعاعية', 860, 40, 17, '#7C3AED');
-        var e = s.heat ? Math.min(1, (t - s.hT) / 4000) : 0;
-        x.fillStyle = '#334155'; rr(x, 735, 120, 200, 170, 12); x.fill(); x.fillStyle = '#0F172A'; rr(x, 751, 136, 168, 120, 8); x.fill();
-        if (e > .35) { x.fillStyle = rg(x, 835, 196, 10, 150, [[0, 'rgba(251,146,60,' + (e - .35) + ')'], [1, 'rgba(251,146,60,0)']]); x.fillRect(700, 60, 320, 280); }
-        for (var k = 0; k < 6; k++) { var yy = 150 + k * 18; x.strokeStyle = e < .35 ? mix('64748B', '7F1D1D', e / .35) : mix('DC2626', 'FDE68A', (e - .35) / .65); x.lineWidth = 6; x.beginPath(); for (var q = 0; q <= 40; q++) { var xx = 761 + q * 3.7; if (q) x.lineTo(xx, yy + Math.sin(q * 1.4) * 4); else x.moveTo(xx, yy); } x.stroke(); }
-        x.strokeStyle = '#1F2937'; x.lineWidth = 4; x.beginPath(); x.moveTo(935, 270); x.quadraticCurveTo(960, 330, 925, 360); x.stroke(); x.fillStyle = s.heat ? '#22C55E' : '#64748B'; x.beginPath(); x.arc(905, 272, 7, 0, 7); x.fill();
-        thermo(x, 962, 300, 130, 20 + 600 * e, 650, n(Math.round(20 + 600 * e)) + '°س');
-        chain(x, 720, 330, 260, [['كهربائية', EC.el], ['حرارية', EC.th], ['إشعاعية', EC.li]], s.heat ? (e > .55 ? 3 : e > .1 ? 2 : 1) : 0, 13);
-      }
-    });
-  };
-
-  /* ===== قانون حفظ الطاقة: قذف كرة إلى أعلى ===== */
-  S.lab_toss = function (c, api) {
-    var M = 0.06, G = 9.8;
-    return lab(c, api, {
-      init: function () { return { v: 0, run: 0, rT: 0, tosses: [], top: 0 }; },
-      steps: [
-        { say: 'اقذف كرة التنس (٠٫٠٦ كجم) إلى أعلى بسرعة ٦ م/ث، وراقب أعمدة الطاقة: الحركية والوضع والكلية.', btns: [['🎾 اقذف (٦ م/ث)', function (s) { toss(s, 6); }]], ok: function (s) { return s.tosses.indexOf(6) >= 0; } },
-        { say: 'اقذفها مرة أخرى بقوة أكبر (٨ م/ث). هل تتغير الطاقة الكلية في أثناء الحركة؟', btns: [['🎾 اقذف بقوة (٨ م/ث)', function (s) { toss(s, 8); }]], ok: function (s) { return s.tosses.indexOf(8) >= 0; } },
-        { say: 'أيّ موضع للكرة تكون فيه طاقتها الحركية أكبر ما يمكن؟', bind: function (s, b) { addBtn(b, 'عند أعلى نقطة', 'top', function () { pick(b, s, 'top', 'top'); }); addBtn(b, 'لحظة خروجها من اليد', 'hand', function () { pick(b, s, 'top', 'hand'); }); }, ok: function (s) { return s.top === 'hand'; } }
-      ],
-      end: function () { return 'عند خروج الكرة من اليد تكون معظم طاقتها <b>حركية</b>، ومع ارتفاعها تقل سرعتها فتتناقص طاقتها الحركية وتزداد <b>طاقة وضعها</b> بالمقدار نفسه، حتى تصبح طاقة الوضع أكبر ما يمكن عند أعلى نقطة. وبقي عمود <b>الطاقة الكلية ثابتًا</b> طوال الحركة (مع إهمال مقاومة الهواء): الطاقة لا تُستحدث ولا تفنى، بل تتحول من شكل إلى آخر.'; },
-      draw: function (x, s, t) {
-        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#E0F2FE'], [1, '#F0FDFA']]); x.fillRect(0, 0, 1000, 470);
-        x.fillStyle = '#86EFAC'; x.fillRect(0, 420, 1000, 50);
-        var HY = 380, PX = 0.0, ph = 0, hy = 0, vy = 0, el = 0, up = 0;
-        if (s.run) { el = (t - s.rT) / 1000 / 2.2; var tt = 2 * s.v / G; if (el >= tt) { el = tt; if (s.busy) { s.busy = 0; s.tosses.push(s.v); } } hy = s.v * el - .5 * G * el * el; vy = s.v - G * el; up = vy > 0; }
-        var SC = 82, by = HY - hy * SC;
-        // مسطرة الارتفاع
-        x.fillStyle = '#fff'; rr(x, 520, 40, 40, 360, 8); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 1.5; rr(x, 520, 40, 40, 360, 8); x.stroke();
-        for (var m = 0; m <= 4; m += .5) { var yy = HY - m * SC; x.fillStyle = '#334155'; x.fillRect(520, yy, m % 1 ? 10 : 18, 2); if (m % 1 === 0) T(x, n(m) + ' م', 540, yy + 14, 11, '#334155'); }
-        // الولد (يد)
-        x.fillStyle = '#F5F5F4'; rr(x, 380, 300, 90, 120, 30); x.fill(); x.fillStyle = '#FCD9B6'; x.beginPath(); x.arc(425, 270, 34, 0, 7); x.fill(); x.fillStyle = '#F5F5F4'; rr(x, 440, 330, 60, 18, 9); x.fill(); x.fillStyle = '#FCD9B6'; x.beginPath(); x.ellipse(462, HY + 12, 22, 9, 0, 0, 7); x.fill();
-        if (s.v) { var top = s.v * s.v / 2 / G; x.strokeStyle = 'rgba(14,116,144,.35)'; x.setLineDash([6, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(462, HY - top * SC); x.lineTo(520, HY - top * SC); x.stroke(); x.setLineDash([]); }
-        ball(x, 462, by, 14, '#D9F99D', '#65A30D');
-        if (s.run && s.busy) { x.strokeStyle = up ? '#0E7490' : '#B45309'; arrowV(x, 440, by, up ? -1 : 1); }
-        var tot = s.v ? .5 * M * s.v * s.v : 0, ke = s.v ? .5 * M * vy * vy : 0, pe = s.v ? M * G * hy : 0;
-        bars(x, 640, 70, 260, [['حركية', ke * 100, EC.ke, '×٠٫٠١ جول'], ['وضع', pe * 100, EC.pe, '×٠٫٠١ جول'], ['الكلية', tot * 100, EC.tot, '×٠٫٠١ جول']], 200, 'الطاقة');
-        pill(x, s.v ? 'الارتفاع ' + n(hy.toFixed(2)) + ' م · السرعة ' + n(Math.abs(vy).toFixed(1)) + ' م/ث' : 'اختر سرعة القذف', 230, 60, 16, '#0E7490');
-        if (s.v && Math.abs(vy) < .25 && s.busy) pill(x, 'أعلى نقطة: الطاقة كلها طاقة وضع', 230, 100, 15, '#B45309');
-      }
-    });
-    function toss(s, v) { if (s.busy) return; s.v = v; s.run = 1; s.rT = s.T; s.busy = 1; }
-    function arrowV(x, X, Y, d) { x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y - d * 18); x.lineTo(X, Y + d * 18); x.stroke(); x.beginPath(); x.moveTo(X - 6, Y + d * 10); x.lineTo(X, Y + d * 20); x.lineTo(X + 6, Y + d * 10); x.stroke(); }
-  };
-
-  /* ===== تجربة: تحليل تحولات الطاقة (كرات تسقط على الطين) ===== */
-  S.lab_clay = function (c, api) {
-    var BL = { g: { n: 'كرة زجاجية', m: 20, c1: '#E0F2FE', c2: '#0284C7' }, s: { n: 'كرة فولاذية', m: 65, c1: '#F8FAFC', c2: '#475569' }, p: { n: 'كرة بلاستيكية', m: 8, c1: '#FECACA', c2: '#DC2626' } };
-    var SC = 190, CLAY = 400;   // ١ م = ١٩٠ بكسل
-    return lab(c, api, {
-      init: function () { return { flat: 0, cur: '', run: 0, rT: 0, done: {}, rows: [] }; },
-      steps: [
-        { say: 'ضع قطعة الطين (سمكها ٥ سم) واجعل سطحها العلوي أملس مستويًا.', btns: [['✋ سوِّ سطح الطين', function (s) { s.flat = 1; }]], ok: function (s) { return s.flat; } },
-        { say: 'ارفع <b>الكرة الزجاجية</b> ١٫٥ م فوق الطين واتركها تسقط، ثم قس عمق الحفرة بالمسطرة (تظهر في العدسة).', btns: [['🔵 أسقط الزجاجية', function (s) { drop(s, 'g'); }]], ok: function (s) { return s.done.g != null; } },
-        { say: 'كرّر الخطوة مستخدمًا <b>الكرة الفولاذية</b> ثم <b>الكرة البلاستيكية</b> من الارتفاع نفسه.', btns: [['⚪ أسقط الفولاذية', function (s) { drop(s, 's'); }], ['🔴 أسقط البلاستيكية', function (s) { drop(s, 'p'); }]], ok: function (s) { return s.done.s != null && s.done.p != null; } }
-      ],
-      end: function () { return 'غاصت <b>الكرة الفولاذية</b> أعمق (أكبر كتلة)، ثم الزجاجية، ثم البلاستيكية؛ فطاقتها الحركية عند ملامسة الطين كانت الأكبر. عند رفع الكرة اكتسبت <b>طاقة وضع</b>، وفي أثناء سقوطها تحولت تدريجيًّا إلى <b>طاقة حركية</b> بلغت أقصاها لحظة ملامسة الطين، ثم بذلت الطاقة شغلًا في دفع الطين وتحولت إلى حرارة وصوت. (الكتل والأعماق في المحاكاة تقريبية.)'; },
-      draw: function (x, s, t) {
-        room(x);
-        // الطين
-        x.fillStyle = lg(x, 0, CLAY, 0, CLAY + 40, [[0, '#A8A29E'], [1, '#78716C']]); rr(x, 160, CLAY, 360, 30, 6); x.fill();
-        if (!s.flat) { x.fillStyle = '#A8A29E'; for (var i = 0; i < 9; i++) { x.beginPath(); x.arc(185 + i * 40, CLAY, 10 + (i % 3) * 4, Math.PI, 0); x.fill(); } }
-        T(x, 'طين (٥ سم)', 340, CLAY + 52, 13, '#FEF3C7');
-        Object.keys(s.done).forEach(function (k) { var X = { g: 270, s: 340, p: 410 }[k], d = s.done[k]; x.fillStyle = '#57534E'; x.beginPath(); x.ellipse(X, CLAY, 16, d * .9, 0, 0, Math.PI); x.fill(); });
-        // مسطرة الارتفاع
-        x.fillStyle = '#FEF9C3'; rr(x, 90, CLAY - 1.5 * SC - 20, 34, 1.5 * SC + 20, 6); x.fill();
-        for (var m = 0; m <= 1.5; m += .25) { var yy = CLAY - m * SC; x.fillStyle = '#713F12'; x.fillRect(90, yy, m * 4 % 2 ? 10 : 18, 2); if (m * 2 % 1 === 0) T(x, n(m) + ' م', 112, yy + 4, 11, '#713F12', 'left'); }
-        x.strokeStyle = '#B45309'; x.setLineDash([6, 5]); x.lineWidth = 2; x.beginPath(); x.moveTo(130, CLAY - 1.5 * SC); x.lineTo(470, CLAY - 1.5 * SC); x.stroke(); x.setLineDash([]); pill(x, '١٫٥ م', 500, CLAY - 1.5 * SC + 5, 14, '#B45309');
-        var pe = 0, ke = 0;
-        if (s.cur) {
-          var b = BL[s.cur], X = { g: 270, s: 340, p: 410 }[s.cur], el = (t - s.rT) / 1000, tf = Math.sqrt(2 * 1.5 / 9.8) * 2.4, e = Math.min(1, Math.max(0, el - .5) / tf), tot = b.m / 1000 * 9.8 * 1.5;
-          pe = tot * (1 - e * e); ke = tot * e * e; var by = CLAY - 1.5 * SC + (1.5 * SC - 12) * e * e;
-          if (e >= 1) { ke = 0; by = CLAY - 12 + Math.min(1, (el - .5 - tf) * 4) * b.m * .25 * .9; }
-          ball(x, X, by, 12, b.c1, b.c2);
-          if (e >= 1 && el - .5 - tf > .6 && s.busy) { s.done[s.cur] = b.m * .25; s.rows.push([b.n, b.m, (b.m * .25).toFixed(1), tot.toFixed(2)]); s.busy = 0; }
-          bars(x, 560, 70, 200, [['وضع', pe * 1000, EC.pe, 'ملّي جول'], ['حركية', ke * 1000, EC.ke, 'ملّي جول']], 1000, b.n);
-        } else bars(x, 560, 70, 200, [['وضع', 0, EC.pe, ''], ['حركية', 0, EC.ke, '']], 1000, 'الطاقة');
-        var last = s.rows[s.rows.length - 1];
-        if (last && !s.busy) lens(x, 860, 110, 70, function (X, Y, r) { x.fillStyle = '#A8A29E'; x.fillRect(X - r, Y - 10, 2 * r, r + 10); x.fillStyle = '#57534E'; x.beginPath(); x.ellipse(X, Y - 10, 34, +last[2] * 3, 0, 0, Math.PI); x.fill(); x.fillStyle = '#FDE047'; x.fillRect(X + 40, Y - 40, 14, 80); for (var q = 0; q < 8; q++) { x.fillStyle = '#713F12'; x.fillRect(X + 40, Y - 10 + q * 6, q % 2 ? 5 : 9, 1.5); } }, 'العمق ' + n(last[2]) + ' مم');
-        ctable(x, 640, 330, [104, 70, 80, 90], ['الكرة', 'الكتلة (جم)', 'العمق (مم)', 'طاقة الوضع (جول)'], s.rows.length ? s.rows : [['—', '—', '—', '—']], { rh: 25, hc: '#B45309', ds: 13, hs: 11 });
-      }
-    });
-    function drop(s, k) { if (s.busy || !s.flat || s.done[k] != null) return; s.cur = k; s.rT = s.T; s.busy = 1; }
-  };
-
-  /* ===== كيفية انتقال الطاقة الحرارية: المشروب الساخن والملعقة ===== */
-  S.lab_heatflow = function (c, api) {
-    return lab(c, api, {
-      init: function () { return { spoon: 0, sT: 0, fast: 1, m: 0, last: 0, pts: [] }; },
-      steps: [
-        { say: 'مشروب ساخن (٨٠°س) في كوب، والهواء حوله ٢٥°س. ضع الملعقة الفلزية (٢٥°س) في المشروب.', btns: [['🥄 ضع الملعقة', function (s) { if (!s.spoon) { s.spoon = 1; s.last = s.T; } }]], ok: function (s) { return s.spoon; } },
-        { say: 'سرّع الزمن وراقب درجات الحرارة واتجاه أسهم انتقال الطاقة الحرارية حتى تمر ٣٠ دقيقة.', btns: [['⏩ سرّع الزمن', function (s) { s.fast = 8; }]], ok: function (s) { return s.m >= 30; } }
-      ],
-      end: function () { return 'انتقلت الطاقة الحرارية من المشروب الساخن إلى الملعقة وإلى الهواء المحيط به؛ لأنهما <b>أبرد</b>. فسخنت الملعقة بسرعة، وانخفضت درجة حرارة المشروب تدريجيًّا مقتربة من درجة حرارة الهواء. <b>الطاقة الحرارية تنتقل فقط من الجسم الأعلى حرارة إلى الجسم الأقل حرارة.</b>'; },
-      draw: function (x, s, t) {
-        room(x);
-        if (s.spoon) { var dt = (t - s.last) / 1000; s.last = t; s.m = Math.min(30, s.m + dt * .6 * s.fast); }
-        var Td = 25 + 55 * Math.exp(-s.m / 18), Ts = s.spoon ? Td - (Td - 25) * .25 * Math.exp(-s.m / 1.2) - 6 * (1 - Math.exp(-s.m / 1.2)) * 0 : 25;
-        if (s.spoon) Ts = 25 + (Td - 25) * (1 - Math.exp(-s.m / 1.5)) * .85;
-        if (s.spoon && (!s.pts.length || s.m - s.pts[s.pts.length - 1][0] >= 1.5)) s.pts.push([s.m, Td, Ts]);
-        // الكوب
-        var X = 260, Y = 380;
-        x.fillStyle = 'rgba(255,255,255,.6)'; x.strokeStyle = '#94A3B8'; x.lineWidth = 3; rr(x, X - 90, Y - 190, 180, 190, 14); x.fill(); x.stroke();
-        x.fillStyle = mix('C2410C', 'D6B48C', 1 - (Td - 25) / 55); rr(x, X - 84, Y - 160, 168, 154, 10); x.fill();
-        x.strokeStyle = '#94A3B8'; x.lineWidth = 8; x.beginPath(); x.arc(X + 100, Y - 100, 36, -1.3, 1.3); x.stroke();
-        if (Td > 40) for (var w = 0; w < 3; w++) wave(x, X - 40 + w * 40, Y - 205, 'rgba(120,113,108,' + ((Td - 40) / 50) + ')', t + w * 300, 3);
-        if (s.spoon) { x.save(); x.translate(X + 30, Y - 120); x.rotate(.35); x.fillStyle = lg(x, -8, 0, 8, 0, [[0, '#CBD5E1'], [.5, '#F8FAFC'], [1, '#94A3B8']]); rr(x, -7, -150, 14, 210, 7); x.fill(); x.fillStyle = mix('94A3B8', 'F87171', (Ts - 25) / 55); rr(x, -7, -150, 14, 40, 7); x.fill(); x.restore(); }
-        // أسهم انتقال الحرارة
-        if (s.spoon && Td - 25 > 3) { var a = (Td - 25) / 55; x.globalAlpha = .4 + .6 * a; [[X - 110, Y - 120, X - 160], [X + 150, Y - 160, X + 200]].forEach(function (p) { arrowH(x, p[0], p[1], p[2], EC.th, 5); }); x.globalAlpha = 1; T(x, 'حرارة إلى الهواء', X - 150, Y - 140, 13, EC.th); T(x, 'حرارة إلى الملعقة', X + 175, Y - 180, 13, EC.th); }
-        pill(x, 'المشروب ' + n(Td.toFixed(1)) + '°س', X, Y + 32, 16, '#C2410C'); pill(x, 'الملعقة ' + n(Ts.toFixed(1)) + '°س', X + 150, Y - 290 + 40, 14, '#64748B'); pill(x, 'الهواء ٢٥°س', 80, 70, 14, '#0E7490');
-        pill(x, 'الزمن: ' + n(Math.round(s.m)) + ' دقيقة', 520, 60, 16, '#334155');
-        graph(x, 660, 80, 290, 260, { title: 'درجة الحرارة مع الزمن', col: '#C2410C', x1: 30, y0: 20, y1: 80, yt: [20, 40, 60, 80], xt: [0, 10, 20, 30], xl: 'الزمن (دقيقة)', series: [{ c: '#C2410C', pts: s.pts.map(function (p) { return [p[0], p[1]]; }) }, { c: '#64748B', pts: s.pts.map(function (p) { return [p[0], p[2]]; }) }, { c: '#0E7490', pts: s.pts.length ? [[0, 25], [30, 25]] : [] }] });
-      }
-    });
-  };
-
-  /* ===== توليد الطاقة الكهربائية: محطة تعمل بالغاز الطبيعي ===== */
-  S.lab_plant = function (c, api) {
-    var CH = [['كيميائية في الغاز', EC.ch], ['حرارية في الماء', EC.th], ['حركية في البخار', '#0891B2'], ['حركية في التوربين', EC.ke], ['كهربائية من المولد', EC.el]];
-    return lab(c, api, {
-      init: function () { return { gas: 0, gT: 0, temp: 25, last: 0, valve: 0, rot: 0, spd: 0, gen: 0, wind: 0 }; },
-      steps: [
-        { say: 'افتح صمام <b>الغاز الطبيعي</b> وأشعله في المرجل، وراقب درجة حرارة الماء حتى يغلي.', btns: [['🔥 أشعل الغاز', function (s) { if (!s.gas) { s.gas = 1; s.gT = s.T; } }]], ok: function (s) { return s.temp >= 100; } },
-        { say: 'افتح صمام <b>أنبوب البخار</b> ليندفع البخار بين شفرات التوربين.', btns: [['🔧 افتح صمام البخار', function (s) { if (s.temp >= 100) s.valve = 1; }]], ok: function (s) { return s.valve && s.spd > .9; } },
-        { say: 'صِل عمود التوربين بالمولد (ملف يدور داخل مغناطيس)، ولاحظ مصابيح المدينة.', btns: [['⚡ صِل المولد', function (s) { if (s.spd > .9) s.gen = 1; }]], ok: function (s) { return s.gen; } },
-        { say: 'في محطات الرياح والمياه تتحول الطاقة الحركية مباشرة دون بخار: بدّل المصدر إلى <b>الرياح</b>.', btns: [['🌬 بدّل إلى الرياح', function (s) { if (s.gen) { s.wind = 1; } }]], ok: function (s) { return s.wind; } }
-      ],
-      end: function () { return 'في محطة الوقود الأحفوري: <b>الطاقة الكيميائية</b> في الغاز ← <b>حرارية</b> تغلي الماء ← <b>حركية</b> في البخار ← <b>حركية</b> في التوربين ← <b>كهربائية</b> من المولد الذي يحوّل الطاقة الحركية إلى كهربائية بدوران ملف في مجال مغناطيسي، ثم يُبرَّد البخار ويعود ماءً إلى المرجل. وفي محطات الرياح والمياه تدير الطاقة الحركية التوربين مباشرة دون الحاجة إلى توليد البخار.'; },
-      draw: function (x, s, t) {
-        var dt = s.last ? Math.min(.05, (t - s.last) / 1000) : 0; s.last = t;
-        if (s.gas && !s.wind) s.temp = Math.min(100, s.temp + dt * 22);
-        var target = s.wind ? 1 : (s.valve ? 1 : 0); s.spd += (target - s.spd) * dt * 1.5; s.rot += s.spd * dt * 14;
-        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#ECFEFF'], [1, '#CFFAFE']]); x.fillRect(0, 0, 1000, 470);
-        x.fillStyle = '#78350F'; x.fillRect(0, 380, 1000, 90);
-        // المدخنة والمرجل (يمين)
-        x.fillStyle = '#475569'; x.fillRect(880, 60, 46, 320); if (s.gas && !s.wind) for (var p = 0; p < 4; p++) { x.fillStyle = 'rgba(148,163,184,' + (.5 - p * .1) + ')'; x.beginPath(); x.arc(903 + Math.sin(t / 500 + p) * 10, 50 - p * 16 - (t / 30 % 16), 14 + p * 4, 0, 7); x.fill(); }
-        if (!s.wind) {
-          x.fillStyle = '#B91C1C'; rr(x, 720, 170, 140, 200, 12); x.fill(); x.fillStyle = '#FEF2F2'; rr(x, 735, 185, 110, 120, 8); x.fill();
-          x.fillStyle = mix('BFDBFE', 'F87171', (s.temp - 25) / 75); rr(x, 739, 230, 102, 71, 6); x.fill(); if (s.temp >= 100) bubbles(x, 745, 835, 232, 298, t, 14, 4);
-          if (s.gas) for (var f = 0; f < 4; f++) flame(x, 750 + f * 27, 362, .7, t + f * 70);
-          T(x, 'المرجل', 790, 334, 15, '#FFFFFF'); thermo(x, 700, 370, 105, s.temp, 110, n(Math.round(s.temp)) + '°س');
-          x.fillStyle = '#334155'; x.fillRect(860, 345, 120, 14); T(x, 'غاز طبيعي', 950, 376, 12, '#334155');
-          // أنبوب البخار
-          x.strokeStyle = '#F87171'; x.lineWidth = 12; x.beginPath(); x.moveTo(790, 185); x.lineTo(790, 120); x.lineTo(560, 120); x.lineTo(560, 200); x.stroke();
-          x.fillStyle = s.valve ? '#22C55E' : '#DC2626'; x.beginPath(); x.arc(680, 120, 12, 0, 7); x.fill(); T(x, 'صمام', 680, 100, 12, '#334155');
-          if (s.valve) for (var d = 0; d < 10; d++) { var q = ((t / 600) + d / 10) % 1, px, py; if (q < .2) { px = 790; py = 185 - q / .2 * 65; } else if (q < .8) { px = 790 - (q - .2) / .6 * 230; py = 120; } else { px = 560; py = 120 + (q - .8) / .2 * 80; } x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(px, py, 4, 0, 7); x.fill(); }
-          x.strokeStyle = '#60A5FA'; x.lineWidth = 8; x.beginPath(); x.moveTo(520, 300); x.lineTo(520, 400); x.lineTo(780, 400); x.lineTo(780, 370); x.stroke(); T(x, 'يُبرَّد البخار ويعود ماءً', 650, 430, 12, '#FEF3C7');
-        } else {
-          // توربين رياح
-          x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(790, 380); x.lineTo(800, 130); x.lineTo(810, 380); x.closePath(); x.fill();
-          x.save(); x.translate(800, 125); x.rotate(s.rot / 3); for (var bl = 0; bl < 3; bl++) { x.rotate(2.094); x.fillStyle = '#F8FAFC'; x.strokeStyle = '#94A3B8'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, -48, 9, 48, 0, 0, 7); x.fill(); x.stroke(); } x.restore();
-          for (var wd = 0; wd < 5; wd++) { var wx = 980 - ((t / 4 + wd * 90) % 260); x.strokeStyle = 'rgba(14,116,144,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(wx, 90 + wd * 22); x.lineTo(wx - 40, 90 + wd * 22); x.stroke(); }
-          x.strokeStyle = '#64748B'; x.lineWidth = 6; x.beginPath(); x.moveTo(790, 250); x.lineTo(560, 250); x.stroke(); T(x, 'الرياح تدير التوربين مباشرة', 780, 420, 13, '#FEF3C7');
+        if (s.go) {
+          var G = graph(x, 700, 70, 260, 300, { title: 'درجة الحرارة مع الزمن', col: '#4338CA', x1: 8, y0: -10, y1: 25, yt: [-10, -5, 0, 5, 10, 15, 20, 25], xt: [0, 2, 4, 6, 8], xl: 'الزمن (دقيقة)', series: [{ c: '#4338CA', dots: 1, pts: s.rows.map(function (r) { return [r[0], r[1]]; }) }] });
+          if (m > TF + 1) { x.strokeStyle = '#F59E0B'; x.lineWidth = 2; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(G.gx(TF), G.gy(0) - 14); x.lineTo(G.gx(Math.min(TF + 3, m)), G.gy(0) - 14); x.stroke(); x.setLineDash([]); T(x, 'ثبات: تجمّد', G.gx(TF + 1.5), G.gy(0) - 20, 12, '#B45309'); }
         }
-        // التوربين
-        x.fillStyle = '#F59E0B'; rr(x, 460, 200, 140, 100, 14); x.fill(); x.fillStyle = '#FEF3C7'; rr(x, 472, 212, 116, 76, 10); x.fill();
-        for (var k = 0; k < 6; k++) { var a = s.rot + k * 1.047; x.strokeStyle = '#92400E'; x.lineWidth = 6; x.beginPath(); x.moveTo(530, 250); x.lineTo(530 + Math.cos(a) * 32, 250 + Math.sin(a) * 32); x.stroke(); }
-        T(x, 'التوربين', 530, 194, 14, '#92400E');
-        // العمود والمولد
-        x.fillStyle = '#64748B'; x.fillRect(360, 244, 100, 12);
-        x.fillStyle = '#1E293B'; rr(x, 250, 195, 110, 110, 14); x.fill(); x.fillStyle = '#DC2626'; x.fillRect(258, 205, 20, 90); x.fillStyle = '#2563EB'; x.fillRect(332, 205, 20, 90);
-        x.save(); x.translate(305, 250); x.scale(Math.cos(s.rot), 1); x.strokeStyle = '#F59E0B'; x.lineWidth = 4; x.strokeRect(-22, -34, 44, 68); x.restore();
-        T(x, 'المولد', 305, 190, 14, '#1E293B');
-        // الأسلاك والمدينة
-        var bright = s.gen ? s.spd : 0;
-        x.strokeStyle = '#334155'; x.lineWidth = 3; x.beginPath(); x.moveTo(250, 230); x.lineTo(150, 230); x.lineTo(150, 300); x.stroke();
-        for (var h = 0; h < 4; h++) { var hx = 20 + h * 52, hh = 70 + (h % 2) * 30; x.fillStyle = '#475569'; x.fillRect(hx, 380 - hh, 44, hh); for (var wi = 0; wi < 4; wi++) { x.fillStyle = bright > .5 ? 'rgba(253,224,71,' + bright + ')' : '#1E293B'; x.fillRect(hx + 8 + (wi % 2) * 18, 380 - hh + 12 + Math.floor(wi / 2) * 22, 10, 12); } }
-        x.fillStyle = bright > .5 ? rg(x, 150, 310, 2, 40, [[0, 'rgba(253,224,71,.9)'], [1, 'rgba(253,224,71,0)']]) : 'transparent'; x.fillRect(100, 260, 100, 100);
-        x.fillStyle = bright > .5 ? '#FDE047' : '#94A3B8'; x.beginPath(); x.arc(150, 312, 13, 0, 7); x.fill();
-        var on = s.wind ? -1 : (s.gas ? 1 : 0) + (s.temp >= 100 ? 1 : 0) + (s.valve ? 1 : 0) + (s.valve && s.spd > .9 ? 1 : 0) + (s.gen ? 1 : 0);
-        if (on >= 0) chain(x, 20, 20, 660, CH, Math.min(5, on), 13);
-        else chain(x, 20, 20, 660, [['حركية في الرياح', '#0891B2'], ['حركية في التوربين', EC.ke], ['كهربائية من المولد', EC.el]], 3, 13);
       }
     });
   };
 
-  /* ===== مراجعة: المصباح الضوئي (١٠٪ ضوء) ===== */
-  S.lab_bulb = function (c, api) {
+  /* ===== الدرس الأول: الحالات الثلاث ونموذج الجسيمات ===== */
+  S.lab_states = function (c, api) {
     return lab(c, api, {
-      init: function () { return { on: 0, oT: 0, touch: 0, hyp: '' }; },
+      init: function () { return { solid: 0, sT: 0, liquid: 0, lT: 0, gas: 0, gT: 0, press: 0 }; },
       steps: [
-        { say: 'شغّل المصباح المتوهج (يستهلك ١٠٠ جول كل ثانية)، وراقب ما يخرج منه.', btns: [['💡 شغّل المصباح', function (s) { if (!s.on) { s.on = 1; s.oT = s.T; } }]], ok: function (s) { return s.on && s.T - s.oT > 2000; } },
-        { say: 'المصباح يحوّل ١٠٪ فقط من الطاقة الكهربائية إلى ضوء. كوّن فرضية: إلى أيّ شكل تحولت بقية الطاقة؟ ثم قرّب مقياس الحرارة من المصباح.', bind: function (s, b) { addBtn(b, 'حرارية', 'th', function () { pick(b, s, 'hyp', 'th'); }); addBtn(b, 'نووية', 'nu', function () { pick(b, s, 'hyp', 'nu'); }); addBtn(b, 'فنيت', 'no', function () { pick(b, s, 'hyp', 'no'); }); addBtn(b, '🌡 قرّب المقياس', 'tc', function () { if (s.hyp) { s.touch = 1; s.tT = s.T; } }); }, ok: function (s) { return s.touch && s.T - s.tT > 2500; } }
+        { say: 'المادة الصلبة: انقل الحجر من الوعاء المكعب إلى الكأس، ولاحظ شكله وحجمه وحركة جسيماته.', btns: [['🪨 انقل الحجر', function (s) { if (!s.solid) { s.solid = 1; s.sT = s.T; } }]], ok: function (s) { return s.solid && s.T - s.sT > 1800; } },
+        { say: 'السائل: صبّ ٥٠ مل عصيرًا من العلبة إلى الإبريق ثم إلى الكأس، ولاحظ الشكل والحجم.', btns: [['🧃 صبّ العصير', function (s) { if (!s.liquid) { s.liquid = 1; s.lT = s.T; } }]], ok: function (s) { return s.liquid && s.T - s.lT > 3400; } },
+        { say: 'الغاز: افتح صمام قارورة الغاز داخل الإناء المغلق، ثم اضغط المكبس لتقليل الحجم.', btns: [['💨 افتح الصمام', function (s) { if (!s.gas) { s.gas = 1; s.gT = s.T; } }], ['⬇ اضغط المكبس', function (s) { if (s.gas) s.press = 1; }]], ok: function (s) { return s.press; } }
       ],
-      end: function (s) { return 'ارتفعت قراءة مقياس الحرارة قرب المصباح؛ فالـ <b>٩٠٪</b> الباقية (٩٠ جولًا كل ثانية) تحولت إلى <b>طاقة حرارية</b> (فرضيتك: ' + (s.hyp === 'th' ? 'صحيحة ✓' : 'غير صحيحة') + '). مجموع الطاقة الخارجة = ١٠ + ٩٠ = ١٠٠ جول = الطاقة الكهربائية الداخلة؛ فالطاقة لم تفنَ، وهذا تطبيق على <b>قانون حفظ الطاقة</b>.'; },
+      end: function () { return '<b>الصلبة:</b> شكل وحجم ثابتان، جسيماتها متراصة تهتز في أماكنها · <b>السائل:</b> حجم ثابت (٥٠ مل) وشكل يتغير بحسب الإناء، جسيماته ينزلق بعضها فوق بعض · <b>الغاز:</b> لا شكل ولا حجم ثابت، يملأ الإناء كله وجسيماته متباعدة سريعة، ويمكن ضغطه فيقل حجمه.'; },
       draw: function (x, s, t) {
-        x.fillStyle = s.on ? lg(x, 0, 0, 0, 470, [[0, '#1E293B'], [1, '#334155']]) : lg(x, 0, 0, 0, 470, [[0, '#0F172A'], [1, '#1E293B']]); x.fillRect(0, 0, 1000, 470);
-        var e = s.on ? Math.min(1, (t - s.oT) / 800) : 0, X = 300, Y = 200;
-        if (e) { x.fillStyle = rg(x, X, Y, 10, 260, [[0, 'rgba(254,240,138,' + .55 * e + ')'], [1, 'rgba(254,240,138,0)']]); x.fillRect(0, 0, 700, 470); }
-        x.fillStyle = e ? mix('E2E8F0', 'FEF9C3', e) : 'rgba(226,232,240,.35)'; x.beginPath(); x.arc(X, Y, 70, 0, 7); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 2; x.stroke();
-        x.fillStyle = '#94A3B8'; rr(x, X - 32, Y + 62, 64, 56, 6); x.fill(); for (var i = 0; i < 4; i++) { x.fillStyle = '#64748B'; x.fillRect(X - 32, Y + 70 + i * 12, 64, 4); }
-        x.strokeStyle = e ? '#F97316' : '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 14, Y + 60); x.lineTo(X - 14, Y + 10); for (var q = 0; q < 6; q++) x.lineTo(X - 14 + (q + 1) * 4.7, Y + (q % 2 ? 10 : 0)); x.lineTo(X + 14, Y + 60); x.stroke();
-        x.strokeStyle = '#475569'; x.lineWidth = 4; x.beginPath(); x.moveTo(X, Y + 118); x.lineTo(X, 420); x.lineTo(80, 420); x.stroke();
-        if (e > .5) { for (var r = 0; r < 8; r++) { var a = r * .785 + t / 3000; x.strokeStyle = 'rgba(253,224,71,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + Math.cos(a) * 85, Y + Math.sin(a) * 85); x.lineTo(X + Math.cos(a) * 110, Y + Math.sin(a) * 110); x.stroke(); } for (var w = 0; w < 3; w++) wave(x, X - 30 + w * 30, Y - 90, 'rgba(248,113,113,.8)', t + w * 200, 3); }
-        if (s.touch) { var dt2 = Math.min(1, (t - s.tT) / 2500); thermo(x, X + 140, Y + 80, 170, 25 + 55 * dt2, 100, n(Math.round(25 + 55 * dt2)) + '°س'); }
-        bars(x, 620, 70, 240, [['كهربائية داخلة', s.on ? 100 : 0, EC.el, 'جول/ث'], ['ضوء', e * 10, EC.li, 'جول/ث'], ['حرارة', s.touch || s.hyp ? e * 90 : (e ? e * 90 : 0), EC.th, 'جول/ث']], 100, 'الطاقة كل ثانية');
-        if (s.on && e >= 1) pill(x, '١٠٠ = ١٠ + ٩٠ جول', 760, 440, 16, '#16A34A');
+        bench(x);
+        // ثلاث لوحات
+        [[30, 'المادة الصلبة', '#4338CA'], [355, 'السائل', '#0E7490'], [680, 'الغاز', '#B45309']].forEach(function (P) { x.fillStyle = 'rgba(255,255,255,.75)'; rr(x, P[0], 18, 290, 372, 14); x.fill(); x.strokeStyle = P[2]; x.lineWidth = 2; rr(x, P[0], 18, 290, 372, 14); x.stroke(); pill(x, P[1], P[0] + 145, 42, 16, P[2]); });
+        // الصلبة
+        var sp = s.solid ? Math.min(1, (t - s.sT) / 1500) : 0;
+        x.strokeStyle = '#475569'; x.lineWidth = 2.5; x.strokeRect(50, 250, 110, 110); beaker(x, 250, 360, 90, 110, 0, '', {});
+        var rx = 105 + (250 - 105) * sp, ry = 352 - Math.sin(sp * Math.PI) * 90;
+        x.fillStyle = lg(x, rx - 30, ry - 50, rx + 30, ry, [[0, '#A8A29E'], [1, '#57534E']]); x.beginPath(); x.moveTo(rx - 32, ry); x.lineTo(rx - 26, ry - 40); x.lineTo(rx + 4, ry - 52); x.lineTo(rx + 30, ry - 36); x.lineTo(rx + 32, ry); x.closePath(); x.fill();
+        lens(x, 175, 160, 70, function (X, Y) { x.fillStyle = '#EEF2FF'; x.fillRect(X - 75, Y - 75, 150, 150); particles(x, X - 60, Y - 55, 120, 110, 'solid', t, 25, '#4338CA'); }, 'تهتز في أماكنها');
+        if (sp >= 1) T(x, 'الشكل والحجم لم يتغيرا ✓', 175, 380, 13, '#312E81');
+        // السائل
+        var lp = s.liquid ? Math.min(1, (t - s.lT) / 3200) : 0, p1 = Math.min(1, lp * 2), p2 = Math.max(0, lp * 2 - 1);
+        // علبة
+        x.fillStyle = '#F97316'; x.fillRect(375, 300, 40, 62); x.fillStyle = '#FDBA74'; x.fillRect(375, 300, 40, 10); T(x, 'علبة', 395, 380, 11, '#334155');
+        // إبريق
+        var jl = p1 * (1 - p2) * .55;
+        x.strokeStyle = '#475569'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(440, 270); x.lineTo(445, 362); x.lineTo(505, 362); x.lineTo(512, 270); x.stroke(); x.beginPath(); x.moveTo(512, 290); x.quadraticCurveTo(535, 300, 512, 330); x.stroke();
+        if (jl > 0) { x.fillStyle = 'rgba(249,115,22,.75)'; x.fillRect(446, 362 - 90 * jl, 58, 90 * jl); }
+        // كأس طويلة
+        var gl = p2 * .7; beaker(x, 590, 362, 50, 140, gl, 'rgba(249,115,22,.75)', {});
+        if (lp > 0 && lp < .5) { x.fillStyle = 'rgba(249,115,22,.8)'; x.fillRect(420, 280, 25, 4); } if (lp >= .5 && lp < 1) { x.fillStyle = 'rgba(249,115,22,.8)'; x.fillRect(560, 210, 4, 140); }
+        pill(x, '٥٠ مل', lp < .5 ? 395 : lp < 1 ? 475 : 590, 260 - (lp >= 1 ? 30 : 0), 13, '#0E7490');
+        lens(x, 500, 160, 70, function (X, Y) { x.fillStyle = '#ECFEFF'; x.fillRect(X - 75, Y - 75, 150, 150); particles(x, X - 62, Y - 40, 124, 100, 'liquid', t, 22, '#0E7490'); }, 'ينزلق بعضها فوق بعض');
+        if (lp >= 1) T(x, 'تغيّر الشكل والحجم ثابت ✓', 500, 380, 13, '#155E75');
+        // الغاز
+        var gp = s.gas ? Math.min(1, (t - s.gT) / 1500) : 0, top = s.press ? 230 : 120;
+        x.strokeStyle = '#475569'; x.lineWidth = 3; x.strokeRect(720, 110, 200, 260);
+        x.fillStyle = '#94A3B8'; x.fillRect(722, top - 14, 196, 14); x.fillRect(812, 60, 16, top - 70);
+        if (s.gas) particles(x, 722, top, 196, 368 - top, 'gas', t, Math.round(26 * gp) || 1, '#B45309');
+        x.fillStyle = '#B45309'; rr(x, 740, 300, 40, 66, 10); x.fill(); T(x, 'غاز', 760, 340, 12, '#fff');
+        pill(x, s.press ? 'حجم أقل: الغاز انضغط' : s.gas ? 'يملأ الإناء كله' : 'إناء مغلق', 820, 95 - 12, 13, '#B45309');
       }
     });
   };
 
+  /* ===== الدرس الأول: اللزوجة والتوتر السطحي ===== */
+  S.lab_liquid = function (c, api) {
+    return lab(c, api, {
+      init: function () { return { race: 0, rT: 0, cold: 0, cT: 0, needle: 0, nT: 0 }; },
+      steps: [
+        { say: 'اللزوجة: اسكب الماء والعسل معًا على السطح المائل، ولاحظ أيهما يجري أسرع.', btns: [['🏁 ابدأ السباق', function (s) { if (!s.race) { s.race = 1; s.rT = s.T; } }]], ok: function (s) { return s.race && s.T - s.rT > 4200; } },
+        { say: 'برّد العسل في الثلاجة ثم أعد سكبه، وقارن سرعة جريانه.', btns: [['❄ عسل مبرّد', function (s) { if (!s.cold) { s.cold = 1; s.cT = s.T; } }]], ok: function (s) { return s.cold && s.T - s.cT > 4200; } },
+        { say: 'التوتر السطحي: ضع إبرة بحرص على سطح الماء، ثم انظر بالعدسة إلى القوى المؤثرة في جسيمات السطح.', btns: [['🪡 ضع الإبرة', function (s) { if (!s.needle) { s.needle = 1; s.nT = s.T; } }]], ok: function (s) { return s.needle && s.T - s.nT > 2500; } }
+      ],
+      end: function () { return 'جرى الماء أسرع من العسل؛ فلزوجة العسل أكبر بسبب قوى التماسك الكبيرة بين جسيماته، و<b>تزداد اللزوجة بانخفاض درجة الحرارة</b> فجرى العسل المبرّد أبطأ. وطفت الإبرة لأن جسيمات السطح لا تؤثر فيها قوى من أعلى فتُشد إلى الداخل وعلى امتداد السطح؛ وهذه القوى غير المتوازنة هي <b>التوتر السطحي</b> الذي يجعل السطح كغشاء مشدود.'; },
+      draw: function (x, s, t) {
+        bench(x);
+        // المنحدر
+        x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(40, 90); x.lineTo(560, 300); x.lineTo(560, 320); x.lineTo(40, 110); x.closePath(); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 2; x.stroke();
+        x.strokeStyle = '#CBD5E1'; x.setLineDash([4, 6]); x.beginPath(); x.moveTo(40, 100); x.lineTo(560, 310); x.stroke(); x.setLineDash([]);
+        T(x, 'خط النهاية', 545, 340, 13, '#475569');
+        function blob(p, col, lane, label) { var L = 40 + 520 * p, Y = 100 + 210 * p + lane; x.fillStyle = col; x.beginPath(); x.moveTo(40, 95 + lane); for (var k = 0; k <= 20; k++) { var q = k / 20 * p; x.lineTo(40 + 520 * q, 95 + lane + 210 * q - 4); } x.lineTo(L + 10, Y); for (var k2 = 20; k2 >= 0; k2--) { var q2 = k2 / 20 * p; x.lineTo(40 + 520 * q2, 95 + lane + 210 * q2 + 6); } x.fill(); x.beginPath(); x.ellipse(L + 6, Y, 12, 8, .4, 0, 7); x.fill(); T(x, label, Math.max(90, L - 30), Y - 14, 13, '#0F172A'); }
+        var tr = s.race ? (t - s.rT) / 1000 : 0, tc = s.cold ? (t - s.cT) / 1000 : 0;
+        if (!s.cold) { blob(Math.min(1, tr / 1.2), 'rgba(59,130,246,.75)', -10, 'ماء'); blob(Math.min(1, tr / 4), 'rgba(217,119,6,.9)', 12, 'عسل'); if (tr > 1.2) pill(x, 'الماء أولًا ✓', 470, 210, 14, '#1D4ED8'); }
+        else { blob(Math.min(1, tc / 4), 'rgba(217,119,6,.9)', -10, 'عسل (٢٥°س)'); blob(Math.min(1, tc / 9), 'rgba(180,83,9,.95)', 12, 'عسل مبرّد'); pill(x, 'المبرّد أبطأ: لزوجة أكبر', 300, 60, 15, '#92400E'); }
+        // حوض الإبرة
+        beaker(x, 790, 300, 230, 120, .75, 'rgba(147,197,253,.7)', { label: 'ماء' });
+        var sy = 300 - 120 * .75;
+        if (s.needle) { var dp = Math.min(1, (t - s.nT) / 800); x.strokeStyle = '#475569'; x.lineWidth = 3; x.beginPath(); x.moveTo(720, sy - 40 * (1 - dp) - 2); x.lineTo(860, sy - 40 * (1 - dp) - 2); x.stroke(); x.strokeStyle = 'rgba(30,64,175,.5)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(690, sy); x.quadraticCurveTo(790, sy + 6 * dp, 890, sy); x.stroke(); }
+        if (s.needle && t - s.nT > 900) lens(x, 790, 115, 88, function (X, Y) {
+          x.fillStyle = '#EFF6FF'; x.fillRect(X - 95, Y - 95, 190, 190); x.fillStyle = '#BFDBFE'; x.fillRect(X - 95, Y - 30, 190, 130);
+          for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) { var px = X - 60 + i * 40, py = Y - 30 + j * 42; x.fillStyle = '#2563EB'; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill();
+            x.strokeStyle = '#DC2626'; x.lineWidth = 1.6; var dirs = j === 0 ? [[1, 0], [-1, 0], [0, 1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]]; dirs.forEach(function (d) { x.beginPath(); x.moveTo(px + d[0] * 11, py + d[1] * 11); x.lineTo(px + d[0] * 19, py + d[1] * 19); x.stroke(); }); }
+          T(x, 'لا قوى من أعلى', X, Y - 50, 12, '#B91C1C');
+        }, 'جسيمات السطح');
+      }
+    });
+  };
+
+  /* ===== الدرس الثاني: منحنى تسخين الجليد ===== */
+  S.lab_heat = function (c, api) {
+    // الطاقة بوحدات نسبية: تسخين الجليد 0-10، انصهار 10-50، تسخين الماء 50-90، غليان 90-300
+    function TofE(E) { if (E < 10) return -20 + 2 * E; if (E < 50) return 0; if (E < 90) return (E - 50) * 2.5; if (E < 300) return 100; return 100 + (E - 300) * 0.5; }
+    function state(E) { return E < 10 ? 'صلب (جليد)' : E < 50 ? 'انصهار: صلب + سائل' : E < 90 ? 'سائل (ماء)' : E < 300 ? 'غليان: سائل + غاز' : 'غاز (بخار)'; }
+    return lab(c, api, {
+      init: function () { return { on: 0, E: 0, pts: [[0, -20]], mark: {} }; },
+      steps: [
+        { say: 'ضع إناء الجليد (−٢٠°س) على المسخّن وشغّله، وراقب مقياس الحرارة والرسم البياني.', btns: [['🔥 شغّل المسخّن', function (s) { s.on = 1; }]], ok: function (s) { return s.E >= 10; } },
+        { say: 'لاحظ: يتحول الجليد إلى ماء. ماذا يحدث لدرجة الحرارة في أثناء الانصهار؟ (تابع التسخين)', ok: function (s) { return s.E >= 55; } },
+        { say: 'يسخن الماء… راقب ما يحدث عند ١٠٠°س.', ok: function (s) { return s.E >= 140; } },
+        { say: 'يغلي الماء وتتصاعد الفقاقيع. هل ترتفع درجة الحرارة في أثناء الغليان؟ تابع حتى يتبخر الماء كله.', ok: function (s) { return s.E >= 300; } }
+      ],
+      end: function () { return 'ارتفعت درجة حرارة الجليد حتى <b>صفر°س</b> ثم <b>ثبتت في أثناء الانصهار</b>، ثم ارتفعت حرارة الماء حتى <b>١٠٠°س</b> و<b>ثبتت في أثناء الغليان</b> حتى تبخر الماء كله. الطاقة المكتسبة في فترتي الثبات تُستهلك في التغلب على قوى التجاذب بين الجسيمات لتغيير الحالة، لا في زيادة طاقتها الحركية. (العكس يحدث عند التبريد: تكثف ثم تجمد مع إطلاق الطاقة.)'; },
+      draw: function (x, s, t) {
+        bench(x);
+        if (s.on && s.E < 320) { s.E += (s.E >= 90 && s.E < 300) ? 0.9 : 0.35; var last = s.pts[s.pts.length - 1]; if (s.E - last[0] > 2) s.pts.push([s.E, TofE(s.E)]); }
+        var E = s.E, Tn = TofE(E);
+        hotplate(x, 230, 392, s.on && E < 320);
+        var lvl = E < 300 ? .45 : Math.max(0, .45 - (E - 300) / 50);
+        var ly = beaker(x, 230, 385, 190, 200, E < 90 ? .45 : E < 300 ? .45 - (E - 90) / 210 * .35 : Math.max(.02, .1 - (E - 300) / 200), 'rgba(147,197,253,.65)', { label: 'الإناء' });
+        // جليد
+        var ice = E < 10 ? 1 : E < 50 ? 1 - (E - 10) / 40 : 0;
+        for (var i = 0; i < Math.round(12 * ice); i++) { x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = '#93C5FD'; x.lineWidth = 1.5; var ix = 160 + (i * 41) % 140, iy = 360 - Math.floor(i / 4) * 26; x.save(); x.translate(ix, iy); x.rotate(i * .5); x.fillRect(-14, -12, 28, 24); x.strokeRect(-14, -12, 28, 24); x.restore(); }
+        if (E >= 90 && E < 300) { bubbles(x, 160, 300, ly + 6, 378, t * 2, 18, 4); x.fillStyle = 'rgba(241,245,249,.7)'; for (var v = 0; v < 6; v++) { var q = ((t / 900) + v / 6) % 1; x.beginPath(); x.arc(190 + v * 18 + Math.sin(t / 300 + v) * 8, ly - 20 - q * 120, 10 + q * 14, 0, 7); x.fill(); } }
+        thermo(x, 370, 380, 190, Math.max(0, Tn + 20), 140, n(Math.round(Tn)) + '°س');
+        pill(x, state(E), 230, 60, 17, E < 10 ? '#1D4ED8' : E < 50 ? '#7C3AED' : E < 90 ? '#0E7490' : E < 300 ? '#C2410C' : '#64748B');
+        var G = graph(x, 520, 70, 430, 290, { title: 'درجة الحرارة مقابل الطاقة الحرارية المكتسبة', col: '#C2410C', x1: 320, y0: -20, y1: 120, yt: [-20, 0, 20, 40, 60, 80, 100, 120], xt: [], xl: 'الطاقة الحرارية المكتسبة ←', series: [{ c: '#C2410C', pts: s.pts.concat([[E, Tn]]) }] });
+        if (E > 30) { T(x, 'انصهار (ثبات عند ٠°س)', G.gx(30), G.gy(0) - 10, 12, '#7C3AED'); }
+        if (E > 150) { T(x, 'غليان (ثبات عند ١٠٠°س)', G.gx(195), G.gy(100) - 10, 12, '#C2410C'); }
+      }
+    });
+  };
+
+  /* ===== الدرس الثاني: التبخر والتكثف والتسامي ===== */
+  S.lab_evap = function (c, api) {
+    return lab(c, api, {
+      init: function () { return { drop: 0, dT: 0, glass: 0, gT: 0, ice: 0, iT: 0 }; },
+      steps: [
+        { say: 'تجربة ملاحظة التبخر: ضع قطرة من الكحول الطبي على ظاهر يدك، وراقبها دقيقتين.', btns: [['💧 ضع القطرة', function (s) { if (!s.drop) { s.drop = 1; s.dT = s.T; } }]], ok: function (s) { return s.drop && s.T - s.dT > 4200; } },
+        { say: 'التكثف: صبّ ماءً باردًا في كأس في يوم دافئ، واتركها قليلًا.', btns: [['🥛 صبّ الماء البارد', function (s) { if (!s.glass) { s.glass = 1; s.gT = s.T; } }]], ok: function (s) { return s.glass && s.T - s.gT > 3500; } },
+        { say: 'التسامي: ضع قطعة جليد جاف (ثاني أكسيد الكربون الصلب) في قاع كأس ماء.', btns: [['🧊 ضع الجليد الجاف', function (s) { if (!s.ice) { s.ice = 1; s.iT = s.T; } }]], ok: function (s) { return s.ice && s.T - s.iT > 3500; } }
+      ],
+      end: function () { return '<b>التبخر:</b> اختفت قطرة الكحول وشعرت ببرودة؛ لأن الجزيئات الأسرع تفلت حاملة طاقة من الجلد · <b>التكثف:</b> تكوّنت قطرات على السطح الخارجي للكأس؛ لأن بخار الماء في الهواء فقد طاقة عند ملامسة الكأس الباردة فعاد سائلًا · <b>التسامي:</b> تحوّل الجليد الجاف إلى غاز مباشرة، وبرّد بخار الماء في الهواء فتكثّف ضبابًا.'; },
+      draw: function (x, s, t) {
+        bench(x);
+        // اليد
+        x.fillStyle = '#F5C9A8'; x.beginPath(); x.ellipse(170, 300, 130, 55, -.1, 0, 7); x.fill(); for (var f = 0; f < 4; f++) { x.beginPath(); x.ellipse(60 - f * 2, 260 + f * 22, 50, 14, -.3 + f * .12, 0, 7); x.fill(); } x.fillStyle = '#E8B28C'; x.fillRect(280, 280, 60, 50);
+        T(x, 'ظاهر اليد', 170, 380, 14, '#E2E8F0');
+        if (s.drop) { var p = Math.min(1, (t - s.dT) / 4000); if (p < 1) { x.fillStyle = 'rgba(186,230,253,.9)'; x.beginPath(); x.ellipse(180, 285, 26 * (1 - p) + 2, 12 * (1 - p) + 1, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(172, 281, 4 * (1 - p) + 1, 0, 7); x.fill(); }
+          for (var k = 0; k < 8 * (1 - p * .5); k++) { var q = ((t / 700) + k / 8) % 1; x.fillStyle = 'rgba(148,163,184,' + (1 - q) * .8 + ')'; x.beginPath(); x.arc(180 + Math.sin(k * 3 + t / 300) * 20, 270 - q * 120, 4, 0, 7); x.fill(); }
+          pill(x, p < 1 ? 'يتبخر… ' + n(Math.round(p * 2 * 10) / 10) + ' دقيقة' : 'اختفت القطرة · إحساس بالبرودة ❄', 180, 120, 15, p < 1 ? '#0E7490' : '#1D4ED8'); }
+        // الكأس الباردة
+        var gp = s.glass ? Math.min(1, (t - s.gT) / 3200) : 0;
+        beaker(x, 520, 390, 120, 200, s.glass ? .75 : 0, 'rgba(191,219,254,.8)', { label: 'ماء بارد' });
+        if (s.glass) { for (var i = 0; i < 6; i++) { x.fillStyle = 'rgba(255,255,255,.95)'; x.fillRect(480 + (i * 13) % 70, 210 + (i * 17) % 60, 18, 16); } var r = rnd(9); for (var d = 0; d < 60 * gp; d++) { var dx = r() < .5 ? 458 + r() * 8 : 574 + r() * 8, dy = 200 + r() * 180; x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = 'rgba(56,189,248,.8)'; x.lineWidth = 1; x.beginPath(); x.arc(dx, dy, 2 + r() * 2.5, 0, 7); x.fill(); x.stroke(); } if (gp > .5) pill(x, 'قطرات تكثّف على السطح الخارجي', 520, 160, 14, '#0369A1'); }
+        // الجليد الجاف
+        var ip = s.ice ? Math.min(1, (t - s.iT) / 3000) : 0;
+        x.fillStyle = 'rgba(30,64,175,.9)'; x.beginPath(); x.moveTo(720, 300); x.quadraticCurveTo(720, 390, 840, 390); x.quadraticCurveTo(960, 390, 960, 300); x.closePath(); x.fill(); x.fillStyle = 'rgba(191,219,254,.75)'; x.beginPath(); x.ellipse(840, 305, 118, 16, 0, 0, 7); x.fill();
+        T(x, 'كأس ماء', 840, 420, 14, '#E2E8F0');
+        if (s.ice) { x.fillStyle = '#F1F5F9'; x.fillRect(820, 355, 40 * (1 - ip * .4), 22); bubbles(x, 800, 880, 310, 370, t * 2, 12, 3);
+          for (var m = 0; m < 26 * ip; m++) { var q2 = ((t / 2600) + m / 26) % 1, fx = 760 + (m * 37) % 170 + Math.sin(t / 700 + m) * 15, fy = 300 - q2 * 60 + (q2 > .5 ? (q2 - .5) * 140 : 0); x.fillStyle = 'rgba(255,255,255,' + (0.55 * (1 - q2 * .6)) + ')'; x.beginPath(); x.arc(fx, fy, 18 + q2 * 18, 0, 7); x.fill(); }
+          pill(x, 'تسامٍ: صلب ← غاز مباشرة', 840, 160, 14, '#1E3A8A'); }
+      }
+    });
+  };
+
+  /* ===== الدرس الثالث: ضغط الغاز (الحجم ودرجة الحرارة) ===== */
+  S.lab_pressure = function (c, api) {
+    return lab(c, api, {
+      init: function () { return { V: 60, Tk: 0, heat: 0, rows: [] }; },
+      steps: [
+        { say: 'المحقن مغلق وفيه ٦٠ مل هواء عند ضغط ١٠٠ كيلو باسكال. اضغط المكبس لإنقاص الحجم إلى ٣٠ مل (ثبات درجة الحرارة)، وسجّل الضغط.', bind: function (s, b) { addBtn(b, '⬇ ١٠ مل', 'd', function () { if (s.V > 30) { s.V -= 10; s.rows.push([s.V, Math.round(6000 / s.V)]); } }); addBtn(b, '⬆ ١٠ مل', 'u', function () { if (s.V < 60) { s.V += 10; } }); }, ok: function (s) { return s.V === 30; } },
+        { say: 'ثبّت الحجم: ضع الدورق المغلق في الماء الساخن، وراقب ضغط الغاز.', btns: [['🔥 سخّن الدورق', function (s) { s.heat = 1; }]], ok: function (s) { return s.Tk >= 1; } }
+      ],
+      end: function () { return 'عند إنقاص الحجم من ٦٠ إلى ٣٠ مل تضاعف الضغط من ١٠٠ إلى ٢٠٠ كيلو باسكال؛ لأن الجسيمات تصطدم بالجدران أكثر: <b>الضغط والحجم علاقة عكسية</b> (عند ثبات درجة الحرارة). وعند تسخين الدورق المغلق زادت سرعة الجسيمات وتصادماتها فزاد الضغط: <b>الضغط ودرجة الحرارة علاقة طردية</b> (عند ثبات الحجم).'; },
+      draw: function (x, s, t) {
+        bench(x);
+        var P = 6000 / s.V;
+        // المحقن
+        var X0 = 60, L = 300 * s.V / 60;
+        x.fillStyle = 'rgba(224,242,254,.6)'; x.fillRect(X0, 160, 320, 90); x.strokeStyle = '#334155'; x.lineWidth = 3; x.strokeRect(X0, 160, 320, 90);
+        for (var m = 0; m <= 6; m++) { x.strokeStyle = '#334155'; x.lineWidth = 1; x.beginPath(); x.moveTo(X0 + m * 50, 160); x.lineTo(X0 + m * 50, 172); x.stroke(); T(x, n(m * 10), X0 + m * 50, 152, 11, '#334155', 'center', 600); }
+        particles(x, X0 + 2, 162, L - 4, 86, 'gas', t * (1), 18, '#2563EB');
+        x.fillStyle = '#64748B'; x.fillRect(X0 + L, 162, 12, 86); x.fillRect(X0 + L + 12, 198, 200 - (L - 300) * 0 - L * 0.3, 14);
+        x.fillStyle = '#334155'; x.fillRect(X0 - 18, 195, 18, 20);
+        // مقياس الضغط
+        function gauge(X, Y, val, max, label) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, 52, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 4; x.stroke(); for (var i = 0; i <= 8; i++) { var a = Math.PI * .75 + i / 8 * Math.PI * 1.5; x.lineWidth = 2; x.beginPath(); x.moveTo(X + Math.cos(a) * 40, Y + Math.sin(a) * 40); x.lineTo(X + Math.cos(a) * 48, Y + Math.sin(a) * 48); x.stroke(); } var a2 = Math.PI * .75 + Math.min(1, val / max) * Math.PI * 1.5; x.strokeStyle = '#DC2626'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a2) * 40, Y + Math.sin(a2) * 40); x.stroke(); T(x, n(Math.round(val)), X, Y + 30, 15, '#0F172A'); T(x, label, X, Y + 72, 12, '#334155'); }
+        gauge(220, 330, P, 250, 'الضغط (كيلو باسكال)');
+        pill(x, 'الحجم ' + n(s.V) + ' مل', 220, 110, 15, '#1D4ED8');
+        // الدورق المسخّن
+        if (s.heat) s.Tk = Math.min(1, s.Tk + .006);
+        x.fillStyle = s.heat ? mix('#BFDBFE', '#FDBA74', s.Tk) : 'rgba(191,219,254,.8)'; x.fillRect(470, 300, 200, 90); x.strokeStyle = '#475569'; x.lineWidth = 2; x.strokeRect(470, 300, 200, 90); T(x, s.heat ? 'ماء ساخن' : 'ماء', 570, 410, 13, '#E2E8F0');
+        x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(570, 280, 60, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 3; x.stroke(); x.fillRect(555, 190, 30, 40); x.strokeRect(555, 190, 30, 40); x.fillStyle = '#334155'; x.fillRect(552, 180, 36, 12);
+        x.save(); x.beginPath(); x.arc(570, 280, 56, 0, 7); x.clip(); particles(x, 512, 222, 116, 116, 'gas', t * (1 + s.Tk * 2.5), 14, '#DC2626'); x.restore();
+        gauge(450, 120, 100 * (1 + .35 * s.Tk), 250, 'ضغط الدورق');
+        // الجدول
+        ctable(x, 760, 40, [100, 110], ['الحجم (مل)', 'الضغط (ك.باسكال)'], [['٦٠', '١٠٠']].concat(s.rows.map(function (r) { return [r[0], r[1]]; })), { rh: 30, hc: '#047857', ds: 15 });
+        T(x, 'الضغط × الحجم ثابت', 865, 230, 13, '#064E3B');
+      }
+    });
+  };
+
+  /* ===== الدرس الثالث: الكثافة ومبدأ أرخميدس (الطفو والانغمار) ===== */
+  S.lab_float = function (c, api) {
+    var OBJ = [{ n: 'عيّنة الكتاب', m: 10.0, v: 4.60, c: '#6B7280' }, { n: 'أسطوانة ألومنيوم', m: 13.5, v: 5.0, c: '#CBD5E1' }, { n: 'مكعب خشب', m: 6.0, v: 10.0, c: '#B45309' }, { n: 'كرة بلاستيك', m: 9.0, v: 12.0, c: '#E11D48' }];
+    return lab(c, api, {
+      init: function () { return { sel: -1, done: [], phase: 0, pT: 0 }; },
+      steps: [
+        { say: 'اختر جسمًا، فيُوزن ويُسقط في وعاء الإزاحة الممتلئ بالماء، ويُجمع الماء المزاح في المخبار. جرّب الأجسام الأربعة.', bind: function (s, b) { OBJ.forEach(function (o, i) { addBtn(b, o.n, i, function () { s.sel = i; s.pT = s.T; if (s.done.indexOf(i) < 0) s.done.push(i); pick(b, s, 'sel', i); }); }); }, ok: function (s) { return s.done.length >= 4 && s.T - s.pT > 2600; } }
+      ],
+      end: function () { return 'الجسم الذي <b>كثافته أكبر من كثافة الماء</b> (١٫٠٠ جم/سم³) ينغمر: عيّنة الكتاب ٢٫١٧ والألومنيوم ٢٫٧ جم/سم³ · والذي كثافته أقل يطفو: الخشب ٠٫٦ والكرة ٠٫٧٥ جم/سم³. وفي كل حالة كان <b>وزن الماء المزاح = قوة الطفو</b> (مبدأ أرخميدس): الطافي يزيح ماءً كتلته تساوي كتلته، والمنغمر يزيح ماءً حجمه يساوي حجمه.'; },
+      draw: function (x, s, t) {
+        bench(x);
+        // الميزان
+        x.fillStyle = '#475569'; rr(x, 50, 330, 170, 60, 10); x.fill(); x.fillStyle = '#A7F3D0'; rr(x, 75, 345, 120, 32, 6); x.fill(); x.fillStyle = '#CBD5E1'; x.fillRect(70, 318, 130, 12);
+        var o = s.sel >= 0 ? OBJ[s.sel] : null, p = o ? Math.min(1, (s.T - s.pT) / 2400) : 0;
+        T(x, o ? n(o.m.toFixed(1)) + ' جم' : '٠٫٠ جم', 135, 368, 18, '#064E3B'); T(x, 'الميزان', 135, 412, 13, '#E2E8F0');
+        // وعاء الإزاحة
+        x.fillStyle = 'rgba(147,197,253,.6)'; x.fillRect(380, 200, 160, 190); x.strokeStyle = '#334155'; x.lineWidth = 3; x.beginPath(); x.moveTo(380, 160); x.lineTo(380, 390); x.lineTo(540, 390); x.lineTo(540, 160); x.stroke(); x.beginPath(); x.moveTo(540, 205); x.lineTo(600, 230); x.stroke(); T(x, 'وعاء الإزاحة', 460, 420, 13, '#E2E8F0');
+        // المخبار
+        x.strokeStyle = '#334155'; x.lineWidth = 2.5; x.strokeRect(610, 240, 50, 150); for (var m = 0; m <= 6; m++) { x.beginPath(); x.moveTo(610, 390 - m * 22); x.lineTo(622, 390 - m * 22); x.stroke(); T(x, n(m * 2), 668, 394 - m * 22, 10, '#334155', 'left', 600); }
+        T(x, 'مخبار (مل)', 635, 420, 12, '#E2E8F0');
+        if (o) {
+          var d = o.m / o.v, floats = d < 1, disp = floats ? o.m : o.v, side = 46;
+          var objY;
+          if (p < .25) { objY = 300; var ox = 135; x.fillStyle = o.c; rr(x, ox - side / 2, objY - side, side, side, 6); x.fill(); }
+          else { var q = Math.min(1, (p - .25) / .45), sink = floats ? 200 + side * (d) - side : 390 - side; var yy = 120 + (sink - 120) * q; x.fillStyle = o.c; rr(x, 460 - side / 2, yy, side, side, 6); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1.5; rr(x, 460 - side / 2, yy, side, side, 6); x.stroke(); if (q > .6) { x.strokeStyle = '#2563EB'; x.lineWidth = 3; x.beginPath(); x.moveTo(460, yy + side + 30); x.lineTo(460, yy + side + 8); x.stroke(); x.fillStyle = '#2563EB'; x.beginPath(); x.moveTo(452, yy + side + 12); x.lineTo(460, yy + side + 2); x.lineTo(468, yy + side + 12); x.fill(); } }
+          var fill = p > .4 ? Math.min(1, (p - .4) / .5) : 0; x.fillStyle = 'rgba(147,197,253,.8)'; x.fillRect(612, 388 - disp * 11 * fill, 46, disp * 11 * fill);
+          if (p > .4 && p < .9) { x.fillStyle = 'rgba(147,197,253,.9)'; x.fillRect(598, 232, 6, 20); }
+          if (p >= 1) {
+            x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 700, 60, 280, 220, 12); x.fill(); x.strokeStyle = floats ? '#16A34A' : '#DC2626'; x.lineWidth = 3; rr(x, 700, 60, 280, 220, 12); x.stroke();
+            T(x, o.n, 840, 90, 17, '#0F172A');
+            T(x, 'الكتلة = ' + n(o.m.toFixed(1)) + ' جم · الحجم = ' + n(o.v.toFixed(2)) + ' سم³', 840, 122, 13, '#334155');
+            T(x, 'الكثافة = ' + n(o.m.toFixed(1)) + ' ÷ ' + n(o.v.toFixed(2)) + ' = ' + n((Math.round(d * 100) / 100).toFixed(2)) + ' جم/سم³', 840, 152, 14, '#1E3A8A');
+            T(x, 'الماء المزاح ≈ ' + n(disp.toFixed(1)) + ' مل (' + n(disp.toFixed(1)) + ' جم)', 840, 184, 13, '#0369A1');
+            pill(x, floats ? 'يطفو: كثافته أقل من الماء' : 'ينغمر: كثافته أكبر من الماء', 840, 230, 15, floats ? '#16A34A' : '#DC2626');
+          }
+        }
+        // الأجسام المجرّبة
+        T(x, 'جُرّب: ' + n(s.done.length) + ' / ٤', 300, 60, 15, '#047857');
+      }
+    });
+  };
+
+  /* ===== الدرس الثالث: المكبس الهيدروليكي (مبدأ باسكال) ===== */
+  S.lab_hydraulic = function (c, api) {
+    var CAR = 10000;
+    return lab(c, api, {
+      init: function () { return { A: 0, push: 0, pT: 0, ok2: 0 }; },
+      steps: [
+        { say: 'تؤثر قوة ٥٠٠ نيوتن في المكبس الأيسر (مساحته ١ م²). اختر مساحة المكبس الأيمن ثم ادفع، وابحث عن المساحة التي ترفع السيارة (وزنها ١٠٠٠٠ نيوتن).', bind: function (s, b) { [5, 10, 20].forEach(function (a) { addBtn(b, n(a) + ' م²', a, function () { s.A = a; s.push = 0; pick(b, s, 'A', a); }); }); addBtn(b, '⬇ ادفع ٥٠٠ نيوتن', 'p', function () { if (s.A) { s.push = 1; s.pT = s.T; if (s.A * 500 >= CAR) s.ok2 = 1; } }); }, ok: function (s) { return s.ok2 && s.T - s.pT > 2000; } }
+      ],
+      end: function () { return 'الضغط في الأنبوب = ٥٠٠ ÷ ١ = <b>٥٠٠ نيوتن/م²</b>، وينتقل بالتساوي إلى جميع أجزاء السائل (<b>مبدأ باسكال</b>). القوة على المكبس الأيمن = الضغط × المساحة: ٥ م² ← ٢٥٠٠ نيوتن، ١٠ م² ← ٥٠٠٠ نيوتن، و<b>٢٠ م² ← ١٠٠٠٠ نيوتن</b> ترفع السيارة. بزيادة مساحة المكبس الكبير تزداد القوة المؤثرة فيه.'; },
+      draw: function (x, s, t) {
+        bench(x);
+        var F = s.A * 500, lift = s.push ? Math.min(1, (t - s.pT) / 1500) * (F >= CAR ? 1 : .08) : 0;
+        var RW = s.A ? 80 + s.A * 9 : 140, RX = 640;
+        // الأنبوب والسائل
+        x.fillStyle = 'rgba(234,179,8,.8)'; x.fillRect(150, 330, RX + RW / 2 - 150, 40); x.fillRect(150, 200 + 60 * lift, 60, 140 - 60 * lift); x.fillRect(RX - RW / 2, 240 - 40 * lift, RW, 100 + 40 * lift);
+        x.strokeStyle = '#475569'; x.lineWidth = 4; x.beginPath(); x.moveTo(150, 140); x.lineTo(150, 370); x.lineTo(RX + RW / 2, 370); x.lineTo(RX + RW / 2, 160); x.moveTo(RX - RW / 2, 160); x.lineTo(RX - RW / 2, 330); x.lineTo(210, 330); x.lineTo(210, 140); x.stroke();
+        // المكبسان
+        x.fillStyle = '#F59E0B'; x.fillRect(150, 188 + 60 * lift, 60, 14); x.fillStyle = '#B45309'; x.fillRect(150, 188 + 60 * lift, 60, 4);
+        x.fillStyle = '#F59E0B'; x.fillRect(RX - RW / 2, 226 - 40 * lift, RW, 16);
+        if (s.push) { x.fillStyle = '#DC2626'; x.beginPath(); x.moveTo(180, 175 + 60 * lift); x.lineTo(168, 150 + 60 * lift); x.lineTo(192, 150 + 60 * lift); x.fill(); x.fillRect(176, 110 + 60 * lift, 8, 42); }
+        pill(x, 'قوة ٥٠٠ نيوتن', 180, 70, 14, '#B91C1C'); pill(x, 'المساحة ١ م²', 180, 100, 13, '#475569');
+        // السيارة
+        var cy = 226 - 40 * lift;
+        x.fillStyle = '#16A34A'; rr(x, RX - 70, cy - 46, 140, 34, 10); x.fill(); x.fillStyle = '#22C55E'; rr(x, RX - 40, cy - 70, 80, 30, 10); x.fill(); x.fillStyle = '#BFDBFE'; x.fillRect(RX - 32, cy - 64, 28, 18); x.fillRect(RX + 4, cy - 64, 28, 18); x.fillStyle = '#111827'; x.beginPath(); x.arc(RX - 40, cy - 10, 13, 0, 7); x.arc(RX + 40, cy - 10, 13, 0, 7); x.fill();
+        pill(x, 'سيارة: ١٠٠٠٠ نيوتن', RX, cy - 92, 14, '#15803D');
+        // القيم
+        x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 780, 60, 200, 190, 12); x.fill();
+        T(x, 'الضغط = ٥٠٠ ÷ ١', 880, 92, 14, '#334155'); T(x, '= ٥٠٠ نيوتن/م²', 880, 116, 15, '#0F172A');
+        T(x, 'المكبس الأيمن: ' + (s.A ? n(s.A) + ' م²' : '؟'), 880, 152, 14, '#334155');
+        T(x, 'القوة = ٥٠٠ × ' + (s.A ? n(s.A) : '؟'), 880, 180, 14, '#334155'); T(x, s.A ? '= ' + n(F) + ' نيوتن' : '', 880, 206, 16, F >= CAR ? '#16A34A' : '#B91C1C');
+        if (s.push && t - s.pT > 1200) pill(x, F >= CAR ? 'ارتفعت السيارة ✓' : 'القوة غير كافية لرفعها', 880, 290, 15, F >= CAR ? '#16A34A' : '#B91C1C');
+        T(x, 'ضغط متساوٍ في كل السائل', 400, 395, 13, '#78350F');
+      }
+    });
+  };
+
+  /* ===== الاستقصاء: صمّم سفينتك ===== */
+  S.lab_ship = function (c, api) {
+    var HULL = [{ n: 'كوب صغير', v: 60, m: 6 }, { n: 'كوب متوسط', v: 120, m: 9 }, { n: 'قارب كبير', v: 200, m: 14 }];
+    var MARB = 5.0;   // كتلة الكرة الزجاجية بالجرام (قيمة تمثيلية)
+    return lab(c, api, {
+      init: function () { return { h: -1, k: 0, test: 0, tT: 0, ok2: 0 }; },
+      steps: [
+        { say: 'المطلوب: سفينة تحمل ٢٠ كرة زجاجية (كتلة الكرة ٥ جم في هذه المحاكاة) وتطفو. اختر الهيكل، وأضف الكرات، ثم اختبر في الحوض.', bind: function (s, b) { HULL.forEach(function (h, i) { addBtn(b, h.n + ' (' + n(h.v) + ' سم³)', i, function () { s.h = i; s.test = 0; pick(b, s, 'h', i); }); }); addBtn(b, '+٥ كرات', 'k', function () { s.k = Math.min(30, s.k + 5); s.test = 0; }); addBtn(b, '🌊 اختبر', 't', function () { if (s.h >= 0) { s.test = 1; s.tT = s.T; var M = HULL[s.h].m + s.k * MARB; if (M <= HULL[s.h].v && s.k >= 20) s.ok2 = 1; } }); }, ok: function (s) { return s.ok2 && s.T - s.tT > 2000; } }
+      ],
+      end: function () { return 'تطفو السفينة ما دامت تستطيع أن <b>تزيح ماءً وزنه يساوي وزنها مع حمولتها</b> (مبدأ أرخميدس). ولأن كثافة الماء ١ جم/سم³، يلزم أن يكون حجم الهيكل (سم³) أكبر من الكتلة الكلية (جم): ٢٠ كرة × ٥ جم + الهيكل ← تحتاج هيكلًا يزيح أكثر من ١٠٠ سم³ تقريبًا. وكلما زادت الحمولة زاد الجزء المغمور من السفينة.'; },
+      draw: function (x, s, t) {
+        bench(x);
+        x.fillStyle = 'rgba(56,189,248,.55)'; x.fillRect(80, 230, 560, 160); x.strokeStyle = '#B91C1C'; x.lineWidth = 6; x.beginPath(); x.moveTo(70, 180); x.lineTo(90, 395); x.lineTo(630, 395); x.lineTo(650, 180); x.stroke();
+        var h = s.h >= 0 ? HULL[s.h] : null;
+        if (h) {
+          var M = h.m + s.k * MARB, W = 90 + h.v * .6, H = 40 + h.v * .15, sub = Math.min(1.2, M / h.v), p = s.test ? Math.min(1, (t - s.tT) / 1500) : 0;
+          var sinking = sub > 1, y0 = 230 - H + H * Math.min(1, sub) * p + (sinking ? 140 * Math.max(0, p - .5) * 2 : 0), X = 360;
+          if (!s.test) y0 = 150; y0 = Math.min(y0, 388 - H);
+          x.fillStyle = '#F8FAFC'; x.strokeStyle = '#475569'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(X - W / 2, y0); x.lineTo(X - W / 2 + 14, y0 + H); x.lineTo(X + W / 2 - 14, y0 + H); x.lineTo(X + W / 2, y0); x.closePath(); x.fill(); x.stroke();
+          for (var i = 0; i < s.k; i++) { var cx = X - W / 2 + 22 + (i % 8) * ((W - 44) / 7), cy = y0 + H - 10 - Math.floor(i / 8) * 13; x.fillStyle = rg(x, cx - 2, cy - 2, 1, 7, [[0, '#E0F2FE'], [1, ['#2563EB', '#16A34A', '#DC2626'][i % 3]]]); x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.fill(); }
+          if (s.test && p > .6) { x.strokeStyle = '#0369A1'; x.setLineDash([5, 4]); x.lineWidth = 2; x.beginPath(); x.moveTo(X - W / 2 - 20, 230); x.lineTo(X + W / 2 + 20, 230); x.stroke(); x.setLineDash([]); }
+          x.fillStyle = 'rgba(255,255,255,.95)'; rr(x, 690, 50, 290, 230, 12); x.fill();
+          T(x, h.n + ': حجمه ' + n(h.v) + ' سم³ · كتلته ' + n(h.m) + ' جم', 835, 82, 13, '#0F172A');
+          T(x, 'الحمولة: ' + n(s.k) + ' كرة × ٥ جم = ' + n(s.k * MARB) + ' جم', 835, 112, 13, '#334155');
+          T(x, 'الكتلة الكلية = ' + n(M) + ' جم', 835, 142, 15, '#1E3A8A');
+          T(x, 'أقصى ماء يمكن إزاحته = ' + n(h.v) + ' جم', 835, 172, 13, '#0369A1');
+          if (s.test && p >= 1) pill(x, sinking ? 'غرقت! الكتلة أكبر من أقصى إزاحة' : (s.k < 20 ? 'طفت، لكن الحمولة أقل من ٢٠ كرة' : 'طفت وهي تحمل ' + n(s.k) + ' كرة ✓'), 835, 230, 14, sinking ? '#DC2626' : s.k < 20 ? '#B45309' : '#16A34A');
+        } else pill(x, 'اختر هيكل السفينة', 360, 150, 18, '#047857');
+      }
+    });
+  };
   return S;
 })();
 
@@ -1271,7 +1203,7 @@ window.STU = (function () {
       load();
     },
     wheel: function (body) {
-      var ns = names(), F = 1; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
+      var ns = names(), F = 1, gone = ''; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
       body.innerHTML = '<div class="stu-wheel"><div class="stu-wc"><canvas width="560" height="560"></canvas><i class="stu-ptr">▼</i></div><div class="stu-side"><button class="b c big stu-spin">🎡 أدِر العجلة</button><label class="stu-chk"><input type="checkbox" checked> استبعد من اختير</label><div class="stu-win"></div></div></div>';
       var cv = body.querySelector('canvas'), x = cv.getContext('2d'), ang = 0, v = 0, on = true, left = ns.slice(), chk = body.querySelector('input');
       function draw() {
@@ -1280,8 +1212,8 @@ window.STU = (function () {
         x.beginPath(); x.arc(280, 280, 34, 0, 6.3); x.fillStyle = '#fff'; x.fill();
       }
       (function loop() { if (!on) return; if (v > 0.0005) { ang += v * F; v *= 0.985; if (v <= 0.0005) { v = 0; pick(); } } draw(); requestAnimationFrame(loop); })();
-      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); if (chk.checked) { left.splice(i, 1); if (!left.length) left = ns.slice(); } }
-      body.querySelector('.stu-spin').onclick = function () { if (v) return; v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
+      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); gone = chk.checked ? nm : ''; }   // يبقى الاسم تحت المؤشر، ويُحذف عند الدورة التالية
+      body.querySelector('.stu-spin').onclick = function () { if (v) return; if (gone) { left = left.filter(function (z) { return z !== gone; }); gone = ''; if (!left.length) left = ns.slice(); } v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
       /* تتوقف العجلة عند الأقل مشاركة: نحسب مسار الدوران كله ثم نعدّل سرعته قليلًا ليقف المؤشر داخل خانة الاسم */
       function aim() {
         F = 1; var f = window.durusFocus && left.length ? window.durusFocus(D.cur, left) : null; if (!f) return;

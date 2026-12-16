@@ -1,88 +1,546 @@
-/* محاكاة الفصل الثالث عشر: موارد الأرض */
 window.SIMS = (function () {
   var S = {};
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function n(v) { return String(v).replace(/\d/g, function (d) { return AR[d]; }).replace('.', '٫'); }
-  function mk(c, w, h) { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; c.appendChild(cv); return cv; }
-  function ctrl(c, html) { var d = document.createElement('div'); d.className = 'ctrl'; d.innerHTML = html; c.appendChild(d); return d; }
-  function loop(f) { var on = true; (function k(t) { if (!on) return; f(t); requestAnimationFrame(k); })(performance.now()); return function () { on = false; }; }
-  function T(x, s, X, Y, sz, col, al) { x.font = '700 ' + sz + 'px Cairo, Tahoma, sans-serif'; x.fillStyle = col || '#fff'; x.textAlign = al || 'center'; x.direction = 'rtl'; x.fillText(s, X, Y); }
-  function E(x, s, X, Y, sz) { x.font = sz + 'px serif'; x.textAlign = 'center'; x.fillText(s, X, Y); }
+  function F(x, sz, w) { x.font = (w || 700) + ' ' + sz + 'px "Readex Pro", Cairo, Tahoma, sans-serif'; }
+  function T(x, s, X, Y, sz, col, al, w) { F(x, sz, w); x.fillStyle = col || '#fff'; x.textAlign = al || 'center'; x.direction = 'rtl'; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); }
+  function rr(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+  function lg(x, x0, y0, x1, y1, st) { var g = x.createLinearGradient(x0, y0, x1, y1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function rg(x, X, Y, r0, r1, st) { var g = x.createRadialGradient(X, Y, r0, X, Y, r1); st.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function shadow(x, X, Y, w, h, a) { x.fillStyle = rg(x, X, Y, 0, w, [[0, 'rgba(0,0,0,' + (a || .28) + ')'], [1, 'rgba(0,0,0,0)']]); x.save(); x.translate(X, Y); x.scale(1, h / w); x.beginPath(); x.arc(0, 0, w, 0, 7); x.fill(); x.restore(); }
+  function pill(x, s, X, Y, sz, bg, fg) { F(x, sz); var w = x.measureText(s).width + sz * 1.2; x.fillStyle = bg; rr(x, X - w / 2, Y - sz * .95, w, sz * 1.5, sz * .75); x.fill(); T(x, s, X, Y + sz * .2, sz, fg || '#fff'); return w; }
+  function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function mix(a, b, t) { var A = a.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }), B = b.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }); return 'rgb(' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); }).join(',') + ')'; }
+  // جدول بيانات داخل المشهد (حتى يظهر دائمًا دون تمرير)
+  function ctable(x, X, Y, cw, head, rows, opt) {
+    opt = opt || {}; var rh = opt.rh || 30, hc = opt.hc || '#0F766E', w = cw.reduce(function (a, b) { return a + b; }, 0), h = rh * (rows.length + 1);
+    x.save(); x.shadowColor = 'rgba(0,0,0,.18)'; x.shadowBlur = 10; x.fillStyle = '#fff'; rr(x, X, Y, w, h, 10); x.fill(); x.restore();
+    x.save(); rr(x, X, Y, w, h, 10); x.clip(); x.fillStyle = hc; x.fillRect(X, Y, w, rh);
+    var cx = X + w; head.forEach(function (hd, i) { T(x, hd, cx - cw[i] / 2, Y + rh * .7, opt.hs || 15, '#fff'); cx -= cw[i]; });
+    rows.forEach(function (r, j) { var y = Y + rh * (j + 1); if (j % 2) { x.fillStyle = '#F1F5F9'; x.fillRect(X, y, w, rh); } var cx2 = X + w; r.forEach(function (v, i) { T(x, n(v), cx2 - cw[i] / 2, y + rh * .7, opt.ds || 16, (opt.col && opt.col(j, i)) || '#0F172A'); cx2 -= cw[i]; }); });
+    x.restore(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, w, h, 10); x.stroke();
+  }
+  // عدسة مكبّرة تعرض تفاصيل
+  function lens(x, X, Y, r, draw, label) {
+    x.save(); x.beginPath(); x.arc(X, Y, r, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(X - r, Y - r, 2 * r, 2 * r); draw(X, Y, r); x.restore();
+    x.strokeStyle = '#334155'; x.lineWidth = 7; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); x.strokeStyle = '#94A3B8'; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, r - 4, 0, 7); x.stroke();
+    x.strokeStyle = '#475569'; x.lineWidth = 12; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + r * .72, Y + r * .72); x.lineTo(X + r * 1.15, Y + r * 1.15); x.stroke(); x.lineCap = 'butt';
+    if (label) pill(x, label, X, Y - r - 10, 15, '#334155');
+  }
+  // مشغّل التجارب
+  function lab(c, api, o) {
+    var cv = document.createElement('canvas'); cv.width = 1000; cv.height = o.h || 470; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
+    var panel = document.createElement('div'); panel.className = 'labp'; c.appendChild(panel);
+    panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labend" hidden></div>';
+    var st = o.init ? o.init() : {}, k = -1;
+    st.T = 0; st.click = null; st.hover = null;
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; }
+    cv.addEventListener('click', function (e) { st.click = pos(e); });
+    cv.addEventListener('mousemove', function (e) { st.hover = pos(e); });
+    cv.addEventListener('mouseleave', function () { st.hover = null; });
+    function next() {
+      k++; st.step = k; api && api.step && api.step(k);
+      if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api && api.done && api.done(); return; }
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
+      var bx = panel.querySelector('.labbtns'); bx.innerHTML = '';
+      (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { if (st.busy) return; b[1](st, e); }; bx.appendChild(e); });
+      if (s.bind) s.bind(st, bx);
+    }
+    next();
+    var on = true;
+    (function loop(t) {
+      if (!on) return; st.T = t;
+      x.save(); o.draw(x, st, t, k); x.restore();
+      st.click = null;
+      if (k < o.steps.length && o.steps[k].ok && o.steps[k].ok(st) && !st.busy) { if (!st._w) st._w = t; if (t - st._w > 800) { st._w = 0; next(); } }
+      requestAnimationFrame(loop);
+    })(performance.now());
+    return function () { on = false; };
+  }
+  function pick(b, s, key, val) { b.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.v === String(val)); }); s[key] = val; }
+  function addBtn(b, html, v, fn) { var e = document.createElement('button'); e.className = 'btn sm'; e.dataset.v = v; e.innerHTML = html; e.onclick = fn; b.appendChild(e); return e; }
 
-  // ١) مصادر الطاقة العالمية (الشكل 6): ماذا لو نفد النفط؟
-  S.energypie = function (c) {
-    var cv = mk(c, 1000, 400), x = cv.getContext('2d');
-    var P = [['نفط خام', 39, '#F59E0B'], ['غاز طبيعي', 23, '#DC2626'], ['فحم', 22, '#2563EB'], ['طاقة نووية', 8, '#EAB308'], ['أخرى', 8, '#22C55E']];
-    var ct = ctrl(c, '<div class="seg"><button class="btn sm" data-m="0" aria-pressed="true">🌍 اليوم</button><button class="btn sm" data-m="1">🛢 نفد النفط!</button></div><div class="read" id="eR"></div>');
-    var mode = 0, cur = P.map(function (p) { return p[1]; });
-    ct.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mode = +b.dataset.m; ct.querySelectorAll('[data-m]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }; });
-    return loop(function () {
-      var tgt = P.map(function (p, i) { return mode && i === 0 ? 0 : mode ? p[1] * 100 / 61 : p[1]; });
-      cur = cur.map(function (v, i) { return v + (tgt[i] - v) * .06; });
-      x.fillStyle = '#FFF7ED'; x.fillRect(0, 0, 1000, 400);
-      var a = -Math.PI / 2, tot = cur.reduce(function (s, v) { return s + v; }, 0);
-      cur.forEach(function (v, i) { var da = v / tot * 2 * Math.PI; if (da > .001) { x.fillStyle = P[i][2]; x.beginPath(); x.moveTo(300, 200); x.arc(300, 200, 165, a, a + da); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); } a += da; });
-      P.forEach(function (p, i) { var Y = 80 + i * 56; x.fillStyle = p[2]; x.fillRect(880, Y - 18, 30, 24); T(x, p[0], 860, Y, 22, '#1F2937', 'right'); T(x, n(Math.round(cur[i])) + '٪', 620, Y, 24, i === 0 && mode ? '#9CA3AF' : '#1F2937', 'right'); });
-      ct.querySelector('#eR').innerHTML = mode ? 'يختفي قطاع <b>النفط</b> (39٪) وتكبر قطاعات المصادر الأخرى لتعويضه.' : 'الفحم يكفي نحو <b>200 عام</b>، والنفط قد ينفد خلال <b>30–40 سنة</b>؛ فهما <b>غير متجددين</b>.';
+
+  /* ================= رسوم مشتركة لمختبر المحاليل ================= */
+  var WATER = '#CFE8F7';
+  function bench(x, H) {
+    H = H || 470;
+    x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#F0FDFF'], [1, '#D5F3F7']]); x.fillRect(0, 0, 1000, H);
+    x.strokeStyle = 'rgba(14,116,144,.08)'; x.lineWidth = 1.5;
+    for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H - 70); x.stroke(); }
+    for (var j = 0; j < H - 70; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); }
+    x.fillStyle = lg(x, 0, H - 70, 0, H, [[0, '#334155'], [1, '#1E293B']]); x.fillRect(0, H - 70, 1000, 70);
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(0, H - 70, 1000, 4);
+  }
+  // كأس زجاجية مدرّجة: Y = القاع، lvl = نسبة الارتفاع (0..1)
+  function beaker(x, X, Y, w, h, lvl, col, o) {
+    o = o || {}; var L = X - w / 2, R = X + w / 2, Tp = Y - h, ly = Y - h * lvl;
+    shadow(x, X, Y + 4, w * .62, 10, .22);
+    if (lvl > 0) {
+      x.save(); x.beginPath(); x.moveTo(L + 3, ly); x.lineTo(L + 3, Y - 12); x.quadraticCurveTo(L + 3, Y - 3, L + 12, Y - 3); x.lineTo(R - 12, Y - 3); x.quadraticCurveTo(R - 3, Y - 3, R - 3, Y - 12); x.lineTo(R - 3, ly); x.closePath();
+      x.fillStyle = col; x.fill(); x.clip(); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(L, ly, w, 6); x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(R - 26, ly, 22, h); x.restore();
+      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2; x.beginPath(); x.ellipse(X, ly, w / 2 - 4, 4, 0, 0, 7); x.stroke();
+    }
+    x.fillStyle = 'rgba(224,242,254,.18)'; x.fillRect(L, Tp, w, h);
+    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 3; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(L - 7, Tp - 2); x.lineTo(L, Tp + 7); x.lineTo(L, Y - 12); x.quadraticCurveTo(L, Y, L + 12, Y); x.lineTo(R - 12, Y); x.quadraticCurveTo(R, Y, R, Y - 12); x.lineTo(R, Tp); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(L + 9, Tp + 16, 6, h - 40);
+    (o.marks || []).forEach(function (m) { var my = Y - h * m[0]; x.strokeStyle = 'rgba(51,65,85,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(R - 20, my); x.lineTo(R - 5, my); x.stroke(); if (m[1]) T(x, n(m[1]), R - 24, my + 5, 12, '#334155', 'right', 600); });
+    if (o.label) pill(x, o.label, X, Y + 34, o.ls || 16, o.lc || '#0E7490');
+    return ly;
+  }
+  // أنبوب اختبار: Yt = أعلى الأنبوب
+  function tube(x, X, Yt, w, h, lvl, col, o) {
+    o = o || {}; var L = X - w / 2, R = X + w / 2, B = Yt + h, ly = B - (h - w / 2) * lvl - w / 2 * (lvl > 0 ? 1 : 0);
+    if (lvl > 0) { x.save(); x.beginPath(); x.moveTo(L + 2, ly); x.lineTo(L + 2, B - w / 2); x.arc(X, B - w / 2, w / 2 - 2, Math.PI, 0, true); x.lineTo(R - 2, ly); x.closePath(); x.fillStyle = col; x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(L + 3, ly, w - 6, 3); }
+    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(L, Yt); x.lineTo(L, B - w / 2); x.arc(X, B - w / 2, w / 2, Math.PI, 0, true); x.lineTo(R, Yt); x.stroke();
+    x.beginPath(); x.ellipse(X, Yt, w / 2 + 2, 3, 0, 0, 7); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(L + 4, Yt + 10, 3, h - 30);
+    return ly;
+  }
+  function rod(x, X, Y1, Y2) { x.strokeStyle = 'rgba(203,213,225,.95)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y1); x.lineTo(X + 10, Y2); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X - 1, Y1 + 4); x.lineTo(X + 8, Y2 - 4); x.stroke(); x.lineCap = 'butt'; }
+  function thermo(x, X, Y, h, tC, max, lab) {
+    x.fillStyle = '#fff'; rr(x, X - 9, Y - h, 18, h, 9); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 2; rr(x, X - 9, Y - h, 18, h, 9); x.stroke();
+    var f = Math.max(0, Math.min(1, tC / (max || 100))); x.fillStyle = '#DC2626'; x.fillRect(X - 3, Y - 14 - (h - 26) * f, 6, (h - 26) * f + 4); x.beginPath(); x.arc(X, Y - 8, 11, 0, 7); x.fill();
+    pill(x, lab != null ? lab : n(Math.round(tC)) + '°س', X, Y - h - 16, 16, '#B91C1C');
+  }
+  function hotplate(x, X, Y, on) { x.fillStyle = '#475569'; rr(x, X - 120, Y, 240, 30, 8); x.fill(); x.fillStyle = on ? '#F97316' : '#94A3B8'; rr(x, X - 100, Y - 6, 200, 8, 4); x.fill(); x.fillStyle = on ? '#FDBA74' : '#CBD5E1'; x.beginPath(); x.arc(X + 90, Y + 15, 7, 0, 7); x.fill(); if (on) { x.fillStyle = 'rgba(249,115,22,.25)'; x.fillRect(X - 100, Y - 16, 200, 10); } }
+  function bubbles(x, X0, X1, Ytop, Ybot, t, k, sz) { x.fillStyle = 'rgba(255,255,255,.85)'; x.strokeStyle = 'rgba(148,163,184,.8)'; x.lineWidth = 1; for (var i = 0; i < k; i++) { var p = ((t / 1600) + i * 0.137) % 1, bx = X0 + ((i * 53) % 97) / 97 * (X1 - X0) + Math.sin(t / 300 + i) * 3, by = Ybot - p * (Ybot - Ytop); x.beginPath(); x.arc(bx, by, (sz || 3) * (0.6 + (i % 3) * .3), 0, 7); x.fill(); x.stroke(); } }
+  function sugarCube(x, X, Y, s, a) { x.globalAlpha = a == null ? 1 : a; var d = s * .35; x.fillStyle = '#FFFFFF'; x.fillRect(X - s / 2, Y - s, s, s); x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(X - s / 2, Y - s); x.lineTo(X - s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2, Y - s); x.fill(); x.fillStyle = '#CBD5E1'; x.beginPath(); x.moveTo(X + s / 2, Y - s); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - d); x.lineTo(X + s / 2, Y); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 1; x.strokeRect(X - s / 2, Y - s, s, s); var r = rnd(Math.round(X)); x.fillStyle = 'rgba(148,163,184,.5)'; for (var i = 0; i < s; i++) x.fillRect(X - s / 2 + r() * s, Y - s + r() * s, 1.5, 1.5); x.globalAlpha = 1; }
+  function grains(x, X, Y, w, k, col, seed) { var r = rnd(seed || 3); for (var i = 0; i < k; i++) { var a = r(), b = r(); x.fillStyle = col || '#fff'; x.fillRect(X + (a - .5) * w * (1 - b * .6), Y - b * w * .18, 2.5, 2.5); } }
+  function clock(x, X, Y, r, hrs) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 4; x.stroke(); for (var i = 0; i < 12; i++) { var a = i / 12 * 6.283; x.lineWidth = 2; x.beginPath(); x.moveTo(X + Math.sin(a) * r * .8, Y - Math.cos(a) * r * .8); x.lineTo(X + Math.sin(a) * r * .92, Y - Math.cos(a) * r * .92); x.stroke(); } var ah = hrs / 12 * 6.283, am = (hrs % 1) * 6.283 * 1; x.lineCap = 'round'; x.lineWidth = 5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(ah) * r * .5, Y - Math.cos(ah) * r * .5); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#0E7490'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(am * 12) * r * .75, Y - Math.cos(am * 12) * r * .75); x.stroke(); x.lineCap = 'butt'; }
+  // ألوان كاشف الملفوف البنفسجي (جدول الكتاب)
+  var CAB = [['#E11D2E', 'حمض قوي'], ['#BE123C', 'حمض متوسط القوة'], ['#B0178F', 'حمض ضعيف'], ['#5B5FB0', 'محلول متعادل'], ['#0E9F8E', 'قاعدة ضعيفة'], ['#16A34A', 'قاعدة متوسطة القوة'], ['#EAD20A', 'قاعدة قوية']];
+  function cabByPH(p) { return p < 2.5 ? 0 : p < 4.5 ? 1 : p < 6.5 ? 2 : p <= 7.5 ? 3 : p < 9.5 ? 4 : p < 11.5 ? 5 : 6; }
+  function cabChart(x, X, Y) { x.fillStyle = '#fff'; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.stroke(); T(x, 'لون عصير الملفوف', X + 105, Y + 21, 14, '#4C1D95'); CAB.forEach(function (c, i) { x.fillStyle = c[0]; rr(x, X + 10, Y + 32 + i * 30, 52, 22, 5); x.fill(); T(x, c[1], X + 200, Y + 49 + i * 30, 14, '#0F172A', 'right', 600); }); }
+
+
+  /* ================= رسوم الفصل الرابع «الطاقة وتحولاتها» ================= */
+  var EC = { ke: '#0E7490', pe: '#B45309', th: '#DC2626', ch: '#16A34A', el: '#7C3AED', li: '#EAB308', tot: '#334155' };
+  function graph(x, X, Y, W, H, o) {
+    x.fillStyle = '#fff'; rr(x, X - 50, Y - 34, W + 70, H + 84, 12); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X - 50, Y - 34, W + 70, H + 84, 12); x.stroke();
+    T(x, o.title, X + W / 2, Y - 12, 14, o.col || '#334155');
+    function gx(v) { return X + (v - (o.x0 || 0)) / (o.x1 - (o.x0 || 0)) * W; } function gy(v) { return Y + H - (v - o.y0) / (o.y1 - o.y0) * H; }
+    x.lineWidth = 1; (o.yt || []).forEach(function (v) { x.strokeStyle = v === 0 ? '#94A3B8' : '#F1F5F9'; x.beginPath(); x.moveTo(X, gy(v)); x.lineTo(X + W, gy(v)); x.stroke(); T(x, n(v), X - 6, gy(v) + 4, 11, '#64748B', 'right', 600); });
+    (o.xt || []).forEach(function (v) { T(x, n(v), gx(v), Y + H + 15, 11, '#64748B', 'center', 600); });
+    T(x, o.xl, X + W / 2, Y + H + 36, 12, '#475569');
+    (o.series || []).forEach(function (sr) { if (!sr.pts.length) return; x.strokeStyle = sr.c; x.lineWidth = 3; x.beginPath(); sr.pts.forEach(function (p, i) { if (i) x.lineTo(gx(p[0]), gy(p[1])); else x.moveTo(gx(p[0]), gy(p[1])); }); x.stroke(); if (sr.dots) sr.pts.forEach(function (p) { x.fillStyle = sr.c; x.beginPath(); x.arc(gx(p[0]), gy(p[1]), 5, 0, 7); x.fill(); }); });
+    return { gx: gx, gy: gy };
+  }
+  function room(x, H) {   // خلفية مختبر الطاقة: جدار دافئ وأرضية
+    H = H || 470;
+    x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#FFFBEB'], [1, '#FEF3C7']]); x.fillRect(0, 0, 1000, H);
+    x.strokeStyle = 'rgba(180,83,9,.07)'; x.lineWidth = 2;
+    for (var i = 0; i < 1000; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, H - 60); x.stroke(); }
+    x.fillStyle = lg(x, 0, H - 60, 0, H, [[0, '#92400E'], [1, '#78350F']]); x.fillRect(0, H - 60, 1000, 60);
+    x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(0, H - 60, 1000, 4);
+  }
+  // أعمدة طاقة متحركة
+  function bars(x, X, Y, h, items, max, title) {
+    var w = 46, gap = 18, W = items.length * (w + gap) + gap;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowBlur = 10; x.fillStyle = '#fff'; rr(x, X, Y - 34, W, h + 92, 12); x.fill(); x.restore();
+    if (title) T(x, title, X + W / 2, Y - 12, 14, '#334155');
+    items.forEach(function (it, i) {
+      var bx = X + W - gap - (i + 1) * w - i * gap, f = Math.max(0, Math.min(1, it[1] / max));
+      x.fillStyle = '#F1F5F9'; rr(x, bx, Y, w, h, 8); x.fill();
+      if (f > 0.003) { x.fillStyle = it[2]; rr(x, bx, Y + h * (1 - f), w, h * f, 8); x.fill(); }
+      T(x, n(Math.round(it[1])), bx + w / 2, Y + h * (1 - f) - 6, 14, it[2]);
+      T(x, it[0], bx + w / 2, Y + h + 22, 13, '#334155');
+      if (it[3]) T(x, it[3], bx + w / 2, Y + h + 40, 11, '#64748B', 'center', 600);
+    });
+  }
+  // سلسلة تحولات الطاقة (من اليمين إلى اليسار)
+  function chain(x, X, Y, W, items, on, sz) {
+    var k = items.length, bw = (W - (k - 1) * 26) / k, h = 46;
+    items.forEach(function (it, i) {
+      var bx = X + W - (i + 1) * bw - i * 26, lit = i < on;
+      x.fillStyle = lit ? it[1] : '#E2E8F0'; rr(x, bx, Y, bw, h, 12); x.fill();
+      T(x, it[0], bx + bw / 2, Y + 29, sz || 14, lit ? '#fff' : '#94A3B8');
+      if (i < k - 1) T(x, '←', bx - 13, Y + 31, 22, i < on - 1 ? '#334155' : '#CBD5E1');
+    });
+  }
+  function ball(x, X, Y, r, c1, c2, shine) {
+    x.fillStyle = rg(x, X - r * .35, Y - r * .35, r * .1, r * 1.1, [[0, c1], [1, c2]]); x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill();
+    if (shine !== false) { x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(X - r * .35, Y - r * .4, r * .22, 0, 7); x.fill(); }
+  }
+  function flame(x, X, Y, s, t) {
+    var f = 1 + Math.sin(t / 90) * .08 + Math.sin(t / 37) * .05;
+    x.fillStyle = rg(x, X, Y - 18 * s, 2, 42 * s, [[0, 'rgba(254,240,138,.55)'], [1, 'rgba(254,240,138,0)']]); x.beginPath(); x.arc(X, Y - 18 * s, 42 * s, 0, 7); x.fill();
+    x.fillStyle = lg(x, X, Y, X, Y - 46 * s * f, [[0, '#F97316'], [.6, '#FACC15'], [1, 'rgba(254,249,195,.9)']]);
+    x.beginPath(); x.moveTo(X - 11 * s, Y); x.quadraticCurveTo(X - 14 * s, Y - 22 * s, X, Y - 46 * s * f); x.quadraticCurveTo(X + 14 * s, Y - 22 * s, X + 11 * s, Y); x.closePath(); x.fill();
+    x.fillStyle = '#60A5FA'; x.beginPath(); x.ellipse(X, Y - 5 * s, 5 * s, 8 * s, 0, 0, 7); x.fill();
+  }
+  function arrowH(x, X1, Y, X2, col, lw) { x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw || 4; x.beginPath(); x.moveTo(X1, Y); x.lineTo(X2, Y); x.stroke(); var d = X2 > X1 ? 1 : -1; x.beginPath(); x.moveTo(X2 + d * 10, Y); x.lineTo(X2 - d * 4, Y - 8); x.lineTo(X2 - d * 4, Y + 8); x.closePath(); x.fill(); }
+  function wave(x, X, Y, col, t, k) { x.strokeStyle = col; x.lineWidth = 3; x.lineCap = 'round'; for (var i = 0; i < (k || 3); i++) { var yy = Y - i * 14 - ((t / 40) % 14); x.globalAlpha = 1 - i / (k || 3) * .6; x.beginPath(); x.moveTo(X - 8, yy); x.quadraticCurveTo(X, yy - 6, X + 8, yy); x.stroke(); } x.globalAlpha = 1; x.lineCap = 'butt'; }
+
+  /* ===== التجربة الاستهلالية: الكرة الزجاجية والطاقة ===== */
+  S.lab_ramp = function (c, api) {
+    var EDGE = 520, TOP = 300, FLOOR = 410, PXM = 640;   // ١ م = ٦٤٠ بكسل
+    function dist(h) { var v = Math.sqrt(10 / 7 * 9.8 * h / 100), t = Math.sqrt(2 * .75 / 9.8); return v * t * 100; }   // سم
+    return lab(c, api, {
+      init: function () { return { h: 0, ball: 'g', run: 0, rT: 0, d: 0, rows: [], pred: '', vary: [0.6, -0.5, 0.4, -0.3, 0.5, -0.6, 0.2] }; },
+      steps: [
+        { say: 'ارفع طرف المسار على كتاب واحد (٥ سم)، ثم اترك الكرة الزجاجية تتدحرج مرتين، وتُقاس المسافة على الأرض من أسفل حافة الطاولة إلى نقطة الاصطدام.', btns: [['📚 كتاب واحد (٥ سم)', function (s) { s.h = 5; }], ['▶ اترك الكرة', function (s) { if (s.h) go(s); }]], ok: function (s) { return cnt(s, 5, 'g') >= 2; } },
+        { say: 'أعد الخطوة بارتفاعين آخرين: كتابان (١٠ سم) ثم ثلاثة كتب (١٥ سم)، مرتين لكل ارتفاع.', btns: [['📚📚 ١٠ سم', function (s) { s.h = 10; }], ['📚📚📚 ١٥ سم', function (s) { s.h = 15; }], ['▶ اترك الكرة', function (s) { go(s); }]], ok: function (s) { return cnt(s, 10, 'g') >= 2 && cnt(s, 15, 'g') >= 2; } },
+        { say: 'توقّع: إذا استخدمت كرة فولاذية أثقل من الارتفاع نفسه (١٥ سم)، فأين ستسقط؟ ثم اختبر توقعك.', bind: function (s, b) { [['أبعد', 'أبعد'], ['أقرب', 'أقرب'], ['المسافة نفسها تقريبًا', 'نفسها']].forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'pred', o[1]); }); }); addBtn(b, '🔩 اترك الكرة الفولاذية', 'go', function () { if (!s.pred || s.busy) return; s.h = 15; s.ball = 's'; go(s); }); }, ok: function (s) { return cnt(s, 15, 's') >= 1; } }
+      ],
+      end: function (s) { return 'كلما <b>زاد ارتفاع المسار</b> زادت سرعة الكرة عند أسفله وزادت المسافة التي تقطعها (نحو ' + n(Math.round(dist(5))) + ' ثم ' + n(Math.round(dist(10))) + ' ثم ' + n(Math.round(dist(15))) + ' سم)؛ لأن الكرة المرفوعة تختزن طاقة أكبر تتحول إلى حركة. والكرة الفولاذية الأثقل سقطت على المسافة نفسها تقريبًا (توقعك: ' + (s.pred === 'نفسها' ? 'صحيح ✓' : 'راجعه') + ')، لكنها تحمل طاقة أكبر لأن كتلتها أكبر، فتُحدث تغييرًا أكبر إذا اصطدمت بشيء.'; },
+      draw: function (x, s, t) {
+        room(x);
+        // الطاولة
+        x.fillStyle = lg(x, 0, TOP, 0, TOP + 18, [[0, '#B45309'], [1, '#78350F']]); x.fillRect(EDGE, TOP, 480, 18);
+        x.fillStyle = '#78350F'; x.fillRect(EDGE + 20, TOP + 18, 16, FLOOR - TOP - 18); x.fillRect(960, TOP + 18, 16, FLOOR - TOP - 18);
+        // الكتب والمسار
+        var nb = s.h / 5, ramp = s.h * 4.2, RX = 930, BX = 700;
+        for (var i = 0; i < nb; i++) { x.fillStyle = ['#2563EB', '#DC2626', '#16A34A'][i]; rr(x, RX - 40, TOP - 21 * (i + 1), 90, 19, 3); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(RX - 34, TOP - 21 * (i + 1) + 8, 78, 3); }
+        var Ry = TOP - 4 - ramp;
+        x.strokeStyle = '#A16207'; x.lineWidth = 7; x.beginPath(); x.moveTo(RX + 20, Ry); x.lineTo(BX, TOP - 4); x.lineTo(EDGE, TOP - 4); x.stroke();
+        x.strokeStyle = '#FDE68A'; x.lineWidth = 2; x.beginPath(); x.moveTo(RX + 20, Ry - 4); x.lineTo(BX, TOP - 8); x.lineTo(EDGE, TOP - 8); x.stroke();
+        if (s.h) { x.strokeStyle = '#0F172A'; x.lineWidth = 1.5; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(RX + 60, Ry); x.lineTo(RX + 60, TOP); x.stroke(); x.setLineDash([]); pill(x, 'الارتفاع ' + n(s.h) + ' سم', RX - 10, Ry - 46, 15, '#B45309'); }
+        // الشريط المتري على الأرض
+        x.fillStyle = '#FDE047'; x.fillRect(EDGE - 480, FLOOR + 4, 480, 16);
+        for (var cm = 0; cm <= 70; cm += 5) { var mx = EDGE - cm / 100 * PXM; x.fillStyle = '#713F12'; x.fillRect(mx - 1, FLOOR + 4, 2, cm % 10 ? 7 : 12); if (cm % 10 === 0) T(x, n(cm), mx, FLOOR + 34, 11, '#FEF3C7'); }
+        T(x, 'سم', EDGE - 470, FLOOR + 34, 11, '#FEF3C7');
+        // آثار الاصطدام السابقة
+        s.rows.forEach(function (r) { var mx = EDGE - r[2] / 100 * PXM; x.fillStyle = r[1] === 's' ? '#475569' : '#0EA5E9'; x.beginPath(); x.moveTo(mx, FLOOR + 2); x.lineTo(mx - 6, FLOOR - 8); x.lineTo(mx + 6, FLOOR - 8); x.closePath(); x.fill(); });
+        // الكرة
+        var bxp = RX + 6, byp = Ry - 12, R = s.ball === 's' ? 13 : 12;
+        if (s.run) {
+          var el = (t - s.rT) / 1000, L1 = Math.hypot(RX + 6 - BX, ramp), a1 = 9.8 * 5 / 7 * (ramp / L1) * 180, tt = Math.sqrt(2 * L1 / a1), v1 = a1 * tt;
+          var t2 = (BX - EDGE) / v1, tf = Math.sqrt(2 * .75 / 9.8) * 1.6;
+          if (el < tt) { var d1 = .5 * a1 * el * el, f = d1 / L1; bxp = RX + 6 - (RX + 6 - BX) * f; byp = Ry - 12 + ramp * f; }
+          else if (el < tt + t2) { bxp = BX - v1 * (el - tt); byp = TOP - 16; }
+          else { var e3 = Math.min(1, (el - tt - t2) / tf), dx = s.d / 100 * PXM; bxp = EDGE - dx * e3; byp = TOP - 16 + (FLOOR - TOP + 4) * e3 * e3; if (e3 >= 1 && s.busy) { s.busy = 0; s.run = 0; s.rows.push([s.h, s.ball, s.d]); } }
+        }
+        ball(x, bxp, byp, R, s.ball === 's' ? '#F8FAFC' : '#BAE6FD', s.ball === 's' ? '#475569' : '#0284C7');
+        // جدول + رسم
+        var rows = [5, 10, 15].map(function (h) { var a = s.rows.filter(function (r) { return r[0] === h && r[1] === 'g'; }).map(function (r) { return r[2]; }); return [h, a[0] != null ? a[0].toFixed(1) : '—', a[1] != null ? a[1].toFixed(1) : '—', a.length === 2 ? ((a[0] + a[1]) / 2).toFixed(1) : '—']; });
+        var st = s.rows.filter(function (r) { return r[1] === 's'; });
+        rows.push(['١٥ فولاذ', st[0] ? st[0][2].toFixed(1) : '—', '—', st[0] ? st[0][2].toFixed(1) : '—']);
+        ctable(x, 20, 20, [86, 74, 74, 74], ['الارتفاع (سم)', 'المحاولة ١', 'المحاولة ٢', 'المتوسط'], rows, { rh: 27, hc: '#B45309', ds: 13, hs: 12 });
+        var pts = [5, 10, 15].map(function (h) { var a = s.rows.filter(function (r) { return r[0] === h && r[1] === 'g'; }); return a.length === 2 ? [h, (a[0][2] + a[1][2]) / 2] : null; }).filter(Boolean);
+        if (pts.length) graph(x, 420, 70, 170, 120, { title: 'المسافة مع الارتفاع', col: '#B45309', x1: 15, y0: 0, y1: 70, yt: [0, 35, 70], xt: [0, 5, 10, 15], xl: 'الارتفاع (سم)', series: [{ c: '#B45309', dots: 1, pts: [[0, 0]].concat(pts) }] });
+      }
+    });
+    function cnt(s, h, b) { return s.rows.filter(function (r) { return r[0] === h && r[1] === b; }).length; }
+    function go(s) { if (s.busy || !s.h) return; if (s.ball === 's' && s.h !== 15) return; var k = s.rows.length; s.d = dist(s.h) + s.vary[k % s.vary.length]; s.run = 1; s.rT = s.T; s.busy = 1; }
+  };
+
+  /* ===== طاقة الحركة: البولنج ===== */
+  S.lab_bowl = function (c, api) {
+    var B = { b: { n: 'كرة البولنج', m: 6, r: 22, c1: '#C084FC', c2: '#581C87' }, v: { n: 'الكرة الطائرة', m: 0.27, r: 21, c1: '#FFFFFF', c2: '#93C5FD' } };
+    var PINS = [[160, 235], [190, 218], [190, 252], [220, 201], [220, 235], [220, 269], [250, 184], [250, 218], [250, 252], [250, 286]];
+    return lab(c, api, {
+      init: function () { return { ball: 'b', sp: 3, run: 0, rT: 0, down: [], rows: [], knock: 0 }; },
+      steps: [
+        { say: 'دحرج <b>كرة البولنج</b> ببطء (٣ م/ث) نحو القوارير، ولاحظ عدد القوارير التي تسقط وطاقة الكرة.', btns: [['🎳 دحرج ببطء', function (s) { roll(s, 'b', 3); }]], ok: function (s) { return has(s, 'b', 3); } },
+        { say: 'أعد القوارير ودحرج كرة البولنج <b>بسرعة كبيرة</b> (٦ م/ث) كما يفعل اللاعب المحترف.', btns: [['🎳 دحرج بسرعة', function (s) { roll(s, 'b', 6); }]], ok: function (s) { return has(s, 'b', 6); } },
+        { say: 'جرّب <b>الكرة الطائرة</b> بالسرعة الكبيرة نفسها (٦ م/ث). كتلتها أقل كثيرًا من كتلة كرة البولنج.', btns: [['🏐 دحرج الكرة الطائرة', function (s) { roll(s, 'v', 6); }]], ok: function (s) { return has(s, 'v', 6); } }
+      ],
+      end: function () { return 'كرة البولنج <b>الأسرع</b> أسقطت قوارير أكثر وقذفتها أبعد؛ فالطاقة الحركية تزداد بازدياد <b>السرعة</b>. والكرة الطائرة بالسرعة نفسها لم تُسقط إلا قارورة واحدة؛ لأن <b>كتلتها</b> أقل كثيرًا، فالطاقة الحركية تزداد بازدياد الكتلة. <b>الطاقة الحركية تعتمد على كتلة الجسم وسرعته.</b>'; },
+      draw: function (x, s, t) {
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#1E1B4B'], [1, '#312E81']]); x.fillRect(0, 0, 1000, 470);
+        // المسار (منظر علوي)
+        x.fillStyle = lg(x, 0, 150, 0, 320, [[0, '#FCD34D'], [.5, '#FDE68A'], [1, '#F59E0B']]); x.fillRect(100, 160, 860, 150);
+        x.strokeStyle = 'rgba(146,64,14,.25)'; x.lineWidth = 1; for (var i = 170; i < 310; i += 12) { x.beginPath(); x.moveTo(100, i); x.lineTo(960, i); x.stroke(); }
+        x.fillStyle = '#1E293B'; x.fillRect(100, 146, 860, 14); x.fillRect(100, 310, 860, 14);
+        for (var a = 0; a < 7; a++) { x.fillStyle = '#B45309'; x.beginPath(); x.moveTo(600 + a * 20, 205 + a * 4); x.lineTo(592 + a * 20, 220 + a * 4); x.lineTo(608 + a * 20, 220 + a * 4); x.closePath(); x.fill(); }
+        var el = s.run ? (t - s.rT) / 1000 : 0, b = B[s.ball], bx = 900 - s.sp * 120 * el, hitT = (900 - 270) / (s.sp * 120);
+        // القوارير
+        PINS.forEach(function (p, i) {
+          var d = s.down.indexOf(i) >= 0 && el > hitT + i * .02, px = p[0], py = p[1], ang = 0;
+          if (d) { var e = Math.min(1, (el - hitT) / .7), fly = s.sp === 6 && s.ball === 'b' ? 90 : 35; px -= fly * e + (i % 3) * 8 * e; py += ((i % 2) ? 1 : -1) * (30 + i * 4) * e; ang = (i % 2 ? 1 : -1) * 1.5 * e; }
+          x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(3, 3, d ? 18 : 11, 11, 0, 0, 7); x.fill();
+          if (d) { x.fillStyle = '#fff'; rr(x, -18, -8, 36, 16, 8); x.fill(); x.fillStyle = '#DC2626'; x.fillRect(4, -8, 4, 16); }
+          else { x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 11, 0, 7); x.fill(); x.strokeStyle = '#DC2626'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 6, 0, 7); x.stroke(); }
+          x.restore();
+        });
+        // الكرة
+        if (s.run) { var cx = Math.max(bx, 90), cy = 235; if (cx < 280 && s.ball === 'v') { cx = 280 + (280 - bx) * .2; cy = 235 - (280 - bx) * .15; } ball(x, cx, cy, b.r, b.c1, b.c2); if (s.ball === 'v') { x.strokeStyle = '#3B82F6'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, b.r - 2, .5, 2.6); x.stroke(); } if (el > hitT + 1.2 && s.busy) { s.busy = 0; s.rows.push([s.ball, s.sp, .5 * b.m * s.sp * s.sp, s.knock]); } }
+        else { ball(x, 900, 235, 22, '#C084FC', '#581C87'); }
+        // عداد
+        var ke = s.run ? .5 * b.m * s.sp * s.sp : 0;
+        bars(x, 30, 40, 70, [['حركية', ke, EC.ke, 'جول']], 110, '');
+        pill(x, s.run ? b.n + ' · ' + n(b.m) + ' كجم · ' + n(s.sp) + ' م/ث' : 'اختر طريقة الدحرجة', 500, 120, 17, '#4338CA');
+        if (s.run && el > hitT + .4) pill(x, 'سقط ' + n(s.knock) + ' من ١٠', 230, 370, 18, s.knock >= 9 ? '#16A34A' : s.knock ? '#B45309' : '#DC2626');
+        ctable(x, 620, 345, [110, 70, 90, 80], ['الكرة', 'السرعة', 'الطاقة (جول)', 'سقط'], s.rows.length ? s.rows.map(function (r) { return [B[r[0]].n, n(r[1]) + ' م/ث', r[2].toFixed(r[2] < 10 ? 1 : 0), r[3]]; }) : [['—', '—', '—', '—']], { rh: 26, hc: '#0E7490', ds: 13, hs: 12 });
+      }
+    });
+    function has(s, b, v) { return s.rows.some(function (r) { return r[0] === b && r[1] === v; }); }
+    function roll(s, b, v) { if (s.busy) return; s.ball = b; s.sp = v; s.run = 1; s.rT = s.T; s.busy = 1; s.knock = b === 'b' ? (v === 6 ? 10 : 5) : 1; s.down = b === 'b' ? (v === 6 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : [0, 1, 2, 4, 7]) : [0]; }
+  };
+
+  /* ===== طاقة الوضع: الإناءان على الرفوف ===== */
+  S.lab_shelf = function (c, api) {
+    var SH = [{ h: 0.4, y: 330 }, { h: 0.9, y: 250 }, { h: 1.4, y: 170 }, { h: 1.9, y: 90 }];
+    return lab(c, api, {
+      init: function () { return { red: -1, blue: -1, ans: '', drop: null, dT: 0, dents: {}, heavy: 0 }; },
+      steps: [
+        { say: 'ضع الإناء <b style="color:#DC2626">الأحمر</b> على الرف الثاني، والإناء <b style="color:#2563EB">الأزرق</b> على الرف الأعلى (كتلة كل منهما ١ كجم). راقب طاقة الوضع.', btns: [['🔴 الأحمر على الرف ٢', function (s) { s.red = 1; }], ['🔵 الأزرق على الرف ٤', function (s) { s.blue = 3; }]], ok: function (s) { return s.red === 1 && s.blue === 3; } },
+        { say: 'أيّ الإناءين له طاقة وضع أكبر؟ ثم أسقط كلًّا منهما على الوسادة لترى أثر طاقته.', bind: function (s, b) { addBtn(b, 'الأحمر', 'r', function () { pick(b, s, 'ans', 'r'); }); addBtn(b, 'الأزرق', 'b', function () { pick(b, s, 'ans', 'b'); }); addBtn(b, '⬇ أسقط الأحمر', 'dr', function () { drop(s, 'red'); }); addBtn(b, '⬇ أسقط الأزرق', 'db', function () { drop(s, 'blue'); }); }, ok: function (s) { return s.ans && s.dents.red != null && s.dents.blue != null; } },
+        { say: 'بدّل الإناء الأزرق بإناء أثقل (٢ كجم) على الرف الأعلى نفسه، وأسقطه.', btns: [['🏺 ضع الإناء الثقيل', function (s) { if (s.busy) return; s.heavy = 1; s.blue = 3; s.dents.heavy = null; }], ['⬇ أسقطه', function (s) { if (s.heavy && s.blue === 3) drop(s, 'heavy'); }]], ok: function (s) { return s.dents.heavy != null; } }
+      ],
+      end: function (s) { return 'الإناء الأزرق على الرف الأعلى له طاقة وضع أكبر (' + (s.ans === 'b' ? 'إجابتك صحيحة ✓' : 'الإجابة الصحيحة: الأزرق') + ')؛ لأن ارتفاعه أكبر، فترك أثرًا أعمق عند سقوطه. والإناء الأثقل على الارتفاع نفسه طاقة وضعه ضعف ذلك. <b>طاقة الوضع تعتمد على كتلة الجسم وارتفاعه</b>، وعند السقوط تتحول إلى طاقة حركية.'; },
+      draw: function (x, s, t) {
+        room(x);
+        // الخزانة
+        x.fillStyle = lg(x, 380, 0, 640, 0, [[0, '#7C2D12'], [.5, '#9A3412'], [1, '#7C2D12']]); rr(x, 380, 30, 260, 380, 6); x.fill();
+        x.fillStyle = '#431407'; x.fillRect(396, 46, 228, 350);
+        SH.forEach(function (sh, i) { x.fillStyle = '#9A3412'; x.fillRect(390, sh.y, 240, 12); T(x, 'الرف ' + n(i + 1) + ' · ' + n(sh.h) + ' م', 668, sh.y + 8, 13, '#78350F', 'left'); });
+        x.strokeStyle = '#78350F'; x.lineWidth = 2; x.beginPath(); x.moveTo(660, 410); x.lineTo(660, 70); x.stroke();
+        // الوسادة
+        x.fillStyle = '#FDBA74'; rr(x, 120, 380, 200, 30, 12); x.fill(); T(x, 'وسادة', 220, 400, 13, '#7C2D12');
+        ['red', 'blue', 'heavy'].forEach(function (k) { if (s.dents[k] != null) { var w = 20 + s.dents[k] * 2.2, cx = k === 'red' ? 160 : k === 'blue' ? 220 : 280; x.fillStyle = 'rgba(124,45,18,.35)'; x.beginPath(); x.ellipse(cx, 384, w / 2, 3 + s.dents[k] / 4, 0, 0, Math.PI); x.fill(); T(x, k === 'red' ? 'أحمر' : k === 'blue' ? 'أزرق' : 'ثقيل', cx, 430, 12, '#FEF3C7'); } });
+        function vase(X, Y, col, big) { var k = big ? 1.3 : 1; x.fillStyle = rg(x, X - 8, Y - 30 * k, 3, 34 * k, [[0, mix(col, 'FFFFFF', .4)], [1, '#' + col]]); x.beginPath(); x.moveTo(X - 9 * k, Y - 56 * k); x.quadraticCurveTo(X - 28 * k, Y - 30 * k, X - 12 * k, Y); x.lineTo(X + 12 * k, Y); x.quadraticCurveTo(X + 28 * k, Y - 30 * k, X + 9 * k, Y - 56 * k); x.closePath(); x.fill(); x.fillStyle = '#' + col; x.fillRect(X - 11 * k, Y - 60 * k, 22 * k, 6); }
+        function pos(k) { var sh = k === 'red' ? s.red : s.blue; return sh < 0 ? null : [k === 'red' ? 460 : 560, SH[sh].y]; }
+        var pe = { red: s.red >= 0 ? 1 * 10 * SH[s.red].h : 0, blue: s.blue >= 0 ? (s.heavy ? 2 : 1) * 10 * SH[s.blue].h : 0 }, ke = { red: 0, blue: 0 };
+        ['red', 'blue'].forEach(function (k) {
+          var p = pos(k), col = k === 'red' ? 'DC2626' : '2563EB', big = k === 'blue' && s.heavy;
+          var dk = s.drop && (s.drop === k || (s.drop === 'heavy' && k === 'blue'));
+          if (!p) { vase(k === 'red' ? 60 : 350, 440, col, false); return; }
+          if (dk) {
+            var el = (t - s.dT) / 1000, h0 = SH[k === 'red' ? s.red : s.blue].h, tf = Math.sqrt(2 * h0 / 9.8) * 1.8, e = Math.min(1, el / tf), X0 = p[0], Y0 = p[1], X1 = s.drop === 'red' ? 160 : s.drop === 'blue' ? 220 : 280;
+            var m = big ? 2 : 1, tot = m * 10 * h0; pe[k] = tot * (1 - e * e); ke[k] = tot * e * e;
+            vase(X0 + (X1 - X0) * e, Y0 + (380 - Y0) * e * e, col, big);
+            if (e >= 1 && s.busy) { s.dents[s.drop] = tot; s.busy = 0; s.drop = null; if (k === 'red') s.red = -1; else s.blue = -1; }
+          } else vase(p[0], p[1], col, big);
+        });
+        bars(x, 760, 60, 220, [['وضع أحمر', pe.red, '#DC2626', 'جول'], ['وضع أزرق', pe.blue, '#2563EB', 'جول'], ['حركية', ke.red + ke.blue, EC.ke, 'جول']], 40, 'الطاقة (جول)');
+      }
+    });
+    function drop(s, k) { if (s.busy) return; if (k === 'red' && s.red < 0) return; if ((k === 'blue' || k === 'heavy') && s.blue < 0) return; if (k === 'blue' && s.heavy) return; s.drop = k; s.dT = s.T; s.busy = 1; }
+  };
+
+  /* ===== أشكال أخرى للطاقة: حرارية وكيميائية وإشعاعية وكهربائية ===== */
+  S.lab_forms = function (c, api) {
+    var CUPS = [{ n: 'كاكاو ساخن', T: 70, c: '#78350F', x: 150 }, { n: 'ماء بارد', T: 15, c: '#BAE6FD', x: 270 }, { n: 'قطعة جليد', T: -5, c: '#F0F9FF', x: 390 }];
+    return lab(c, api, {
+      init: function () { return { meas: [], rank: [], fire: 0, fT: 0, heat: 0, hT: 0 }; },
+      steps: [
+        { say: '<b>الطاقة الحرارية:</b> اضغط على كل كأس لقياس درجة حرارته (الكتلة نفسها)، ثم رتّبها من الأكبر طاقة حرارية إلى الأقل.', bind: function (s, b) { CUPS.forEach(function (cp, i) { addBtn(b, '🌡 ' + cp.n, 'm' + i, function () { if (s.meas.indexOf(i) < 0) s.meas.push(i); }); }); addBtn(b, '⬆ رتّب: الكاكاو ← الماء ← الجليد', 'rk', function () { if (s.meas.length === 3) s.rank = [0, 1, 2]; }); }, ok: function (s) { return s.rank.length === 3; } },
+        { say: '<b>الطاقة الكيميائية:</b> أشعل الشمعة، ولاحظ إلى أيّ أشكال الطاقة تتحول الطاقة المخزونة في الشمع.', btns: [['🔥 أشعل الشمعة', function (s) { if (!s.fire) { s.fire = 1; s.fT = s.T; } }]], ok: function (s) { return s.fire && s.T - s.fT > 2500; } },
+        { say: '<b>الطاقة الكهربائية والإشعاعية:</b> شغّل المدفأة، وراقب سلك الملف حتى يتوهج.', btns: [['🔌 شغّل المدفأة', function (s) { if (!s.heat) { s.heat = 1; s.hT = s.T; } }]], ok: function (s) { return s.heat && s.T - s.hT > 4500; } }
+      ],
+      end: function () { return '<b>الطاقة الحرارية</b> تزداد بازدياد درجة الحرارة: الكاكاو الساخن أكبر من الماء البارد، والماء أكبر من الجليد (بالكتلة نفسها). <b>الطاقة الكيميائية</b> في الشمع تتحول عند احتراقه إلى طاقة حرارية وضوئية. وفي المدفأة تتحول <b>الطاقة الكهربائية</b> إلى حرارية، وبازدياد سخونة السلك يبدأ في إطلاق <b>الطاقة الإشعاعية</b> (الضوء).'; },
+      draw: function (x, s, t) {
+        room(x);
+        x.fillStyle = '#E7E5E4'; x.fillRect(40, 300, 440, 12); T(x, '① الطاقة الحرارية', 260, 40, 17, '#B45309');
+        CUPS.forEach(function (cp, i) {
+          var X = cp.x, Y = 300;
+          if (i < 2) { x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = '#94A3B8'; x.lineWidth = 2.5; rr(x, X - 40, Y - 110, 80, 110, 8); x.fill(); x.stroke(); x.fillStyle = cp.c; rr(x, X - 36, Y - 90, 72, 86, 6); x.fill(); x.strokeStyle = '#94A3B8'; x.beginPath(); x.arc(X + 46, Y - 58, 18, -1.3, 1.3); x.stroke(); if (i === 0) wave(x, X, Y - 120, 'rgba(120,113,108,.6)', t, 3); }
+          else { x.fillStyle = 'rgba(240,249,255,.95)'; x.strokeStyle = '#BAE6FD'; x.lineWidth = 2; rr(x, X - 34, Y - 70, 68, 70, 10); x.fill(); x.stroke(); x.fillStyle = 'rgba(255,255,255,.8)'; x.fillRect(X - 22, Y - 60, 10, 46); }
+          T(x, cp.n, X, Y + 34, 14, '#78350F');
+          if (s.meas.indexOf(i) >= 0) thermo(x, X, Y - 40, 150, cp.T + 10, 90, n(cp.T) + '°س');
+          if (s.rank.length) pill(x, ['الأكبر', 'متوسطة', 'الأقل'][i], X, Y + 62, 14, ['#DC2626', '#F59E0B', '#0EA5E9'][i]);
+        });
+        // الشمعة
+        T(x, '② الطاقة الكيميائية', 600, 40, 17, '#16A34A');
+        x.fillStyle = lg(x, 570, 0, 630, 0, [[0, '#FDE68A'], [.5, '#FEF9C3'], [1, '#FCD34D']]); rr(x, 572, 200, 56, 110, 8); x.fill(); x.fillStyle = '#1F2937'; x.fillRect(598, 190, 4, 12);
+        if (s.fire) { flame(x, 600, 192, 1.2, t); if (t - s.fT > 900) { pill(x, 'كيميائية', 600, 110, 13, EC.ch); T(x, '↙', 570, 140, 18, '#334155'); T(x, '↘', 630, 140, 18, '#334155'); pill(x, 'حرارية', 545, 165, 13, EC.th); pill(x, 'ضوئية', 655, 165, 13, EC.li, '#422006'); } }
+        // المدفأة
+        T(x, '③ الكهربائية والإشعاعية', 860, 40, 17, '#7C3AED');
+        var e = s.heat ? Math.min(1, (t - s.hT) / 4000) : 0;
+        x.fillStyle = '#334155'; rr(x, 735, 120, 200, 170, 12); x.fill(); x.fillStyle = '#0F172A'; rr(x, 751, 136, 168, 120, 8); x.fill();
+        if (e > .35) { x.fillStyle = rg(x, 835, 196, 10, 150, [[0, 'rgba(251,146,60,' + (e - .35) + ')'], [1, 'rgba(251,146,60,0)']]); x.fillRect(700, 60, 320, 280); }
+        for (var k = 0; k < 6; k++) { var yy = 150 + k * 18; x.strokeStyle = e < .35 ? mix('64748B', '7F1D1D', e / .35) : mix('DC2626', 'FDE68A', (e - .35) / .65); x.lineWidth = 6; x.beginPath(); for (var q = 0; q <= 40; q++) { var xx = 761 + q * 3.7; if (q) x.lineTo(xx, yy + Math.sin(q * 1.4) * 4); else x.moveTo(xx, yy); } x.stroke(); }
+        x.strokeStyle = '#1F2937'; x.lineWidth = 4; x.beginPath(); x.moveTo(935, 270); x.quadraticCurveTo(960, 330, 925, 360); x.stroke(); x.fillStyle = s.heat ? '#22C55E' : '#64748B'; x.beginPath(); x.arc(905, 272, 7, 0, 7); x.fill();
+        thermo(x, 962, 300, 130, 20 + 600 * e, 650, n(Math.round(20 + 600 * e)) + '°س');
+        chain(x, 720, 330, 260, [['كهربائية', EC.el], ['حرارية', EC.th], ['إشعاعية', EC.li]], s.heat ? (e > .55 ? 3 : e > .1 ? 2 : 1) : 0, 13);
+      }
     });
   };
 
-  // ٢) أين الماء العذب؟ مئة مربع تمثل ماء الأرض
-  S.water = function (c) {
-    var cv = mk(c, 1000, 400), x = cv.getContext('2d');
-    var ct = ctrl(c, '<div class="seg"><button class="btn sm" data-k="0" aria-pressed="true">🌊 كل ماء الأرض</button><button class="btn sm" data-k="1">🧂 المالح</button><button class="btn sm" data-k="2">🧊 المتجمد</button><button class="btn sm" data-k="3">🚰 الجوفي والأنهار</button></div><div class="read" id="wR"></div>');
-    var k = 0; ct.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { k = +b.dataset.k; ct.querySelectorAll('[data-k]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); }; });
-    var TX = ['مئة مربع تمثل كل الماء على سطح الأرض (71٪ من سطح الأرض ماء).', 'أكثر من <b>97٪</b> من الماء <b>مالح</b> في البحار والمحيطات: 97 مربعًا.', '<b>2٪</b> مياه عذبة <b>متجمدة</b> في القطبين الشمالي والجنوبي: مربعان.', 'يبقى <b>1٪</b> مياهًا جوفية، ومياه الأنهار والبحيرات <b>0٫1٪</b> فقط! لذا نحافظ على الماء ونرشّد استخدامه.'];
-    return loop(function () {
-      x.fillStyle = '#F0F9FF'; x.fillRect(0, 0, 1000, 400);
-      for (var i = 0; i < 100; i++) { var X = 640 - (i % 10) * 36, Y = 30 + Math.floor(i / 10) * 36, type = i < 97 ? 0 : i < 99 ? 1 : 2;
-        var col = '#60A5FA'; if (k >= 1) col = type === 0 ? '#1E40AF' : type === 1 ? '#E0F2FE' : '#22D3EE'; if (k === 2 && type === 0) col = '#93A3C0'; if (k === 3 && type < 2) col = '#CBD5E1';
-        x.fillStyle = col; x.fillRect(X, Y, 32, 32); if (type === 1 && k >= 2) { x.strokeStyle = '#38BDF8'; x.strokeRect(X, Y, 32, 32); } }
-      E(x, ['🌊', '🧂', '🧊', '🚰'][k], 850, 200, 110);
-      ct.querySelector('#wR').innerHTML = TX[k];
+  /* ===== قانون حفظ الطاقة: قذف كرة إلى أعلى ===== */
+  S.lab_toss = function (c, api) {
+    var M = 0.06, G = 9.8;
+    return lab(c, api, {
+      init: function () { return { v: 0, run: 0, rT: 0, tosses: [], top: 0 }; },
+      steps: [
+        { say: 'اقذف كرة التنس (٠٫٠٦ كجم) إلى أعلى بسرعة ٦ م/ث، وراقب أعمدة الطاقة: الحركية والوضع والكلية.', btns: [['🎾 اقذف (٦ م/ث)', function (s) { toss(s, 6); }]], ok: function (s) { return s.tosses.indexOf(6) >= 0; } },
+        { say: 'اقذفها مرة أخرى بقوة أكبر (٨ م/ث). هل تتغير الطاقة الكلية في أثناء الحركة؟', btns: [['🎾 اقذف بقوة (٨ م/ث)', function (s) { toss(s, 8); }]], ok: function (s) { return s.tosses.indexOf(8) >= 0; } },
+        { say: 'أيّ موضع للكرة تكون فيه طاقتها الحركية أكبر ما يمكن؟', bind: function (s, b) { addBtn(b, 'عند أعلى نقطة', 'top', function () { pick(b, s, 'top', 'top'); }); addBtn(b, 'لحظة خروجها من اليد', 'hand', function () { pick(b, s, 'top', 'hand'); }); }, ok: function (s) { return s.top === 'hand'; } }
+      ],
+      end: function () { return 'عند خروج الكرة من اليد تكون معظم طاقتها <b>حركية</b>، ومع ارتفاعها تقل سرعتها فتتناقص طاقتها الحركية وتزداد <b>طاقة وضعها</b> بالمقدار نفسه، حتى تصبح طاقة الوضع أكبر ما يمكن عند أعلى نقطة. وبقي عمود <b>الطاقة الكلية ثابتًا</b> طوال الحركة (مع إهمال مقاومة الهواء): الطاقة لا تُستحدث ولا تفنى، بل تتحول من شكل إلى آخر.'; },
+      draw: function (x, s, t) {
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#E0F2FE'], [1, '#F0FDFA']]); x.fillRect(0, 0, 1000, 470);
+        x.fillStyle = '#86EFAC'; x.fillRect(0, 420, 1000, 50);
+        var HY = 380, PX = 0.0, ph = 0, hy = 0, vy = 0, el = 0, up = 0;
+        if (s.run) { el = (t - s.rT) / 1000 / 2.2; var tt = 2 * s.v / G; if (el >= tt) { el = tt; if (s.busy) { s.busy = 0; s.tosses.push(s.v); } } hy = s.v * el - .5 * G * el * el; vy = s.v - G * el; up = vy > 0; }
+        var SC = 82, by = HY - hy * SC;
+        // مسطرة الارتفاع
+        x.fillStyle = '#fff'; rr(x, 520, 40, 40, 360, 8); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 1.5; rr(x, 520, 40, 40, 360, 8); x.stroke();
+        for (var m = 0; m <= 4; m += .5) { var yy = HY - m * SC; x.fillStyle = '#334155'; x.fillRect(520, yy, m % 1 ? 10 : 18, 2); if (m % 1 === 0) T(x, n(m) + ' م', 540, yy + 14, 11, '#334155'); }
+        // الولد (يد)
+        x.fillStyle = '#F5F5F4'; rr(x, 380, 300, 90, 120, 30); x.fill(); x.fillStyle = '#FCD9B6'; x.beginPath(); x.arc(425, 270, 34, 0, 7); x.fill(); x.fillStyle = '#F5F5F4'; rr(x, 440, 330, 60, 18, 9); x.fill(); x.fillStyle = '#FCD9B6'; x.beginPath(); x.ellipse(462, HY + 12, 22, 9, 0, 0, 7); x.fill();
+        if (s.v) { var top = s.v * s.v / 2 / G; x.strokeStyle = 'rgba(14,116,144,.35)'; x.setLineDash([6, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(462, HY - top * SC); x.lineTo(520, HY - top * SC); x.stroke(); x.setLineDash([]); }
+        ball(x, 462, by, 14, '#D9F99D', '#65A30D');
+        if (s.run && s.busy) { x.strokeStyle = up ? '#0E7490' : '#B45309'; arrowV(x, 440, by, up ? -1 : 1); }
+        var tot = s.v ? .5 * M * s.v * s.v : 0, ke = s.v ? .5 * M * vy * vy : 0, pe = s.v ? M * G * hy : 0;
+        bars(x, 640, 70, 260, [['حركية', ke * 100, EC.ke, '×٠٫٠١ جول'], ['وضع', pe * 100, EC.pe, '×٠٫٠١ جول'], ['الكلية', tot * 100, EC.tot, '×٠٫٠١ جول']], 200, 'الطاقة');
+        pill(x, s.v ? 'الارتفاع ' + n(hy.toFixed(2)) + ' م · السرعة ' + n(Math.abs(vy).toFixed(1)) + ' م/ث' : 'اختر سرعة القذف', 230, 60, 16, '#0E7490');
+        if (s.v && Math.abs(vy) < .25 && s.busy) pill(x, 'أعلى نقطة: الطاقة كلها طاقة وضع', 230, 100, 15, '#B45309');
+      }
+    });
+    function toss(s, v) { if (s.busy) return; s.v = v; s.run = 1; s.rT = s.T; s.busy = 1; }
+    function arrowV(x, X, Y, d) { x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y - d * 18); x.lineTo(X, Y + d * 18); x.stroke(); x.beginPath(); x.moveTo(X - 6, Y + d * 10); x.lineTo(X, Y + d * 20); x.lineTo(X + 6, Y + d * 10); x.stroke(); }
+  };
+
+  /* ===== تجربة: تحليل تحولات الطاقة (كرات تسقط على الطين) ===== */
+  S.lab_clay = function (c, api) {
+    var BL = { g: { n: 'كرة زجاجية', m: 20, c1: '#E0F2FE', c2: '#0284C7' }, s: { n: 'كرة فولاذية', m: 65, c1: '#F8FAFC', c2: '#475569' }, p: { n: 'كرة بلاستيكية', m: 8, c1: '#FECACA', c2: '#DC2626' } };
+    var SC = 190, CLAY = 400;   // ١ م = ١٩٠ بكسل
+    return lab(c, api, {
+      init: function () { return { flat: 0, cur: '', run: 0, rT: 0, done: {}, rows: [] }; },
+      steps: [
+        { say: 'ضع قطعة الطين (سمكها ٥ سم) واجعل سطحها العلوي أملس مستويًا.', btns: [['✋ سوِّ سطح الطين', function (s) { s.flat = 1; }]], ok: function (s) { return s.flat; } },
+        { say: 'ارفع <b>الكرة الزجاجية</b> ١٫٥ م فوق الطين واتركها تسقط، ثم قس عمق الحفرة بالمسطرة (تظهر في العدسة).', btns: [['🔵 أسقط الزجاجية', function (s) { drop(s, 'g'); }]], ok: function (s) { return s.done.g != null; } },
+        { say: 'كرّر الخطوة مستخدمًا <b>الكرة الفولاذية</b> ثم <b>الكرة البلاستيكية</b> من الارتفاع نفسه.', btns: [['⚪ أسقط الفولاذية', function (s) { drop(s, 's'); }], ['🔴 أسقط البلاستيكية', function (s) { drop(s, 'p'); }]], ok: function (s) { return s.done.s != null && s.done.p != null; } }
+      ],
+      end: function () { return 'غاصت <b>الكرة الفولاذية</b> أعمق (أكبر كتلة)، ثم الزجاجية، ثم البلاستيكية؛ فطاقتها الحركية عند ملامسة الطين كانت الأكبر. عند رفع الكرة اكتسبت <b>طاقة وضع</b>، وفي أثناء سقوطها تحولت تدريجيًّا إلى <b>طاقة حركية</b> بلغت أقصاها لحظة ملامسة الطين، ثم بذلت الطاقة شغلًا في دفع الطين وتحولت إلى حرارة وصوت. (الكتل والأعماق في المحاكاة تقريبية.)'; },
+      draw: function (x, s, t) {
+        room(x);
+        // الطين
+        x.fillStyle = lg(x, 0, CLAY, 0, CLAY + 40, [[0, '#A8A29E'], [1, '#78716C']]); rr(x, 160, CLAY, 360, 30, 6); x.fill();
+        if (!s.flat) { x.fillStyle = '#A8A29E'; for (var i = 0; i < 9; i++) { x.beginPath(); x.arc(185 + i * 40, CLAY, 10 + (i % 3) * 4, Math.PI, 0); x.fill(); } }
+        T(x, 'طين (٥ سم)', 340, CLAY + 52, 13, '#FEF3C7');
+        Object.keys(s.done).forEach(function (k) { var X = { g: 270, s: 340, p: 410 }[k], d = s.done[k]; x.fillStyle = '#57534E'; x.beginPath(); x.ellipse(X, CLAY, 16, d * .9, 0, 0, Math.PI); x.fill(); });
+        // مسطرة الارتفاع
+        x.fillStyle = '#FEF9C3'; rr(x, 90, CLAY - 1.5 * SC - 20, 34, 1.5 * SC + 20, 6); x.fill();
+        for (var m = 0; m <= 1.5; m += .25) { var yy = CLAY - m * SC; x.fillStyle = '#713F12'; x.fillRect(90, yy, m * 4 % 2 ? 10 : 18, 2); if (m * 2 % 1 === 0) T(x, n(m) + ' م', 112, yy + 4, 11, '#713F12', 'left'); }
+        x.strokeStyle = '#B45309'; x.setLineDash([6, 5]); x.lineWidth = 2; x.beginPath(); x.moveTo(130, CLAY - 1.5 * SC); x.lineTo(470, CLAY - 1.5 * SC); x.stroke(); x.setLineDash([]); pill(x, '١٫٥ م', 500, CLAY - 1.5 * SC + 5, 14, '#B45309');
+        var pe = 0, ke = 0;
+        if (s.cur) {
+          var b = BL[s.cur], X = { g: 270, s: 340, p: 410 }[s.cur], el = (t - s.rT) / 1000, tf = Math.sqrt(2 * 1.5 / 9.8) * 2.4, e = Math.min(1, Math.max(0, el - .5) / tf), tot = b.m / 1000 * 9.8 * 1.5;
+          pe = tot * (1 - e * e); ke = tot * e * e; var by = CLAY - 1.5 * SC + (1.5 * SC - 12) * e * e;
+          if (e >= 1) { ke = 0; by = CLAY - 12 + Math.min(1, (el - .5 - tf) * 4) * b.m * .25 * .9; }
+          ball(x, X, by, 12, b.c1, b.c2);
+          if (e >= 1 && el - .5 - tf > .6 && s.busy) { s.done[s.cur] = b.m * .25; s.rows.push([b.n, b.m, (b.m * .25).toFixed(1), tot.toFixed(2)]); s.busy = 0; }
+          bars(x, 560, 70, 200, [['وضع', pe * 1000, EC.pe, 'ملّي جول'], ['حركية', ke * 1000, EC.ke, 'ملّي جول']], 1000, b.n);
+        } else bars(x, 560, 70, 200, [['وضع', 0, EC.pe, ''], ['حركية', 0, EC.ke, '']], 1000, 'الطاقة');
+        var last = s.rows[s.rows.length - 1];
+        if (last && !s.busy) lens(x, 860, 110, 70, function (X, Y, r) { x.fillStyle = '#A8A29E'; x.fillRect(X - r, Y - 10, 2 * r, r + 10); x.fillStyle = '#57534E'; x.beginPath(); x.ellipse(X, Y - 10, 34, +last[2] * 3, 0, 0, Math.PI); x.fill(); x.fillStyle = '#FDE047'; x.fillRect(X + 40, Y - 40, 14, 80); for (var q = 0; q < 8; q++) { x.fillStyle = '#713F12'; x.fillRect(X + 40, Y - 10 + q * 6, q % 2 ? 5 : 9, 1.5); } }, 'العمق ' + n(last[2]) + ' مم');
+        ctable(x, 640, 330, [104, 70, 80, 90], ['الكرة', 'الكتلة (جم)', 'العمق (مم)', 'طاقة الوضع (جول)'], s.rows.length ? s.rows : [['—', '—', '—', '—']], { rh: 25, hc: '#B45309', ds: 13, hs: 11 });
+      }
+    });
+    function drop(s, k) { if (s.busy || !s.flat || s.done[k] != null) return; s.cur = k; s.rT = s.T; s.busy = 1; }
+  };
+
+  /* ===== كيفية انتقال الطاقة الحرارية: المشروب الساخن والملعقة ===== */
+  S.lab_heatflow = function (c, api) {
+    return lab(c, api, {
+      init: function () { return { spoon: 0, sT: 0, fast: 1, m: 0, last: 0, pts: [] }; },
+      steps: [
+        { say: 'مشروب ساخن (٨٠°س) في كوب، والهواء حوله ٢٥°س. ضع الملعقة الفلزية (٢٥°س) في المشروب.', btns: [['🥄 ضع الملعقة', function (s) { if (!s.spoon) { s.spoon = 1; s.last = s.T; } }]], ok: function (s) { return s.spoon; } },
+        { say: 'سرّع الزمن وراقب درجات الحرارة واتجاه أسهم انتقال الطاقة الحرارية حتى تمر ٣٠ دقيقة.', btns: [['⏩ سرّع الزمن', function (s) { s.fast = 8; }]], ok: function (s) { return s.m >= 30; } }
+      ],
+      end: function () { return 'انتقلت الطاقة الحرارية من المشروب الساخن إلى الملعقة وإلى الهواء المحيط به؛ لأنهما <b>أبرد</b>. فسخنت الملعقة بسرعة، وانخفضت درجة حرارة المشروب تدريجيًّا مقتربة من درجة حرارة الهواء. <b>الطاقة الحرارية تنتقل فقط من الجسم الأعلى حرارة إلى الجسم الأقل حرارة.</b>'; },
+      draw: function (x, s, t) {
+        room(x);
+        if (s.spoon) { var dt = (t - s.last) / 1000; s.last = t; s.m = Math.min(30, s.m + dt * .6 * s.fast); }
+        var Td = 25 + 55 * Math.exp(-s.m / 18), Ts = s.spoon ? Td - (Td - 25) * .25 * Math.exp(-s.m / 1.2) - 6 * (1 - Math.exp(-s.m / 1.2)) * 0 : 25;
+        if (s.spoon) Ts = 25 + (Td - 25) * (1 - Math.exp(-s.m / 1.5)) * .85;
+        if (s.spoon && (!s.pts.length || s.m - s.pts[s.pts.length - 1][0] >= 1.5)) s.pts.push([s.m, Td, Ts]);
+        // الكوب
+        var X = 260, Y = 380;
+        x.fillStyle = 'rgba(255,255,255,.6)'; x.strokeStyle = '#94A3B8'; x.lineWidth = 3; rr(x, X - 90, Y - 190, 180, 190, 14); x.fill(); x.stroke();
+        x.fillStyle = mix('C2410C', 'D6B48C', 1 - (Td - 25) / 55); rr(x, X - 84, Y - 160, 168, 154, 10); x.fill();
+        x.strokeStyle = '#94A3B8'; x.lineWidth = 8; x.beginPath(); x.arc(X + 100, Y - 100, 36, -1.3, 1.3); x.stroke();
+        if (Td > 40) for (var w = 0; w < 3; w++) wave(x, X - 40 + w * 40, Y - 205, 'rgba(120,113,108,' + ((Td - 40) / 50) + ')', t + w * 300, 3);
+        if (s.spoon) { x.save(); x.translate(X + 30, Y - 120); x.rotate(.35); x.fillStyle = lg(x, -8, 0, 8, 0, [[0, '#CBD5E1'], [.5, '#F8FAFC'], [1, '#94A3B8']]); rr(x, -7, -150, 14, 210, 7); x.fill(); x.fillStyle = mix('94A3B8', 'F87171', (Ts - 25) / 55); rr(x, -7, -150, 14, 40, 7); x.fill(); x.restore(); }
+        // أسهم انتقال الحرارة
+        if (s.spoon && Td - 25 > 3) { var a = (Td - 25) / 55; x.globalAlpha = .4 + .6 * a; [[X - 110, Y - 120, X - 160], [X + 150, Y - 160, X + 200]].forEach(function (p) { arrowH(x, p[0], p[1], p[2], EC.th, 5); }); x.globalAlpha = 1; T(x, 'حرارة إلى الهواء', X - 150, Y - 140, 13, EC.th); T(x, 'حرارة إلى الملعقة', X + 175, Y - 180, 13, EC.th); }
+        pill(x, 'المشروب ' + n(Td.toFixed(1)) + '°س', X, Y + 32, 16, '#C2410C'); pill(x, 'الملعقة ' + n(Ts.toFixed(1)) + '°س', X + 150, Y - 290 + 40, 14, '#64748B'); pill(x, 'الهواء ٢٥°س', 80, 70, 14, '#0E7490');
+        pill(x, 'الزمن: ' + n(Math.round(s.m)) + ' دقيقة', 520, 60, 16, '#334155');
+        graph(x, 660, 80, 290, 260, { title: 'درجة الحرارة مع الزمن', col: '#C2410C', x1: 30, y0: 20, y1: 80, yt: [20, 40, 60, 80], xt: [0, 10, 20, 30], xl: 'الزمن (دقيقة)', series: [{ c: '#C2410C', pts: s.pts.map(function (p) { return [p[0], p[1]]; }) }, { c: '#64748B', pts: s.pts.map(function (p) { return [p[0], p[2]]; }) }, { c: '#0E7490', pts: s.pts.length ? [[0, 25], [30, 25]] : [] }] });
+      }
     });
   };
 
-  // ٣) افرز النفايات: إعادة التدوير وتوفير الطاقة
-  S.recycle = function (c) {
-    var cv = mk(c, 1000, 420), x = cv.getContext('2d');
-    var BINS = [['📰 ورق', '#2563EB'], ['🧴 بلاستيك', '#EAB308'], ['🍾 زجاج', '#16A34A'], ['🥫 فلزات', '#64748B'], ['🍂 بقايا طعام', '#92400E'], ['☣ نفايات خطرة', '#DC2626']];
-    var IT = [['📰', 'جريدة قديمة', 0, 'تُدوَّر إلى ورق مقوى وعلب بيض ومواد بناء.'], ['🥫', 'علبة ألومنيوم', 3, 'تدويرها يوفر 95٪ من طاقة صنع علبة جديدة.'], ['🍾', 'قارورة زجاجية', 2, 'تُصهر لقوارير جديدة، وتوفر 80٪ من الطاقة.'], ['🍌', 'قشر موز', 4, 'يُطمر ويتحلل إلى الدبال الذي يغذي النباتات.'], ['🔋', 'بطارية', 5, 'نفايات خطرة: تُفصل وتُرسل إلى مكب خاص.'], ['🧴', 'وعاء بلاستيكي', 1, 'يُدوَّر إلى مواد عازلة وخيوط سجاد وقماش.'], ['📦', 'علبة كرتون', 0, 'الورق المقوى يُدوَّر إلى ورق.'], ['🎨', 'علبة دهان', 5, 'تحتوي مواد كيميائية خطرة.'], ['🔩', 'خردة حديد', 3, 'تدويرها يوفر 75٪ من طاقة صنع الفولاذ.'], ['🍞', 'بقايا خبز', 4, 'بقايا الطعام تتحول إلى دبال.']];
-    var k = 0, ok = 0, msg = '', click = null;
-    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * 420 / r.height]; });
-    var ct = ctrl(c, '<button class="btn sm" id="rZ">↺ ابدأ من جديد</button><div class="read" id="rR">اضغط على الحاوية المناسبة للمادة الظاهرة.</div>');
-    ct.querySelector('#rZ').onclick = function () { k = 0; ok = 0; msg = ''; };
-    return loop(function () {
-      x.fillStyle = '#F0FDF4'; x.fillRect(0, 0, 1000, 420);
-      BINS.forEach(function (b, i) { var X = 840 - i * 160, Y = 250; x.fillStyle = b[1]; x.fillRect(X, Y, 140, 130); x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X - 6, Y - 14, 152, 16); T(x, b[0], X + 70, Y + 75, 20, '#fff');
-        if (click && k < IT.length && click[0] > X && click[0] < X + 140 && click[1] > Y - 20) { if (IT[k][2] === i) { msg = '✅ ' + IT[k][3]; ok++; k++; } else msg = '❌ ليست حاويتها، حاول مرة أخرى.'; } });
-      click = null;
-      if (k < IT.length) { x.fillStyle = '#fff'; x.fillRect(380, 40, 240, 150); x.strokeStyle = '#15803D'; x.lineWidth = 3; x.strokeRect(380, 40, 240, 150); E(x, IT[k][0], 500, 135, 70); T(x, IT[k][1], 500, 178, 22, '#14532D'); }
-      else T(x, '🏆 أحسنت! فرزت ' + n(ok) + ' مواد', 500, 120, 32, '#15803D');
-      T(x, n(k) + ' / ' + n(IT.length), 120, 60, 26, '#14532D');
-      ct.querySelector('#rR').innerHTML = msg || 'اضغط على الحاوية المناسبة للمادة الظاهرة. <b>إعادة التدوير</b>: إعادة استخدام المواد بعد تغيير شكلها.';
+  /* ===== توليد الطاقة الكهربائية: محطة تعمل بالغاز الطبيعي ===== */
+  S.lab_plant = function (c, api) {
+    var CH = [['كيميائية في الغاز', EC.ch], ['حرارية في الماء', EC.th], ['حركية في البخار', '#0891B2'], ['حركية في التوربين', EC.ke], ['كهربائية من المولد', EC.el]];
+    return lab(c, api, {
+      init: function () { return { gas: 0, gT: 0, temp: 25, last: 0, valve: 0, rot: 0, spd: 0, gen: 0, wind: 0 }; },
+      steps: [
+        { say: 'افتح صمام <b>الغاز الطبيعي</b> وأشعله في المرجل، وراقب درجة حرارة الماء حتى يغلي.', btns: [['🔥 أشعل الغاز', function (s) { if (!s.gas) { s.gas = 1; s.gT = s.T; } }]], ok: function (s) { return s.temp >= 100; } },
+        { say: 'افتح صمام <b>أنبوب البخار</b> ليندفع البخار بين شفرات التوربين.', btns: [['🔧 افتح صمام البخار', function (s) { if (s.temp >= 100) s.valve = 1; }]], ok: function (s) { return s.valve && s.spd > .9; } },
+        { say: 'صِل عمود التوربين بالمولد (ملف يدور داخل مغناطيس)، ولاحظ مصابيح المدينة.', btns: [['⚡ صِل المولد', function (s) { if (s.spd > .9) s.gen = 1; }]], ok: function (s) { return s.gen; } },
+        { say: 'في محطات الرياح والمياه تتحول الطاقة الحركية مباشرة دون بخار: بدّل المصدر إلى <b>الرياح</b>.', btns: [['🌬 بدّل إلى الرياح', function (s) { if (s.gen) { s.wind = 1; } }]], ok: function (s) { return s.wind; } }
+      ],
+      end: function () { return 'في محطة الوقود الأحفوري: <b>الطاقة الكيميائية</b> في الغاز ← <b>حرارية</b> تغلي الماء ← <b>حركية</b> في البخار ← <b>حركية</b> في التوربين ← <b>كهربائية</b> من المولد الذي يحوّل الطاقة الحركية إلى كهربائية بدوران ملف في مجال مغناطيسي، ثم يُبرَّد البخار ويعود ماءً إلى المرجل. وفي محطات الرياح والمياه تدير الطاقة الحركية التوربين مباشرة دون الحاجة إلى توليد البخار.'; },
+      draw: function (x, s, t) {
+        var dt = s.last ? Math.min(.05, (t - s.last) / 1000) : 0; s.last = t;
+        if (s.gas && !s.wind) s.temp = Math.min(100, s.temp + dt * 22);
+        var target = s.wind ? 1 : (s.valve ? 1 : 0); s.spd += (target - s.spd) * dt * 1.5; s.rot += s.spd * dt * 14;
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#ECFEFF'], [1, '#CFFAFE']]); x.fillRect(0, 0, 1000, 470);
+        x.fillStyle = '#78350F'; x.fillRect(0, 380, 1000, 90);
+        // المدخنة والمرجل (يمين)
+        x.fillStyle = '#475569'; x.fillRect(880, 60, 46, 320); if (s.gas && !s.wind) for (var p = 0; p < 4; p++) { x.fillStyle = 'rgba(148,163,184,' + (.5 - p * .1) + ')'; x.beginPath(); x.arc(903 + Math.sin(t / 500 + p) * 10, 50 - p * 16 - (t / 30 % 16), 14 + p * 4, 0, 7); x.fill(); }
+        if (!s.wind) {
+          x.fillStyle = '#B91C1C'; rr(x, 720, 170, 140, 200, 12); x.fill(); x.fillStyle = '#FEF2F2'; rr(x, 735, 185, 110, 120, 8); x.fill();
+          x.fillStyle = mix('BFDBFE', 'F87171', (s.temp - 25) / 75); rr(x, 739, 230, 102, 71, 6); x.fill(); if (s.temp >= 100) bubbles(x, 745, 835, 232, 298, t, 14, 4);
+          if (s.gas) for (var f = 0; f < 4; f++) flame(x, 750 + f * 27, 362, .7, t + f * 70);
+          T(x, 'المرجل', 790, 334, 15, '#FFFFFF'); thermo(x, 700, 370, 105, s.temp, 110, n(Math.round(s.temp)) + '°س');
+          x.fillStyle = '#334155'; x.fillRect(860, 345, 120, 14); T(x, 'غاز طبيعي', 950, 376, 12, '#334155');
+          // أنبوب البخار
+          x.strokeStyle = '#F87171'; x.lineWidth = 12; x.beginPath(); x.moveTo(790, 185); x.lineTo(790, 120); x.lineTo(560, 120); x.lineTo(560, 200); x.stroke();
+          x.fillStyle = s.valve ? '#22C55E' : '#DC2626'; x.beginPath(); x.arc(680, 120, 12, 0, 7); x.fill(); T(x, 'صمام', 680, 100, 12, '#334155');
+          if (s.valve) for (var d = 0; d < 10; d++) { var q = ((t / 600) + d / 10) % 1, px, py; if (q < .2) { px = 790; py = 185 - q / .2 * 65; } else if (q < .8) { px = 790 - (q - .2) / .6 * 230; py = 120; } else { px = 560; py = 120 + (q - .8) / .2 * 80; } x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(px, py, 4, 0, 7); x.fill(); }
+          x.strokeStyle = '#60A5FA'; x.lineWidth = 8; x.beginPath(); x.moveTo(520, 300); x.lineTo(520, 400); x.lineTo(780, 400); x.lineTo(780, 370); x.stroke(); T(x, 'يُبرَّد البخار ويعود ماءً', 650, 430, 12, '#FEF3C7');
+        } else {
+          // توربين رياح
+          x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(790, 380); x.lineTo(800, 130); x.lineTo(810, 380); x.closePath(); x.fill();
+          x.save(); x.translate(800, 125); x.rotate(s.rot / 3); for (var bl = 0; bl < 3; bl++) { x.rotate(2.094); x.fillStyle = '#F8FAFC'; x.strokeStyle = '#94A3B8'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, -48, 9, 48, 0, 0, 7); x.fill(); x.stroke(); } x.restore();
+          for (var wd = 0; wd < 5; wd++) { var wx = 980 - ((t / 4 + wd * 90) % 260); x.strokeStyle = 'rgba(14,116,144,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(wx, 90 + wd * 22); x.lineTo(wx - 40, 90 + wd * 22); x.stroke(); }
+          x.strokeStyle = '#64748B'; x.lineWidth = 6; x.beginPath(); x.moveTo(790, 250); x.lineTo(560, 250); x.stroke(); T(x, 'الرياح تدير التوربين مباشرة', 780, 420, 13, '#FEF3C7');
+        }
+        // التوربين
+        x.fillStyle = '#F59E0B'; rr(x, 460, 200, 140, 100, 14); x.fill(); x.fillStyle = '#FEF3C7'; rr(x, 472, 212, 116, 76, 10); x.fill();
+        for (var k = 0; k < 6; k++) { var a = s.rot + k * 1.047; x.strokeStyle = '#92400E'; x.lineWidth = 6; x.beginPath(); x.moveTo(530, 250); x.lineTo(530 + Math.cos(a) * 32, 250 + Math.sin(a) * 32); x.stroke(); }
+        T(x, 'التوربين', 530, 194, 14, '#92400E');
+        // العمود والمولد
+        x.fillStyle = '#64748B'; x.fillRect(360, 244, 100, 12);
+        x.fillStyle = '#1E293B'; rr(x, 250, 195, 110, 110, 14); x.fill(); x.fillStyle = '#DC2626'; x.fillRect(258, 205, 20, 90); x.fillStyle = '#2563EB'; x.fillRect(332, 205, 20, 90);
+        x.save(); x.translate(305, 250); x.scale(Math.cos(s.rot), 1); x.strokeStyle = '#F59E0B'; x.lineWidth = 4; x.strokeRect(-22, -34, 44, 68); x.restore();
+        T(x, 'المولد', 305, 190, 14, '#1E293B');
+        // الأسلاك والمدينة
+        var bright = s.gen ? s.spd : 0;
+        x.strokeStyle = '#334155'; x.lineWidth = 3; x.beginPath(); x.moveTo(250, 230); x.lineTo(150, 230); x.lineTo(150, 300); x.stroke();
+        for (var h = 0; h < 4; h++) { var hx = 20 + h * 52, hh = 70 + (h % 2) * 30; x.fillStyle = '#475569'; x.fillRect(hx, 380 - hh, 44, hh); for (var wi = 0; wi < 4; wi++) { x.fillStyle = bright > .5 ? 'rgba(253,224,71,' + bright + ')' : '#1E293B'; x.fillRect(hx + 8 + (wi % 2) * 18, 380 - hh + 12 + Math.floor(wi / 2) * 22, 10, 12); } }
+        x.fillStyle = bright > .5 ? rg(x, 150, 310, 2, 40, [[0, 'rgba(253,224,71,.9)'], [1, 'rgba(253,224,71,0)']]) : 'transparent'; x.fillRect(100, 260, 100, 100);
+        x.fillStyle = bright > .5 ? '#FDE047' : '#94A3B8'; x.beginPath(); x.arc(150, 312, 13, 0, 7); x.fill();
+        var on = s.wind ? -1 : (s.gas ? 1 : 0) + (s.temp >= 100 ? 1 : 0) + (s.valve ? 1 : 0) + (s.valve && s.spd > .9 ? 1 : 0) + (s.gen ? 1 : 0);
+        if (on >= 0) chain(x, 20, 20, 660, CH, Math.min(5, on), 13);
+        else chain(x, 20, 20, 660, [['حركية في الرياح', '#0891B2'], ['حركية في التوربين', EC.ke], ['كهربائية من المولد', EC.el]], 3, 13);
+      }
     });
   };
 
-  // ٤) المطر الحمضي: حرق الوقود ← أكاسيد ← أحماض ← بحيرة (توضيحي نوعي)
-  S.acid = function (c) {
-    var cv = mk(c, 1000, 400), x = cv.getContext('2d');
-    var ct = ctrl(c, '<div>🏭 الوقود المحروق</div><input type="range" id="aF" min="0" max="100" value="20"><div class="read" id="aR"></div>');
-    var lv = 20;
-    return loop(function (t) {
-      var f = +ct.querySelector('#aF').value; lv += (f - lv) * .03;
-      var g = x.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, lv > 60 ? '#9CA3AF' : '#BAE6FD'); g.addColorStop(1, '#F8FAFC'); x.fillStyle = g; x.fillRect(0, 0, 1000, 400);
-      x.fillStyle = '#78716C'; x.fillRect(820, 180, 50, 160); x.fillRect(890, 210, 40, 130); x.fillStyle = '#57534E'; x.fillRect(780, 300, 200, 60);
-      for (var i = 0; i < 6; i++) { var a = (t / 30 + i * 40) % 200; x.fillStyle = 'rgba(71,85,105,' + (lv / 140) + ')'; x.beginPath(); x.arc(845 - a * 1.6, 170 - a * .5, 18 + a / 6, 0, 6.3); x.fill(); }
-      E(x, '🚗', 690, 345, 40);
-      var drops = Math.round(lv / 6); for (i = 0; i < drops; i++) { var X = 120 + (i * 71) % 380, Y = 70 + (t / 4 + i * 37) % 200; x.fillStyle = lv > 50 ? '#A3E635' : '#38BDF8'; x.fillRect(X, Y, 3, 12); }
-      x.fillStyle = lv > 60 ? '#65A30D' : '#0EA5E9'; x.beginPath(); x.ellipse(300, 330, 230, 45, 0, 0, 6.3); x.fill();
-      var alive = lv < 45 ? 3 : lv < 70 ? 2 : lv < 85 ? 1 : 0; for (i = 0; i < 3; i++) E(x, i < alive ? '🐟' : '💀', 220 + i * 80, 345, 30);
-      for (i = 0; i < 4; i++) { E(x, lv > 65 ? '🥀' : '🌳', 80 + i * 150, 270, 44); }
-      T(x, 'توضيحي', 940, 30, 16, '#475569');
-      ct.querySelector('#aR').innerHTML = 'الحرق يطلق أكاسيد الكبريت والنيتروجين ← مع الماء: <b>حمضا الكبريتيك والنيتريك</b>. ' + (lv > 60 ? '⚠ تضررت الأشجار والأسماك!' : '');
+  /* ===== مراجعة: المصباح الضوئي (١٠٪ ضوء) ===== */
+  S.lab_bulb = function (c, api) {
+    return lab(c, api, {
+      init: function () { return { on: 0, oT: 0, touch: 0, hyp: '' }; },
+      steps: [
+        { say: 'شغّل المصباح المتوهج (يستهلك ١٠٠ جول كل ثانية)، وراقب ما يخرج منه.', btns: [['💡 شغّل المصباح', function (s) { if (!s.on) { s.on = 1; s.oT = s.T; } }]], ok: function (s) { return s.on && s.T - s.oT > 2000; } },
+        { say: 'المصباح يحوّل ١٠٪ فقط من الطاقة الكهربائية إلى ضوء. كوّن فرضية: إلى أيّ شكل تحولت بقية الطاقة؟ ثم قرّب مقياس الحرارة من المصباح.', bind: function (s, b) { addBtn(b, 'حرارية', 'th', function () { pick(b, s, 'hyp', 'th'); }); addBtn(b, 'نووية', 'nu', function () { pick(b, s, 'hyp', 'nu'); }); addBtn(b, 'فنيت', 'no', function () { pick(b, s, 'hyp', 'no'); }); addBtn(b, '🌡 قرّب المقياس', 'tc', function () { if (s.hyp) { s.touch = 1; s.tT = s.T; } }); }, ok: function (s) { return s.touch && s.T - s.tT > 2500; } }
+      ],
+      end: function (s) { return 'ارتفعت قراءة مقياس الحرارة قرب المصباح؛ فالـ <b>٩٠٪</b> الباقية (٩٠ جولًا كل ثانية) تحولت إلى <b>طاقة حرارية</b> (فرضيتك: ' + (s.hyp === 'th' ? 'صحيحة ✓' : 'غير صحيحة') + '). مجموع الطاقة الخارجة = ١٠ + ٩٠ = ١٠٠ جول = الطاقة الكهربائية الداخلة؛ فالطاقة لم تفنَ، وهذا تطبيق على <b>قانون حفظ الطاقة</b>.'; },
+      draw: function (x, s, t) {
+        x.fillStyle = s.on ? lg(x, 0, 0, 0, 470, [[0, '#1E293B'], [1, '#334155']]) : lg(x, 0, 0, 0, 470, [[0, '#0F172A'], [1, '#1E293B']]); x.fillRect(0, 0, 1000, 470);
+        var e = s.on ? Math.min(1, (t - s.oT) / 800) : 0, X = 300, Y = 200;
+        if (e) { x.fillStyle = rg(x, X, Y, 10, 260, [[0, 'rgba(254,240,138,' + .55 * e + ')'], [1, 'rgba(254,240,138,0)']]); x.fillRect(0, 0, 700, 470); }
+        x.fillStyle = e ? mix('E2E8F0', 'FEF9C3', e) : 'rgba(226,232,240,.35)'; x.beginPath(); x.arc(X, Y, 70, 0, 7); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#94A3B8'; rr(x, X - 32, Y + 62, 64, 56, 6); x.fill(); for (var i = 0; i < 4; i++) { x.fillStyle = '#64748B'; x.fillRect(X - 32, Y + 70 + i * 12, 64, 4); }
+        x.strokeStyle = e ? '#F97316' : '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 14, Y + 60); x.lineTo(X - 14, Y + 10); for (var q = 0; q < 6; q++) x.lineTo(X - 14 + (q + 1) * 4.7, Y + (q % 2 ? 10 : 0)); x.lineTo(X + 14, Y + 60); x.stroke();
+        x.strokeStyle = '#475569'; x.lineWidth = 4; x.beginPath(); x.moveTo(X, Y + 118); x.lineTo(X, 420); x.lineTo(80, 420); x.stroke();
+        if (e > .5) { for (var r = 0; r < 8; r++) { var a = r * .785 + t / 3000; x.strokeStyle = 'rgba(253,224,71,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + Math.cos(a) * 85, Y + Math.sin(a) * 85); x.lineTo(X + Math.cos(a) * 110, Y + Math.sin(a) * 110); x.stroke(); } for (var w = 0; w < 3; w++) wave(x, X - 30 + w * 30, Y - 90, 'rgba(248,113,113,.8)', t + w * 200, 3); }
+        if (s.touch) { var dt2 = Math.min(1, (t - s.tT) / 2500); thermo(x, X + 140, Y + 80, 170, 25 + 55 * dt2, 100, n(Math.round(25 + 55 * dt2)) + '°س'); }
+        bars(x, 620, 70, 240, [['كهربائية داخلة', s.on ? 100 : 0, EC.el, 'جول/ث'], ['ضوء', e * 10, EC.li, 'جول/ث'], ['حرارة', s.touch || s.hyp ? e * 90 : (e ? e * 90 : 0), EC.th, 'جول/ث']], 100, 'الطاقة كل ثانية');
+        if (s.on && e >= 1) pill(x, '١٠٠ = ١٠ + ٩٠ جول', 760, 440, 16, '#16A34A');
+      }
     });
   };
+
   return S;
 })();
 
@@ -813,7 +1271,7 @@ window.STU = (function () {
       load();
     },
     wheel: function (body) {
-      var ns = names(), F = 1; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
+      var ns = names(), F = 1, gone = ''; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
       body.innerHTML = '<div class="stu-wheel"><div class="stu-wc"><canvas width="560" height="560"></canvas><i class="stu-ptr">▼</i></div><div class="stu-side"><button class="b c big stu-spin">🎡 أدِر العجلة</button><label class="stu-chk"><input type="checkbox" checked> استبعد من اختير</label><div class="stu-win"></div></div></div>';
       var cv = body.querySelector('canvas'), x = cv.getContext('2d'), ang = 0, v = 0, on = true, left = ns.slice(), chk = body.querySelector('input');
       function draw() {
@@ -822,8 +1280,8 @@ window.STU = (function () {
         x.beginPath(); x.arc(280, 280, 34, 0, 6.3); x.fillStyle = '#fff'; x.fill();
       }
       (function loop() { if (!on) return; if (v > 0.0005) { ang += v * F; v *= 0.985; if (v <= 0.0005) { v = 0; pick(); } } draw(); requestAnimationFrame(loop); })();
-      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); if (chk.checked) { left.splice(i, 1); if (!left.length) left = ns.slice(); } }
-      body.querySelector('.stu-spin').onclick = function () { if (v) return; v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
+      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); gone = chk.checked ? nm : ''; }   // يبقى الاسم تحت المؤشر، ويُحذف عند الدورة التالية
+      body.querySelector('.stu-spin').onclick = function () { if (v) return; if (gone) { left = left.filter(function (z) { return z !== gone; }); gone = ''; if (!left.length) left = ns.slice(); } v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
       /* تتوقف العجلة عند الأقل مشاركة: نحسب مسار الدوران كله ثم نعدّل سرعته قليلًا ليقف المؤشر داخل خانة الاسم */
       function aim() {
         F = 1; var f = window.durusFocus && left.length ? window.durusFocus(D.cur, left) : null; if (!f) return;

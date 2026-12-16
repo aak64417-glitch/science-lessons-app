@@ -1,3 +1,4 @@
+/* محاكاة وتجارب الفصل الأول (علوم ثاني متوسط): طبيعة العلم — رسوم تفصيلية واضحة */
 window.SIMS = (function () {
   var S = {};
   var AR = '٠١٢٣٤٥٦٧٨٩';
@@ -29,19 +30,19 @@ window.SIMS = (function () {
   }
   // مشغّل التجارب
   function lab(c, api, o) {
-    var DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), LH = o.h || 470; var cv = document.createElement('canvas'); cv.width = 1000 * DPR; cv.height = LH * DPR; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
+    var cv = document.createElement('canvas'); cv.width = 1000; cv.height = o.h || 470; cv.style.touchAction = 'manipulation'; c.appendChild(cv); var x = cv.getContext('2d');
     var panel = document.createElement('div'); panel.className = 'labp'; c.appendChild(panel);
     panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labend" hidden></div>';
     var st = o.init ? o.init() : {}, k = -1;
     st.T = 0; st.click = null; st.hover = null;
-    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; }
+    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; }
     cv.addEventListener('click', function (e) { st.click = pos(e); });
     cv.addEventListener('mousemove', function (e) { st.hover = pos(e); });
     cv.addEventListener('mouseleave', function () { st.hover = null; });
     function next() {
       k++; st.step = k; api && api.step && api.step(k);
       if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api && api.done && api.done(); return; }
-      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
       var bx = panel.querySelector('.labbtns'); bx.innerHTML = '';
       (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { if (st.busy) return; b[1](st, e); }; bx.appendChild(e); });
       if (s.bind) s.bind(st, bx);
@@ -50,7 +51,7 @@ window.SIMS = (function () {
     var on = true;
     (function loop(t) {
       if (!on) return; st.T = t;
-      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, st, t, k); x.restore();
+      x.save(); o.draw(x, st, t, k); x.restore();
       st.click = null;
       if (k < o.steps.length && o.steps[k].ok && o.steps[k].ok(st) && !st.busy) { if (!st._w) st._w = t; if (t - st._w > 800) { st._w = 0; next(); } }
       requestAnimationFrame(loop);
@@ -60,396 +61,349 @@ window.SIMS = (function () {
   function pick(b, s, key, val) { b.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.v === String(val)); }); s[key] = val; }
   function addBtn(b, html, v, fn) { var e = document.createElement('button'); e.className = 'btn sm'; e.dataset.v = v; e.innerHTML = html; e.onclick = fn; b.appendChild(e); return e; }
 
-
-  /* ================= رسوم مشتركة لمختبر المحاليل ================= */
-  var WATER = '#CFE8F7';
-  function bench(x, H) {
-    H = H || 470;
-    x.fillStyle = lg(x, 0, 0, 0, H, [[0, '#F0FDFF'], [1, '#D5F3F7']]); x.fillRect(0, 0, 1000, H);
-    x.strokeStyle = 'rgba(14,116,144,.08)'; x.lineWidth = 1.5;
-    for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H - 70); x.stroke(); }
-    for (var j = 0; j < H - 70; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); }
-    x.fillStyle = lg(x, 0, H - 70, 0, H, [[0, '#334155'], [1, '#1E293B']]); x.fillRect(0, H - 70, 1000, 70);
-    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(0, H - 70, 1000, 4);
-  }
-  // كأس زجاجية مدرّجة: Y = القاع، lvl = نسبة الارتفاع (0..1)
-  function beaker(x, X, Y, w, h, lvl, col, o) {
-    o = o || {}; var L = X - w / 2, R = X + w / 2, Tp = Y - h, ly = Y - h * lvl;
-    shadow(x, X, Y + 4, w * .62, 10, .22);
-    if (lvl > 0) {
-      x.save(); x.beginPath(); x.moveTo(L + 3, ly); x.lineTo(L + 3, Y - 12); x.quadraticCurveTo(L + 3, Y - 3, L + 12, Y - 3); x.lineTo(R - 12, Y - 3); x.quadraticCurveTo(R - 3, Y - 3, R - 3, Y - 12); x.lineTo(R - 3, ly); x.closePath();
-      x.fillStyle = col; x.fill(); x.clip(); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(L, ly, w, 6); x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(R - 26, ly, 22, h); x.restore();
-      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2; x.beginPath(); x.ellipse(X, ly, w / 2 - 4, 4, 0, 0, 7); x.stroke();
+  /* ================= رسوم مشتركة ================= */
+  function wood(x, Y, H) { x.fillStyle = lg(x, 0, Y, 0, Y + H, [[0, '#B07A47'], [1, '#7C5230']]); x.fillRect(0, Y, 1000, H); x.strokeStyle = 'rgba(60,35,15,.25)'; x.lineWidth = 2; for (var i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, Y + 8 + i * H / 6); x.bezierCurveTo(300, Y + 2 + i * H / 6, 600, Y + 14 + i * H / 6, 1000, Y + 6 + i * H / 6); x.stroke(); } x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, Y, 1000, 4); }
+  function sand(x, X, Y, w, h, seed, base) { x.fillStyle = base || '#E8C78E'; x.fillRect(X, Y, w, h); var r = rnd(seed || 7); for (var i = 0; i < w * h / 90; i++) { x.fillStyle = r() < .5 ? 'rgba(150,105,50,.22)' : 'rgba(255,245,220,.35)'; x.fillRect(X + r() * w, Y + r() * h, 2, 2); } }
+  // نبات مفصّل: الطول بالسنتيمتر، صحة (1 أخضر نضر ← 0 ذابل بني)، ذبول (ميلان الساق)
+  function plant(x, X, Y, cm, health, wilt, sc, seed) {
+    var H = cm * sc, top = Y - H, r = rnd(seed || 3), lean = wilt * 55;
+    var leafC = health > .5 ? mix('2E7D32', 'A3B83A', (1 - health) * 2) : mix('C9A227', '8D6E3F', (0.5 - health) * 2);
+    x.strokeStyle = health > .4 ? '#3F7D28' : '#8B6B35'; x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(X, Y); x.bezierCurveTo(X, Y - H * .5, X + lean * .4, top + H * .2 + wilt * 30, X + lean, top + wilt * 45); x.stroke();
+    var N = 7;
+    for (var i = 1; i <= N; i++) {
+      var f = i / (N + 1), px = X + lean * f * f, py = Y - (H - wilt * 45) * f, side = i % 2 ? 1 : -1, L = 34 + 10 * (1 - f);
+      var ang = side * (0.45 + wilt * 1.25) + (side > 0 ? 0 : Math.PI);
+      x.save(); x.translate(px, py); x.rotate(side > 0 ? 0.4 + wilt * 1.2 : -0.4 - wilt * 1.2);
+      x.fillStyle = lg(x, 0, -8, side * L, 8, [[0, leafC], [1, mix(health > .5 ? '1B5E20' : '6D4C2A', 'FFFFFF', .05)]]);
+      x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(side * L * .5, -14, side * L, 0); x.quadraticCurveTo(side * L * .5, 12, 0, 0); x.fill();
+      x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, 0); x.lineTo(side * L * .92, 0); x.stroke();
+      if (health < .45) { x.fillStyle = 'rgba(90,60,25,.5)'; x.beginPath(); x.arc(side * L * .6, 2, 4, 0, 7); x.fill(); }
+      x.restore();
     }
-    x.fillStyle = 'rgba(224,242,254,.18)'; x.fillRect(L, Tp, w, h);
-    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 3; x.lineJoin = 'round';
-    x.beginPath(); x.moveTo(L - 7, Tp - 2); x.lineTo(L, Tp + 7); x.lineTo(L, Y - 12); x.quadraticCurveTo(L, Y, L + 12, Y); x.lineTo(R - 12, Y); x.quadraticCurveTo(R, Y, R, Y - 12); x.lineTo(R, Tp); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(L + 9, Tp + 16, 6, h - 40);
-    (o.marks || []).forEach(function (m) { var my = Y - h * m[0]; x.strokeStyle = 'rgba(51,65,85,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(R - 20, my); x.lineTo(R - 5, my); x.stroke(); if (m[1]) T(x, n(m[1]), R - 24, my + 5, 12, '#334155', 'right', 600); });
-    if (o.label) pill(x, o.label, X, Y + 34, o.ls || 16, o.lc || '#0E7490');
-    return ly;
+    // البرعم في القمة
+    x.fillStyle = leafC; x.beginPath(); x.ellipse(X + lean, top + wilt * 45, 7, 11, wilt, 0, 7); x.fill();
+    x.lineCap = 'butt';
   }
-  // أنبوب اختبار: Yt = أعلى الأنبوب
-  function tube(x, X, Yt, w, h, lvl, col, o) {
-    o = o || {}; var L = X - w / 2, R = X + w / 2, B = Yt + h, ly = B - (h - w / 2) * lvl - w / 2 * (lvl > 0 ? 1 : 0);
-    if (lvl > 0) { x.save(); x.beginPath(); x.moveTo(L + 2, ly); x.lineTo(L + 2, B - w / 2); x.arc(X, B - w / 2, w / 2 - 2, Math.PI, 0, true); x.lineTo(R - 2, ly); x.closePath(); x.fillStyle = col; x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(L + 3, ly, w - 6, 3); }
-    x.strokeStyle = 'rgba(51,65,85,.85)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(L, Yt); x.lineTo(L, B - w / 2); x.arc(X, B - w / 2, w / 2, Math.PI, 0, true); x.lineTo(R, Yt); x.stroke();
-    x.beginPath(); x.ellipse(X, Yt, w / 2 + 2, 3, 0, 0, 7); x.stroke();
-    x.fillStyle = 'rgba(255,255,255,.5)'; x.fillRect(L + 4, Yt + 10, 3, h - 30);
-    return ly;
+  function pot(x, X, Y, col, label) {
+    shadow(x, X, Y + 6, 75, 12);
+    x.fillStyle = lg(x, X - 60, 0, X + 60, 0, [[0, mix(col, '000000', .25)], [.45, '#' + col], [1, mix(col, '000000', .35)]]);
+    x.beginPath(); x.moveTo(X - 58, Y - 92); x.lineTo(X + 58, Y - 92); x.lineTo(X + 44, Y); x.lineTo(X - 44, Y); x.closePath(); x.fill();
+    x.fillStyle = mix(col, 'FFFFFF', .15); rr(x, X - 66, Y - 108, 132, 20, 6); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(X - 40, Y - 85, 10, 70);
+    x.fillStyle = '#4E342E'; x.beginPath(); x.ellipse(X, Y - 104, 60, 7, 0, 0, 7); x.fill();
+    if (label) { x.fillStyle = '#fff'; rr(x, X - 22, Y - 66, 44, 36, 8); x.fill(); T(x, label, X, Y - 38, 24, '#0F172A'); }
   }
-  function rod(x, X, Y1, Y2) { x.strokeStyle = 'rgba(203,213,225,.95)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y1); x.lineTo(X + 10, Y2); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X - 1, Y1 + 4); x.lineTo(X + 8, Y2 - 4); x.stroke(); x.lineCap = 'butt'; }
-  function thermo(x, X, Y, h, tC, max, lab) {
-    x.fillStyle = '#fff'; rr(x, X - 9, Y - h, 18, h, 9); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 2; rr(x, X - 9, Y - h, 18, h, 9); x.stroke();
-    var f = Math.max(0, Math.min(1, tC / (max || 100))); x.fillStyle = '#DC2626'; x.fillRect(X - 3, Y - 14 - (h - 26) * f, 6, (h - 26) * f + 4); x.beginPath(); x.arc(X, Y - 8, 11, 0, 7); x.fill();
-    pill(x, lab != null ? lab : n(Math.round(tC)) + '°س', X, Y - h - 16, 16, '#B91C1C');
-  }
-  function hotplate(x, X, Y, on) { x.fillStyle = '#475569'; rr(x, X - 120, Y, 240, 30, 8); x.fill(); x.fillStyle = on ? '#F97316' : '#94A3B8'; rr(x, X - 100, Y - 6, 200, 8, 4); x.fill(); x.fillStyle = on ? '#FDBA74' : '#CBD5E1'; x.beginPath(); x.arc(X + 90, Y + 15, 7, 0, 7); x.fill(); if (on) { x.fillStyle = 'rgba(249,115,22,.25)'; x.fillRect(X - 100, Y - 16, 200, 10); } }
-  function bubbles(x, X0, X1, Ytop, Ybot, t, k, sz) { x.fillStyle = 'rgba(255,255,255,.85)'; x.strokeStyle = 'rgba(148,163,184,.8)'; x.lineWidth = 1; for (var i = 0; i < k; i++) { var p = ((t / 1600) + i * 0.137) % 1, bx = X0 + ((i * 53) % 97) / 97 * (X1 - X0) + Math.sin(t / 300 + i) * 3, by = Ybot - p * (Ybot - Ytop); x.beginPath(); x.arc(bx, by, (sz || 3) * (0.6 + (i % 3) * .3), 0, 7); x.fill(); x.stroke(); } }
-  function sugarCube(x, X, Y, s, a) { x.globalAlpha = a == null ? 1 : a; var d = s * .35; x.fillStyle = '#FFFFFF'; x.fillRect(X - s / 2, Y - s, s, s); x.fillStyle = '#E2E8F0'; x.beginPath(); x.moveTo(X - s / 2, Y - s); x.lineTo(X - s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2, Y - s); x.fill(); x.fillStyle = '#CBD5E1'; x.beginPath(); x.moveTo(X + s / 2, Y - s); x.lineTo(X + s / 2 + d, Y - s - d); x.lineTo(X + s / 2 + d, Y - d); x.lineTo(X + s / 2, Y); x.fill(); x.strokeStyle = '#94A3B8'; x.lineWidth = 1; x.strokeRect(X - s / 2, Y - s, s, s); var r = rnd(Math.round(X)); x.fillStyle = 'rgba(148,163,184,.5)'; for (var i = 0; i < s; i++) x.fillRect(X - s / 2 + r() * s, Y - s + r() * s, 1.5, 1.5); x.globalAlpha = 1; }
-  function grains(x, X, Y, w, k, col, seed) { var r = rnd(seed || 3); for (var i = 0; i < k; i++) { var a = r(), b = r(); x.fillStyle = col || '#fff'; x.fillRect(X + (a - .5) * w * (1 - b * .6), Y - b * w * .18, 2.5, 2.5); } }
-  function clock(x, X, Y, r, hrs) { x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 4; x.stroke(); for (var i = 0; i < 12; i++) { var a = i / 12 * 6.283; x.lineWidth = 2; x.beginPath(); x.moveTo(X + Math.sin(a) * r * .8, Y - Math.cos(a) * r * .8); x.lineTo(X + Math.sin(a) * r * .92, Y - Math.cos(a) * r * .92); x.stroke(); } var ah = hrs / 12 * 6.283, am = (hrs % 1) * 6.283 * 1; x.lineCap = 'round'; x.lineWidth = 5; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(ah) * r * .5, Y - Math.cos(ah) * r * .5); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#0E7490'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.sin(am * 12) * r * .75, Y - Math.cos(am * 12) * r * .75); x.stroke(); x.lineCap = 'butt'; }
-  // ألوان كاشف الملفوف البنفسجي (جدول الكتاب)
-  var CAB = [['#E11D2E', 'حمض قوي'], ['#BE123C', 'حمض متوسط القوة'], ['#B0178F', 'حمض ضعيف'], ['#5B5FB0', 'محلول متعادل'], ['#0E9F8E', 'قاعدة ضعيفة'], ['#16A34A', 'قاعدة متوسطة القوة'], ['#EAD20A', 'قاعدة قوية']];
-  function cabByPH(p) { return p < 2.5 ? 0 : p < 4.5 ? 1 : p < 6.5 ? 2 : p <= 7.5 ? 3 : p < 9.5 ? 4 : p < 11.5 ? 5 : 6; }
-  function cabChart(x, X, Y) { x.fillStyle = '#fff'; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.fill(); x.strokeStyle = '#CBD5E1'; x.lineWidth = 1.5; rr(x, X, Y, 210, 30 + CAB.length * 30, 10); x.stroke(); T(x, 'لون عصير الملفوف', X + 105, Y + 21, 14, '#4C1D95'); CAB.forEach(function (c, i) { x.fillStyle = c[0]; rr(x, X + 10, Y + 32 + i * 30, 52, 22, 5); x.fill(); T(x, c[1], X + 200, Y + 49 + i * 30, 14, '#0F172A', 'right', 600); }); }
-
-  var IMG7 = {};
-  function im7(k) { if (!window.IMG || !IMG[k]) return null; if (!IMG7[k]) { IMG7[k] = new Image(); IMG7[k].src = IMG[k]; } var i = IMG7[k]; return i.complete && i.naturalWidth ? i : null; }
-  function bp(x, H, a) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#F5F8FF'], [1, '#E9EEFB']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(67,56,202,.07)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 40) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
-  function card7(x, X, Y, w, h, col, fill) { x.save(); x.shadowColor = 'rgba(15,23,42,.12)'; x.shadowBlur = 10; x.fillStyle = fill || '#fff'; rr(x, X, Y, w, h, 14); x.fill(); x.restore(); x.strokeStyle = col || '#DCE3F5'; x.lineWidth = 2; rr(x, X, Y, w, h, 14); x.stroke(); }
-  function arrow7(x, X1, Y1, X2, Y2, col, w) { var a = Math.atan2(Y2 - Y1, X2 - X1); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w || 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2 - Math.cos(a) * 12, Y2 - Math.sin(a) * 12); x.stroke(); x.beginPath(); x.moveTo(X2, Y2); x.lineTo(X2 - Math.cos(a - .45) * 18, Y2 - Math.sin(a - .45) * 18); x.lineTo(X2 - Math.cos(a + .45) * 18, Y2 - Math.sin(a + .45) * 18); x.closePath(); x.fill(); x.lineCap = 'butt'; }
-  function hit(s, X, Y, r) { return s.click && Math.hypot(s.click[0] - X, s.click[1] - Y) < r; }
-  function inR(s, X, Y, w, h) { return s.click && s.click[0] > X && s.click[0] < X + w && s.click[1] > Y && s.click[1] < Y + h; }
-  function quiz(opts, ok) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, 'q', o[1]); }); }); }; }
-  function wrong(x, s, ok, X, Y) { if (s.q && s.q !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s.q === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
-  // عضلة على شكل مغزل بين نقطتين؛ k = درجة الانقباض (0..1)
-  function muscle(x, X1, Y1, X2, Y2, side, k, col) {
-    var mx = (X1 + X2) / 2, my = (Y1 + Y2) / 2, a = Math.atan2(Y2 - Y1, X2 - X1), L = Math.hypot(X2 - X1, Y2 - Y1);
-    var len = L * (.78 - .12 * k), th = 16 + 20 * k;
-    x.save(); x.translate(mx, my); x.rotate(a); x.translate(0, side * (20 + 8 * k));
-    x.fillStyle = mix(col === 'b' ? 'F9A8B4' : 'FCA5A5', col === 'b' ? 'BE123C' : 'DC2626', k); x.strokeStyle = 'rgba(127,29,29,.6)'; x.lineWidth = 2;
-    x.beginPath(); x.ellipse(0, 0, len / 2, th, 0, 0, 7); x.fill(); x.stroke();
-    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.5; for (var i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(-len / 2 + 14, i * th / 4.5); x.quadraticCurveTo(0, i * th / 3.2, len / 2 - 14, i * th / 4.5); x.stroke(); }
-    x.strokeStyle = '#E5E7EB'; x.lineWidth = 5; x.beginPath(); x.moveTo(-len / 2, 0); x.lineTo(-L / 2 + 6, -side * 14); x.moveTo(len / 2, 0); x.lineTo(L / 2 + 6, -side * 14); x.stroke();
+  function can(x, X, Y, tilt) {
+    x.save(); x.translate(X, Y); x.rotate(-tilt);
+    x.fillStyle = lg(x, -40, -30, 40, 30, [[0, '#4DB6AC'], [1, '#00796B']]); rr(x, -38, -30, 76, 56, 10); x.fill();
+    x.strokeStyle = '#00695C'; x.lineWidth = 7; x.beginPath(); x.arc(0, -34, 26, Math.PI, 0); x.stroke();
+    x.fillStyle = '#00897B'; x.beginPath(); x.moveTo(-36, 10); x.lineTo(-92, -24); x.lineTo(-96, -18); x.lineTo(-38, 22); x.closePath(); x.fill();
+    x.fillStyle = '#004D40'; x.beginPath(); x.ellipse(-95, -21, 7, 9, .6, 0, 7); x.fill();
     x.restore();
-    return [mx + Math.cos(a + Math.PI / 2) * side * (20 + 8 * k), my + Math.sin(a + Math.PI / 2) * side * (20 + 8 * k)];
   }
-  function boneSeg(x, X1, Y1, X2, Y2, w) { x.strokeStyle = '#E7DCC4'; x.lineWidth = w || 22; x.lineCap = 'round'; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.strokeStyle = '#FFFBF0'; x.lineWidth = (w || 22) * .45; x.beginPath(); x.moveTo(X1, Y1); x.lineTo(X2, Y2); x.stroke(); x.fillStyle = '#F5EEDC'; x.strokeStyle = '#C9B98F'; x.lineWidth = 2; [[X1, Y1], [X2, Y2]].forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], (w || 22) * .62, 0, 7); x.fill(); x.stroke(); }); x.lineCap = 'butt'; }
+  function drops(x, X, Y, t, len) { x.fillStyle = 'rgba(56,152,236,.85)'; for (var i = 0; i < 9; i++) { var p = ((t / 380) + i / 9) % 1; x.beginPath(); x.ellipse(X + (i % 3 - 1) * 5, Y + p * len, 3, 5, 0, 0, 7); x.fill(); } }
+  function ruler(x, X, Y, cmMax, sc, val) {
+    x.fillStyle = '#FFE082'; x.fillRect(X, Y - cmMax * sc - 6, 26, cmMax * sc + 8); x.strokeStyle = '#B28704'; x.lineWidth = 1; x.strokeRect(X, Y - cmMax * sc - 6, 26, cmMax * sc + 8);
+    for (var c = 0; c <= cmMax; c++) { var yy = Y - c * sc; x.strokeStyle = '#5D4037'; x.lineWidth = c % 5 ? 1 : 2; x.beginPath(); x.moveTo(X + 26, yy); x.lineTo(X + 26 - (c % 5 ? 8 : 15), yy); x.stroke(); if (c % 5 === 0 && c) T(x, n(c), X + 8, yy + 5, 11, '#5D4037'); }
+    if (val != null) { var yv = Y - val * sc; x.strokeStyle = '#DC2626'; x.lineWidth = 2.5; x.setLineDash([6, 4]); x.beginPath(); x.moveTo(X - 70, yv); x.lineTo(X + 26, yv); x.stroke(); x.setLineDash([]); pill(x, n(val.toFixed(1)) + ' سم', X + 13, yv - 12, 15, '#DC2626'); }
+  }
 
-  function skinG(x, X0, Y0, X1, Y1) { return lg(x, X0, Y0, X1, Y1, [[0, '#FBE3CF'], [.55, '#F2C4A2'], [1, '#DDA27C']]); }
-  function capsule(x, X1, Y1, X2, Y2, r1, r2) { var a = Math.atan2(Y2 - Y1, X2 - X1), nx = -Math.sin(a), ny = Math.cos(a); x.beginPath(); x.moveTo(X1 + nx * r1, Y1 + ny * r1); x.lineTo(X2 + nx * r2, Y2 + ny * r2); x.arc(X2, Y2, r2, a + Math.PI / 2, a - Math.PI / 2, true); x.lineTo(X1 - nx * r1, Y1 - ny * r1); x.arc(X1, Y1, r1, a - Math.PI / 2, a + Math.PI / 2, true); x.closePath(); }
-  function room(x, H, wall) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, wall || '#EEF2FF'], [.82, '#E2E8F7'], [.82, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(0, H * .82, 1000, 3); }
-  function table7(x, X, Y, W, H2) { x.save(); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 14; x.shadowOffsetY = 6; x.fillStyle = lg(x, 0, Y, 0, Y + 28, [[0, '#D9A066'], [.5, '#B9773E'], [1, '#8A5229']]); rr(x, X, Y, W, 28, 8); x.fill(); x.restore(); x.fillStyle = 'rgba(255,255,255,.35)'; rr(x, X + 10, Y + 4, W - 20, 5, 3); x.fill(); [X + 24, X + W - 46].forEach(function (lx) { x.fillStyle = lg(x, lx, 0, lx + 22, 0, [[0, '#7A4520'], [.5, '#A8662F'], [1, '#6B3A18']]); x.fillRect(lx, Y + 28, 22, H2); }); }
-  function place(k, X, Y, W, H, al) { var I = im7(k); if (!I) return null; var s = Math.min(W / I.naturalWidth, H / I.naturalHeight), w = I.naturalWidth * s, h = I.naturalHeight * s; var dx = X + (al === 'r' ? W - w : al === 'l' ? 0 : (W - w) / 2), dy = Y + (H - h) / 2; return { I: I, x: dx, y: dy, w: w, h: h, s: s, p: function (ix, iy) { return [dx + ix * s, dy + iy * s]; } }; }
-  function drawP(x, P, shadow) { if (!P) return; x.save(); if (shadow !== false) { x.shadowColor = 'rgba(15,23,42,.22)'; x.shadowBlur = 18; x.shadowOffsetY = 6; } x.drawImage(P.I, P.x, P.y, P.w, P.h); x.restore(); }
-  function glow(x, X, Y, rx, ry, col, a) { x.save(); var g = x.createRadialGradient(X, Y, 0, X, Y, Math.max(rx, ry)); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); x.restore(); }
-  function ring(x, X, Y, r, t, col) { x.strokeStyle = col || 'rgba(15,118,110,' + (.45 + .4 * Math.sin(t / 200)) + ')'; x.lineWidth = 4; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke(); }
-  function pathAt(pts, f) { var L = [0], i; for (i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); var d = f * L[L.length - 1]; for (i = 1; i < pts.length; i++) if (d <= L[i]) { var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; } return pts[pts.length - 1]; }
-  function stroke(x, pts, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.stroke(); x.lineCap = 'butt'; }
-  function quiz2(opts, key) { return function (s, b) { opts.forEach(function (o) { addBtn(b, o[0], o[1], function () { pick(b, s, key, o[1]); }); }); }; }
-  function wrong2(x, s, key, ok, X, Y) { if (s[key] && s[key] !== ok) pill(x, 'فكّر مرة أخرى 🤔', X || 500, Y || 445, 16, '#B91C1C'); if (s[key] === ok) pill(x, 'إجابة صحيحة ✓', X || 500, Y || 445, 16, '#15803D'); }
-  function F2(P, fx, fy) { return [P.x + fx * P.w, P.y + fy * P.h]; }
-  function soft(x, H, a, b) { H = H || 470; x.fillStyle = lg(x, 0, 0, 0, H, [[0, a || '#FDF4FF'], [1, b || '#F5F3FF']]); x.fillRect(0, 0, 1000, H); x.fillStyle = 'rgba(219,39,119,.05)'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 137) % 1000, (i * 89) % H, 18 + (i % 4) * 9, 0, 7); x.fill(); } }
-  function wrapT(x, s, X, Y, w, sz, col, lh) { F(x, sz); var words = s.split(' '), line = '', yy = Y; words.forEach(function (wd) { var t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > w && line) { T(x, line, X, yy, sz, col, 'right'); line = wd; yy += lh || sz * 1.45; } else line = t; }); if (line) T(x, line, X, yy, sz, col, 'right'); return yy; }
-  /* ================= «منصة الاستقصاء»: مكوّن المختبرات الاستقصائية (الفصول ١٠–١٢) =================
-     مشهد على طاولة المختبر + شريط تحكم (اختيارات ومنزلقات وأزرار) + شاشات قراءة رقمية + دفتر مختبر بمهام تُشطب تلقائيًّا */
-  function inq(c, api, o) {
-    var H = o.h || 430, DPR = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
-    var root = document.createElement('div'); root.className = 'inq'; c.appendChild(root);
-    root.innerHTML = '<div class="inq-bench"><div class="inq-head"><span class="inq-led"></span><b>' + (o.icon || '🔬') + ' ' + o.name + '</b><span class="inq-sub">' + (o.sub || 'غيّر المتغيّر · لاحظ القراءات · سجّل') + '</span></div>' +
-      '<div class="inq-stage"><canvas></canvas><div class="inq-toast"></div></div><div class="inq-ctl"></div><div class="inq-read"></div></div>' +
-      '<aside class="inq-book"><div class="inq-bt">📓 دفتر المختبر <span class="inq-prog"></span></div><ol class="inq-tasks"></ol><div class="inq-tab"></div><div class="inq-quiz"></div><div class="inq-end" hidden></div></aside>';
-    var cv = root.querySelector('canvas'); cv.width = 1000 * DPR; cv.height = H * DPR; var x = cv.getContext('2d');
-    var s = o.init ? o.init() : {}; s.T = 0; s.click = null; s.down = false; s.mx = -1; s.my = -1; s.rows = s.rows || []; s.used = {};
-    function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * H / r.height]; }
-    cv.addEventListener('pointerdown', function (e) { var p = pos(e); s.down = true; s.mx = p[0]; s.my = p[1]; s.press = p; });
-    cv.addEventListener('pointermove', function (e) { var p = pos(e); s.mx = p[0]; s.my = p[1]; });
-    window.addEventListener('pointerup', function () { s.down = false; });
-    cv.addEventListener('click', function (e) { s.click = pos(e); });
-    var toastEl = root.querySelector('.inq-toast'), tt = 0;
-    s.toast = function (m, bad) { toastEl.textContent = m; toastEl.className = 'inq-toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { toastEl.className = 'inq-toast'; }, 2200); };
-    // شريط التحكم
-    var ctl = root.querySelector('.inq-ctl');
-    (o.ctl || []).forEach(function (g) {
-      var w = document.createElement('div'); w.className = 'inq-g';
-      if (g.opts) {
-        w.innerHTML = '<span class="inq-gl">' + g.label + '</span><div class="inq-seg"></div>';
-        var seg = w.querySelector('.inq-seg');
-        g.opts.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = op[1]; b.dataset.v = op[0]; b.onclick = function () { s[g.k] = op[0]; (s.used[g.k] = s.used[g.k] || {})[op[0]] = 1; seg.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-pressed', z === b); }); if (g.on) g.on(s, op[0]); }; seg.appendChild(b); if (s[g.k] === op[0]) b.setAttribute('aria-pressed', true); });
-      } else {
-        w.innerHTML = '<span class="inq-gl">' + g.label + ' <output></output></span><input type="range" min="' + g.min + '" max="' + g.max + '" step="' + (g.step || 1) + '" value="' + s[g.k] + '">';
-        var r = w.querySelector('input'), out = w.querySelector('output');
-        var upd = function () { out.textContent = n(s[g.k]) + ' ' + (g.unit || ''); };
-        r.oninput = function () { s[g.k] = +r.value; (s.used[g.k] = s.used[g.k] || {})[r.value] = 1; upd(); if (g.on) g.on(s, +r.value); }; upd();
-        s['_set_' + g.k] = function (v) { r.value = v; r.oninput(); };
+  /* ===== التجربة الاستهلالية: نموذج تنقيب عن الآثار (كعكة الشوفان) ===== */
+  S.lab_cake = function (c, api) {
+    var P = [[420, 225, 'r'], [540, 190, 'n'], [490, 305, 'r'], [610, 270, 'n'], [380, 300, 'r'], [560, 250, 'n']], CX = 495, CY = 255;
+    function piece(x, X, Y, kind, a, s) {
+      x.globalAlpha = a; s = s || 1;
+      if (kind === 'r') { x.fillStyle = rg(x, X - 4 * s, Y - 4 * s, 1, 14 * s, [[0, '#7B3F61'], [1, '#2E0F24']]); x.beginPath(); x.ellipse(X, Y, 13 * s, 9 * s, .5, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X - 6 * s, Y - 2 * s); x.quadraticCurveTo(X, Y + 4 * s, X + 7 * s, Y - 1 * s); x.stroke(); }
+      else { x.fillStyle = rg(x, X - 5 * s, Y - 5 * s, 1, 18 * s, [[0, '#E8C08A'], [1, '#9C6B3C']]); x.beginPath(); x.moveTo(X - 16 * s, Y); x.bezierCurveTo(X - 14 * s, Y - 13 * s, X + 14 * s, Y - 13 * s, X + 16 * s, Y); x.bezierCurveTo(X + 12 * s, Y + 11 * s, X - 12 * s, Y + 11 * s, X - 16 * s, Y); x.fill(); x.strokeStyle = 'rgba(110,70,30,.6)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X - 9 * s, Y - 5 * s); x.quadraticCurveTo(X - 3 * s, Y + 3 * s, X - 7 * s, Y + 7 * s); x.moveTo(X + 5 * s, Y - 7 * s); x.quadraticCurveTo(X + 10 * s, Y, X + 4 * s, Y + 7 * s); x.stroke(); }
+      x.globalAlpha = 1;
+    }
+    return lab(c, api, {
+      init: function () { return { cake: 0, tray: 0, tool: 1, hits: [0, 0, 0, 0, 0, 0], out: [], dmg: 0, wash: 0, fx: [], last: null }; },
+      steps: [
+        { say: 'أحضر كعكة مصنوعة من الشوفان، فيها قطع من الجوز وحبات الزبيب.', btns: [['🍪 أحضر الكعكة', function (s) { s.cake = 1; }]], ok: function (s) { return s.cake; } },
+        { say: 'ضع الكعكة على صينية كبيرة مفروشة بمنشفة ورقية.', btns: [['🧻 ضعها على الصينية', function (s) { s.tray = 1; }]], ok: function (s) { return s.tray; } },
+        { say: 'استخرج القطع الست بعناية دون أن تتلف الكعكة: اختر الأداة ثم اضغط على القطعة الظاهرة (الأداة الدقيقة: ثلاث نقرات هادئة).', bind: function (s, b) { addBtn(b, '🥄 ملعقة كبيرة (سريعة)', 0, function () { pick(b, s, 'tool', 0); }); addBtn(b, '🪥 فرشاة وملقط (دقيقة)', 1, function () { pick(b, s, 'tool', 1); }); pick(b, s, 'tool', 1); }, ok: function (s) { return s.out.length >= P.length; } },
+        { say: 'اغسل يديك بالماء والصابون.', btns: [['🧼 اغسل يديك', function (s) { s.wash = 1; s.washT = s.T; }]], ok: function (s) { return s.wash && s.T - s.washT > 1200; } }
+      ],
+      end: function (s) { return 'الاستخراج بالفرشاة والملقط <b>أبطأ لكنه يحافظ</b> على الكعكة والقطعة، والملعقة أسرع لكنها تُتلف ما حول القطعة (مواضع التلف: ' + n(s.dmg) + '). وكذلك استخراج العظام والفخار من التربة: يحتاج إلى <b>صبر وعناية وأدوات دقيقة</b>، ويجب تسجيل موقع كل قطعة قبل نقلها.'; },
+      draw: function (x, s, t) {
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#FFF7ED'], [1, '#FDE7C8']]); x.fillRect(0, 0, 1000, 470); wood(x, 400, 70);
+        if (s.tray) { shadow(x, CX, 400, 300, 34, .3); x.fillStyle = lg(x, 0, 120, 0, 400, [[0, '#E2E8F0'], [1, '#94A3B8']]); x.beginPath(); x.ellipse(CX, 262, 300, 150, 0, 0, 7); x.fill(); x.fillStyle = '#F8FAFC'; x.beginPath(); x.ellipse(CX, 258, 280, 136, 0, 0, 7); x.fill(); x.strokeStyle = '#E2E8F0'; x.lineWidth = 2; for (var q = 0; q < 6; q++) { x.beginPath(); x.moveTo(CX - 240 + q * 85, 150); x.lineTo(CX - 270 + q * 85, 370); x.stroke(); } T(x, 'صينية ومنشفة ورقية', CX, 425, 17, '#475569'); }
+        if (!s.cake) { pill(x, 'اضغط «أحضر الكعكة»', 500, 240, 26, '#9A3412'); return; }
+        // الكعكة: جسم مع سماكة وقوام الشوفان
+        x.fillStyle = '#8D5A2B'; x.beginPath(); x.ellipse(CX, 272, 200, 112, 0, 0, 7); x.fill();
+        x.fillStyle = rg(x, CX - 60, 220, 20, 220, [[0, '#E3B074'], [1, '#B47A3C']]); x.beginPath(); x.ellipse(CX, 255, 200, 110, 0, 0, 7); x.fill();
+        var r = rnd(5); for (var i = 0; i < 260; i++) { var a = r() * 7, rd = Math.sqrt(r()) * 190; x.fillStyle = ['#F2CF96', '#C78E4E', '#A86F33', '#EBD3A6'][i % 4]; x.save(); x.translate(CX + Math.cos(a) * rd, 255 + Math.sin(a) * rd * .55); x.rotate(a); x.beginPath(); x.ellipse(0, 0, 5, 2.5, 0, 0, 7); x.fill(); x.restore(); }
+        // آثار التلف
+        s.out.forEach(function (o) { var p = P[o[3]]; if (o[1] === 'ملعقة') { x.fillStyle = '#6B3E17'; x.beginPath(); for (var k = 0; k < 14; k++) { var aa = k / 14 * 7, rr2 = 34 + (k % 3) * 7; x.lineTo(p[0] + Math.cos(aa) * rr2, p[1] + Math.sin(aa) * rr2 * .7); } x.closePath(); x.fill(); } else { x.fillStyle = '#9C6630'; x.beginPath(); x.ellipse(p[0], p[1], 15, 10, 0, 0, 7); x.fill(); } });
+        P.forEach(function (p, i) {
+          if (s.out.some(function (o) { return o[3] === i; })) return;
+          var h = s.hits[i]; piece(x, p[0], p[1] - h * 2, p[2], .45 + h * .18, 1);
+          if (!h) { x.fillStyle = 'rgba(200,140,80,.75)'; x.beginPath(); x.ellipse(p[0] + 3, p[1] + 2, 12, 7, 0, 0, 7); x.fill(); }
+          var hv = s.hover && Math.hypot(s.hover[0] - p[0], s.hover[1] - p[1]) < 30; if (hv && s.tray) { x.strokeStyle = '#FACC15'; x.lineWidth = 3; x.beginPath(); x.arc(p[0], p[1], 24, 0, 7); x.stroke(); }
+          if (s.click && s.tray && Math.hypot(s.click[0] - p[0], s.click[1] - p[1]) < 30) {
+            if (s.tool === 0) { s.hits[i] = -1; s.dmg++; s.out.push([p[2] === 'r' ? 'زبيب' : 'جوز', 'ملعقة', 'تفتّتت حولها', i]); for (var k2 = 0; k2 < 26; k2++) s.fx.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 7, vy: -Math.random() * 6, t: t }); s.last = { i: i, bad: 1 }; }
+            else { s.hits[i]++; for (var k3 = 0; k3 < 5; k3++) s.fx.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * 2.5, vy: -Math.random() * 2, t: t, f: 1 }); if (s.hits[i] >= 3) { s.out.push([p[2] === 'r' ? 'زبيب' : 'جوز', 'فرشاة وملقط', 'سليمة', i]); s.last = { i: i, bad: 0 }; } }
+          }
+        });
+        // فتات متطاير
+        s.fx = s.fx.filter(function (f) { var dt = (t - f.t) / 16; return dt < 50; });
+        s.fx.forEach(function (f) { var dt = (t - f.t) / 16; x.fillStyle = f.f ? 'rgba(240,210,160,.9)' : '#B47A3C'; x.beginPath(); x.arc(f.x + f.vx * dt, f.y + f.vy * dt + .12 * dt * dt, f.f ? 2 : 4, 0, 7); x.fill(); });
+        // الأداة على المؤشر
+        if (s.hover && s.tray && s.step === 2) { x.save(); x.translate(s.hover[0], s.hover[1]); if (s.tool === 0) { x.fillStyle = '#B0BEC5'; x.beginPath(); x.ellipse(18, -10, 20, 13, -.6, 0, 7); x.fill(); x.fillStyle = '#78909C'; x.save(); x.rotate(-.6); x.fillRect(32, -14, 70, 8); x.restore(); } else { x.strokeStyle = '#546E7A'; x.lineWidth = 4; x.beginPath(); x.moveTo(4, -4); x.lineTo(60, -56); x.moveTo(10, -2); x.lineTo(64, -50); x.stroke(); } x.restore(); }
+        // صندوق القطع المستخرجة
+        x.fillStyle = '#fff'; rr(x, 830, 30, 150, 340, 14); x.fill(); x.strokeStyle = '#E2E8F0'; x.lineWidth = 2; rr(x, 830, 30, 150, 340, 14); x.stroke();
+        T(x, 'القطع المستخرجة', 905, 58, 16, '#9A3412');
+        s.out.forEach(function (o, j) { var yy = 92 + j * 46; piece(x, 860, yy, P[o[3]][2], 1, o[1] === 'ملعقة' ? .7 : 1.1); if (o[1] === 'ملعقة') { x.fillStyle = '#B47A3C'; for (var q2 = 0; q2 < 5; q2++) { x.beginPath(); x.arc(850 + q2 * 6, yy + 10, 2.5, 0, 7); x.fill(); } } T(x, o[1] === 'ملعقة' ? 'متضرّرة ✗' : 'سليمة ✓', 935, yy + 6, 14, o[1] === 'ملعقة' ? '#B91C1C' : '#15803D'); });
+        pill(x, 'مواضع التلف: ' + n(s.dmg), 110, 50, 17, s.dmg ? '#B91C1C' : '#15803D');
+        if (s.last) lens(x, 110, 225, 82, function (X, Y) { x.fillStyle = '#C8904F'; x.fillRect(X - 90, Y - 90, 180, 180); if (s.last.bad) { x.fillStyle = '#6B3E17'; x.beginPath(); x.arc(X, Y, 55, 0, 7); x.fill(); for (var k4 = 0; k4 < 12; k4++) { x.fillStyle = '#9C6630'; x.beginPath(); x.arc(X + Math.cos(k4) * 60, Y + Math.sin(k4 * 1.7) * 50, 7, 0, 7); x.fill(); } T(x, 'حفرة وتفتّت', X, Y + 6, 15, '#FDE68A'); } else { x.fillStyle = '#A8733A'; x.beginPath(); x.ellipse(X, Y, 34, 22, 0, 0, 7); x.fill(); T(x, 'مكان نظيف', X, Y + 50, 15, '#14532D'); } }, s.last.bad ? 'ملعقة' : 'أداة دقيقة');
+        if (s.wash) { var p2 = Math.min(1, (t - s.washT) / 1200); x.fillStyle = 'rgba(224,242,254,' + .85 * p2 + ')'; x.fillRect(0, 0, 1000, 470); T(x, '🧼 غسل اليدين بالماء والصابون', 500, 240, 30, '#0369A1'); }
       }
-      ctl.appendChild(w);
     });
-    var acts = document.createElement('div'); acts.className = 'inq-acts'; ctl.appendChild(acts);
-    (o.act || []).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'inq-go'; b.innerHTML = a[0]; b.onclick = function () { a[1](s, b); }; acts.appendChild(b); });
-    if (o.cols) { var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'inq-go rec'; rb.innerHTML = '📌 سجّل في الجدول'; rb.onclick = function () { var r = o.rec(s); if (!r) return; var key = r.join('|'); if (s.rows.some(function (q) { return q.join('|') === key; })) { s.toast('هذه القراءة مسجلة من قبل'); return; } s.rows.push(r); if (s.rows.length > 8) s.rows.shift(); s.toast('✓ سُجّلت القراءة'); }; acts.appendChild(rb); }
-    // شاشات القراءة
-    var rd = root.querySelector('.inq-read'), tiles = (o.read || []).map(function (q) { var d = document.createElement('div'); d.className = 'inq-tile'; d.innerHTML = '<small>' + q[0] + '</small><b>—</b><i>' + (q[2] || '') + '</i>'; rd.appendChild(d); return d.querySelector('b'); });
-    if (!tiles.length) rd.remove();
-    // الدفتر: المهام
-    var tl = root.querySelector('.inq-tasks'), prog = root.querySelector('.inq-prog'), tab = root.querySelector('.inq-tab'), qz = root.querySelector('.inq-quiz'), endEl = root.querySelector('.inq-end');
-    var tasks = (o.tasks || []).map(function (t) { var li = document.createElement('li'); li.innerHTML = '<span class="inq-ck"></span><span>' + t[0] + '</span>'; tl.appendChild(li); return { li: li, ok: t[1], done: false }; });
-    var quiz = o.quiz || [], qi = 0, qdone = false, fin = false, lastTab = '', lastRead = [];
-    function showQuiz() {
-      if (qi >= quiz.length) { qdone = true; qz.innerHTML = ''; return; }
-      var q = quiz[qi]; qz.innerHTML = '<div class="inq-qh">❓ سؤال ' + n(qi + 1) + ' من ' + n(quiz.length) + '</div><div class="inq-qq">' + q.q + '</div><div class="inq-qo"></div><div class="inq-qf"></div>';
-      var box = qz.querySelector('.inq-qo'), fb = qz.querySelector('.inq-qf');
-      q.o.forEach(function (t, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = t; b.onclick = function () { if (i === q.a) { b.className = 'ok'; fb.innerHTML = '✅ ' + (q.why || 'إجابة صحيحة!'); fb.className = 'inq-qf ok'; box.querySelectorAll('button').forEach(function (z) { z.disabled = true; }); setTimeout(function () { qi++; showQuiz(); }, 1400); } else { b.className = 'no'; fb.innerHTML = '🤔 ' + (q.hint || 'ارجع إلى قراءاتك وجرّب مرة أخرى.'); fb.className = 'inq-qf no'; } }; box.appendChild(b); });
-    }
-    var on = true, lastT = performance.now(), stepK = -1;
-    function progress() {
-      var k = tasks.filter(function (t) { return t.done; }).length;
-      prog.textContent = '(' + n(k) + '/' + n(tasks.length) + ')';
-      if (k !== stepK) { stepK = k; api.step(k); }
-      if (k === tasks.length && !qz.dataset.on) { qz.dataset.on = 1; qz.classList.add('show'); showQuiz(); }
-      if (k === tasks.length && qdone && !fin) { fin = true; endEl.hidden = false; endEl.innerHTML = '🔎 <b>الاستنتاج:</b> ' + o.end(s); root.classList.add('done'); api.done && api.done(); }
-    }
-    progress();
-    (function loop(t) {
-      if (!on) return; var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; s.T = t;
-      if (o.tick) o.tick(s, dt);
-      x.save(); x.setTransform(DPR, 0, 0, DPR, 0, 0); o.draw(x, s, t); x.restore();
-      s.click = null; s.press = null;
-      tasks.forEach(function (q) { if (!q.done && q.ok(s)) { q.done = true; q.li.className = 'ok'; s.toast('✓ ' + q.li.textContent); } });
-      if (!fin) progress();
-      (o.read || []).forEach(function (q, i) { var v = q[1](s); if (v !== lastRead[i]) { lastRead[i] = v; tiles[i].textContent = v; } });
-      if (o.cols) { var h = s.rows.length ? '<table class="inq-t"><tr>' + o.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + s.rows.map(function (r) { return '<tr>' + r.map(function (v) { return '<td>' + n(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<div class="inq-empty">📋 جدول البيانات فارغ — سجّل قراءاتك</div>'; if (h !== lastTab) { tab.innerHTML = h; lastTab = h; } }
-      requestAnimationFrame(loop);
-    })(lastT);
-    return function () { on = false; };
-  }
-  // أدوات رسم مشتركة لمختبرات الاستقصاء
-  function benchBg(x, H, top, bot) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, top || '#F1F7FA'], [1, bot || '#E3EEF3']]); x.fillRect(0, 0, 1000, H); x.strokeStyle = 'rgba(12,53,71,.05)'; x.lineWidth = 1; for (var i = 0; i < 1000; i += 50) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (var j = 0; j < H; j += 50) { x.beginPath(); x.moveTo(0, j); x.lineTo(1000, j); x.stroke(); } }
-  function benchTop(x, Y, H) { x.fillStyle = lg(x, 0, Y, 0, Y + 18, [[0, '#CBD5E1'], [1, '#94A3B8']]); x.fillRect(0, Y, 1000, 18); x.fillStyle = '#64748B'; x.fillRect(0, Y + 18, 1000, (H || 470) - Y - 18); }
-  function gauge(x, X, Y, r, v, max, lab, col) { x.save(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(X, Y, r + 6, Math.PI, 0); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 10; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, 0); x.stroke(); x.strokeStyle = col || '#22D3EE'; x.beginPath(); x.arc(X, Y, r - 6, Math.PI, Math.PI + Math.PI * Math.max(0, Math.min(1, v / max))); x.stroke(); var a = Math.PI + Math.PI * Math.max(0, Math.min(1, v / max)); x.strokeStyle = '#F8FAFC'; x.lineWidth = 3; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * (r - 14), Y + Math.sin(a) * (r - 14)); x.stroke(); T(x, lab, X, Y + 22, 15, '#0F172A'); x.restore(); }
-  function thermo(x, X, Y, h, v, max, col) { x.fillStyle = '#fff'; rr(x, X - 9, Y, 18, h, 9); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, X - 9, Y, 18, h, 9); x.stroke(); var f = Math.max(0.03, Math.min(1, v / max)); x.fillStyle = col || '#DC2626'; rr(x, X - 5, Y + h - (h - 8) * f - 4, 10, (h - 8) * f, 5); x.fill(); x.beginPath(); x.arc(X, Y + h + 8, 14, 0, 7); x.fill(); x.strokeStyle = '#475569'; x.stroke(); }
-  /* ================= مختبرات الفصل الحادي عشر «جمرة وطاقة» — منصة الاستقصاء ================= */
-  function sky(x, H, a, b) { x.fillStyle = lg(x, 0, 0, 0, H, [[0, a], [1, b]]); x.fillRect(0, 0, 1000, H); }
-  function sunAt(x, X, Y, r, k) { glow(x, X, Y, r * 2.4, r * 2.4, '251,191,36', .35 * k); x.fillStyle = '#FBBF24'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); }
-  function tcol(t) { var u = Math.max(0, Math.min(1, (t + 20) / 120)); return u < .5 ? mix('2563EB', 'F59E0B', u * 2) : mix('F59E0B', 'DC2626', (u - .5) * 2); }
-  function bowl(x, X, Y, w, col, lab) { x.fillStyle = col; x.beginPath(); x.ellipse(X, Y, w / 2, 18, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(X - w / 2, Y); x.quadraticCurveTo(X, Y + 110, X + w / 2, Y); x.fill(); x.strokeStyle = 'rgba(15,23,42,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - w / 2 - 6, Y - 4); x.quadraticCurveTo(X, Y + 122, X + w / 2 + 6, Y - 4); x.stroke(); x.beginPath(); x.ellipse(X, Y - 4, w / 2 + 6, 20, 0, 0, 7); x.stroke(); if (lab) T(x, lab, X, Y + 100, 16, '#334155'); }
-
-  // ── ١) التجربة الاستهلالية: الأحواض الثلاثة ──
-  S.lab_hands = function (c, api) {
-    var B = [['hot', 'ساخن', 40, '#FCA5A5'], ['luke', 'فاتر', 25, '#E2E8F0'], ['cold', 'بارد بالثلج', 5, '#93C5FD']], BX = [200, 500, 800];
-    function feel(h) { if (!h.b) return '—'; var d = B[h.b][2] - h.skin; return d > 4 ? 'دافئ 🔥' : d < -4 ? 'بارد ❄' : 'معتدل'; }
-    return inq(c, api, { name: 'الأحواض الثلاثة', icon: '✋', sub: 'اختر اليد أو المقياس ثم اضغط على الحوض', h: 420,
-      init: function () { return { tool: 'R', R: { b: null, skin: 33, from: null }, L: { b: null, skin: 33, from: null }, meas: {}, coldFeel: 0, warmFeel: 0, therm: null }; },
-      ctl: [{ k: 'tool', label: 'ماذا تضع؟', opts: [['R', '✋ اليد اليمنى'], ['L', '🤚 اليد اليسرى'], ['th', '🌡 مقياس الحرارة']] }],
-      act: [['↺ أخرج اليدين', function (s) { s.R.b = s.L.b = null; s.R.skin = s.L.skin = 33; s.R.from = s.L.from = null; }]],
-      tick: function (s, dt) {
-        if (s.click) { var i = BX.findIndex(function (X) { return Math.abs(s.click[0] - X) < 120 && s.click[1] > 150; }); if (i >= 0) { if (s.tool === 'th') { s.therm = i; s.meas[i] = 1; } else { var h = s[s.tool]; if (h.b !== null && h.b !== i) h.from = h.b; h.b = i; h.t0 = 0; } } }
-        ['R', 'L'].forEach(function (k) { var h = s[k]; if (h.b === null) return; h.t0 = (h.t0 || 0) + dt; var d = feel(h); if (h.b === 1 && h.from === 0 && h.t0 > .3 && d.indexOf('بارد') === 0) s.coldFeel = 1; if (h.b === 1 && h.from === 2 && h.t0 > .3 && d.indexOf('دافئ') === 0) s.warmFeel = 1; if (h.t0 > .6 || h.b !== 1) h.skin += (B[h.b][2] - h.skin) * dt * .7; });
-      },
-      read: [['إحساس اليد اليمنى', function (s) { return feel(s.R); }, ''], ['إحساس اليد اليسرى', function (s) { return feel(s.L); }, ''], ['قراءة المقياس', function (s) { return s.therm === null ? '—' : n(B[s.therm][2]); }, '°س']],
-      tasks: [['ضع يدًا في الحوض الساخن، ثم انقلها إلى الحوض الفاتر.', function (s) { return s.coldFeel; }], ['ضع اليد الأخرى في الحوض البارد، ثم انقلها إلى الفاتر.', function (s) { return s.warmFeel; }], ['قِس درجة حرارة الأحواض الثلاثة بالمقياس.', function (s) { return s.meas[0] && s.meas[1] && s.meas[2]; }]],
-      quiz: [{ q: 'هل يمكن الاعتماد على حاسة اللمس مقياسًا لدرجة الحرارة؟', o: ['نعم، فهي دقيقة دائمًا', 'لا؛ لأن الإحساس نسبي يتأثر بما لمسته اليد قبله'], a: 1, why: 'الماء الفاتر نفسه بدا باردًا لإحدى اليدين ودافئًا للأخرى، والمقياس أعطى القيمة نفسها.' }, { q: 'لماذا شعرت اليد القادمة من الحوض الساخن ببرودة الماء الفاتر؟', o: ['لأن الطاقة الحرارية انتقلت من اليد الأسخن إلى الماء الأبرد', 'لأن درجة حرارة الماء الفاتر انخفضت فجأة', 'لأن البرودة انتقلت من الماء إلى اليد'], a: 0, why: 'تنتقل الطاقة الحرارية دائمًا من الأسخن إلى الأبرد.' }],
-      end: function () { return 'الماء الفاتر بقي ٢٥°س بحسب المقياس، لكنه بدا باردًا لليد القادمة من الماء الساخن ودافئًا للقادمة من البارد: <b>الإحساس بالسخونة والبرودة نسبي</b>، ولذلك نستخدم مقياس الحرارة.'; },
-      draw: function (x, s, t) {
-        benchBg(x, 420, '#FFF7ED', '#FFEDD5'); benchTop(x, 330, 420);
-        B.forEach(function (b, i) { var X = BX[i]; bowl(x, X, 200, 220, b[3], b[1]); if (i === 2) { x.fillStyle = 'rgba(255,255,255,.85)'; [[-50, 190], [-10, 200], [35, 192], [60, 205]].forEach(function (q) { rr(x, X + q[0], q[1], 24, 18, 4); x.fill(); }); } if (i === 0) for (var k = 0; k < 3; k++) { var u = ((t / 1400) + k / 3) % 1; x.strokeStyle = 'rgba(255,255,255,' + (.8 - u) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 30 + k * 30, 180 - u * 60); x.quadraticCurveTo(X - 20 + k * 30, 165 - u * 60, X - 30 + k * 30, 150 - u * 60); x.stroke(); } });
-        ['R', 'L'].forEach(function (k, j) { var h = s[k]; var X = h.b === null ? (j ? 120 : 880) : BX[h.b] + (j ? -40 : 40), Y = h.b === null ? 70 : 150; x.save(); x.translate(X, Y); x.fillStyle = mix('FDBA74', h.skin > 33 ? 'F87171' : '93C5FD', Math.min(1, Math.abs(h.skin - 33) / 25)); rr(x, -20, -70, 40, 90, 16); x.fill(); for (var f = 0; f < 4; f++) { rr(x, -20 + f * 10.5, 10, 9, 34, 4); x.fill(); } x.restore(); T(x, j ? 'اليسرى' : 'اليمنى', X, Y - 82, 14, '#7C2D12'); });
-        if (s.therm !== null) { var X = BX[s.therm] + 70; thermo(x, X, 90, 120, B[s.therm][2] + 10, 60, '#DC2626'); T(x, n(B[s.therm][2]) + '°س', X, 80, 16, '#7F1D1D'); }
-      } });
   };
 
-  // ── ٢) التمدد الحراري ──
-  S.lab_expand = function (c, api) {
-    return inq(c, api, { name: 'مختبر التمدد الحراري', icon: '↔', sub: 'سخّن السائل والقضيب الفلزي معًا وقارن تمددهما (مقدار التمدد مكبَّر للتوضيح)', h: 420,
-      init: function () { return { set: 20, temp: 20, view: 'normal', hi: 0, lo: 0, vLo: 0, vHi: 0 }; },
-      ctl: [{ k: 'set', label: 'السخّان', min: 0, max: 100, step: 5, unit: '°س' }, { k: 'view', label: 'العرض', opts: [['normal', '👁 عادي'], ['mol', '🔬 الجزيئات']] }],
-      tick: function (s, dt) { s.temp += (s.set - s.temp) * dt * 1.2; if (s.temp >= 78) s.hi = 1; if (s.temp <= 12) s.lo = 1; if (s.view === 'mol') { if (s.temp < 30) s.vLo = 1; if (s.temp > 70) s.vHi = 1; } },
-      read: [['درجة الحرارة', function (s) { return n(s.temp.toFixed(0)); }, '°س'], ['تمدد السائل', function (s) { return n(((s.temp - 20) * .9).toFixed(1)); }, 'مم'], ['تمدد القضيب', function (s) { return n(((s.temp - 20) * .06).toFixed(1)); }, 'مم']],
-      tasks: [['ارفع درجة الحرارة إلى ٨٠°س أو أكثر.', function (s) { return s.hi; }], ['اخفض درجة الحرارة إلى ١٠°س أو أقل ولاحظ التقلص.', function (s) { return s.lo; }], ['اعرض الجزيئات عند حرارة منخفضة ثم مرتفعة.', function (s) { return s.vLo && s.vHi; }], ['سجّل ثلاث قراءات في الجدول.', function (s) { return s.rows.length >= 3; }]],
-      cols: ['الحرارة °س', 'تمدد السائل', 'تمدد القضيب'], rec: function (s) { return [Math.round(s.temp), ((s.temp - 20) * .9).toFixed(1), ((s.temp - 20) * .06).toFixed(1)]; },
-      quiz: [{ q: 'أي المادتين تمددت أكثر عند التسخين نفسه؟', o: ['السائل', 'القضيب الفلزي', 'تمددتا بالمقدار نفسه'], a: 0, why: 'السوائل تتمدد عادةً أكثر من المواد الصلبة.' }, { q: 'لماذا تتمدد المواد عندما تزداد درجة حرارتها؟', o: ['لأن عدد جزيئاتها يزداد', 'لأن سرعة جزيئاتها تزداد فيتباعد بعضها عن بعض', 'لأن جزيئاتها تكبر'], a: 1 }],
-      end: function () { return 'كلما ارتفعت درجة الحرارة زادت سرعة الجزيئات وتباعدت فتمددت المادة، وعند التبريد تقلصت. ويعتمد مقدار التمدد على <b>نوع المادة</b> و<b>مقدار التغير في درجة الحرارة</b>؛ فالسائل تمدد أكثر بكثير من القضيب.'; },
+  /* ===== الدرس الأول: مراحل استكشاف موقع أثري ===== */
+  S.lab_dig = function (c, api) {
+    var C = 8, R = 4, X0 = 70, Y0 = 92, CW = 76, CH = 72;
+    var A = [[1, 1, 'pot', 'إناء فخاري'], [5, 2, 'bone', 'عظام'], [6, 0, 'axe', 'أداة حجرية'], [3, 3, 'ring', 'حُلي']];
+    var COL = 'أبجدهوزح';
+    function at(cx, cy) { for (var i = 0; i < A.length; i++) if (A[i][0] === cx && A[i][1] === cy) return i; return -1; }
+    function cellXY(cx, cy) { return [X0 + (C - 1 - cx) * CW, Y0 + cy * CH]; }
+    function art(x, kind, X, Y, s) {
+      x.save(); x.translate(X, Y); x.scale(s, s);
+      if (kind === 'pot') { x.fillStyle = lg(x, -20, 0, 20, 0, [[0, '#8D4A2B'], [.5, '#C4733F'], [1, '#7A3B1F']]); x.beginPath(); x.moveTo(-10, -24); x.lineTo(10, -24); x.quadraticCurveTo(26, -6, 16, 18); x.lineTo(-16, 18); x.quadraticCurveTo(-26, -6, -10, -24); x.fill(); x.strokeStyle = '#5D2E16'; x.lineWidth = 2; x.beginPath(); x.moveTo(-18, 0); x.lineTo(18, 0); x.stroke(); x.beginPath(); x.moveTo(4, -20); x.lineTo(-2, 4); x.lineTo(6, 14); x.stroke(); }
+      else if (kind === 'bone') { x.fillStyle = '#F1E7D0'; x.strokeStyle = '#B8A988'; x.lineWidth = 2; x.save(); x.rotate(-.5); rr(x, -22, -5, 44, 10, 5); x.fill(); x.stroke(); [-22, 22].forEach(function (e) { x.beginPath(); x.arc(e, -6, 7, 0, 7); x.arc(e, 6, 7, 0, 7); x.fill(); }); x.restore(); }
+      else if (kind === 'axe') { x.fillStyle = lg(x, -18, -18, 18, 18, [[0, '#9E9E9E'], [1, '#424242']]); x.beginPath(); x.moveTo(0, -24); x.quadraticCurveTo(20, -4, 6, 22); x.lineTo(-6, 22); x.quadraticCurveTo(-20, -4, 0, -24); x.fill(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; for (var k = 0; k < 4; k++) { x.beginPath(); x.moveTo(-8 + k * 4, -10 + k * 6); x.lineTo(2 + k * 3, -14 + k * 6); x.stroke(); } }
+      else { x.strokeStyle = '#D4A017'; x.lineWidth = 6; x.beginPath(); x.arc(0, 4, 13, 0, 7); x.stroke(); x.fillStyle = '#1E88E5'; x.beginPath(); x.moveTo(0, -18); x.lineTo(7, -10); x.lineTo(0, -3); x.lineTo(-7, -10); x.closePath(); x.fill(); }
+      x.restore();
+    }
+    return lab(c, api, {
+      init: function () { return { scan: -1, scanT: 0, sig: [], map: [], soil: {}, found: [], photo: 0, lab: 0, flash: 0 }; },
+      steps: [
+        { say: 'قبل الحفر: مرّر جهاز الرادار على صفوف شبكة الموقع للكشف عمّا في باطنها، وراقب شاشته.', btns: [['📡 مرّر الرادار على الصف التالي', function (s) { if (s.scan < R - 1 && !s.busy) { s.scan++; s.scanT = s.T; s.busy = 1; setTimeout(function () { A.forEach(function (a, i) { if (a[1] === s.scan) s.sig.push(i); }); s.busy = 0; }, 1600); } }]], ok: function (s) { return s.scan >= R - 1 && !s.busy; } },
+        { say: 'ارسم خريطة الموقع: اضغط على كل إشارة حمراء لتثبيت وتد مرقّم وتسجيل موقعها الدقيق قبل الحفر.', ok: function (s) { return s.map.length >= A.length; } },
+        { say: 'نقّب ببطء بالفرشاة: اضغط على كل مربع موتّد ثلاث مرات (ثلاث طبقات تربة).', ok: function (s) { return s.found.length >= A.length; } },
+        { say: 'صوّر القطع في مواقعها قبل نقلها؛ لتوثيق الموقع والاتجاه.', btns: [['📷 صوّر القطع', function (s) { s.photo = 1; s.flash = s.T; }]], ok: function (s) { return s.photo && s.T - s.flash > 700; } },
+        { say: 'رقّم القطع، ثم انقلها بحرص إلى المختبر لتنظيفها وإجراء التحاليل الكيميائية لتقدير عمرها.', btns: [['🔬 انقلها إلى المختبر', function (s) { s.lab = 1; s.labT = s.T; }]], ok: function (s) { return s.lab && s.T - s.labT > 1500; } }
+      ],
+      end: function () { return 'كشف <b>الرادار</b> مواقع القطع دون حفر، و<b>الخريطة</b> سجّلت الموقع الدقيق لكل قطعة قبل نقلها، و<b>التنقيب البطيء</b> حافظ عليها، و<b>التصوير</b> وثّق موقعها واتجاهها، ثم يقدّر <b>العمل المختبري</b> أعمارها بالتحاليل الكيميائية. العمل الميداني والعمل المختبري كلاهما مهم.'; },
       draw: function (x, s, t) {
-        benchBg(x, 420); benchTop(x, 360, 420); var e = s.temp - 20;
-        x.fillStyle = '#334155'; rr(x, 380, 300, 240, 60, 10); x.fill(); var fl = Math.max(0, s.set / 100); for (var i = 0; i < 9; i++) { x.fillStyle = 'rgba(' + (fl > .05 ? '249,115,22,' + (.4 + .5 * fl) : '148,163,184,.4') + ')'; x.beginPath(); x.ellipse(400 + i * 25, 296 - Math.sin(t / 120 + i) * 4 * fl, 8, 14 * fl + 3, 0, 0, 7); x.fill(); } T(x, 'السخّان ' + n(Math.round(s.set)) + '°', 500, 340, 16, '#F8FAFC');
-        if (s.view === 'normal') {
-          x.fillStyle = '#fff'; rr(x, 180, 60, 26, 240, 13); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, 180, 60, 26, 240, 13); x.stroke(); var h = 90 + e * 1.6; x.fillStyle = '#DC2626'; rr(x, 186, 290 - h, 14, h, 7); x.fill(); x.beginPath(); x.arc(193, 300, 22, 0, 7); x.fill(); for (i = 0; i <= 10; i++) { x.fillStyle = '#475569'; x.fillRect(210, 290 - i * 22, i % 5 ? 8 : 14, 2); } T(x, 'سائل ملوّن', 193, 345, 16, '#7F1D1D');
-          var L = 300 + e * .6; x.fillStyle = lg(x, 0, 220, 0, 250, [[0, '#E5E7EB'], [1, '#6B7280']]); rr(x, 650, 225, L, 26, 6); x.fill(); x.strokeStyle = '#94A3B8'; x.setLineDash([5, 5]); x.beginPath(); x.moveTo(950, 200); x.lineTo(950, 270); x.stroke(); x.setLineDash([]); T(x, 'الطول الأصلي', 950, 190, 13, '#475569'); T(x, 'قضيب حديد', 800, 280, 16, '#334155');
-        } else {
-          [[120, 60, 260, 230, 1], [600, 60, 340, 230, .25]].forEach(function (b, j) { x.strokeStyle = '#64748B'; x.lineWidth = 2; rr(x, b[0], b[1], b[2], b[3], 14); x.stroke(); var R = rnd(j + 4), sp = (s.temp + 30) / 60, gap = 26 + e * .12 * b[4] * 2; for (var q = 0; q < 40; q++) { var cx = b[0] + 25 + (q % 8) * gap * (b[2] / 230) * .9, cy = b[1] + 25 + Math.floor(q / 8) * gap * .9; if (cx > b[0] + b[2] - 12 || cy > b[1] + b[3] - 12) continue; var jx = Math.sin(t / (90 / sp) + q * 1.7) * 3 * sp * (j ? 1 : 2), jy = Math.cos(t / (80 / sp) + q) * 3 * sp * (j ? 1 : 2); x.fillStyle = tcol(s.temp); x.beginPath(); x.arc(cx + jx, cy + jy, 8, 0, 7); x.fill(); } T(x, j ? 'جزيئات القضيب' : 'جزيئات السائل', b[0] + b[2] / 2, b[1] + b[3] + 22, 16, '#334155'); });
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#BFE3F5'], [.16, '#F3DDB0'], [1, '#D9B47A']]); x.fillRect(0, 0, 1000, 470);
+        if (s.lab) {
+          x.fillStyle = '#EEF2FF'; x.fillRect(0, 0, 1000, 470); wood(x, 330, 140);
+          // مجهر وأنابيب
+          x.fillStyle = '#37474F'; x.fillRect(150, 300, 120, 18); x.fillRect(200, 170, 18, 132); x.save(); x.translate(212, 180); x.rotate(-.5); x.fillRect(-12, -70, 24, 90); x.restore(); x.beginPath(); x.ellipse(240, 255, 40, 8, 0, 0, 7); x.fill();
+          ['#EF5350', '#42A5F5', '#66BB6A'].forEach(function (cl, i) { var tx = 330 + i * 36; x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, tx, 200, 22, 110, 10); x.fill(); x.fillStyle = cl; rr(x, tx + 2, 260, 18, 48, 8); x.fill(); x.strokeStyle = '#90A4AE'; rr(x, tx, 200, 22, 110, 10); x.stroke(); });
+          T(x, 'المختبر: التنظيف والدراسات والتحاليل الكيميائية', 640, 60, 24, '#1E3A8A');
+          A.forEach(function (a, j) { var px = 520 + j * 115; x.fillStyle = '#fff'; rr(x, px - 48, 180, 96, 130, 12); x.fill(); art(x, a[2], px, 240, 1.4); pill(x, n(j + 1), px, 295, 16, '#1E3A8A'); T(x, a[3], px, 345, 16, '#0F172A'); });
+          T(x, 'تُقدَّر أعمار القطع بالتحاليل الكيميائية', 640, 400, 20, '#1E3A8A');
+          return;
         }
-      } });
+        T(x, 'موقع أثري مقسّم بشبكة حبال وأوتاد (منظر من أعلى)', 500, 36, 20, '#5D4037');
+        sand(x, X0, Y0, C * CW, R * CH, 11);
+        for (var cy = 0; cy < R; cy++) for (var cx = 0; cx < C; cx++) {
+          var p = cellXY(cx, cy), i = at(cx, cy), d = s.soil[cx + ',' + cy] || 0;
+          if (d) { x.fillStyle = ['#E8C78E', '#C9A06A', '#A87D4F', '#8E6A44'][d]; x.fillRect(p[0] + 3, p[1] + 3, CW - 6, CH - 6); x.strokeStyle = 'rgba(0,0,0,.25)'; x.strokeRect(p[0] + 3, p[1] + 3, CW - 6, CH - 6); }
+          if (i >= 0 && d >= 3) art(x, A[i][2], p[0] + CW / 2, p[1] + CH / 2 + 4, 1.05);
+          else if (i >= 0 && d >= 1) { x.globalAlpha = d * .25; art(x, A[i][2], p[0] + CW / 2, p[1] + CH / 2 + 4, 1.05); x.globalAlpha = 1; }
+          if (i >= 0 && s.sig.indexOf(i) >= 0 && s.map.indexOf(i) < 0) { x.strokeStyle = 'rgba(220,38,38,' + (.6 + .4 * Math.sin(t / 180)) + ')'; x.lineWidth = 4; x.beginPath(); x.arc(p[0] + CW / 2, p[1] + CH / 2, 22, 0, 7); x.stroke(); }
+          if (i >= 0 && s.map.indexOf(i) >= 0 && d < 3) { x.fillStyle = '#6D4C41'; x.fillRect(p[0] + 8, p[1] + 10, 4, 26); x.fillStyle = '#E53935'; x.beginPath(); x.moveTo(p[0] + 12, p[1] + 10); x.lineTo(p[0] + 32, p[1] + 16); x.lineTo(p[0] + 12, p[1] + 22); x.fill(); T(x, n(s.map.indexOf(i) + 1), p[0] + 20, p[1] + 20, 11, '#fff'); }
+          if (s.hover && s.hover[0] > p[0] && s.hover[0] < p[0] + CW && s.hover[1] > p[1] && s.hover[1] < p[1] + CH && s.step >= 1 && s.step <= 2) { x.strokeStyle = '#FACC15'; x.lineWidth = 3; x.strokeRect(p[0] + 2, p[1] + 2, CW - 4, CH - 4); }
+          if (s.click && s.click[0] > p[0] && s.click[0] < p[0] + CW && s.click[1] > p[1] && s.click[1] < p[1] + CH) {
+            if (s.step === 1 && i >= 0 && s.sig.indexOf(i) >= 0 && s.map.indexOf(i) < 0) s.map.push(i);
+            else if (s.step === 2 && i >= 0 && s.map.indexOf(i) >= 0 && d < 3) { s.soil[cx + ',' + cy] = d + 1; s.brushT = t; s.brushAt = [p[0] + CW / 2, p[1] + CH / 2]; if (d + 1 >= 3) s.found.push(i); }
+          }
+        }
+        // الحبال والأوتاد ورموز الشبكة
+        x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2;
+        for (var q = 0; q <= C; q++) { x.beginPath(); x.moveTo(X0 + q * CW, Y0); x.lineTo(X0 + q * CW, Y0 + R * CH); x.stroke(); }
+        for (q = 0; q <= R; q++) { x.beginPath(); x.moveTo(X0, Y0 + q * CH); x.lineTo(X0 + C * CW, Y0 + q * CH); x.stroke(); }
+        for (q = 0; q < C; q++) T(x, COL[q], X0 + (C - 1 - q) * CW + CW / 2, Y0 - 8, 16, '#5D4037');
+        for (q = 0; q < R; q++) T(x, n(q + 1), X0 - 18, Y0 + q * CH + CH / 2 + 6, 16, '#5D4037');
+        // الفرشاة والغبار
+        if (s.brushT && t - s.brushT < 500) { var bp = s.brushAt, k5 = (t - s.brushT) / 500; x.save(); x.translate(bp[0] + Math.sin(k5 * 20) * 10, bp[1] - 10); x.rotate(-.7); x.fillStyle = '#8D6E63'; x.fillRect(0, -4, 50, 8); x.fillStyle = '#FBC02D'; rr(x, -16, -8, 18, 16, 3); x.fill(); x.restore(); for (var k6 = 0; k6 < 10; k6++) { x.fillStyle = 'rgba(200,160,100,' + (1 - k5) + ')'; x.beginPath(); x.arc(bp[0] + Math.cos(k6) * 30 * k5 * 2, bp[1] + Math.sin(k6 * 2) * 20 * k5 * 2, 3, 0, 7); x.fill(); } }
+        // جهاز الرادار وشاشته
+        if (s.scan >= 0 && s.scan < R && s.step === 0) {
+          var pr = Math.min(1, (t - s.scanT) / 1600), ry = Y0 + s.scan * CH + CH / 2, rx = X0 + C * CW - pr * C * CW;
+          x.fillStyle = 'rgba(37,99,235,.18)'; x.fillRect(rx, Y0 + s.scan * CH, X0 + C * CW - rx, CH);
+          x.fillStyle = '#263238'; rr(x, rx - 22, ry - 16, 44, 32, 6); x.fill(); x.fillStyle = '#FF7043'; x.fillRect(rx - 22, ry - 4, 44, 8); x.strokeStyle = '#263238'; x.lineWidth = 4; x.beginPath(); x.moveTo(rx + 18, ry - 12); x.lineTo(rx + 44, ry - 44); x.stroke();
+        }
+        // شاشة الرادار (مقطع لباطن الأرض)
+        var SX = 700, SY = 100; x.fillStyle = '#0B1220'; rr(x, SX, SY, 280, 170, 12); x.fill(); x.strokeStyle = '#334155'; x.lineWidth = 3; rr(x, SX, SY, 280, 170, 12); x.stroke();
+        T(x, 'شاشة الرادار: مقطع تحت الأرض', SX + 140, SY + 24, 14, '#93C5FD');
+        x.strokeStyle = 'rgba(148,163,184,.35)'; x.lineWidth = 1; for (q = 0; q < 6; q++) { x.beginPath(); x.moveTo(SX + 14, SY + 40 + q * 22); x.lineTo(SX + 266, SY + 40 + q * 22); x.stroke(); }
+        if (s.scan >= 0) { var pr2 = s.scan < R ? Math.min(1, (t - s.scanT) / 1600) : 1; A.forEach(function (a) { if (a[1] !== s.scan) return; var fx = (C - 1 - a[0] + .5) / C; if (1 - pr2 > fx) return; var hx = SX + 14 + fx * 252, hy = SY + 85 + (a[0] % 3) * 18; x.strokeStyle = '#F87171'; x.lineWidth = 3; x.beginPath(); for (var u = -40; u <= 40; u += 4) { var yy = hy + u * u / 50; u === -40 ? x.moveTo(hx + u, yy) : x.lineTo(hx + u, yy); } x.stroke(); }); x.fillStyle = '#FDE68A'; x.fillRect(SX + 14 + (1 - pr2) * 252, SY + 36, 2, 126); }
+        T(x, 'القوس الأحمر = جسم مدفون', SX + 140, SY + 160, 13, '#FCA5A5');
+        // خريطة الموقع المرسومة
+        var MX = 700, MY = 285; x.fillStyle = '#FFFDF5'; rr(x, MX, MY, 280, 165, 10); x.fill(); x.strokeStyle = '#D6C7A1'; x.lineWidth = 2; rr(x, MX, MY, 280, 165, 10); x.stroke();
+        T(x, 'خريطة الموقع (مقياس الرسم: المربع = ١ م)', MX + 140, MY + 20, 13, '#5D4037');
+        var mw = 30, mh = 28, mx0 = MX + 20, my0 = MY + 30; x.strokeStyle = '#BCAAA4'; x.lineWidth = 1;
+        for (q = 0; q <= C; q++) { x.beginPath(); x.moveTo(mx0 + q * mw, my0); x.lineTo(mx0 + q * mw, my0 + R * mh); x.stroke(); }
+        for (q = 0; q <= R; q++) { x.beginPath(); x.moveTo(mx0, my0 + q * mh); x.lineTo(mx0 + C * mw, my0 + q * mh); x.stroke(); }
+        s.map.forEach(function (i, j) { var a = A[i], px = mx0 + (C - 1 - a[0]) * mw + mw / 2, py = my0 + a[1] * mh + mh / 2; x.fillStyle = '#DC2626'; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); T(x, n(j + 1), px, py + 5, 12, '#fff'); });
+        if (s.photo) { var fp = (t - s.flash) / 700; if (fp < 1) { x.fillStyle = 'rgba(255,255,255,' + (1 - fp) + ')'; x.fillRect(0, 0, 1000, 470); } pill(x, '📷 وُثّقت القطع في مواقعها', 340, 435, 17, '#1E3A8A'); }
+      }
+    });
   };
 
-  // ── ٣) مقاييس الحرارة الثلاثة ──
-  S.lab_scales = function (c, api) {
-    var SAM = { ice: ['ماء مثلج', 0], tap: ['ماء الصنبور', 25], body: ['جسم الإنسان', 37], desert: ['يوم صحراوي', 57], boil: ['ماء يغلي', 100] };
-    function F(cv) { return cv * 9 / 5 + 32; }
-    return inq(c, api, { name: 'مختبر مقاييس الحرارة', icon: '🌡', sub: 'اختر عينة أو حرّك المنزلق، وقارن قراءات المقاييس الثلاثة', h: 420,
-      init: function () { return { tc: 25, smp: 'tap', fr: 0, bo: 0, eq: 0, f86: 0, set: 25 }; },
-      ctl: [{ k: 'smp', label: 'العينة', opts: [['ice', '🧊 مثلج'], ['tap', '🚰 صنبور'], ['body', '🧍 الجسم'], ['desert', '🏜 صحراء'], ['boil', '♨ يغلي']], on: function (s, v) { s._set_set(SAM[v][1]); } }, { k: 'set', label: 'درجة حرارة حرة', min: -50, max: 120, unit: '°س' }],
-      tick: function (s, dt) { s.tc += (s.set - s.tc) * Math.min(1, dt * 10); var c = Math.round(s.tc); if (c === 0) s.fr = 1; if (c === 100) s.bo = 1; if (c === -40) s.eq = 1; if (Math.round(F(s.tc)) === 86) s.f86 = 1; },
-      read: [['سلسيوس', function (s) { return n(s.tc.toFixed(0)); }, '°س'], ['فهرنهايت', function (s) { return n(F(s.tc).toFixed(1).replace('.0', '')); }, '°ف'], ['كلفن', function (s) { return n((s.tc + 273).toFixed(0)); }, 'ك']],
-      tasks: [['اعرض درجة تجمد الماء على المقاييس الثلاثة.', function (s) { return s.fr; }], ['اعرض درجة غليان الماء.', function (s) { return s.bo; }], ['اجعل المقياس الفهرنهايتي يقرأ ٨٦°ف (مثال الكتاب).', function (s) { return s.f86; }], ['تحدٍّ: ابحث عن الدرجة التي يتساوى عندها السلسيوس والفهرنهايت.', function (s) { return s.eq; }], ['سجّل ثلاث قراءات في الجدول.', function (s) { return s.rows.length >= 3; }]],
-      cols: ['°س', '°ف', 'ك'], rec: function (s) { var c = Math.round(s.tc); return [c, (c * 9 / 5 + 32).toFixed(1).replace('.0', ''), c + 273]; },
-      quiz: [{ q: 'كم تساوي ٣٧°س على المقياس الفهرنهايتي؟', o: ['٦٩°ف', '٩٨٫٦°ف', '٣١٠°ف', '٧٢°ف'], a: 1, why: '(٩/٥)(٣٧) + ٣٢ = ٩٨٫٦°ف.' }, { q: 'أي المقاييس صفره يمثل الصفر المطلق؟', o: ['السلسيوسي', 'الفهرنهايتي', 'كلفن'], a: 2 }, { q: 'لماذا الدرجة السلسيوسية أكبر من الفهرنهايتية؟', o: ['لأن المسافة بين التجمد والغليان ١٠٠ جزء في السلسيوسي و١٨٠ في الفهرنهايتي', 'لأن السلسيوسي يبدأ من الصفر المطلق'], a: 0 }],
-      end: function () { return 'يتجمد الماء عند ٠°س = ٣٢°ف = ٢٧٣ك ويغلي عند ١٠٠°س = ٢١٢°ف = ٣٧٣ك. وللتحويل: <b>°ف = (٩/٥)°س + ٣٢</b> و<b>ك = °س + ٢٧٣</b>، والدرجة الكلفنية تساوي الدرجة السلسيوسية.'; },
+  /* ===== الدرس الثاني: تأثير عدد مرات الري في نمو النبات (الشكل 7 والجدول 1) ===== */
+  S.lab_plants = function (c, api) {
+    var H = { a: [10.5, 10.7, 9.2, 5.1], b: [10.3, 11.2, 12.0, 12.4], c: [10.8, 12.6, 14.6, 15.5] };
+    var W = [['أ', 'مرة واحدة عند بدء التجربة', 'a', 'once'], ['ب', 'يوميًّا', 'b', 'daily'], ['ج', 'مرة واحدة أسبوعيًّا', 'c', 'weekly']];
+    var K = [['نوع النبات', '🌱'], ['حجمه', '📐'], ['نوع التربة', '🟫'], ['كمية التربة', '⚖'], ['مقدار الإضاءة', '💡']];
+    var SC = 12, BASE = 395, XS = [150, 330, 510];
+    function hNow(s, key) { if (!s.wk) return 10; var w = s.wk - 1, h = H[key][w]; if (s.anim) { var p = Math.min(1, (s.T - s.anim) / 2600), prev = w ? H[key][w - 1] : 10; return prev + (h - prev) * p; } return h; }
+    function health(s, key) { var w = s.wk + (s.anim ? Math.min(1, (s.T - s.anim) / 2600) - 1 : 0); w = Math.max(0, w); return key === 'a' ? 1 - Math.min(1, w / 3.3) : key === 'b' ? 1 - Math.min(.62, w * .16) : 1; }
+    function wiltOf(s, key) { var w = s.wk + (s.anim ? Math.min(1, (s.T - s.anim) / 2600) - 1 : 0); w = Math.max(0, w); return key === 'a' ? Math.min(1, Math.max(0, (w - 1.3) / 2.2)) : key === 'b' ? Math.min(.35, w * .09) : 0; }
+    return lab(c, api, {
+      init: function () { return { set: [0, 0, 0], waterT: -9999, waterAt: 0, kept: [], wk: 0, rows: [], anim: 0 }; },
+      steps: [
+        { say: 'المتغير المستقل هو عدد مرات الري: حدّد طريقة ري كل نبات من الأصص الثلاثة المتماثلة.', bind: function (s, b) { W.forEach(function (w, i) { addBtn(b, '💧 النبات (' + w[0] + '): ' + w[1], i, function (e) { s.set[i] = 1; s.waterT = s.T; s.waterAt = i; this.setAttribute('aria-pressed', 'true'); }); }); }, ok: function (s) { return s.set.every(Boolean) && s.T - s.waterT > 1300; } },
+        { say: 'ثبّت العوامل الأخرى (الثوابت) حتى نختبر متغيرًا واحدًا فقط: اضغط على كل عامل.', bind: function (s, b) { K.forEach(function (k) { addBtn(b, '🔒 ' + k[0], k[0], function () { if (s.kept.indexOf(k[0]) < 0) s.kept.push(k[0]); this.setAttribute('aria-pressed', 'true'); }); }); }, ok: function (s) { return s.kept.length >= K.length; } },
+        { say: 'نفّذ التجربة شهرًا كاملًا: في كل أسبوع يُروى كل نبات حسب جدوله، ثم قِس طول كل نبتة بالمسطرة (المتغير التابع).', btns: [['📅 نفّذ أسبوعًا ثم قِس الأطوال', function (s) { if (s.wk < 4 && !s.busy) { s.wk++; s.anim = s.T; s.busy = 1; setTimeout(function () { s.anim = 0; s.busy = 0; s.rows.push([s.wk, H.a[s.wk - 1].toFixed(1), H.b[s.wk - 1].toFixed(1), H.c[s.wk - 1].toFixed(1)]); }, 2700); } }]], ok: function (s) { return s.wk >= 4 && !s.busy && s.rows.length >= 4; } }
+      ],
+      end: function () { return 'النبات (أ) الذي رُوي مرة واحدة أصاب الذبول الشديد جميع أوراقه وقلّ طوله، و(ب) الذي رُوي يوميًّا أصاب الذبول معظم أوراقه، أما (ج) الذي رُوي أسبوعيًّا فنما جيدًا وأوراقه نضرة خضراء. <b>الاستنتاج:</b> المناسب لنمو هذا النبات – في ظل هذه الظروف – أن يُروى مرة واحدة كل أسبوع. (القياسات من الجدول 1 في الكتاب)'; },
       draw: function (x, s, t) {
-        benchBg(x, 420, '#FFF7ED', '#FFEDD5');
-        var top = 60, bot = 330, mn = -50, mx = 120; function Y(c) { return bot - (c - mn) / (mx - mn) * (bot - top); }
-        [[260, 'فهرنهايت °ف', function (c) { return F(c); }, [-40, 32, 98.6, 212]], [500, 'سلسيوس °س', function (c) { return c; }, [-40, 0, 37, 100]], [740, 'كلفن ك', function (c) { return c + 273; }, [233, 273, 310, 373]]].forEach(function (m, j) { var X = m[0]; x.fillStyle = '#fff'; rr(x, X - 16, top - 20, 32, bot - top + 40, 16); x.fill(); x.strokeStyle = '#475569'; x.lineWidth = 2; rr(x, X - 16, top - 20, 32, bot - top + 40, 16); x.stroke(); x.fillStyle = '#DC2626'; var y = Y(s.tc); rr(x, X - 7, y, 14, bot + 10 - y, 7); x.fill(); x.beginPath(); x.arc(X, bot + 26, 20, 0, 7); x.fill();
-          [-40, 0, 37, 100].forEach(function (c, k) { var yy = Y(c); x.fillStyle = '#475569'; x.fillRect(X + 18, yy - 1, 16, 2); T(x, n(String(m[3][k])), X + 62, yy + 5, 14, '#334155'); }); T(x, m[1], X, 30, 17, '#7C2D12'); pill(x, n(m[2](s.tc).toFixed(1).replace('.0', '')), X, 395, 18, '#C2410C'); });
-        [[0, 'تجمد الماء'], [100, 'غليان الماء']].forEach(function (q) { x.strokeStyle = 'rgba(14,116,144,.5)'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(200, Y(q[0])); x.lineTo(820, Y(q[0])); x.stroke(); x.setLineDash([]); T(x, q[1], 120, Y(q[0]) + 5, 14, '#0E7490'); });
-        if (Math.round(s.tc) === -40) pill(x, '🎯 −٤٠°س = −٤٠°ف', 500, 360, 18, '#15803D');
-      } });
+        // نافذة وضوء متساوٍ ورف خشبي
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#E0F2FE'], [1, '#F8FAFC']]); x.fillRect(0, 0, 1000, 470);
+        x.fillStyle = '#FFFFFF'; rr(x, 40, 20, 580, 210, 8); x.fill(); x.fillStyle = lg(x, 0, 30, 0, 220, [[0, '#93C5FD'], [1, '#DBEAFE']]); x.fillRect(52, 32, 556, 186); x.fillStyle = '#fff'; x.fillRect(326, 32, 8, 186);
+        x.fillStyle = 'rgba(253,224,71,.16)'; x.beginPath(); x.moveTo(52, 32); x.lineTo(608, 32); x.lineTo(650, BASE); x.lineTo(20, BASE); x.closePath(); x.fill();
+        wood(x, BASE, 75);
+        W.forEach(function (w, i) {
+          var X = XS[i], key = w[2], h = hNow(s, key);
+          pot(x, X, BASE, ['C2703D', 'C2703D', 'C2703D'][i], w[0]);
+          // التربة: رطوبة ومادة بيضاء للنبات (ب)
+          var wet = key === 'b' && s.wk ? .5 : 0; if (wet) { x.fillStyle = 'rgba(30,20,10,.55)'; x.beginPath(); x.ellipse(X, BASE - 104, 58, 7, 0, 0, 7); x.fill(); var r = rnd(9); for (var q = 0; q < 10 * Math.min(1, s.wk / 2); q++) { x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(X - 45 + r() * 90, BASE - 106 + r() * 5, 2.5, 0, 7); x.fill(); } x.fillStyle = 'rgba(96,165,250,.5)'; x.beginPath(); x.ellipse(X, BASE + 4, 70, 8, 0, 0, 7); x.fill(); }
+          plant(x, X, BASE - 104, h, health(s, key), wiltOf(s, key), SC, i + 2);
+          // أوراق ساقطة
+          var fall = key === 'a' ? Math.floor(Math.max(0, s.wk - 1) * 1.4) : key === 'b' ? Math.floor(s.wk * .7) : 0; for (q = 0; q < fall; q++) { x.save(); x.translate(X - 60 - q * 14, BASE - 4); x.rotate(q); x.fillStyle = '#A1887F'; x.beginPath(); x.ellipse(0, 0, 12, 5, 0, 0, 7); x.fill(); x.restore(); }
+          ruler(x, X + 64, BASE - 104, 16, SC, s.wk && !s.anim ? H[key][s.wk - 1] : null);
+          if (s.set[i]) pill(x, '💧 ' + w[1], X, 258, 13, '#0F766E');
+        });
+        // سقي عند تحديد الجدول أو خلال الأسبوع
+        if (s.T - s.waterT < 1300) { var X1 = XS[s.waterAt]; can(x, X1 + 60, 175, .5); drops(x, X1 + 2, 190, t, 70); }
+        if (s.anim) { var p = (t - s.anim) / 2600, day = Math.min(7, 1 + Math.floor(p * 7)); var who = [1]; if (day === 1) who.push(2); var Xw = XS[who[Math.floor(t / 500) % who.length]]; if (p < .92) { can(x, Xw + 60, 175, .5); drops(x, Xw + 2, 190, t, 70); } pill(x, 'الأسبوع ' + n(s.wk) + ' · اليوم ' + n(day), 330, 290, 18, '#B45309'); }
+        // الثوابت
+        if (s.kept.length) { var kx = 610; K.forEach(function (k, j) { var ok = s.kept.indexOf(k[0]) >= 0; x.globalAlpha = ok ? 1 : .35; pill(x, (ok ? '🔒 ' : '') + k[0] + ' متساوٍ', 150 + (j % 3) * 180, 62 + Math.floor(j / 3) * 34, 14, ok ? '#334155' : '#94A3B8'); x.globalAlpha = 1; }); }
+        // التقويم والجدول
+        pill(x, 'الأسبوع: ' + n(s.wk) + ' / ٤', 820, 40, 18, '#0F766E');
+        ctable(x, 655, 62, [70, 85, 85, 85], ['الأسبوع', 'النبات أ', 'النبات ب', 'النبات ج'], [1, 2, 3, 4].map(function (w) { var r2 = s.rows[w - 1]; return r2 ? r2 : [w, '', '', '']; }), { rh: 34, hc: '#0F766E', col: function (j, i) { return i === 3 ? '#15803D' : i === 1 ? '#B91C1C' : null; } });
+        T(x, 'الجدول 1: طول النبات (سم)', 817, 255, 15, '#0F766E');
+        if (s.wk >= 2) lens(x, 860, 360, 70, function (X, Y) { x.fillStyle = '#3E2723'; x.fillRect(X - 80, Y - 80, 160, 160); var r3 = rnd(4); for (var q = 0; q < 50; q++) { x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(X - 60 + r3() * 120, Y - 50 + r3() * 100, 3 + r3() * 4, 0, 7); x.fill(); } T(x, 'مادة بيضاء ورطوبة', X, Y + 50, 13, '#FDE68A'); }, 'تربة النبات (ب)');
+      }
+    });
   };
 
-  // ── ٤) مقارنة معدلات الانصهار ──
-  S.lab_melt = function (c, api) {
-    return inq(c, api, { name: 'سباق الانصهار', icon: '🧊', sub: 'مكعب ثلج في الماء وآخر في الهواء: أيهما ينصهر أولًا؟ (نموذج مبسّط)', h: 420,
-      init: function () { return { wt: 'cold', run: 0, mW: 0, mA: 0, min: 0, runs: {} }; },
-      ctl: [{ k: 'wt', label: 'ماء الكوب', opts: [['cold', 'ماء الثلج المنصهر (١٠°س)'], ['room', 'ماء بحرارة الغرفة (٢٥°س)']], on: function (s) { s.run = 0; } }],
-      act: [['▶ ابدأ السباق', function (s) { s.run = 1; s.mW = s.mA = 0; s.min = 0; }]],
-      tick: function (s, dt) { if (!s.run) return; var tw = s.wt === 'cold' ? 10 : 25; s.min += dt * 14; s.mW = Math.min(1, s.mW + 25 * tw * dt * 14 / 18000); s.mA = Math.min(1, s.mA + 1.5 * 25 * dt * 14 / 18000); if (s.mW >= 1) { s.runs[s.wt] = 1; if (s.mA >= .999 || s.min > 70) s.run = 0; } },
-      read: [['انصهار مكعب الماء', function (s) { return n(Math.round(s.mW * 100)); }, '٪'], ['انصهار مكعب الهواء', function (s) { return n(Math.round(s.mA * 100)); }, '٪'], ['الزمن', function (s) { return n(Math.round(s.min)); }, 'دقيقة']],
-      tasks: [['شغّل السباق حتى ينصهر أحد المكعبين كليًّا.', function (s) { return s.runs.cold || s.runs.room; }], ['أعد التجربة بماء بحرارة الغرفة.', function (s) { return s.runs.cold && s.runs.room; }], ['سجّل نتيجتين في الجدول.', function (s) { return s.rows.length >= 2; }]],
-      cols: ['ماء الكوب', 'الزمن (دقيقة)', 'مكعب الهواء ٪'], rec: function (s) { if (s.mW < 1) { s.toast('انتظر حتى ينصهر مكعب الماء كليًّا', 1); return null; } return [s.wt === 'cold' ? '١٠°س' : '٢٥°س', Math.round(s.min), Math.round(s.mA * 100)]; },
-      quiz: [{ q: 'أي المكعبين انصهر أسرع؟', o: ['المكعب في الماء', 'المكعب في الهواء'], a: 0, why: 'الماء ينقل الطاقة الحرارية إلى الثلج أفضل من الهواء.' }, { q: 'أيهما أكثر عزلًا للحرارة: الماء أم الهواء؟', o: ['الماء', 'الهواء'], a: 1, why: 'لذلك تحتوي معظم المواد العازلة على فقاعات هوائية.' }],
-      end: function () { return 'انصهر المكعب الموجود في الماء أسرع من المكعب في الهواء حتى عندما كان الماء أبرد من الهواء؛ لأن <b>الماء أفضل توصيلًا للحرارة</b>، و<b>الهواء عازل جيد</b>.'; },
-      draw: function (x, s, t) {
-        benchBg(x, 420, '#F0F9FF', '#E0F2FE'); benchTop(x, 340, 420);
-        [[320, 1, s.mW], [680, 0, s.mA]].forEach(function (g) { var X = g[0]; x.fillStyle = 'rgba(255,255,255,.55)'; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 80, 140); x.lineTo(X - 66, 338); x.lineTo(X + 66, 338); x.lineTo(X + 80, 140); x.stroke(); var wl = g[1] ? 290 : 338 - g[2] * 14; if (g[1] || g[2] > 0) { x.fillStyle = 'rgba(96,165,250,.45)'; x.beginPath(); x.moveTo(X - 75, Math.min(wl, 336)); x.lineTo(X - 67, 336); x.lineTo(X + 67, 336); x.lineTo(X + 75, Math.min(wl, 336)); x.fill(); } var sz = 70 * Math.cbrt(Math.max(0, 1 - g[2])); if (sz > 2) { x.fillStyle = 'rgba(224,242,254,.95)'; x.strokeStyle = '#7DD3FC'; x.lineWidth = 2; rr(x, X - sz / 2, (g[1] ? 300 : 334) - sz, sz, sz, 8); x.fill(); x.stroke(); } T(x, g[1] ? 'مكعب في الماء' : 'مكعب في الهواء', X, 120, 18, '#0C4A6E'); x.fillStyle = '#0EA5E9'; rr(x, X - 60, 365, 120, 14, 7); x.fill(); x.fillStyle = '#22C55E'; rr(x, X - 60, 365, 120 * g[2], 14, 7); x.fill(); });
-        T(x, 'الهواء ٢٥°س', 500, 60, 16, '#475569');
-      } });
+  /* ===== الشكل 8: الفيلة والأصوات تحت السمعية ===== */
+  S.elephants = function (c) {
+    var cv = document.createElement('canvas'); cv.width = 1000; cv.height = 420; c.appendChild(cv); var x = cv.getContext('2d');
+    var d = document.createElement('div'); d.className = 'ctrl'; d.innerHTML = '<button class="btn sm" data-p="0">🔊 شغّل التسجيل للقطيع الأول (على بعد ميلين)</button><button class="btn sm" data-p="1">🔇 القطيع الثاني: مجموعة ضابطة (دون صوت)</button><div class="read" id="elR">اختر تجربة…</div>'; c.appendChild(d);
+    var st = [0, 0], t0 = 0, on = true;
+    d.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.p; st[i] = 1; if (i === 0) t0 = performance.now(); d.querySelector('#elR').innerHTML = i === 0 ? 'القطيع الأول <b>نصب آذانه وسكن في مكانه</b> عند سماع الذبذبات المنخفضة جدًّا.' : 'المجموعة الضابطة لم تُعرَّض للصوت، و<b>سلكت سلوكًا عاديًّا</b> ولم تظهر أي استجابة.'; if (st[0] && st[1]) d.querySelector('#elR').innerHTML += '<br>✅ النتائج دعمت الفرضية: الفيلة تصدر أصواتًا تحت سمعية لتتواصل فيما بينها.'; }; });
+    function ele(X, Y, s, ears, walk) {
+      x.save(); x.translate(X, Y); x.scale(s, s); shadow(x, 0, 78, 95, 12, .25);
+      var leg = function (lx, ph) { var o = walk ? Math.sin(walk + ph) * 6 : 0; x.fillStyle = '#5F6B78'; rr(x, lx + o * .3, 20, 24, 58, 10); x.fill(); x.fillStyle = '#4B5563'; rr(x, lx + o * .3 - 2, 70, 28, 10, 5); x.fill(); };
+      leg(30, 0); leg(-55, 2);
+      x.fillStyle = lg(x, 0, -60, 0, 50, [[0, '#9AA5B1'], [1, '#6B7684']]); x.beginPath(); x.ellipse(0, 0, 95, 60, 0, 0, 7); x.fill();
+      leg(55, 1); leg(-30, 3);
+      x.fillStyle = '#7B8794'; x.beginPath(); x.ellipse(-95, -30, 42, 40, 0, 0, 7); x.fill();
+      x.fillStyle = lg(x, -100, -60, -60, 20, [[0, '#A7B1BC'], [1, '#7B8794']]); x.save(); x.translate(-82, -32); x.rotate(-ears * .7); x.beginPath(); x.ellipse(18 + ears * 18, 0, 30 + ears * 12, 40, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.15)'; x.stroke(); x.restore();
+      x.strokeStyle = '#7B8794'; x.lineWidth = 18; x.lineCap = 'round'; x.beginPath(); x.moveTo(-128, -18); x.quadraticCurveTo(-150, 30, -135, 70); x.stroke(); x.lineCap = 'butt';
+      x.fillStyle = '#F5F5F4'; x.beginPath(); x.moveTo(-118, -2); x.quadraticCurveTo(-140, 12, -150, 4); x.lineTo(-116, 6); x.fill();
+      x.fillStyle = '#111'; x.beginPath(); x.arc(-108, -40, 4, 0, 7); x.fill();
+      x.restore();
+    }
+    (function loop(t) {
+      if (!on) return;
+      x.fillStyle = lg(x, 0, 0, 0, 420, [[0, '#FDE7B0'], [.45, '#F6D58A'], [.46, '#C9B458'], [1, '#9AA84A']]); x.fillRect(0, 0, 1000, 420);
+      x.fillStyle = '#6B8E23'; [[120, 175], [880, 170]].forEach(function (tr) { x.fillStyle = '#7B5A3A'; x.fillRect(tr[0] - 4, tr[1], 8, 30); x.fillStyle = '#5E7D2A'; x.beginPath(); x.ellipse(tr[0], tr[1], 60, 16, 0, 0, 7); x.fill(); });
+      x.strokeStyle = 'rgba(255,255,255,.6)'; x.setLineDash([8, 8]); x.lineWidth = 3; x.beginPath(); x.moveTo(500, 60); x.lineTo(500, 400); x.stroke(); x.setLineDash([]);
+      pill(x, 'القطيع الأول (يسمع التسجيل)', 230, 36, 17, '#3F6212'); pill(x, 'القطيع الثاني (مجموعة ضابطة)', 790, 36, 17, '#78350F');
+      var e1 = st[0] ? Math.min(1, (t - t0) / 700) : 0;
+      ele(250, 245, .85, e1, st[0] ? 0 : t / 260); ele(390, 300, .7, e1, st[0] ? 0 : t / 240 + 1);
+      ele(700, 245, .85, 0, st[1] ? t / 260 : t / 260); ele(850, 300, .7, 0, t / 250 + 2);
+      if (st[0]) {
+        x.strokeStyle = 'rgba(37,99,235,.7)'; x.lineWidth = 4; for (var k = 0; k < 4; k++) { var rp = ((t / 1100) + k / 4) % 1; x.globalAlpha = 1 - rp; x.beginPath(); x.arc(30, 250, 40 + rp * 330, -0.55, 0.55); x.stroke(); } x.globalAlpha = 1;
+        x.fillStyle = '#1F2937'; rr(x, 8, 225, 44, 50, 6); x.fill(); x.fillStyle = '#9CA3AF'; x.beginPath(); x.arc(30, 250, 14, 0, 7); x.fill();
+        pill(x, 'على بعد ميلين', 150, 395, 15, '#1E3A8A');
+        if (e1 >= 1) { pill(x, 'نصبت آذانها وسكنت!', 250, 160, 17, '#B91C1C'); }
+      }
+      // مخطط الترددات
+      var GX = 400, GY = 56; x.fillStyle = 'rgba(15,23,42,.85)'; rr(x, GX, GY, 200, 110, 10); x.fill(); T(x, 'التردد', GX + 100, GY + 20, 13, '#E2E8F0');
+      x.fillStyle = 'rgba(34,197,94,.35)'; x.fillRect(GX + 12, GY + 30, 176, 42); T(x, 'مدى سمع الإنسان', GX + 100, GY + 56, 12, '#DCFCE7');
+      x.fillStyle = 'rgba(248,113,113,.5)'; x.fillRect(GX + 12, GY + 76, 176, 24); T(x, 'تحت سمعي: الفيلة', GX + 100, GY + 93, 12, '#FEE2E2');
+      requestAnimationFrame(loop);
+    })(performance.now());
+    return function () { on = false; };
   };
 
-  // ── ٥) ملاحظة الحمل الحراري ──
-  S.lab_convect = function (c, api) {
-    var P = [];
-    return inq(c, api, { name: 'كأس الحمل الحراري', icon: '🎨', sub: 'ضع قطرة صبغة قرب قاع الكأس ولاحظ حركتها', h: 420,
-      init: function () { return { coin: 'cool', tb: 22, ts: 22, dyeCool: 0, dyeHot: 0, top: 0 }; },
-      ctl: [{ k: 'coin', label: 'قطعة النقد تحت الكأس', opts: [['cool', 'بحرارة الغرفة'], ['hot', '♨ مسخّنة في ماء يغلي']] }],
-      act: [['💧 أضف قطرة الصبغة', function (s) { P = []; for (var i = 0; i < 140; i++) P.push([500 + (Math.random() - .5) * 16, 318 + (Math.random() - .5) * 10]); if (s.coin === 'hot') s.dyeHot = 1; else s.dyeCool = 1; s.dyeT = 0; }], ['↺ ماء جديد', function () { P = []; }]],
-      tick: function (s, dt) { var hot = s.coin === 'hot'; s.tb += ((hot ? 45 : 22) - s.tb) * dt * .5; s.ts += ((hot ? 30 : 22) - s.ts) * dt * .2; var k = Math.max(0, (s.tb - 22) / 23), hi = 0; s.dyeT = (s.dyeT || 0) + dt;
-        P.forEach(function (p) { var dx = p[0] - 500, vx = 0, vy = 0; if (k > .05) { if (Math.abs(dx) < 60 && p[1] > 120) vy = -60 * k; else if (Math.abs(dx) > 115) vy = 45 * k; else if (p[1] < 135) vx = (dx > 0 ? 1 : -1) * 55 * k; if (p[1] > 290 && Math.abs(dx) > 50) vx = (dx > 0 ? -1 : 1) * 90 * k; } p[0] += (vx + (Math.random() - .5) * 18) * dt; p[1] += (vy + (Math.random() - .5) * 18) * dt; p[0] = Math.max(345, Math.min(655, p[0])); p[1] = Math.max(108, Math.min(328, p[1])); if (p[1] < 150) hi++; });
-        if (P.length && hi / P.length > .15 && s.coin === 'hot') s.top = 1; s.hiF = P.length ? hi / P.length : 0; },
-      read: [['حرارة قاع الكأس', function (s) { return n(s.tb.toFixed(0)); }, '°س'], ['حرارة سطح الماء', function (s) { return n(s.ts.toFixed(0)); }, '°س'], ['صبغة وصلت السطح', function (s) { return n(Math.round((s.hiF || 0) * 100)); }, '٪']],
-      tasks: [['أضف الصبغة وقطعة النقد بحرارة الغرفة ولاحظ.', function (s) { return s.dyeCool && s.dyeT > 3; }], ['سخّن قطعة النقد ثم أضف قطرة صبغة جديدة.', function (s) { return s.dyeHot; }], ['لاحظ ارتفاع الصبغة إلى سطح الماء.', function (s) { return s.top; }]],
-      quiz: [{ q: 'ماذا حدث للصبغة فوق قطعة النقد الساخنة؟', o: ['بقيت في القاع', 'ارتفعت إلى أعلى ثم انتشرت وهبطت عند الجوانب', 'اختفت'], a: 1 }, { q: 'لماذا ارتفع الماء الساخن إلى أعلى؟', o: ['لأن كثافته قلّت عندما تباعدت جزيئاته', 'لأن كثافته زادت', 'لأن الصبغة أخف من الماء'], a: 0, why: 'هذا هو الحمل الحراري.' }],
-      end: function () { return 'مع قطعة النقد الساخنة سخن الماء في القاع فتباعدت جزيئاته وقلت كثافته فارتفع حاملًا الصبغة، وهبط الماء الأبرد عند الجوانب ليحل محله: <b>الحمل الحراري</b> ينقل الطاقة بحركة جزيئات المائع.'; },
+  /* ===== الاستقصاء: نمذجة موقع للتنقيب عن الآثار وتبادله مع مجموعة أخرى ===== */
+  S.lab_site = function (c, api) {
+    var C = 6, R = 4, X0 = 70, Y0 = 85, CW = 86, CH = 74;
+    var IT = [['hearth', 'موقد للطبخ'], ['pit', 'حفرة نفايات'], ['wall', 'جدار واقٍ'], ['water', 'مصدر مياه'], ['tool', 'أداة']];
+    var OTHER = [[1, 0, 0], [4, 1, 1], [2, 2, 2], [0, 3, 3], [5, 3, 4]];
+    var COL = 'أبجدهو';
+    function item(x, k, X, Y) {
+      if (k === 0) { for (var i = 0; i < 8; i++) { var a = i / 8 * 7; x.fillStyle = '#8D8D8D'; x.beginPath(); x.arc(X + Math.cos(a) * 22, Y + Math.sin(a) * 16, 7, 0, 7); x.fill(); } x.fillStyle = '#3E2723'; x.beginPath(); x.ellipse(X, Y, 14, 9, 0, 0, 7); x.fill(); x.fillStyle = '#FF7043'; x.beginPath(); x.moveTo(X - 6, Y); x.quadraticCurveTo(X, Y - 22, X + 6, Y); x.fill(); }
+      else if (k === 1) { x.fillStyle = '#3F2A14'; x.beginPath(); x.ellipse(X, Y, 28, 18, 0, 0, 7); x.fill(); x.fillStyle = '#795548'; x.beginPath(); x.ellipse(X, Y - 3, 20, 11, 0, 0, 7); x.fill(); x.fillStyle = '#E0D6C2'; x.fillRect(X - 6, Y - 5, 12, 4); }
+      else if (k === 2) { for (var j = 0; j < 3; j++) { x.fillStyle = j % 2 ? '#A1452B' : '#B85A3A'; x.fillRect(X - 34 + j * 23, Y - 10, 21, 10); x.fillRect(X - 23 + j * 23, Y + 1, 21, 10); } }
+      else if (k === 3) { x.fillStyle = rg(x, X, Y, 2, 30, [[0, '#7DD3FC'], [1, '#0369A1']]); x.beginPath(); x.ellipse(X, Y, 30, 18, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.ellipse(X - 6, Y - 4, 12, 4, 0, 0, 7); x.stroke(); }
+      else { x.fillStyle = '#616161'; x.beginPath(); x.moveTo(X - 4, Y - 22); x.quadraticCurveTo(X + 16, Y - 4, X + 4, Y + 18); x.lineTo(X - 6, Y + 18); x.quadraticCurveTo(X - 18, Y - 4, X - 4, Y - 22); x.fill(); }
+    }
+    function cell(s, P) { if (!P) return null; var cx = C - 1 - Math.floor((P[0] - X0) / CW), cy = Math.floor((P[1] - Y0) / CH); return P[0] >= X0 && cx >= 0 && cx < C && cy >= 0 && cy < R ? [cx, cy] : null; }
+    function mapDraw(x, X, Y, title, list, col) {
+      x.fillStyle = '#FFFDF5'; rr(x, X, Y, 200, 170, 10); x.fill(); x.strokeStyle = '#D6C7A1'; x.lineWidth = 2; rr(x, X, Y, 200, 170, 10); x.stroke(); T(x, title, X + 100, Y + 22, 14, '#5D4037');
+      var mw = 28, mh = 28, mx = X + 16, my = Y + 34; x.strokeStyle = '#BCAAA4'; x.lineWidth = 1;
+      for (var q = 0; q <= C; q++) { x.beginPath(); x.moveTo(mx + q * mw, my); x.lineTo(mx + q * mw, my + R * mh); x.stroke(); }
+      for (q = 0; q <= R; q++) { x.beginPath(); x.moveTo(mx, my + q * mh); x.lineTo(mx + C * mw, my + q * mh); x.stroke(); }
+      list.forEach(function (m) { x.fillStyle = col; x.beginPath(); x.arc(mx + (C - 1 - m[0]) * mw + mw / 2, my + m[1] * mh + mh / 2, 8, 0, 7); x.fill(); T(x, n(m[2] + 1), mx + (C - 1 - m[0]) * mw + mw / 2, my + m[1] * mh + mh / 2 + 4, 10, '#fff'); });
+    }
+    return lab(c, api, {
+      init: function () { return { typ: 0, mine: [], sand: 0, sandT: 0, swap: 0, dug: {}, found: [] }; },
+      steps: [
+        { say: 'صمّم موقعك داخل الصندوق الشفاف: اختر نوع البقايا ثم اضغط على مربع لوضعها (منطقة عاش فيها ناس). ضع القطع الخمس.', bind: function (s, b) { IT.forEach(function (t, i) { addBtn(b, ['🔥', '⚫', '🧱', '💧', '🪓'][i] + ' ' + t[1], i, function () { pick(b, s, 'typ', i); }); }); pick(b, s, 'typ', 0); }, ok: function (s) { return s.mine.length >= 5; } },
+        { say: 'سُجّلت خريطة موقعك بمقياس رسم (المربع = ١ م). غطِّ موقعك بالرمل.', btns: [['⏳ غطِّ بالرمل', function (s) { s.sand = 1; s.sandT = s.T; }]], ok: function (s) { return s.sand && s.T - s.sandT > 1400; } },
+        { say: 'استبدل بنموذجك نموذج مجموعة أخرى، واحتفظ بخريطتك مؤقتًا.', btns: [['🔄 تبادل النماذج', function (s) { s.swap = 1; }]], ok: function (s) { return s.swap; } },
+        { say: 'اكشف الموقع ببطء بالفرشاة: اضغط على المربع مرتين لإزالة الرمل، وتُرسم كل قطعة تكتشفها على خريطتك.', ok: function (s) { return s.found.length >= OTHER.length; } }
+      ],
+      end: function () { return 'تطابقت خريطتك مع خريطة المجموعة التي صممت الموقع لأنك سجّلت موقع كل قطعة بدقة وبمقياس الرسم نفسه. ساعدتك <b>الخريطة</b> على حفظ معلومات الموقع بعد التنقيب، و<b>الكشف البطيء بالفرشاة</b> على عدم الإضرار بالقطع؛ وهكذا يعمل علماء الآثار.'; },
       draw: function (x, s, t) {
-        benchBg(x, 420, '#FEF2F2', '#FFE4E6'); benchTop(x, 352, 420);
-        x.fillStyle = tcol(s.tb); x.beginPath(); x.ellipse(500, 345, 50, 10, 0, 0, 7); x.fill(); if (s.coin === 'hot') glow(x, 500, 340, 120, 40, '239,68,68', .35);
-        x.fillStyle = 'rgba(219,234,254,.6)'; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(340, 90); x.lineTo(340, 334); x.lineTo(660, 334); x.lineTo(660, 90); x.fill(); x.stroke(); x.fillStyle = 'rgba(147,197,253,.25)'; x.fillRect(343, 104, 314, 228);
-        P.forEach(function (p) { x.fillStyle = 'rgba(190,24,93,.55)'; x.beginPath(); x.arc(p[0], p[1], 4, 0, 7); x.fill(); });
-        if (s.coin === 'hot' && s.tb > 30) { x.strokeStyle = 'rgba(220,38,38,.6)'; x.lineWidth = 3; [[500, 300, 500, 140], [520, 125, 610, 125], [630, 140, 630, 300], [480, 125, 390, 125], [370, 140, 370, 300]].forEach(function (a) { x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(a[2], a[3]); x.stroke(); var an = Math.atan2(a[3] - a[1], a[2] - a[0]); x.beginPath(); x.moveTo(a[2], a[3]); x.lineTo(a[2] - 12 * Math.cos(an - .4), a[3] - 12 * Math.sin(an - .4)); x.lineTo(a[2] - 12 * Math.cos(an + .4), a[3] - 12 * Math.sin(an + .4)); x.fill(); }); }
-        T(x, 'قطعة النقد', 500, 385, 15, '#F8FAFC'); T(x, 'كأس ٢٥٠ مل', 760, 120, 16, '#7F1D1D');
-      } });
-  };
-
-  // ── ٦) الحرارة النوعية: الرمل والماء ──
-  S.lab_sand = function (c, api) {
-    return inq(c, api, { name: 'شاطئ التجارب: رمل وماء', icon: '🏖', sub: 'قارن تغيّر حرارة الرمل والماء نهارًا وليلًا (نموذج مبسّط)', h: 420,
-      init: function () { return { tod: 'day', sT: 25, wT: 25, hr: 0, dayH: 0, nightH: 0 }; },
-      ctl: [{ k: 'tod', label: 'الوقت', opts: [['day', '☀ نهار'], ['night', '🌙 ليل']] }],
-      act: [['⏩ مرّت ساعة', function (s) { var e = s.tod === 'day' ? 45 : 12; s.sT += (e - s.sT) * .35; s.wT += (e - s.wT) * .07; s.hr++; if (s.tod === 'day') s.dayH++; else s.nightH++; }], ['↺ من جديد', function (s) { s.sT = s.wT = 25; s.hr = s.dayH = s.nightH = 0; }]],
-      read: [['حرارة الرمل', function (s) { return n(s.sT.toFixed(1)); }, '°س'], ['حرارة الماء', function (s) { return n(s.wT.toFixed(1)); }, '°س'], ['الساعات', function (s) { return n(s.hr); }, '']],
-      tasks: [['مرّر ٣ ساعات نهارًا وقارن الحرارتين.', function (s) { return s.dayH >= 3; }], ['انتقل إلى الليل ومرّر ٣ ساعات.', function (s) { return s.nightH >= 3; }], ['سجّل قراءتين (نهار وليل) في الجدول.', function (s) { return s.rows.length >= 2; }]],
-      cols: ['الوقت', 'الرمل °س', 'الماء °س'], rec: function (s) { return [s.tod === 'day' ? 'نهار' : 'ليل', s.sT.toFixed(1), s.wT.toFixed(1)]; },
-      quiz: [{ q: 'أيهما سخن أسرع في النهار؟', o: ['الرمل', 'الماء'], a: 0 }, { q: 'لماذا تتغير حرارة الرمل أسرع من الماء؟', o: ['لأن حرارته النوعية أقل', 'لأن حرارته النوعية أعلى', 'لأنه أثقل'], a: 0, why: 'المواد ذات الحرارة النوعية العالية تحتاج إلى طاقة أكبر لرفع درجة حرارتها.' }, { q: 'في النهار، من أين تهب النسمات الباردة على الشاطئ؟', o: ['من البحر نحو اليابسة', 'من اليابسة نحو البحر'], a: 0, why: 'يسخن الهواء فوق اليابسة ويرتفع، ويحل محله الهواء البارد من فوق البحر.' }],
-      end: function () { return 'سخن الرمل نهارًا وبرد ليلًا أسرع بكثير من الماء؛ لأن <b>الحرارة النوعية للرمل أقل</b>. وهذا الفرق يسبب حركة الهواء على الشاطئ بالحمل الطبيعي.'; },
-      draw: function (x, s, t) {
-        var day = s.tod === 'day'; sky(x, 420, day ? '#7DD3FC' : '#0F172A', day ? '#E0F2FE' : '#1E3A5F'); if (day) sunAt(x, 160, 70, 36, 1); else { x.fillStyle = '#F8FAFC'; x.beginPath(); x.arc(160, 70, 26, 0, 7); x.fill(); x.fillStyle = '#0F172A'; x.beginPath(); x.arc(172, 62, 24, 0, 7); x.fill(); }
-        x.fillStyle = mix('2563EB', 'F59E0B', Math.max(0, Math.min(1, (s.wT - 10) / 40))); x.fillRect(0, 260, 520, 160); x.fillStyle = mix('FDE68A', 'DC2626', Math.max(0, Math.min(1, (s.sT - 10) / 50))); x.beginPath(); x.moveTo(480, 420); x.lineTo(520, 260); x.lineTo(1000, 250); x.lineTo(1000, 420); x.fill();
-        thermo(x, 260, 120, 120, s.wT, 50, '#2563EB'); T(x, n(s.wT.toFixed(1)) + '°', 260, 108, 16, day ? '#0C4A6E' : '#E0F2FE'); thermo(x, 760, 110, 120, s.sT, 50, '#DC2626'); T(x, n(s.sT.toFixed(1)) + '°', 760, 98, 16, day ? '#7F1D1D' : '#FEE2E2');
-        var dir = s.sT > s.wT + .5 ? 1 : s.sT < s.wT - .5 ? -1 : 0; if (dir) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 4; for (var i = 0; i < 3; i++) { var u = ((t / 1600) + i / 3) % 1, X = dir > 0 ? 250 + u * 400 : 750 - u * 400; x.beginPath(); x.moveTo(X, 235); x.lineTo(X + 40 * dir, 235); x.stroke(); x.beginPath(); x.moveTo(X + 40 * dir, 235); x.lineTo(X + 28 * dir, 228); x.lineTo(X + 28 * dir, 242); x.fill(); } T(x, dir > 0 ? 'نسيم البحر ←' : '→ نسيم البر', 500, 215, 16, day ? '#0C4A6E' : '#E0F2FE'); }
-        pill(x, 'الماء', 260, 395, 17, '#1E3A8A'); pill(x, 'الرمل', 760, 395, 17, '#92400E');
-      } });
-  };
-
-  // ── ٧) المحرك الرباعي الأشواط ──
-  S.lab_engine = function (c, api) {
-    var ST = ['الحقن', 'الضغط', 'الاشتعال', 'العادم'];
-    function stroke(s, k) { if (s.anim > 0) return; if (s.auto) { s.toast('أوقف التشغيل التلقائي أولًا', 1); return; } if (k !== s.next) { s.bad++; s.toast('ليس هذا هو الشوط التالي! الشوط التالي يبدأ بـ' + ['الحقن', 'الضغط', 'الاشتعال', 'العادم'][s.next].slice(0, 1) + '…', 1); return; } s.anim = 1; s.cur = k; }
-    return inq(c, api, { name: 'ورشة المحرك الرباعي الأشواط', icon: '⚙', sub: 'شغّل الأشواط يدويًّا بالترتيب الصحيح، ثم شغّل المحرك تلقائيًّا', h: 420,
-      init: function () { return { type: 'gas', ang: 0, anim: 0, cur: 0, next: 0, cycles: 0, manual: 0, auto: 0, rpm: 2, bad: 0, diesel: 0, autoC: 0 }; },
-      ctl: [{ k: 'type', label: 'نوع المحرك', opts: [['gas', '⛽ بنزين'], ['diesel', '🛢 ديزل']] }, { k: 'rpm', label: 'السرعة', min: 1, max: 4, unit: '' }],
-      act: [['⬇ الحقن', function (s) { stroke(s, 0); }], ['⬆ الضغط', function (s) { stroke(s, 1); }], ['💥 الاشتعال', function (s) { stroke(s, 2); }], ['⬆ العادم', function (s) { stroke(s, 3); }], ['▶/⏸ تلقائي', function (s) { s.auto = 1 - s.auto; s.anim = 0; }]],
-      tick: function (s, dt) {
-        if (s.anim > 0) { var d = dt * Math.PI * 1.4; s.ang += d; s.anim -= d / Math.PI; if (s.anim <= 0) { s.anim = 0; s.ang = Math.round(s.ang / Math.PI) * Math.PI; s.next = (s.cur + 1) % 4; if (s.cur === 3) { s.cycles++; s.manual++; } } }
-        if (s.auto) { var before = Math.floor(s.ang / (4 * Math.PI)); s.ang += dt * s.rpm * 4; s.cur = Math.floor(s.ang / Math.PI) % 4; var after = Math.floor(s.ang / (4 * Math.PI)); if (after > before) { s.cycles++; s.autoC++; if (s.type === 'diesel') s.diesel++; } }
-      },
-      read: [['الشوط الحالي', function (s) { return ST[s.cur]; }, ''], ['الدورات الكاملة', function (s) { return n(s.cycles); }, ''], ['الصمامات', function (s) { return s.cur === 0 ? 'الحقن مفتوح' : s.cur === 3 ? 'العادم مفتوح' : 'مغلقان'; }, ''], ['الشرارة', function (s) { return s.type === 'diesel' ? 'لا (اشتعال بالضغط)' : s.cur === 2 ? 'نعم ⚡' : '—'; }, '']],
-      tasks: [['نفّذ دورة كاملة يدويًّا بالأشواط الأربعة بالترتيب الصحيح.', function (s) { return s.manual >= 1; }], ['شغّل المحرك تلقائيًّا ٥ دورات.', function (s) { return s.autoC >= 5; }], ['جرّب محرك الديزل تلقائيًّا ولاحظ غياب الشرارة.', function (s) { return s.diesel >= 2; }]],
-      quiz: [{ q: 'في أي شوط تدفع الغازات الحارة المكبس إلى أسفل؟', o: ['الحقن', 'الضغط', 'الاشتعال', 'العادم'], a: 2 }, { q: 'لماذا لا يحتاج محرك الديزل إلى شمعة احتراق؟', o: ['لأنه يضغط الهواء بدرجة عالية فترتفع حرارته ويشتعل الوقود', 'لأنه لا يحرق وقودًا', 'لأنه يعمل بالكهرباء'], a: 0 }, { q: 'ما التحول الرئيس للطاقة في المحرك الحراري؟', o: ['من حرارية إلى ميكانيكية', 'من ميكانيكية إلى حرارية', 'من كهربائية إلى ضوئية'], a: 0 }],
-      end: function () { return 'في كل دورة: <b>الحقن ← الضغط ← الاشتعال ← العادم</b>؛ وشوط الاشتعال وحده يدفع المكبس فيدير المحور الرئيس، فتتحول الطاقة الحرارية إلى طاقة ميكانيكية. ومحرك الديزل يشتعل وقوده بحرارة الهواء المضغوط دون شمعة.'; },
-      draw: function (x, s, t) {
-        benchBg(x, 420, '#EFF6FF', '#DBEAFE');
-        var cx = 420, cyTop = 70, crank = 330, R = 46, a = s.ang, py = crank - R * Math.cos(a) - 150; // موضع المكبس
-        x.fillStyle = '#CBD5E1'; rr(x, cx - 90, cyTop, 180, 250, 10); x.fill(); x.fillStyle = s.cur === 2 ? 'rgba(249,115,22,' + (.4 + .4 * Math.abs(Math.sin(t / 60))) + ')' : s.cur === 3 ? 'rgba(100,116,139,.5)' : s.cur === 0 ? 'rgba(125,211,252,.55)' : 'rgba(253,224,71,.5)'; x.fillRect(cx - 80, cyTop + 10, 160, py - cyTop - 10);
-        x.fillStyle = '#64748B'; rr(x, cx - 80, py, 160, 50, 6); x.fill(); x.fillStyle = '#475569'; x.fillRect(cx - 80, py + 10, 160, 4); x.fillRect(cx - 80, py + 22, 160, 4);
-        var kx = cx + R * Math.sin(a), ky = crank - R * Math.cos(a); x.strokeStyle = '#334155'; x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx, py + 40); x.lineTo(kx, ky); x.stroke(); x.lineWidth = 1; x.fillStyle = '#1E293B'; x.beginPath(); x.arc(cx, crank, 30, 0, 7); x.fill(); x.fillStyle = '#F59E0B'; x.beginPath(); x.arc(kx, ky, 9, 0, 7); x.fill();
-        [[cx - 50, s.cur === 0, 'صمام الحقن'], [cx + 50, s.cur === 3, 'صمام العادم']].forEach(function (v) { x.fillStyle = '#475569'; x.fillRect(v[0] - 4, cyTop - 40, 8, 40 + (v[1] ? 14 : 0)); x.fillStyle = v[1] ? '#22C55E' : '#64748B'; x.beginPath(); x.ellipse(v[0], cyTop + (v[1] ? 14 : 2), 18, 5, 0, 0, 7); x.fill(); T(x, v[2], v[0], cyTop - 50, 13, '#1E3A8A'); });
-        if (s.type === 'gas') { x.fillStyle = '#94A3B8'; x.fillRect(cx - 5, cyTop - 30, 10, 32); if (s.cur === 2) { x.strokeStyle = '#FDE047'; x.lineWidth = 3; for (var i = 0; i < 6; i++) { var an = i * 1.05 + t / 200; x.beginPath(); x.moveTo(cx, cyTop + 6); x.lineTo(cx + Math.cos(an) * 22, cyTop + 6 + Math.abs(Math.sin(an)) * 22); x.stroke(); } } }
-        if (s.cur === 0) for (i = 0; i < 6; i++) { var u = ((t / 700) + i / 6) % 1; x.fillStyle = 'rgba(14,165,233,.7)'; x.beginPath(); x.arc(cx - 50 + Math.sin(u * 6) * 8, cyTop + u * (py - cyTop), 4, 0, 7); x.fill(); }
-        if (s.cur === 3) for (i = 0; i < 6; i++) { u = ((t / 700) + i / 6) % 1; x.fillStyle = 'rgba(71,85,105,.7)'; x.beginPath(); x.arc(cx + 50, py - u * (py - cyTop + 40), 6, 0, 7); x.fill(); }
-        ST.forEach(function (n2, k) { var X = 640, Y = 90 + k * 64, on = s.cur === k; x.fillStyle = on ? ['#0EA5E9', '#EAB308', '#F97316', '#64748B'][k] : '#F1F5F9'; rr(x, X, Y, 300, 50, 12); x.fill(); x.strokeStyle = !s.auto && s.next === k ? '#1D4ED8' : 'transparent'; x.lineWidth = 3; rr(x, X, Y, 300, 50, 12); x.stroke(); T(x, n(k + 1) + '  شوط ' + n2, X + 150, Y + 33, 19, on ? '#fff' : '#334155'); });
-        if (!s.auto) T(x, 'الإطار الأزرق = الشوط التالي', 790, 365, 14, '#1D4ED8');
-        T(x, 'المحور الرئيس', cx, 395, 14, '#1E293B');
-      } });
-  };
-
-  // ── ٨) دورة الثلاجة ──
-  S.lab_fridge = function (c, api) {
-    var PATH = [[260, 330, 'valve'], [260, 110, 'evap'], [420, 110, 'evap'], [420, 330, 'evap'], [600, 330, 'comp'], [760, 330, 'cond'], [760, 110, 'cond'], [900, 110, 'cond'], [900, 380, 'cond'], [260, 380, 'cond']];
-    var TT = { valve: -20, evap: -8, comp: 50, cond: 32 }, NM = { valve: 'صمام التمدد', evap: 'أنابيب التبخير داخل الثلاجة', comp: 'المضخة الضاغطة', cond: 'ملفات التكثيف خارج الثلاجة' };
-    function seg(u) { var L = PATH.length, i = Math.floor(u * L) % L, f = u * L - Math.floor(u * L), a = PATH[i], b = PATH[(i + 1) % L]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2]]; }
-    return inq(c, api, { name: 'دورة الثلاجة', icon: '❄', sub: 'شغّل الضاغطة، وتتبّع غاز التبريد، واضغط على الأجزاء لقراءة حرارته (قيم تقريبية للمحاكاة)', h: 420,
-      init: function () { return { on: 0, door: 'closed', tin: 24, tk: 24, u: 0, probe: null, probed: {}, cold: 0, open: 0 }; },
-      ctl: [{ k: 'door', label: 'باب الثلاجة', opts: [['closed', '🚪 مغلق'], ['open', '🚪 مفتوح']] }],
-      act: [['⏻ شغّل/أوقف الضاغطة', function (s) { s.on = 1 - s.on; }]],
-      tick: function (s, dt) { if (s.on) s.u = (s.u + dt * .07) % 1; var target = s.on ? (s.door === 'open' ? 18 : 3) : 24; s.tin += (target - s.tin) * dt * .25; s.tk += ((s.on ? (s.door === 'open' ? 26 : 24.4) : 24) - s.tk) * dt * .3; if (s.on && s.door === 'closed' && s.tin < 8) s.cold = 1; if (s.on && s.door === 'open' && s.tk > 25) s.open = 1;
-        if (s.click) { var best = null, bd = 60; [['valve', 260, 345], ['evap', 340, 200], ['comp', 600, 330], ['cond', 830, 220]].forEach(function (q) { var d = Math.hypot(s.click[0] - q[1], s.click[1] - q[2]); if (d < bd) { bd = d; best = q[0]; } }); if (best) { s.probe = best; s.probed[best] = 1; } } },
-      read: [['داخل الثلاجة', function (s) { return n(s.tin.toFixed(1)); }, '°س'], ['المطبخ', function (s) { return n(s.tk.toFixed(1)); }, '°س'], ['غاز التبريد هنا', function (s) { return s.probe && s.on ? n(TT[s.probe]) : '—'; }, '°س'], ['الجزء المختار', function (s) { return s.probe ? NM[s.probe].split(' ')[0] + ' ' + (NM[s.probe].split(' ')[1] || '') : '—'; }, '']],
-      tasks: [['شغّل الضاغطة وأغلق الباب حتى تنخفض الحرارة داخلها تحت ٨°س.', function (s) { return s.cold; }], ['اضغط على صمام التمدد ثم على المضخة الضاغطة لتقرأ حرارة الغاز في كلٍّ منهما.', function (s) { return s.probed.valve && s.probed.comp && s.on; }], ['اضغط على ملفات التكثيف خلف الثلاجة.', function (s) { return s.probed.cond; }], ['افتح الباب والضاغطة تعمل، وراقب حرارة المطبخ.', function (s) { return s.open; }]],
-      quiz: [{ q: 'هل يبرد المطبخ إذا تركنا باب الثلاجة مفتوحًا؟', o: ['نعم يبرد', 'لا؛ فالحرارة تُطرد في المطبخ نفسه وتزداد قليلًا'], a: 1 }, { q: 'أين يفقد غاز التبريد الطاقة الحرارية؟', o: ['في أنابيب التبخير داخل الثلاجة', 'في ملفات التكثيف خارج الثلاجة', 'في صمام التمدد'], a: 1 }, { q: 'ماذا يحدث لغاز التبريد عندما يُضغط في المضخة الضاغطة؟', o: ['يسخن أعلى من حرارة الغرفة', 'يبرد كثيرًا', 'يتجمد'], a: 0 }],
-      end: function () { return 'غاز التبريد يبرد كثيرًا بعد <b>صمام التمدد</b> فيمتص الطاقة الحرارية من داخل الثلاجة، ثم <b>تضغطه المضخة</b> فيسخن أعلى من حرارة الغرفة ويفقد الطاقة في <b>ملفات التكثيف</b> خارجها. فالثلاجة تنقل الحرارة ولا تبرد المطبخ.'; },
-      draw: function (x, s, t) {
-        benchBg(x, 420, '#F8FAFC', '#E2E8F0');
-        x.fillStyle = mix('E0F2FE', 'FED7AA', Math.max(0, Math.min(1, (s.tin - 3) / 21))); rr(x, 200, 60, 280, 300, 16); x.fill(); x.strokeStyle = '#64748B'; x.lineWidth = 4; rr(x, 200, 60, 280, 300, 16); x.stroke(); if (s.door === 'open') { x.fillStyle = 'rgba(203,213,225,.9)'; x.beginPath(); x.moveTo(200, 60); x.lineTo(120, 90); x.lineTo(120, 330); x.lineTo(200, 360); x.fill(); } T(x, 'داخل الثلاجة ' + n(s.tin.toFixed(1)) + '°', 340, 50, 16, '#0C4A6E');
-        x.strokeStyle = '#94A3B8'; x.lineWidth = 8; x.lineJoin = 'round'; x.beginPath(); PATH.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.stroke(); x.lineWidth = 1;
-        x.fillStyle = '#334155'; x.beginPath(); x.arc(600, 330, 30, 0, 7); x.fill(); T(x, 'الضاغطة', 600, 380, 14, '#334155'); if (s.on) { x.save(); x.translate(600, 330); x.rotate(t / 150); x.fillStyle = '#F8FAFC'; x.fillRect(-3, -22, 6, 44); x.restore(); }
-        x.fillStyle = '#B45309'; x.beginPath(); x.moveTo(250, 335); x.lineTo(270, 335); x.lineTo(260, 355); x.fill(); T(x, 'صمام التمدد', 300, 405, 14, '#B45309');
-        for (var i = 0; i < 6; i++) { x.strokeStyle = s.on ? 'rgba(239,68,68,.6)' : '#CBD5E1'; x.lineWidth = 5; x.beginPath(); x.moveTo(770, 130 + i * 40); x.lineTo(890, 130 + i * 40); x.stroke(); } T(x, 'ملفات التكثيف', 830, 95, 14, '#7F1D1D');
-        if (s.on) for (i = 0; i < 12; i++) { var p = seg((s.u + i / 12) % 1); x.fillStyle = tcol(TT[p[2]]); x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
-        if (s.on) { for (i = 0; i < 3; i++) { var u = ((t / 1500) + i / 3) % 1; x.strokeStyle = 'rgba(239,68,68,' + (.7 - u * .6) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(920, 150 + i * 60); x.lineTo(950 + u * 40, 150 + i * 60); x.stroke(); } }
-        if (s.probe) pill(x, '🌡 ' + NM[s.probe] + (s.on ? ': ' + n(TT[s.probe]) + '°س' : ' (الضاغطة متوقفة)'), 560, 30, 15, '#1D4ED8');
-        T(x, 'المطبخ ' + n(s.tk.toFixed(1)) + '°', 90, 400, 15, '#7C2D12');
-      } });
-  };
-
-  // ── ٩) الاستقصاء: الأكواب العازلة ──
-  S.lab_cups = function (c, api) {
-    var KM = { al: [.09, 'ألومنيوم', '#9CA3AF'], gl: [.06, 'زجاج', '#BAE6FD'], pp: [.05, 'ورق', '#FEF3C7'], pl: [.045, 'بلاستيك', '#FBCFE8'], fm: [.02, 'فلين', '#F8FAFC'] };
-    return inq(c, api, { name: 'مختبر الأكواب العازلة', icon: '☕', sub: 'اسكب ماءً ساخنًا (٨٠°س) وقِس تبريده خلال ٢٠ دقيقة (نموذج مبسّط)', h: 420,
-      init: function () { return { cup: 'al', lid: 'no', run: 0, min: 0, temp: 25, curves: [], cur: [], mats: {}, lids: {} }; },
-      ctl: [{ k: 'cup', label: 'مادة الكوب', opts: [['al', 'ألومنيوم'], ['gl', 'زجاج'], ['pp', 'ورق'], ['pl', 'بلاستيك'], ['fm', 'فلين']], on: function (s) { s.run = 0; } }, { k: 'lid', label: 'الغطاء', opts: [['no', 'بدون'], ['yes', 'بغطاء']], on: function (s) { s.run = 0; } }],
-      act: [['☕ اسكب وابدأ القياس', function (s) { s.run = 1; s.min = 0; s.temp = 80; s.cur = [[0, 80]]; }]],
-      tick: function (s, dt) { if (!s.run || s.min >= 20) return; var k = KM[s.cup][0] * (s.lid === 'yes' ? .65 : 1); s.min = Math.min(20, s.min + dt * 2.5); s.temp = 25 + 55 * Math.exp(-k * s.min); if (s.cur.length === 0 || s.min - s.cur[s.cur.length - 1][0] > .5) s.cur.push([s.min, s.temp]); if (s.min >= 20) { s.curves.push({ c: KM[s.cup][2], p: s.cur.slice(), lab: KM[s.cup][1] + (s.lid === 'yes' ? '+غطاء' : '') }); if (s.curves.length > 5) s.curves.shift(); s.mats[s.cup] = 1; (s.lids[s.cup] = s.lids[s.cup] || {})[s.lid] = 1; } },
-      read: [['درجة الحرارة', function (s) { return n(s.temp.toFixed(1)); }, '°س'], ['الزمن', function (s) { return n(Math.round(s.min)); }, 'دقيقة'], ['مقدار الانخفاض', function (s) { return s.run ? n((80 - s.temp).toFixed(1)) : '—'; }, '°س']],
-      tasks: [['اختبر ثلاث مواد مختلفة حتى نهاية ٢٠ دقيقة.', function (s) { return Object.keys(s.mats).length >= 3; }], ['اختبر المادة نفسها بغطاء وبدون غطاء.', function (s) { return Object.keys(s.lids).some(function (k) { return s.lids[k].yes && s.lids[k].no; }); }], ['سجّل نتائج ثلاث تجارب في الجدول.', function (s) { return s.rows.length >= 3; }]],
-      cols: ['الكوب', 'الغطاء', 'بعد ٢٠ دقيقة °س'], rec: function (s) { if (!s.run || s.min < 20) { s.toast('انتظر حتى تنتهي ٢٠ دقيقة', 1); return null; } return [KM[s.cup][1], s.lid === 'yes' ? 'نعم' : 'لا', s.temp.toFixed(1)]; },
-      quiz: [{ q: 'كيف تعرف أفضل مادة عازلة من الرسم البياني؟', o: ['منحناها الأقل انحدارًا', 'منحناها الأكثر انحدارًا', 'منحناها الأقصر'], a: 0 }, { q: 'أي الأكواب كان أفضل عزلًا في هذه المحاكاة؟', o: ['الألومنيوم', 'الفلين', 'الزجاج', 'الورق'], a: 1, why: 'يحتوي الفلين على فقاعات هوائية، والهواء عازل جيد.' }, { q: 'لماذا يقلل الغطاء من تبريد المشروب؟', o: ['لأنه يقلل فقد الحرارة بالحمل والتبخر من السطح', 'لأنه يسخن الماء'], a: 0 }],
-      end: function () { return 'كوب الألومنيوم الموصل فقد الحرارة أسرع، وكوب الفلين المحتوي على فقاعات هوائية حافظ عليها أطول، والغطاء قلل الفقد أكثر. <b>معدل تغير درجة الحرارة يعتمد على نوع مادة الكوب</b>.'; },
-      draw: function (x, s, t) {
-        benchBg(x, 420, '#FFF7ED', '#FFEDD5'); benchTop(x, 340, 420);
-        var X = 200; x.fillStyle = KM[s.cup][2]; x.strokeStyle = '#64748B'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 70, 170); x.lineTo(X - 55, 338); x.lineTo(X + 55, 338); x.lineTo(X + 70, 170); x.closePath(); x.fill(); x.stroke(); if (s.run) { x.fillStyle = tcol(s.temp); x.globalAlpha = .55; x.beginPath(); x.moveTo(X - 66, 195); x.lineTo(X - 56, 334); x.lineTo(X + 56, 334); x.lineTo(X + 66, 195); x.fill(); x.globalAlpha = 1; if (s.lid === 'no' && s.temp > 45) for (var i = 0; i < 3; i++) { var u = ((t / 1300) + i / 3) % 1; x.strokeStyle = 'rgba(148,163,184,' + (.8 - u) + ')'; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 25 + i * 25, 180 - u * 60); x.quadraticCurveTo(X - 15 + i * 25, 165 - u * 60, X - 25 + i * 25, 150 - u * 60); x.stroke(); } }
-        if (s.lid === 'yes') { x.fillStyle = '#475569'; rr(x, X - 78, 158, 156, 14, 6); x.fill(); } T(x, 'كوب ' + KM[s.cup][1], X, 375, 17, '#7C2D12'); thermo(x, X + 30, 110, 150, s.temp - 20, 70, '#DC2626');
-        var gx = 420, gy = 50, gw = 540, gh = 260; x.fillStyle = '#fff'; rr(x, gx, gy, gw, gh, 12); x.fill(); x.strokeStyle = '#E2E8F0'; x.lineWidth = 1; for (var g = 0; g <= 4; g++) { x.beginPath(); x.moveTo(gx + 40, gy + 20 + g * (gh - 60) / 4); x.lineTo(gx + gw - 20, gy + 20 + g * (gh - 60) / 4); x.stroke(); } T(x, 'درجة الحرارة مع الزمن', gx + gw / 2, gy - 10, 15, '#7C2D12'); T(x, '٨٠', gx + 22, gy + 26, 12, '#64748B'); T(x, '٢٥', gx + 22, gy + gh - 36, 12, '#64748B'); T(x, 'الزمن (٠–٢٠ دقيقة)', gx + gw / 2, gy + gh - 8, 13, '#64748B');
-        function P(p) { return [gx + 40 + p[0] / 20 * (gw - 60), gy + 20 + (80 - p[1]) / 55 * (gh - 60)]; }
-        s.curves.concat(s.run && s.min < 20 ? [{ c: '#DC2626', p: s.cur, lab: '' }] : []).forEach(function (cv, j) { x.strokeStyle = cv.c === '#F8FAFC' || cv.c === '#FEF3C7' ? '#A16207' : cv.c; x.lineWidth = 3; x.beginPath(); cv.p.forEach(function (p, i) { var q = P(p); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.stroke(); if (cv.lab) { var e = P(cv.p[cv.p.length - 1]); T(x, cv.lab, e[0] - 50, e[1] - 6 + (j % 2 ? 14 : 0), 12, '#334155'); } });
-      } });
+        x.fillStyle = lg(x, 0, 0, 0, 470, [[0, '#F1F5F9'], [1, '#E2E8F0']]); x.fillRect(0, 0, 1000, 470); wood(x, 420, 50);
+        // الصندوق الشفاف بمنظور
+        var BW = C * CW, BH = R * CH; x.fillStyle = 'rgba(148,163,184,.25)'; x.beginPath(); x.moveTo(X0 - 14, Y0 - 18); x.lineTo(X0 + BW + 14, Y0 - 18); x.lineTo(X0 + BW, Y0); x.lineTo(X0, Y0); x.closePath(); x.fill();
+        sand(x, X0, Y0, BW, BH, s.swap ? 21 : 13, s.swap ? '#D9B48F' : '#DDB98F');
+        var list = s.swap ? OTHER.map(function (o) { return o; }) : s.mine;
+        var cov = s.sand ? Math.min(1, (t - s.sandT) / 1400) : 0;
+        for (var cy = 0; cy < R; cy++) for (var cx = 0; cx < C; cx++) {
+          var X = X0 + (C - 1 - cx) * CW, Y = Y0 + cy * CH, d = s.dug[cx + ',' + cy] || 0;
+          var it = -1; list.forEach(function (m) { if (m[0] === cx && m[1] === cy) it = m[2]; });
+          if (it >= 0) item(x, it, X + CW / 2, Y + CH / 2);
+          var cover = s.swap ? (d >= 2 ? 0 : d ? .55 : 1) : cov;
+          if (cover > 0) { x.globalAlpha = cover; sand(x, X + 1, Y + 1, CW - 2, CH - 2, cx * 7 + cy, '#F2D49B'); x.globalAlpha = 1; }
+          if (!s.sand && !s.swap) T(x, COL[cx] + n(cy + 1), X + 16, Y + 16, 11, '#64748B');
+          var hv = s.hover && s.hover[0] > X && s.hover[0] < X + CW && s.hover[1] > Y && s.hover[1] < Y + CH; if (hv && (s.step === 0 || s.step === 3)) { x.strokeStyle = '#FACC15'; x.lineWidth = 3; x.strokeRect(X + 2, Y + 2, CW - 4, CH - 4); }
+        }
+        x.strokeStyle = 'rgba(100,116,139,.35)'; x.lineWidth = 1; for (var q = 1; q < C; q++) { x.beginPath(); x.moveTo(X0 + q * CW, Y0); x.lineTo(X0 + q * CW, Y0 + BH); x.stroke(); } for (q = 1; q < R; q++) { x.beginPath(); x.moveTo(X0, Y0 + q * CH); x.lineTo(X0 + BW, Y0 + q * CH); x.stroke(); }
+        x.strokeStyle = 'rgba(148,163,184,.9)'; x.lineWidth = 4; x.strokeRect(X0, Y0, BW, BH); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(X0, Y0 + BH - 30, BW, 30);
+        pill(x, s.swap ? 'نموذج المجموعة الأخرى' : 'صندوق النموذج: موقعي', X0 + BW / 2, 40, 18, s.swap ? '#9A3412' : '#1E3A8A');
+        var cl = cell(s, s.click);
+        if (cl) {
+          var k2 = cl[0] + ',' + cl[1];
+          if (s.step === 0 && s.mine.length < 5 && !s.mine.some(function (m) { return m[0] === cl[0] && m[1] === cl[1]; })) s.mine.push([cl[0], cl[1], s.typ]);
+          else if (s.step === 3) { s.dug[k2] = (s.dug[k2] || 0) + 1; s.brushT = t; s.brushAt = [X0 + (C - 1 - cl[0]) * CW + CW / 2, Y0 + cl[1] * CH + CH / 2]; if (s.dug[k2] === 2) OTHER.forEach(function (o, i) { if (o[0] === cl[0] && o[1] === cl[1] && s.found.indexOf(i) < 0) s.found.push(i); }); }
+        }
+        if (s.brushT && t - s.brushT < 450) { var bp = s.brushAt, k5 = (t - s.brushT) / 450; x.save(); x.translate(bp[0] + Math.sin(k5 * 18) * 12, bp[1] - 8); x.rotate(-.7); x.fillStyle = '#8D6E63'; x.fillRect(0, -4, 54, 8); x.fillStyle = '#E53935'; rr(x, -18, -9, 20, 18, 4); x.fill(); x.restore(); }
+        // الخرائط
+        mapDraw(x, 590, 60, 'خريطتي لموقعي', s.mine.map(function (m) { return m; }), '#1E3A8A');
+        if (s.swap) mapDraw(x, 790, 60, 'خريطتي في أثناء التنقيب', s.found.map(function (i) { return OTHER[i]; }), '#9A3412');
+        var legend = IT.map(function (it, i) { return [it[1]]; });
+        x.fillStyle = '#fff'; rr(x, 590, 245, 400, 160, 10); x.fill(); T(x, 'مفتاح الخريطة', 790, 268, 14, '#334155');
+        IT.forEach(function (it, i) { var lx = 955 - (i % 2) * 195, ly = 298 + Math.floor(i / 2) * 40; x.save(); x.translate(lx, ly); x.scale(.55, .55); item(x, i, 0, 0); x.restore(); T(x, n(i + 1) + '. ' + it[1], lx - 28, ly + 6, 15, '#0F172A', 'right'); });
+        if (s.swap) pill(x, 'المكتشَف: ' + n(s.found.length) + ' / ' + n(OTHER.length), 790, 440, 16, '#0F766E');
+        T(x, 'مقياس الرسم: المربع = ١ م', 330, 445, 14, '#475569');
+      }
+    });
   };
   return S;
 })();
@@ -471,11 +425,11 @@ window.SIMS = (function () {
     panel.innerHTML = '<div class="labstep"></div><div class="labbtns"></div><div class="labtab"></div><div class="labend" hidden></div>';
     var st = o.init ? o.init() : {}, k = -1, lastTab = '';
     st.T = 0; st.click = null;
-    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * LH / r.height]; });
+    cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); st.click = [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * cv.height / r.height]; });
     function next() {
       k++; api.step(k);
       if (k >= o.steps.length) { panel.querySelector('.labstep').innerHTML = '✅ أتممت خطوات التجربة!'; panel.querySelector('.labbtns').innerHTML = ''; var e = panel.querySelector('.labend'); e.hidden = false; e.innerHTML = '🔎 <b>الملاحظة والاستنتاج:</b> ' + o.end(st); api.done && api.done(); return; }
-      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> <span class="labsay">' + s.say + '</span>';
+      var s = o.steps[k]; panel.querySelector('.labstep').innerHTML = '<span class="labn">' + n(k + 1) + '</span> ' + s.say;
       var bx = panel.querySelector('.labbtns'); bx.innerHTML = s.ui || '';
       (s.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'btn sm'; e.innerHTML = b[0]; e.onclick = function () { b[1](st, e); }; bx.appendChild(e); });
       if (s.bind) s.bind(st, bx);
@@ -1181,7 +1135,7 @@ window.STU = (function () {
       load();
     },
     wheel: function (body) {
-      var ns = names(), F = 1; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
+      var ns = names(), F = 1, gone = ''; if (window.durusEligible) ns = window.durusEligible(D.cur, ns);   // من أكمل ١٠ درجات لا يظهر في العجلة
       body.innerHTML = '<div class="stu-wheel"><div class="stu-wc"><canvas width="560" height="560"></canvas><i class="stu-ptr">▼</i></div><div class="stu-side"><button class="b c big stu-spin">🎡 أدِر العجلة</button><label class="stu-chk"><input type="checkbox" checked> استبعد من اختير</label><div class="stu-win"></div></div></div>';
       var cv = body.querySelector('canvas'), x = cv.getContext('2d'), ang = 0, v = 0, on = true, left = ns.slice(), chk = body.querySelector('input');
       function draw() {
@@ -1190,8 +1144,8 @@ window.STU = (function () {
         x.beginPath(); x.arc(280, 280, 34, 0, 6.3); x.fillStyle = '#fff'; x.fill();
       }
       (function loop() { if (!on) return; if (v > 0.0005) { ang += v * F; v *= 0.985; if (v <= 0.0005) { v = 0; pick(); } } draw(); requestAnimationFrame(loop); })();
-      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); if (chk.checked) { left.splice(i, 1); if (!left.length) left = ns.slice(); } }
-      body.querySelector('.stu-spin').onclick = function () { if (v) return; v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
+      function pick() { var N = left.length, a = ((-Math.PI / 2 - ang) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI), i = Math.floor(a / (2 * Math.PI / N)) % N, nm = left[i]; body.querySelector('.stu-win').innerHTML = win(nm); bindWin(body, nm); gone = chk.checked ? nm : ''; }   // يبقى الاسم تحت المؤشر، ويُحذف عند الدورة التالية
+      body.querySelector('.stu-spin').onclick = function () { if (v) return; if (gone) { left = left.filter(function (z) { return z !== gone; }); gone = ''; if (!left.length) left = ns.slice(); } v = 0.25 + Math.random() * 0.2; body.querySelector('.stu-win').innerHTML = ''; aim(); };
       /* تتوقف العجلة عند الأقل مشاركة: نحسب مسار الدوران كله ثم نعدّل سرعته قليلًا ليقف المؤشر داخل خانة الاسم */
       function aim() {
         F = 1; var f = window.durusFocus && left.length ? window.durusFocus(D.cur, left) : null; if (!f) return;
