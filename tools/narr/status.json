@@ -1,71 +1,66 @@
 {
- "time": "2026-12-15 05:34:56 UTC",
+ "time": "2026-12-16 03:53:54 UTC",
  "key_present": true,
  "log": [
-  "✔ g7c1l2-h1urrqcd، g7c1l2-hyngv4u، g7c1l2-h1fuxpyi، g7c1l2-h13if8ud، g7c1l2-h120isrk، g7c1l2-hmgkmcl",
-  "✔ g7c1l2-ho4gy32، g7c1l2-h1sgsow7، g7c1l2-h1vh0ff9، g7c1l2-hgoi6yf، g7c1l2-h11tvws0، g7c1l2-hr7359b",
-  "✔ g7c1l2-hzhqdfd، g7c1l2-hv92lrv، g7c1l2-huceb74، g7c1l2-h1js0cob",
-  "✔ g7c1l3-h15adqed، g7c1l3-hyngv4u، g7c1l3-h1ety3hv، g7c1l3-h16p9k7c، g7c1l3-h1uize7c، g7c1l3-h1r5bxxz",
-  "✔ g7c1l3-hyllsqb، g7c1l3-hqykqpi، g7c1l3-hgoi6yf، g7c1l3-h1mn7v84، g7c1l3-h1sgsow7، g7c1l3-h139phlm",
-  "✔ g7c1l3-ho4i7fd، g7c1l3-hn35ubk، g7c1l3-huceb74، g7c1l3-h54ycka، g7c1l3-h14jhybp، g7c1l3-h16k5k2u",
-  "✔ g7c1l3-h1isw6p0، g7c1l3-h1xx4f8m",
-  "✔ g7c2l1-st-intro، g7c2l1-st-starter، g7c2l1-st-fold، g7c2l1-st-goals، g7c2l1-st-s1، g7c2l1-st-p1",
-  "✔ g7c2l1-st-s2، g7c2l1-st-p2، g7c2l1-st-s3، g7c2l1-st-p3، g7c2l1-st-sum، g7c2l1-st-self",
-  "المتبقي في الطابور: 1506 مقطعًا"
+  "✔ g7c2l1-st-gchk، g7c2l1-st-s5، g7c2l1-st-ch، g7c2l1-st-final",
+  "✘ g7c2l2-st-intro، g7c2l2-st-goals، g7c2l2-st-s1، g7c2l2-st-s2، g7c2l2-st-s3، g7c2l2-st-s4: gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "✘ g7c2l2-st-intro: gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "✔ g7c2l2-st-goals",
+  "✔ g7c2l2-st-s1",
+  "✔ g7c2l2-st-s2",
+  "✔ g7c2l2-st-s3",
+  "✘ g7c2l2-st-s4: gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "✘ g7c2l2-st-s6، g7c2l2-st-ev، g7c2l2-st-s5، g7c2l2-st-sum، g7c2l2-st-self، g7c2l2-st-gchk: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 3h54m2s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 1498 مقطعًا"
  ],
  "done": [
-  "g7c1l2-h1urrqcd",
-  "g7c1l2-hyngv4u",
-  "g7c1l2-h1fuxpyi",
-  "g7c1l2-h13if8ud",
-  "g7c1l2-h120isrk",
-  "g7c1l2-hmgkmcl",
-  "g7c1l2-ho4gy32",
-  "g7c1l2-h1sgsow7",
-  "g7c1l2-h1vh0ff9",
-  "g7c1l2-hgoi6yf",
-  "g7c1l2-h11tvws0",
-  "g7c1l2-hr7359b",
-  "g7c1l2-hzhqdfd",
-  "g7c1l2-hv92lrv",
-  "g7c1l2-huceb74",
-  "g7c1l2-h1js0cob",
-  "g7c1l3-h15adqed",
-  "g7c1l3-hyngv4u",
-  "g7c1l3-h1ety3hv",
-  "g7c1l3-h16p9k7c",
-  "g7c1l3-h1uize7c",
-  "g7c1l3-h1r5bxxz",
-  "g7c1l3-hyllsqb",
-  "g7c1l3-hqykqpi",
-  "g7c1l3-hgoi6yf",
-  "g7c1l3-h1mn7v84",
-  "g7c1l3-h1sgsow7",
-  "g7c1l3-h139phlm",
-  "g7c1l3-ho4i7fd",
-  "g7c1l3-hn35ubk",
-  "g7c1l3-huceb74",
-  "g7c1l3-h54ycka",
-  "g7c1l3-h14jhybp",
-  "g7c1l3-h16k5k2u",
-  "g7c1l3-h1isw6p0",
-  "g7c1l3-h1xx4f8m",
-  "g7c2l1-st-intro",
-  "g7c2l1-st-starter",
-  "g7c2l1-st-fold",
-  "g7c2l1-st-goals",
-  "g7c2l1-st-s1",
-  "g7c2l1-st-p1",
-  "g7c2l1-st-s2",
-  "g7c2l1-st-p2",
-  "g7c2l1-st-s3",
-  "g7c2l1-st-p3",
-  "g7c2l1-st-sum",
-  "g7c2l1-st-self"
+  "g7c2l1-st-gchk",
+  "g7c2l1-st-s5",
+  "g7c2l1-st-ch",
+  "g7c2l1-st-final",
+  "g7c2l2-st-goals",
+  "g7c2l2-st-s1",
+  "g7c2l2-st-s2",
+  "g7c2l2-st-s3"
  ],
- "failed": [],
+ "failed": [
+  {
+   "items": [
+    "g7c2l2-st-intro",
+    "g7c2l2-st-goals",
+    "g7c2l2-st-s1",
+    "g7c2l2-st-s2",
+    "g7c2l2-st-s3",
+    "g7c2l2-st-s4"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  },
+  {
+   "items": [
+    "g7c2l2-st-intro"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  },
+  {
+   "items": [
+    "g7c2l2-st-s4"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  },
+  {
+   "items": [
+    "g7c2l2-st-s6",
+    "g7c2l2-st-ev",
+    "g7c2l2-st-s5",
+    "g7c2l2-st-sum",
+    "g7c2l2-st-self",
+    "g7c2l2-st-gchk"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 3h54m2s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  }
+ ],
  "request": {
   "mode": "queue"
  },
- "remaining": 1506
+ "remaining": 1498
 }
