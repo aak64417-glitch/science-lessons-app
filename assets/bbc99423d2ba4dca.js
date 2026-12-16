@@ -438,7 +438,7 @@ var MB=[
  {n:'الجبال الناهضة',d:'تتكوّن عندما تعمل <b>قوة من باطن الأرض</b> على دفع القشرة إلى أعلى.',f:'قوة تدفع إلى أعلى',w:'من باطن الأرض',e:'جبال الروكي'},
  {n:'الجبال البركانية',d:'تتكوّن من <b>تراكم اللابة والرماد البركاني</b> عبر الزمن.',f:'تراكم اللابة والرماد',w:'صعود الصهارة إلى السطح',e:'الجبل الأبيض بخيبر'}];
 /* يرسم مقطعًا مجسّمًا في مساحة 1000×520؛ k من ٠ (قبل) إلى ١ (بعد) */
-function mtBlock(x,m,k,t){
+function mtBlock(x,m,k,t,g0,lab){g0=g0||0;var pu=(t*.9%1)*16;
  var DX=150,DY=-78,BY=470,C=['#86b04e','#e0b45f','#b9713c','#cfc6b4','#a06a3e','#7d5233'],H=[0,16,58,104,150,196];
  function poly(p,f,s){x.beginPath();p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle=f;x.fill();if(s){x.strokeStyle=s;x.lineWidth=1.5;x.stroke()}}
  function shade(hex,l){var v=parseInt(hex.slice(1),16);return 'rgb('+[v>>16,v>>8&255,v&255].map(function(z){return Math.max(0,Math.min(255,z*l))|0}).join(',')+')'}
@@ -447,32 +447,32 @@ function mtBlock(x,m,k,t){
  function top(p,colf){for(var i=0;i<p.length-1;i++){var a=p[i],b=p[i+1],sl=(b[1]-a[1])/Math.max(1,Math.abs(b[0]-a[0]));poly([a,b,[b[0]+DX,b[1]+DY],[a[0]+DX,a[1]+DY]],shade(colf?colf(i):C[0],Math.max(.6,Math.min(1.2,1-sl*.22))),shade(colf?colf(i):C[0],Math.max(.55,Math.min(1.1,.95-sl*.22))))}}
  function side(X,y0,cols,ys){ys.forEach(function(y,j){var y2=Math.min(BY,j<ys.length-1?ys[j+1]:BY);if(y2>y)poly([[X,y],[X+DX,y+DY],[X+DX,y2+DY],[X,y2]],shade(cols[j],.68))})}
  x.save();x.lineJoin='round';
- if(m===0){var W0=450,N=4,w=W0/N,del=62*Math.PI/180,th=k*24*Math.PI/180,dp=del-th,st=w*Math.sin(del)/Math.sin(dp),W=st*N,x0=425-W/2,x1=x0+W,y0=250+.35*w*Math.sin(th),P=[],i,j;
+ if(m===0){var W0=400,N=4,w=W0/N,del=62*Math.PI/180,th=k*24*Math.PI/180,dp=del-th,st=w*Math.sin(del)/Math.sin(dp),W=st*N,x0=425-W/2,x1=x0+W,y0=250+.35*w*Math.sin(th),P=[],i,j;
   var fl=function(X){return y0};for(i=-3;i<=N+1;i++){var px=x0+i*st,R=[px+w*Math.cos(th),y0-w*Math.sin(th)];P.push({p:[px,y0],r:R})}
   /* السطح العلوي بين x0 و x1 */
-  var pr=[],cl=[];for(i=3;i<3+N;i++){pr.push(P[i].p,P[i].r)}pr.push([x1,y0]);top(pr,function(i){return i%2?C[2]:C[0]});
+  var pr=[],cl=[];for(i=3;i<3+N;i++){pr.push(P[i].p,[P[i].r[0],y0-(y0-P[i].r[1])*(1-.62*g0)])}pr.push([x1,y0]);top(pr,function(i){return i%2?C[2]:C[0]});
   side(x1,y0,C,H.map(function(q){return y0+q}));
-  x.save();x.beginPath();x.rect(x0,0,W,BY);x.clip();x.fillStyle=K.tex(x,C[5],'rock');x.fillRect(x0,y0+40,W,BY);
+  x.save();x.beginPath();pr.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.lineTo(x1,BY);x.lineTo(x0,BY);x.closePath();x.clip();x.fillStyle=K.tex(x,C[5],'rock');x.fillRect(x0,y0+40,W,BY);
   P.forEach(function(q){var f=function(b,h){var L=h/Math.sin(del);return [b[0]+L*Math.cos(dp),b[1]+L*Math.sin(dp)]};for(j=0;j<5;j++)poly([f(q.p,H[j]),f(q.r,H[j]),f(q.r,H[j+1]),f(q.p,H[j+1])],j?K.tex(x,C[j],'rock'):C[0]);
    if(k>.04){var e=f(q.r,H[5]);x.strokeStyle='#2b1a0e';x.lineWidth=5;x.beginPath();x.moveTo(q.r[0],q.r[1]);x.lineTo(e[0],e[1]);x.stroke()}});x.restore();
-  if(k<.1)[[x0+150,-40],[x0+300,-50],[x0+400,-30]].forEach(function(a){tree(a[0]+60,y0+a[1],1)});
-  arr(x0-10,425,-95,0,'#c4512f');arr(x1+20,425,95,0,'#c4512f')}
- else if(m===1||m===2){var W=m===1?680-170*k:640,x0=425-W/2,x1=x0+W,S=90,y0=m===1?270:290,A=function(u){return m===1?(Math.cos(u*Math.PI*6)+1)/2*(95*(1-Math.abs(u)*.75))*k+26*k*(1-u*u)*(1-u*u):Math.pow(Math.max(0,1-u*u*1.5),1.5)*185*k},cut=function(u){return m===2?A(u)-Math.max(0,k-.55)/.45*72*Math.pow(Math.max(0,1-u*u*2.6),1)*(1+.16*Math.sin(u*41)):A(u)},pts=function(h){var r=[];for(var i=0;i<=S;i++){var u=i/S*2-1,X=x0+W*i/S,ys=y0-A(u)+h*(m===1?1+.12*k:1),yc=y0-cut(u);r.push([X,Math.min(BY,Math.max(ys,yc))])}return r};
+  if(k<.1)[[x0+150,-40],[x0+270,-50],[x0+350,-30]].forEach(function(a){tree(a[0]+60,y0+a[1],1)});
+  arr(x0-12-pu,400,-92,0,'#c4512f');arr(x1+DX+12+pu,400,92,0,'#c4512f');if(lab){K.pill(x,'شد',x0-60,355,'#fffaf0','#c4512f',26);K.pill(x,'شد',x1+DX+62,355,'#fffaf0','#c4512f',26);if(k>.5)K.pill(x,'صدع',P[5].p[0]+75*Math.cos(dp)+20,y0+75*Math.sin(dp)+40,'#fffaf0','#2f2416',24)}}
+ else if(m===1||m===2){var W=m===1?600-140*k:640,x0=425-W/2,x1=x0+W,S=90,y0=m===1?270:290,A=function(u){return m===1?(Math.cos(u*Math.PI*6)+1)/2*(95*(1-Math.abs(u)*.75))*k+26*k*(1-u*u)*(1-u*u):Math.pow(Math.max(0,1-u*u*1.5),1.5)*185*k},cut=function(u){return m===2?(A(u)-Math.max(0,k-.55)/.45*72*Math.pow(Math.max(0,1-u*u*2.6),1)*(1+.16*(1-g0)*Math.sin(u*41)))*(1-.5*g0):A(u)*(1-.6*g0)},pts=function(h){var r=[];for(var i=0;i<=S;i++){var u=i/S*2-1,X=x0+W*i/S,ys=y0-A(u)+h*(m===1?1+.12*k:1),yc=y0-cut(u);r.push([X,Math.min(BY,Math.max(ys,yc))])}return r};
   if(m===2)C=['#86b04e','#e0b45f','#c98f55','#b7a7a0','#94807c','#7d5233'];
-  var tp=pts(0);top(tp,function(i){if(m===1)return C[0];var u=(i+.5)/S*2-1,g=A(u)-cut(u);return g<2?C[0]:g<H[2]?C[1]:g<H[3]?C[2]:C[3]});
+  var tp=pts(0);top(tp,function(i){var u=(i+.5)/S*2-1,g=A(u)-cut(u);return g<H[1]?C[0]:g<H[2]?C[1]:g<H[3]?C[2]:C[3]});
   side(x1,y0,C,H.map(function(h){return y0-A(1)+h*(m===1?1+.12*k:1)}));
   for(var j=0;j<6;j++){var q=pts(H[j]);poly(q.concat([[x1,BY],[x0,BY]]),j?K.tex(x,C[j],'rock'):C[0])}
-  if(m===1){arr(x0-115,400,100,0,'#c4512f');arr(x1+DX*.75+95,400,-100,0,'#c4512f');if(k<.1)[120,330,520].forEach(function(a,i){tree(x0+a+70,y0-30-i*8,1)})}
+  if(m===1){arr(x0-122+pu*.8,400,95,0,'#c4512f');arr(x1+DX+122-pu*.8,400,-95,0,'#c4512f');if(lab){K.pill(x,'ضغط',x0-66,355,'#fffaf0','#c4512f',26);K.pill(x,'ضغط',x1+DX+66,355,'#fffaf0','#c4512f',26)}if(k<.1)[120,330,520].forEach(function(a,i){tree(x0+a+70,y0-30-i*8,1)})}
   else{var g=x.createRadialGradient(425,BY,10,425,BY,150);g.addColorStop(0,'#ffd166');g.addColorStop(.5,'#f2762e');g.addColorStop(1,'rgba(196,81,47,0)');x.save();x.beginPath();x.rect(x0,0,W,BY);x.clip();x.fillStyle=g;x.fillRect(x0,300,W,200);x.restore();arr(425,458,0,-105,'#c4512f');[[70,0],[120,-30],[530,-8],[590,-36]].forEach(function(a){tree(x0+a[0]+45,y0+a[1]-12,1)})}}
- else{var W=640,x0=105,x1=745,y0=300,cx=425,hh=205*k,R=40+165*k,i,j;top([[x0,y0],[x1,y0]]);side(x1,y0,C,H.map(function(h){return y0+h}));
+ else{var W=640,x0=105,x1=745,y0=300,cx=425,hh=205*k*(1-.5*g0),R=40+165*k,tw=22*k+38*g0*k,i,j;top([[x0,y0],[x1,y0]]);side(x1,y0,C,H.map(function(h){return y0+h}));
   [[60,-14],[110,-44],[560,-12],[600,-44],[520,-56]].forEach(function(a){tree(x0+a[0]+40,y0+a[1],1)});
-  if(k>.02){var bk=[];for(i=0;i<=24;i++){var f=i/24*Math.PI;bk.push([cx+R*Math.cos(f)+R*Math.sin(f)*.5,y0-R*Math.sin(f)*.26])}var L=[cx-22*k,y0-hh],Rr=[cx+22*k,y0-hh];poly([Rr].concat(bk,[L,[cx-8*k,y0-hh-9*k],[cx+34*k,y0-hh-9*k]]),'#4b3a30')}
+  if(k>.02){var bk=[];for(i=0;i<=24;i++){var f=i/24*Math.PI;bk.push([cx+R*Math.cos(f)+R*Math.sin(f)*.5,y0-R*Math.sin(f)*.26])}var L=[cx-tw,y0-hh],Rr=[cx+tw,y0-hh];poly([Rr].concat(bk,[L,[cx-tw+14*k,y0-hh-9*k],[cx+tw+12*k,y0-hh-9*k]]),'#4b3a30')}
   for(j=0;j<6;j++){poly([[x0,y0+H[j]],[x1,y0+H[j]],[x1,BY],[x0,BY]],j?K.tex(x,C[j],'rock'):C[0])}
-  var ly=6;for(j=0;j<ly;j++){var s=1-j/ly,kk=k*ly;if(kk<ly-1-j)continue;var h2=hh*s,r2=40+(R-40)*s;if(k>.02)poly([[cx-r2,y0+2],[cx-22*k,y0-h2],[cx+22*k,y0-h2],[cx+r2,y0+2]],K.tex(x,j%2?'#a9978a':'#5f4638','rock'),'#3a291f')}
+  var ly=6;for(j=0;j<ly;j++){var s=1-j/ly,kk=k*ly;if(kk<ly-1-j)continue;var h2=hh*s,r2=40+(R-40)*s;if(k>.02)poly([[cx-r2,y0+2],[cx-Math.min(tw,r2*.6),y0-h2],[cx+Math.min(tw,r2*.6),y0-h2],[cx+r2,y0+2]],K.tex(x,j%2?'#a9978a':'#5f4638','rock'),'#3a291f')}
   var g=x.createLinearGradient(0,390,0,BY);g.addColorStop(0,'#ff8a2b');g.addColorStop(1,'#ffd166');x.fillStyle=g;x.beginPath();x.ellipse(cx,438,120,34,0,0,7);x.fill();x.strokeStyle='#8f2a10';x.lineWidth=3;x.stroke();
-  x.fillStyle='#ff6a1f';x.fillRect(cx-10,y0-hh+2,20,y0+110-(y0-hh));
-  if(k>.02){for(i=0;i<16;i++){var d=(t*.55+i*.0625)%1,vx=((i*7)%9-4)*17;x.fillStyle=i%3?'#ff7a1a':'#ffd166';x.beginPath();x.arc(cx+vx*d,y0-hh-95*d*k+110*d*d*k,4+i%3*2,0,7);x.fill()}for(i=0;i<7;i++){var d=(t*.16+i/7)%1;x.fillStyle='rgba(80,72,70,'+(.5*(1-d))+')';x.beginPath();x.arc(cx+25+d*110,y0-hh-20-d*70*k,(10+d*26)*(.4+.6*k),0,7);x.fill()}}
-  arr(cx,400,0,-62,'#fffaf0')}
+  x.fillStyle=g0>.35?'#8a4a2c':'#ff6a1f';x.fillRect(cx-10,y0-hh+2,20,y0+110-(y0-hh));
+  if(k>.02&&g0<=.35){for(i=0;i<16;i++){var d=(t*.55+i*.0625)%1,vx=((i*7)%9-4)*17;x.fillStyle=i%3?'#ff7a1a':'#ffd166';x.beginPath();x.arc(cx+vx*d,y0-hh-95*d*k+110*d*d*k,4+i%3*2,0,7);x.fill()}for(i=0;i<7;i++){var d=(t*.16+i/7)%1;x.fillStyle='rgba(80,72,70,'+(.5*(1-d))+')';x.beginPath();x.arc(cx+25+d*110,y0-hh-20-d*70*k,(10+d*26)*(.4+.6*k),0,7);x.fill()}}
+  if(g0<=.35)arr(cx,400,0,-62-pu*.5,'#fffaf0');if(lab&&k>.6)K.pill(x,'طبقات من اللابة والرماد',805,150,'#fffaf0','#5a4330',23)}
  x.restore()}
 S({id:'mt_types',title:'مخطط أنواع الجبال',goal:'h4',page:'ص ١٧٢–١٧٥',gq:'كيف تتغيّر طبقات الأرض ليتكوّن كل نوع من الجبال؟',
  st:{n:'خريطة المفاهيم (قبل وبعد)',steps:['نقرأ المخطط: أربعة أنواع من الجبال.','تختار كل مجموعة نوعًا وتفتح مجسّمه.','نحرّك المنزلق من «قبل» إلى «بعد» ونصف ما حدث للطبقات.','نذكر التعريف والقوة المسببة والمثال.'],skill:'التصنيف والربط بين السبب والنتيجة',tool:'خريطة مفاهيم + سؤال تحقّق'},
@@ -484,7 +484,7 @@ S({id:'mt_types',title:'مخطط أنواع الجبال',goal:'h4',page:'ص ١�
    +'<div class="row grow" data-det data-nopage style="display:none;gap:14px;min-height:0;align-items:stretch"><div class="col" style="flex:1.45;min-width:0;gap:10px"><canvas class="sim grow" width="1000" height="520" data-c></canvas><div class="card row" style="align-items:center;gap:12px;padding:8px 16px;flex:none"><b style="font-size:22px">قبل</b><input type="range" min="0" max="100" value="0" data-k class="grow"><b style="font-size:22px">بعد</b><button class="btn g sm" data-pl>▶ شاهد التكوّن</button></div></div><div class="col grow" style="gap:10px;min-width:0"><div class="card col grow" style="gap:10px;justify-content:center" data-x></div><div class="row" style="gap:8px;flex:none"><button class="btn sm grow" data-m>🗺 المخطط</button><button class="btn g sm grow" data-nx>النوع التالي ←</button></div></div></div>';
   var map=$('[data-map]',b),det=$('[data-det]',b),c=$('[data-c]',b),rg=$('[data-k]',b),cur=-1,k=0,play=false,seen={},cs=$$('[data-map] canvas',b);
   var sim=K.sim(c,function(x,t,dt){if(play){k=Math.min(1,k+dt*.3);rg.value=k*100;if(k>=1)play=false}
-   var s=x.createLinearGradient(0,0,0,520);s.addColorStop(0,'#cfe7f1');s.addColorStop(1,'#fbf3e3');x.fillStyle=s;x.fillRect(0,0,1000,520);mtBlock(x,cur,k,t);K.pill(x,k<.03?'قبل: طبقات أفقية':k>.97?'بعد: '+MB[cur].n:'تتكوّن الآن…',500,32,'#fffaf0','#8f3a20',23);
+   var s=x.createLinearGradient(0,0,0,520);s.addColorStop(0,'#cfe7f1');s.addColorStop(1,'#fbf3e3');x.fillStyle=s;x.fillRect(0,0,1000,520);mtBlock(x,cur,k,t,0,1);K.pill(x,k<.03?'قبل: طبقات أفقية':k>.97?'بعد: '+MB[cur].n:'تتكوّن الآن…',500,32,'#fffaf0','#8f3a20',23);
    if(k>=1&&!seen[cur]){seen[cur]=1;E.sfx.ok();if(seen[0]&&seen[1]&&seen[2]&&seen[3])E.mark('h4',true)}});
   var mini=K.sim(cs[0],function(x,t){cs.forEach(function(v,i){if(i&&i<3&&t>2)return;if(i===0&&t>2)return;var g=v.getContext('2d');g.clearRect(0,0,1000,520);mtBlock(g,i,Math.min(1,t/1.6),t)})});
   function open(i){cur=i;k=0;play=true;rg.value=0;var o=MB[i];mini.stop();map.style.display='none';det.style.display='flex';
@@ -525,23 +525,16 @@ S({id:'mount',title:'ورشة صناعة الجبال: أربع قوى… أرب
  say:'اختاروا قوة لتصنعوا جبلًا: قوى الشد تصنع الكتل المتصدعة، وقوى الضغط تصنع الجبال المطوية، وقوة تدفع القشرة إلى أعلى تصنع الجبال الناهضة، وتراكم اللابة يصنع الجبال البركانية. ثم حرّكوا منزلق الزمن: الجبال الحديثة مرتفعة وعرة، والقديمة أقل ارتفاعًا ووعورة بسبب الحت.',
  faq:[['لماذا الجبال القديمة أقل ارتفاعًا؟','لأن الحت عبر ملايين السنين يجعل قممها مستديرة ملساء.','قديمه'],['رتب الهملايا وروكي والأبلاش من الأحدث','الهملايا ثم روكي ثم الأبلاش؛ فالأكثر وعورة أحدث.','ترتيب جبال']],
  checks:[Q('تتكوّن الجبال المطوية بفعل قوى:',['الضغط','الشد','القص','الجاذبية'],0,'مثل جبال زاجروس.'),Q('أحدث سلسلة جبال بين: الأبلاش، روكي، الهملايا:',['الهملايا','الأبلاش','روكي','جميعها بالعمر نفسه'],0,'الأكثر وعورة أحدث.')],
- build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="460" data-c></canvas><div data-t></div><div class="card row" style="align-items:center;gap:12px;padding:8px 16px"><b style="white-space:nowrap">⏳ مرور الزمن (الحتّ)</b><input type="range" min="0" max="100" value="0" data-age class="grow"><b data-al style="min-width:170px">جبال حديثة</b></div>','<div data-tb></div><div class="card g"><h3 style="font-size:21px">🔁 عُد إلى توقعك</h3><p data-pr style="font-size:19px"></p></div><div class="card"><h3 style="font-size:21px">رتّب من الأحدث إلى الأقدم</h3><p class="hint">الهملايا الأكثر وعورة، والأبلاش الأقل وعورة.</p><div data-or></div></div>',1.45);
+ build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="520" style="min-height:245px" data-c></canvas><div data-t></div><div class="card row" style="align-items:center;gap:12px;padding:8px 16px"><b style="white-space:nowrap">⏳ مرور الزمن (الحتّ)</b><input type="range" min="0" max="100" value="0" data-age class="grow"><b data-al style="min-width:170px">جبال حديثة</b></div>','<div data-tb></div><div class="card g"><h3 style="font-size:21px">🔁 عُد إلى توقعك</h3><p data-pr style="font-size:19px"></p></div><div class="card"><h3 style="font-size:21px">رتّب من الأحدث إلى الأقدم</h3><p class="hint">الهملايا الأكثر وعورة، والأبلاش الأقل وعورة.</p><div data-or></div></div>',1.45);
   var c=$('[data-c]',b),m=-1,k=0,age=0;var tb=K.table($('[data-tb]',b),['نوع الجبل','القوة المسببة','مثال'],MT.map(function(r){return [r[0],'','']}));
   E.orderer($('[data-or]',b),{items:['الهملايا','روكي','الأبلاش'],why:'الأكثر وعورة أحدث.',done:'صحيح! كلما كانت الجبال أكثر وعورة كانت أحدث.',onDone:function(){E.mark('h3',true)}});
   function pr(){var p=$('[data-pr]',b);p.innerHTML=(PRED==null?'لم تسجّل توقعًا في التهيئة. ':'توقعك: <b>'+PO[PRED]+'</b>. ')+(age>.6?'<br>✔ النتيجة: تقل الجبال ارتفاعًا وتصبح قممها ملساء بالحت'+(PRED===1?' — توقعك صحيح!':'.'):'<br>حرّك منزلق الزمن لتتحقق.')}
   $('[data-age]',b).oninput=function(){age=+this.value/100;$('[data-al]',b).textContent=age<.33?'جبال حديثة':age<.66?'جبال متوسطة العمر':'جبال قديمة';pr()};pr();
-  function layers(x,f,X0,X1){var cols=['#d9b26f','#b5823f','#8b5a2b','#c9a46a','#9c6b3a'];for(var j=0;j<=4;j++){x.fillStyle=K.tex(x,cols[j],'rock');x.beginPath();x.moveTo(X0,460);for(var X=X0;X<=X1;X+=8)x.lineTo(X,f(X,j));x.lineTo(X1,460);x.closePath();x.fill()}}
-  function arrow(x,X,Y,d){x.fillStyle='#c4512f';x.beginPath();x.moveTo(X+d*40,Y);x.lineTo(X,Y-16);x.lineTo(X,Y+16);x.closePath();x.fill();x.fillRect(d>0?X-40:X,Y-6,40,12)}
-  var sim=K.sim(c,function(x,t){var sky=x.createLinearGradient(0,0,0,460);sky.addColorStop(0,'#cfe7f1');sky.addColorStop(1,'#f8efe0');x.fillStyle=sky;x.fillRect(0,0,1000,460);if(m<0){K.pill(x,'اختر قوة لتصنع جبلًا',500,230,'#fffaf0','#2f2416',22);return}
-    if(k<1)k=Math.min(1,k+.006);var e=1-age*.6;
-    if(m===0){layers(x,function(X,j){var base=290+j*34,blk=X<330?0:X<670?1:2,dy=blk===1?-150*k*e:blk===0?-60*k*e*(X-100)/230:-60*k*e*(900-X)/230;return base+(blk===1?dy:Math.max(dy,-60*k*e))},60,940);x.strokeStyle='#2f2416';x.lineWidth=3;[330,670].forEach(function(f){x.beginPath();x.moveTo(f,100);x.lineTo(f,460);x.stroke()});K.pill(x,'صدع',330,90,'#fffaf0','#2f2416',15);K.pill(x,'صدع',670,90,'#fffaf0','#2f2416',15);[[-1,120],[1,880]].forEach(function(a){arrow(x,a[1],400,a[0])})}
-    if(m===1){var sq=1-.3*k;layers(x,function(X,j){var u=(X-500)/sq;return 320+j*28-Math.max(0,Math.cos(u/70)*90*k*e+60*k*e)*(1-Math.abs(u)/600)},500-440*sq,500+440*sq);[[1,500-450*sq],[-1,500+450*sq]].forEach(function(a){arrow(x,a[1],390,a[0])})}
-    if(m===2){layers(x,function(X,j){var u=(X-500)/330;return 320+j*28-Math.max(0,1-u*u)*200*k*e},60,940);x.fillStyle='#c4512f';x.fillRect(493,395,14,60);x.beginPath();x.moveTo(500,365);x.lineTo(480,397);x.lineTo(520,397);x.closePath();x.fill();K.pill(x,'قوة تدفع القشرة لأعلى',500,440,'#fffaf0','#c4512f',15)}
-    if(m===3){var hgt=250*k*e;for(var j=0;j<6;j++){var hh=hgt*(1-j/7);x.fillStyle=K.tex(x,j%2?'#5a4330':'#7a6048','rock');x.beginPath();x.moveTo(500-hh*1.4-30,425);x.lineTo(500-24,425-hh+(age*20));x.lineTo(500+24,425-hh+(age*20));x.lineTo(500+hh*1.4+30,425);x.closePath();x.fill()}x.fillStyle=K.tex(x,'#8b6a4a','soil');x.fillRect(0,425,1000,35);
-      if(k<1||age<.3){for(var i=0;i<14;i++){var d=((t*.8+i*.07)%1);x.fillStyle=i%3?'#ff7a1a':'#ffd166';x.beginPath();x.arc(500+(i%7-3)*30*d,425-hgt-140*d+160*d*d,5+i%3*2,0,7);x.fill()}}x.fillStyle='#ff5a1f';x.fillRect(494,425-hgt+10,12,hgt);K.pill(x,'طبقات من اللابة والرماد',800,290,'#fffaf0','#5a4330',16)}
-    K.pill(x,'الجبال '+MT[m][0]+' · '+MT[m][1],500,30,'#fffaf0','#c4512f',20);
+  var sim=K.sim(c,function(x,t,dt){var sky=x.createLinearGradient(0,0,0,520);sky.addColorStop(0,'#cfe7f1');sky.addColorStop(1,'#f8efe0');x.fillStyle=sky;x.fillRect(0,0,1000,520);if(m<0){K.pill(x,'اختر قوة لتصنع جبلًا',500,260,'#fffaf0','#2f2416',24);return}
+    if(k<1)k=Math.min(1,k+dt*.36);mtBlock(x,m,k,t,age*k,1);
+    K.pill(x,(m?'الجبال ':'جبال ')+MT[m][0]+' · '+MT[m][1],500,32,'#fffaf0','#c4512f',27);
     if(k>=1&&!tb.has(m)){tb.fill(m,[MT[m][1],MT[m][2]]);E.sfx.ok();if(tb.count()===4)E.mark('h4',true)}});
-  K.tools($('[data-t]',b),[['🧱','الكتل المتصدعة'],['〰','المطوية'],['⬆','الناهضة'],['🌋','البركانية']],function(i,bt,w){m=i;k=0;$$('.tool',w).forEach(function(z){z.classList.toggle('on',z===bt)});E.sfx.rumble()});
+  K.tools($('[data-t]',b),[['🧱','الكتل المتصدعة'],['〰','المطوية'],['⬆','الناهضة'],['🌋','البركانية']],function(i,bt,w){m=i;k=0;var ag=$('[data-age]',b);ag.value=0;ag.oninput();$$('.tool',w).forEach(function(z){z.classList.toggle('on',z===bt)});E.sfx.rumble()});
   return {enter:function(){sim.start();pr()},leave:function(){sim.stop()}}}});
 
 /* ٢١ الجبال الجليدية والتوازن */
