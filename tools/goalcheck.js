@@ -41,7 +41,7 @@
     '.gq-q{font-size:1.45rem;font-weight:800;line-height:1.6;margin:4px 0 12px}',
     '.gq-os{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gq-os.one{grid-template-columns:1fr}',
     '.gq-o{display:flex;align-items:center;gap:10px;text-align:start;font:inherit;font-weight:700;font-size:1.2rem;padding:12px 14px;border-radius:14px;border:2px solid var(--line,#d9dee8);background:var(--surface,#fff);cursor:pointer;color:inherit}',
-    '.gq-o i{font-style:normal;display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#fde7ef;color:var(--accent,#be185d);font-weight:800}',
+    '.gq-o i{font-style:normal;display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.75em;height:1.75em;box-sizing:border-box;line-height:1;border-radius:50%;background:var(--accent,#be185d);color:#fff;font-weight:800}.gq-o i u{text-decoration:none;position:relative;display:block}',
     '.gq-o.ok{border-color:#2e8b57;background:#dcf3e5}.gq-o.no{border-color:#c0392b;background:#fbe0e1}.gq-os.done .gq-o{cursor:default}',
     '.gq-x{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:1.1rem;display:none}.gq-x.on{display:block}.gq-x.ok{background:#dcf3e5;color:#1f6b42}.gq-x.no{background:#fbe0e1;color:#8e2a20}',
     '.gq-m h3{margin:0 0 10px}.gq-mi{margin-bottom:12px}.gq-mi div{font-weight:700;line-height:1.4;margin-bottom:4px}',
@@ -94,12 +94,27 @@
       });
     })();
   }
+  /* الحروف العربية تختلف ارتفاعًا ونزولًا: يُقاس كل حرف ويوضع في وسط دائرته تمامًا */
+  var mctx = null;
+  function midLetters(box) {
+    var go = function () {
+      try {
+        mctx = mctx || D.createElement('canvas').getContext('2d');
+        $$('.gq-o i u', box).forEach(function (u) {
+          mctx.font = '800 100px ' + getComputedStyle(u).fontFamily; var m = mctx.measureText(u.textContent);
+          u.style.top = (-((m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)) / 200).toFixed(3) + 'em';
+        });
+      } catch (e) { }
+    };
+    go(); try { D.fonts.load('800 100px ' + getComputedStyle($('.gq-o', box)).fontFamily, 'أبجد').then(go, go); } catch (e) { } setTimeout(go, 1500);
+  }
   /* ---- عرض سؤال واحد ---- */
   function render(box, q, after) {
     var idx = shuffle(q.o.map(function (_, i) { return i; }));
     var one = q.o.some(function (o) { return o.length > 42; }) || q.o.length < 3;
-    box.innerHTML = '<div class="gq-q">' + q.q + '</div><div class="gq-os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="gq-o" data-i="' + i + '"><i>' + (q.o.length === 2 && /^(صح|خطأ)$/.test(q.o[0]) ? (j ? 'ب' : 'أ') : L[j]) + '</i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="gq-x"></div>';
+    box.innerHTML = '<div class="gq-q">' + q.q + '</div><div class="gq-os' + (one ? ' one' : '') + '">' + idx.map(function (i, j) { return '<button type="button" class="gq-o" data-i="' + i + '"><i><u>' + (q.o.length === 2 && /^(صح|خطأ)$/.test(q.o[0]) ? (j ? 'ب' : 'أ') : L[j]) + '</u></i><span>' + q.o[i] + '</span></button>'; }).join('') + '</div><div class="gq-x"></div>';
     var os = $('.gq-os', box), x = $('.gq-x', box);
+    midLetters(box);
     $$('.gq-o', box).forEach(function (b) {
       b.onclick = function () {
         if (os.classList.contains('done')) return; os.classList.add('done');

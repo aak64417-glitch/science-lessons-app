@@ -665,10 +665,19 @@ def('s5',{n:'5 · المجموعة 13',eyebrow:'المحطة 5 · عائلة ا�
 
 /* ================= S6: المجموعة 14 ================= */
 def('s6',{n:'6 · المجموعة 14',eyebrow:'المحطة 6 · مجموعة الكربون · الكتاب صفحة 187',title:'المجموعة 14: مجموعة الكربون',goal:'لاحظ عناصر المجموعة 14 ثم أجب: ما اسمها؟ كم عنصرًا فيها؟ صنّفها. ماذا تستنتج؟',plan:8,core:1,icon:gIcon('C'),
- body:`${PT.groupCard([14],'عناصر المجموعة 14','لاحظ العناصر ثم أجب.')}<div class="two"><div class="card"><h3>صنّف عناصر المجموعة 14</h3><div id="s6sort"></div></div>
-  <div class="card"><div id="s6qs"></div></div></div><div class="card" id="s6sl"></div>`,
+ body:`${PT.groupCard([14],'عناصر المجموعة 14','لاحظ العناصر ثم أجب.')}<div class="card" id="s6qs" data-atom></div><div class="card" data-atom><h3>طبّق: صنّف عناصر المجموعة 14</h3><div id="s6sort"></div></div><div class="card" id="s6sl"></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s6');};
-  STN.s6.sol=solutions($('#s6qs'),[{k:'1',q:'اقترح اسمًا مناسبًا لهذه المجموعة.',a:[['الإجابة','مجموعة الكربون.']]},{k:'2',q:'عدّد عناصر هذه المجموعة.',a:[['الإجابة','الكربون، السيليكون، الجرمانيوم، القصدير، الرصاص.']]},{k:'3',q:'صنّف عناصرها إلى: فلزات – لا فلزات – أشباه فلزات.',a:[['لا فلز','الكربون'],['أشباه فلزات','السيليكون والجرمانيوم'],['فلزات','القصدير والرصاص']]},{k:'4',q:'ماذا تستنتج من السؤال السابق؟',a:[['الإجابة','لاحظنا التنوع في عناصر هذه المجموعة: فيها لا فلز وأشباه فلزات وفلزات.']]}],'s6',c);
+  {/* شاشة استقصاء واحدة: العناصر أمام الطالب، ولكل رقم في المجموعة سؤال، والإجابة تظهر بجانب سؤالها */
+  const EL6=[['C','الكربون','#f6cf4b'],['Si','السيليكون','#9fd28a'],['Ge','الجرمانيوم','#9fd28a'],['Sn','القصدير','#7cc0ea'],['Pb','الرصاص','#7cc0ea']];
+  const Q6=[['اقترح اسمًا مناسبًا لهذه المجموعة.','مجموعة الكربون.'],['عدّد عناصر هذه المجموعة.','الكربون، السيليكون، الجرمانيوم، القصدير، الرصاص.'],['صنّف عناصرها إلى: فلزات – لا فلزات – أشباه فلزات.','<b>لا فلز:</b> الكربون. <b>أشباه فلزات:</b> السيليكون والجرمانيوم. <b>فلزات:</b> القصدير والرصاص.'],['ماذا تستنتج من السؤال السابق؟','التنوع في عناصر هذه المجموعة: فيها لا فلز وأشباه فلزات وفلزات.']];
+  const box=$('#s6qs'),seen6=new Set();
+  box.innerHTML=`<style>#s6qs .q6h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}#s6qs .q6h h3{margin:0}#s6qs .q6e{display:flex;gap:6px;margin-inline-start:auto}#s6qs .q6e span{border:1.5px solid #334155;border-radius:9px;padding:2px 10px;font-weight:700;font-size:.9rem;color:#0f172a;white-space:nowrap}#s6qs .q6p{margin:0 0 8px;font-size:1.05rem}#s6qs .q6r{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center;border-top:1.5px solid var(--line);padding:7px 0;min-height:62px;box-sizing:border-box}#s6qs .q6n{background:var(--accent);color:#fff;border-radius:999px;padding:3px 14px;font-weight:800;white-space:nowrap;font-size:.95rem}#s6qs .q6q{font-weight:700;font-size:1.1rem;line-height:1.4}#s6qs .q6a{font:inherit;font-weight:700;font-size:1.05rem;line-height:1.4;text-align:start;border-radius:12px;padding:6px 14px;cursor:pointer;border:2px dashed var(--accent);background:var(--surface);color:var(--accent)}#s6qs .q6a.on{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface));color:var(--ink)}</style>
+   <div class="q6h"><h3>🔬 استقصاء: هل عناصر المجموعة الواحدة من نوع واحد؟</h3><div class="q6e">${EL6.map(e=>`<span style="background:${e[2]}">${e[1]} ${e[0]}</span>`).join('')}</div></div>
+   <p class="q6p">لكل طالب في المجموعة رقم، يجيب عن سؤال رقمه، ثم نكشف الإجابة ونناقشها.</p>
+   ${Q6.map((x,i)=>`<div class="q6r"><span class="q6n">الطالب ${i+1}</span><span class="q6q">${x[0]}</span><button type="button" class="q6a" data-i="${i}">👆 اكشف الإجابة</button></div>`).join('')}`;
+  const tog=(b,on)=>{const i=+b.dataset.i;b.classList.toggle('on',on);b.innerHTML=on?Q6[i][1]:'👆 اكشف الإجابة';if(on&&!seen6.has(i)){seen6.add(i);if(seen6.size===Q6.length)c();}};
+  box.querySelectorAll('.q6a').forEach(b=>b.onclick=()=>{tog(b,!b.classList.contains('on'));G.tick();});
+  STN.s6.sol={reset(){seen6.clear();box.querySelectorAll('.q6a').forEach(b=>tog(b,false));}};}
   sortGame($('#s6sort'),{bins:['لا فلز','شبه فلز','فلز'],items:[['الكربون C',0],['السيليكون Si',1],['الجرمانيوم Ge',1],['القصدير Sn',2],['الرصاص Pb',2]]},'s6',c);
   slides($('#s6sl'),[
    {k:'المجموعة 14',t:'تُسمّى مجموعة الكربون',im:[P('s19_d558261b','الكربون')],html:'<p>إذا نظرت إلى عناصر المجموعة الرابعة عشرة ستجد أنّ الكربون من العناصر اللافلزية، بينما عنصرا السيليكون والجرمانيوم أشباه فلزات، والقصدير والرصاص فلزات.</p>'},

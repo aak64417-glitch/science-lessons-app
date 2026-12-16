@@ -129,11 +129,12 @@
     return rows;
   }
   /* وحدات لا تُقسَّم: السؤال وخياراته، ولعبة المطابقة، وشرائح الصور والنص، وأي لعبة تفاعلية أجزاؤها متصلة */
-  var ATOM = '.opts,.qpbar,[data-atom],.match,.sl,.flips,.tf-stage,.ba-wrap,.levels,.story-card,.stage';
+  /* والسؤال مع حلّه وحدة واحدة: لا ينتقل الحل إلى شريحة أخرى عند كشفه */
+  var ATOM = '.prob,.opts,.qpbar,[data-atom],.match,.sl,.flips,.tf-stage,.ba-wrap,.levels,.story-card,.stage';
   function isAtom(el) {
     try {
       if (el.matches(ATOM)) return true;
-      if (el.querySelector(':scope > .arena, :scope > .ch-top, :scope > .gq-top, :scope > .opts, :scope > p.q, :scope > .q, :scope > .sl, :scope > .match, :scope > .flips, :scope > .pool, :scope > .cmbank')) return true;
+      if (el.querySelector(':scope > .arena, :scope > .ch-top, :scope > .gq-top, :scope > .bins3, :scope > .opts, :scope > p.q, :scope > .q, :scope > .sl, :scope > .match, :scope > .flips, :scope > .pool, :scope > .cmbank')) return true;
       /* لعبة واحدة لها شريط «من يجيب؟» (مثل آلة الزمن)، لا قائمة أسئلة مستقلة (مثل اختبر نفسك) */
       return !!el.querySelector(':scope > .qpbar') && !el.querySelector('.prob-list, .st-q ~ .st-q, .prob ~ .prob');
     } catch (e) { return false; }
@@ -291,6 +292,8 @@
     cur.classList.toggle('kpg-cont', pi > 0 || !!(pages[pi] && pages[pi].compact));
     if (pages.length > 1) apply(pages[pi]); else apply(null), managed.forEach(function (e) { e.classList.remove('kpg-hide'); });
     host.scrollTop = 0;
+    /* محتوى زاد وهو مخفي (مثل «إظهار كل الحلول»): يُعاد ضبط المقاس عند الوصول إليه فلا يختفي منه شيء */
+    if (dir && !busy && over()) { paginate(true); anim(cur, dir); return; }
     $('.pg', pager).textContent = title() + (pages.length > 1 ? ' · الشريحة ' + n(pi + 1) + ' من ' + n(pages.length) : '');
     $('.dots', pager).innerHTML = pages.length > 1 ? pages.map(function (_, i) { return '<i' + (i === pi ? ' class="on"' : '') + '></i>'; }).join('') : '';
     var ss = secs(), at = ss.indexOf(cur);
