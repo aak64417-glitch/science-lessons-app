@@ -24,7 +24,7 @@ var CUR=null;try{CUR=localStorage.getItem('g7c6-cls')}catch(e){}
 E.curClass=function(){var C=E.classes(),ks=Object.keys(C).sort(function(a,b){return kz(a)<kz(b)?-1:1});if(CUR&&C[CUR])return CUR;return ks[0]||null};
 E.setClass=function(k){CUR=k;try{localStorage.setItem('g7c6-cls',k)}catch(e){}};
 var lastPick=[];
-E.pick=function(){var k=E.curClass();if(!k)return null;var L=E.classes()[k].filter(function(x){return lastPick.indexOf(x)<0});if(!L.length){lastPick=[];L=E.classes()[k]}var s=L[Math.floor(Math.random()*L.length)];lastPick.push(s);return {cls:k,name:s}};
+E.pick=function(any){var k=E.curClass();if(!k)return null;if(!any&&window.durusFocus){var F=window.durusFocus(k,E.classes()[k]);if(F)return {cls:k,name:F.pick,show:F.show}}var L=E.classes()[k].filter(function(x){return lastPick.indexOf(x)<0});if(!L.length){lastPick=[];L=E.classes()[k]}var s=L[Math.floor(Math.random()*L.length)];lastPick.push(s);return {cls:k,name:s}};
 E.star=function(p){if(!p)return;try{var R=rosterAll();if(!R)return;R.stars=R.stars||{};var key=p.cls+'|'+p.name;R.stars[key]=(R.stars[key]||0)+1;localStorage.setItem(RK,JSON.stringify(R))}catch(e){}};
 function clsLabel(k){return 'الفصل '+kz(k)}
 
@@ -297,7 +297,7 @@ E.stuStrip=function(el,after){var C=E.classes(),ks=Object.keys(C).sort(function(
   if(!ks.length){el.innerHTML='';after&&after(null);return {get:function(){return null},spin:function(cb){cb&&cb(null)}}}
   el.innerHTML='<div class="stus"><span class="stul">🎲 من يجيب؟</span><select class="stuc">'+ks.map(function(k){return '<option value="'+E.esc(k)+'"'+(k===E.curClass()?' selected':'')+'>'+clsLabel(k)+'</option>'}).join('')+'</select><b class="stun">—</b><button class="btn sm w stur">🎲 طالب آخر</button></div>';
   var nm=$('.stun',el);
-  function spin(cb){var L=C[E.curClass()]||[],t=0;nm.classList.add('spin');var iv=setInterval(function(){nm.textContent=L[Math.floor(Math.random()*L.length)]||'—';E.sfx.tick();if(++t>12){clearInterval(iv);cur=E.pick();nm.textContent=cur?cur.name:'—';nm.classList.remove('spin');E.sfx.ok();cb&&cb(cur)}},65)}
+  function spin(cb){var nx=E.pick(),L=nx&&nx.show||C[E.curClass()]||[],t=0;nm.classList.add('spin');var iv=setInterval(function(){nm.textContent=L[Math.floor(Math.random()*L.length)]||'—';E.sfx.tick();if(++t>12){clearInterval(iv);cur=nx;nm.textContent=cur?cur.name:'—';nm.classList.remove('spin');E.sfx.ok();cb&&cb(cur)}},65)}
   $('.stuc',el).onchange=function(){E.setClass(this.value);spin(after)};$('.stur',el).onclick=function(){spin(after)};
   return {get:function(){return cur},spin:spin}};
 function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;
@@ -376,7 +376,7 @@ function stuModal(){var C=E.classes(),ks=Object.keys(C).sort(function(a,b){retur
   if(!ks.length){modal('<h2>🎲 اختيار طالب</h2><p style="font-size:22px;line-height:1.7">لا توجد كشوف طلاب محفوظة على هذا الجهاز. افتح منصة الدروس وحمّل كشوف الفصول من «كشف الطلاب الموحّد»، ثم عُد إلى الدرس.</p><div class="mf"><button class="btn sm" data-close>حسنًا</button></div>');return}
   var b=modal('<h2>🎲 من يجيب؟</h2><div class="cls">'+ks.map(function(k){return '<button class="chip'+(k===E.curClass()?' sel':'')+'" data-k="'+k+'">'+clsLabel(k)+'</button>'}).join('')+'</div><div class="stu" id="stuN">—</div><div class="mf"><button class="btn w sm" data-close>إغلاق</button><button class="btn sm o" id="stuS">⭐ نجمة</button><button class="btn g" id="stuGo">🎲 اختر طالبًا</button></div>');
   var cur=null;$$('.cls .chip',b).forEach(function(c){c.onclick=function(){E.setClass(c.dataset.k);$$('.cls .chip',b).forEach(function(z){z.classList.toggle('sel',z===c)})}});
-  $('#stuGo',b).onclick=function(){var t=0,el=$('#stuN',b),L=C[E.curClass()];var iv=setInterval(function(){el.textContent=L[Math.floor(Math.random()*L.length)];E.sfx.tick();if(++t>14){clearInterval(iv);cur=E.pick();el.textContent=cur.name;E.sfx.ok()}},70)};
+  $('#stuGo',b).onclick=function(){var t=0,el=$('#stuN',b),L=C[E.curClass()];var iv=setInterval(function(){el.textContent=L[Math.floor(Math.random()*L.length)];E.sfx.tick();if(++t>14){clearInterval(iv);cur=E.pick(1);el.textContent=cur.name;E.sfx.ok()}},70)};
   $('#stuS',b).onclick=function(){if(cur){E.star(cur);E.toast('⭐ نجمة لـ'+cur.name)}}}
 })();
 

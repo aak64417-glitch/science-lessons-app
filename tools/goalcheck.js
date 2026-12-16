@@ -74,6 +74,7 @@
       var list = (roster().classes[cur] || []).slice(); if (!list.length) return;
       var left = list.filter(function (x) { return !used[cur + '|' + x]; }); if (!left.length) { used = {}; left = list; }
       var pick = left[Math.floor(Math.random() * left.length)], t = 0; nm.classList.add('spin');
+      var F = window.durusFocus && window.durusFocus(cur, list); if (F) { pick = F.pick; list = F.show; }   // الأقل مشاركة أولًا، ويُستبعد من أكمل ١٠
       var iv = setInterval(function () { nm.textContent = list[Math.floor(Math.random() * list.length)]; if (++t > 12) { clearInterval(iv); nm.textContent = pick; used[cur + '|' + pick] = 1; who = pick; nm.classList.remove('spin');  } }, 60);
     }
     $('select', el).onchange = function () { cur = this.value; try { localStorage.setItem(SK + '-cls', cur); } catch (e) { } spin(); };

@@ -115,7 +115,8 @@
   function rin() { try { return JSON.parse(localStorage.getItem(RIN) || 'null') || { seq: 0, v: 0, c: {} }; } catch (e) { return { seq: 0, v: 0, c: {} }; } }
   function fetchRoster(cb) {
     var l = link(); if (!l) return; var R0 = rin();
-    api(l, { action: 'pull', since: R0.seq }).then(function (j) {
+    api(l, { action: 'pull', since: Math.min(R0.seq, sin().seq) }).then(function (j) {
+      takeScores(j.items || [], j.seq);
       var V = 0, L = []; (j.items || []).forEach(function (x) { var p = x[0].split('|'), m = /^R(\d\/\d)$/.exec(p[1]), q = String(x[1]).split(','); if (!m || !+q[0]) return; L.push([+q[0], kz(m[1]), p[2], +q[1]]); V = Math.max(V, +q[0]); });
       R0.seq = j.seq; if (V > R0.v) { R0.v = V; R0.c = {}; L.filter(function (x) { return x[0] === V; }).sort(function (a, b) { return a[3] - b[3]; }).forEach(function (x) { (R0.c[x[1]] = R0.c[x[1]] || []).push(window.durusFixName ? window.durusFixName(x[2]) : x[2]); }); }
       try { localStorage.setItem(RIN, JSON.stringify(R0)); } catch (e) { } if (panelOpen) render(); cb && cb();
@@ -137,6 +138,63 @@
     nw.forEach(function (x) { if (!x.m) added.push(x); });
     return { N: N, D: D, od: od, map: map, added: added, gone: gone, k: map.length + added.length + gone.length, grades: grades };
   }
+  /* ===== 🎯 أولوية الاختيار في «تحقّق من فهمك» =====
+     «سجل المتابعة» يرسل درجة المشاركة (من ١٠) لكل طالب في كل فترة إلى الصندوق الخاص، ومنها:
+     • من أكمل ١٠ من ١٠ في الفترة المختارة لا يظهر اسمه.   • الاختيار عشوائي بين الأقل مشاركة ممن لم يُختاروا اليوم.
+     • من شارك اليوم أو اختير اليوم يتأخر دوره.   • ما اعتُمد هنا ولم يرصده السجل بعد يُضاف تقديرًا.
+     إن لم تصل درجات السجل يُعتمد على مشاركات هذا الجهاز. لا تُعرض الدرجات على الشاشة. */
+  var SIN = 'durus-score-in', PKD = 'durus-picked', SM = null, PM = null;
+  function dstr(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function ck(c) { return kz(c).replace(/\s/g, ''); }
+  function sin() {
+    if (!SM) { try { SM = JSON.parse(localStorage.getItem(SIN) || 'null'); } catch (e) { } if (!SM || !SM.c) SM = { seq: 0, c: {} }; }
+    return SM;
+  }
+  function takeScores(items, seq) {
+    var S = sin(), old = Date.now() / 1000 - 70 * 86400;
+    items.forEach(function (x) {
+      var p = String(x[0]).split('|'), m = /^R(\d\/\d)s$/.exec(p[1]), v = String(x[1]).split(',').map(Number); if (!m || v.length !== 7 || v.some(isNaN)) return;
+      var c = kz(m[1]), T = S.c[c] = S.c[c] || {}, nm = window.durusFixName ? window.durusFixName(p[2]) : p[2]; if (!T[nm] || T[nm][0] <= v[0]) T[nm] = v;
+    });
+    Object.keys(S.c).forEach(function (c) { Object.keys(S.c[c]).forEach(function (nm) { if (S.c[c][nm][0] < old) delete S.c[c][nm]; }); });
+    S.seq = seq; try { localStorage.setItem(SIN, JSON.stringify(S)); } catch (e) { }
+  }
+  /* [وقت الإرسال، عدد الخانات ف١، ف٢، ثم الدرجات: ف١/١، ف١/٢، ف٢/١، ف٢/٢] */
+  function scoreRow(c, nm) {
+    var C = sin().c, T = C[c] || {}; if (T[nm]) return T[nm];
+    var k = toks(nm), g = c.split('/')[1], look = function (t) { var A = [], B = []; Object.keys(t).forEach(function (x) { var v = same(toks(x), k); if (v === 2) A.push(t[x]); else if (v) B.push(t[x]); }); return A.length === 1 ? A[0] : !A.length && B.length === 1 ? B[0] : null; };
+    var r = look(T); if (r) return r;
+    var H = []; Object.keys(C).forEach(function (x) { if (x !== c && x.split('/')[1] === g) { var h = look(C[x]); if (h) H.push(h); } }); return H.length === 1 ? H[0] : null;
+  }
+  function picked() { var d = today(); if (!PM || PM.d !== d) { try { PM = JSON.parse(localStorage.getItem(PKD) || 'null'); } catch (e) { } if (!PM || PM.d !== d) PM = { d: d, c: {} }; } return PM; }
+  function ranks(cls, list) {
+    var o = load(), td = today(), t = term(), c = ck(cls), K = Object.keys(TERMS), known = 0, pk = picked().c[c] || {};
+    var raw = list.map(function (nm) { return scoreRow(c, nm); });
+    if (!t) { K.forEach(function (k, i) { if (raw.some(function (r) { return r && r[3 + i] > 0; })) t = k; }); t = t || K[0]; }
+    var ti = K.indexOf(t), days = Object.keys(o.days);
+    var R = list.map(function (nm, i) {
+      var r = raw[i], cols = r && r[1 + (ti >> 1)] || 10, s = r ? r[3 + ti] : 0, at = r ? dstr(r[0] * 1000) : '', now = 0; if (r) known++;
+      days.forEach(function (d) { if (r && d !== td && d <= at) return; var e = ((o.days[d] || {})[cls] || {})[nm]; if (!e || !e.n || (e.t && e.t !== t)) return; s += 10 / cols; if (d === td) now = 1; });
+      return { nm: nm, s: s, k: !!r, now: now, p: pk[nm] || 0 };
+    });
+    /* طالب في الكشف ولم نجد درجته: يُعامل كمتوسط فصله، لا كأضعفهم */
+    if (known) { var A = R.filter(function (x) { return x.k; }), av = A.reduce(function (a, x) { return a + x.s; }, 0) / A.length; R.forEach(function (x) { if (!x.k) x.s = Math.min(9, av + x.s); }); }
+    R.forEach(function (x) { x.done = x.s >= 9.99; }); return { R: R, known: known, t: t };
+  }
+  /* يعيد { pick: الاسم المختار، show: الأسماء التي تدور على الشاشة } */
+  window.durusFocus = function (cls, list) {
+    if (!list || !list.length) return null;
+    var R = ranks(cls, list).R, E = R.filter(function (x) { return !x.done; }); if (!E.length) E = R;   // الفصل كله أكمل: يُختار من الجميع
+    var rk = function (x) { return x.p + (x.now ? 1000 : 0); }, lo = Math.min.apply(null, E.map(rk));
+    var P = E.filter(function (x) { return rk(x) === lo; }).sort(function (a, b) { return a.s - b.s; });
+    var cut = P[Math.min(P.length, Math.max(4, Math.ceil(P.length / 3))) - 1].s + 0.001; P = P.filter(function (x) { return x.s <= cut; });
+    var w = P[Math.floor(Math.random() * P.length)].nm, M = picked(), c = ck(cls), T = M.c[c] = M.c[c] || {}; T[w] = (T[w] || 0) + 1;
+    try { localStorage.setItem(PKD, JSON.stringify(M)); } catch (e) { }
+    return { pick: w, show: E.map(function (x) { return x.nm; }) };
+  };
+  function wipeIfNew() { if (Object.keys(fullRoster().classes || {}).length) return; SM = PM = null; try { localStorage.removeItem(SIN); localStorage.removeItem(PKD); } catch (e) { } }   // سنة دراسية جديدة
+  setTimeout(wipeIfNew, 1500);
+  setInterval(function () { if (link() && !D.hidden) fetchRoster(); }, 300000);
   function applyRoster() {
     var X = rosterDiff(true), D = X.D, S = D.stars || {}, C = {}; if (!Object.keys(X.grades).length) return;
     Object.keys(D.classes || {}).forEach(function (k) { if (!X.N[kz(k).replace(/\s/g, '')]) C[k] = (D.classes[k] || []).filter(function (nm) { return !X.map.some(function (m) { return m.k === k && m.n === nm; }); }); });
@@ -345,7 +403,7 @@
       '.pd{font-size:15px;font-weight:700;color:#7c2d12;background:#ffedd5;border-radius:10px;padding:6px 10px}.ok{color:#166534;background:#dcfce7}' +
       '.lk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2ff;border:2px solid #6366f1;border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;color:#312e81}.lk.col{flex-direction:column;align-items:stretch}.lk input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #a5b4fc}.ul{margin-inline-start:auto;border:0;background:none;font:inherit;font-size:14px;color:#64748b;text-decoration:underline;cursor:pointer}' +
       '</style><div class="bg"><div class="pn"><div class="hd"><h2>📊 المشاركون اليوم · ' + esc(dayLabel(day)) + '</h2><button class="x" data-sp>' + (spkOn() ? '🔊 صوت أ. جيو عند الاختيار: يعمل' : '🔇 صوت أ. جيو عند الاختيار: متوقف') + '</button><button class="x" data-x>إغلاق ✕</button></div><div class="bd">' + linkHTML() +
-      (cs.length ? '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
+      (cs.length ? focusHTML() + '<div class="row"><select data-c>' + cs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cls ? ' selected' : '') + '>الفصل ' + esc(kz(c)) + '</option>'; }).join('') + '</select>' +
         (link() ? '<span class="st">جديد: ' + n(nNew) + '</span><span class="pd ok">✓ نُقل اليوم إلى السجل: ' + n(moved) + ' من ' + n(names.length) + '</span>' : '<span class="st">شارك ' + n(part) + ' من ' + n(names.length) + ' (' + n(pct) + '٪)</span>') + '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
         '<div class="tip">✔ في «تحقّق من فهمك» بالدروس تُحتسب المشاركة عند <b>الإجابة الصحيحة</b> بعد ضغط المعلم «✔ اعتماد الدرجة»، والإجابة الخاطئة تظهر «محاولة» دون درجة. وفي بقية الأدوات تُسجَّل عند اختيار الطالب بأدوات «من يجيب؟». ✋ لتعديل درجة طالب: المس اسمه، ثم استخدم الزرين الكبيرين ＋ و −.' + (link() ? ' 🔄 بعد وصول الدرجة إلى السجل يعود عدد الطالب إلى الصفر وتبقى علامة ✓. كل يوم شارك فيه الطالب = درجة واحدة في السجل.' : ' بعد «انقل المشاركات للسجل» تُصفَّر المشاركات هنا ويبدأ العدّ من جديد.') + '</div>' +
         '<div class="gr">' + names.map(function (x, i) { var g = fresh(got[x]); return '<button class="nm' + (g ? ' on' : '') + '" data-i="' + i + '"><span>' + esc(x) + '</span><b' + (g ? '' : ' class="z0"') + '>' + n(g) + '</b>' + (isUp(x) ? '<u title="وصلت إلى السجل">✓</u>' : '') + (att[x] ? '<em>محاولة ' + n(att[x]) + '</em>' : '') + '</button>'; }).join('') + '</div>' +
@@ -366,6 +424,12 @@
       return '<div class="lk"><b>🔗 ترصد آليًّا في:</b><select data-tm><option value="">— اختر الفترة —</option>' + Object.keys(TERMS).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + TERMS[k] + '</option>'; }).join('') + '</select>' +
         (!t ? '<span class="pd">اختر الفترة ليبدأ النقل' + (noT ? ' (' + n(noT) + ' بانتظارك)' : '') + '</span>' : upState === 'key' ? '<span class="pd">رمز الربط لم يعد صالحًا: ألغِ الربط وأعد لصقه من السجل</span>' : upState === 'err' ? '<span class="pd">⚠ تعذّر الاتصال، ' + n(q) + ' محفوظة هنا وستُرسل تلقائيًّا</span><button class="go go2" data-ps>أرسل الآن</button>' : q ? '<span class="pd">⏳ جارٍ الإرسال: ' + n(q) + '</span>' : '<span class="pd ok">✓ كل المشاركات المعتمدة أُرسلت إلى السجل</span>') +
         '<button class="ul" data-ul>إلغاء الربط</button></div>' + rosterHTML();
+    }
+    /* أعداد فقط دون أسماء ولا درجات: اللوحة قد تظهر أمام الطلاب */
+    function focusHTML() {
+      if (!names.length) return ''; var X = ranks(cls, names), k = X.R.filter(function (x) { return x.done; }).length;
+      return '<div class="tip">🎯 <b>أولوية «تحقّق من فهمك»:</b> للأقل مشاركة في ' + TERMS[X.t] + '. المستبعَدون لاكتمال ١٠ درجات: <b>' + n(k) + '</b> من ' + n(names.length) + '.' +
+        (X.known ? ' ✓ درجات السجل وصلت.' : ' ⚠ لم تصل درجات السجل بعد، فالاختيار بحسب مشاركات هذا الجهاز. افتح «سجل المتابعة» دقيقة وهو متصل بالإنترنت.') + '</div>';
     }
     function rosterHTML() {
       var X = rosterDiff(false); if (!X.k) return '';
