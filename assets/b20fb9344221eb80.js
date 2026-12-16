@@ -397,6 +397,103 @@ S(E.bk({id:'bk_mt1',title:'تكوّن الجبال',goal:'h3',page:'ص ١٧٢–
  checks:[Q('تتكوّن جبال الكتل المتصدعة بفعل قوى:',['الشد','الضغط','القص','التبريد'],0,'قوى الشد في حدود الصفائح المتباعدة.'),Q('الجبال الحديثة:',['مرتفعة وعرة القمم','مستديرة مكسوة بالغابات','منخفضة متآكلة','لا تتغير أبدًا'],0,'لأن عملية تكوّنها ما زالت مستمرة.')],
  cards:[['أعلى القمم وأنواع الجبال',['أعلى قمة على الأرض <b>إفرست</b> في جبال الهملايا (أكثر من <b>٨٨٠٠ م</b>)، وفي المملكة <b>جبل السودة</b> (أكثر من <b>٣٠٠٠ م</b>).','أنواع الجبال أربعة: <b>الكتل المتصدعة، والمطوية، والناهضة، والبركانية</b>؛ ولكل نوع طريقة تكوّن مختلفة.']],['وعورة الجبل (الشكل ١٠)',['<b>الجبال الحديثة:</b> ما زالت تتكوّن وترتفع (كالهملايا، بضعة سنتمترات كل سنة)؛ فهي وعرة، وقممها عالية مكسوة بالثلج.','<b>الجبال القديمة:</b> توقف تكوّنها منذ ملايين السنين وتتآكل بالحت؛ فهي مستديرة مكسوة بالغابات، وفيها وديان صغيرة وجداول.']],['جبال الكتل المتصدعة',['تتولد <b>قوى الشد</b> في حدود الصفائح المتباعدة فتتكوّن صدوع وحفر انهدام.','كتل صخرية ضخمة مائلة منفصلة بصدوع، تنزلق بعضها إلى أسفل مكوّنة قممًا ووديانًا (الشكل ١١).','مثال: جبال <b>سييرا نيفادا</b> في كاليفورنيا.']],['نموذج لتكوّن الجبال',['شدّ قطعة <b>حلوى</b> من الجهتين يكوّن <b>تشققات</b> كما تتكوّن الصدوع؛ فالصخور السطحية <b>هشة</b>.','ضغط قطعة <b>صلصال</b> من طرفيها يجعلها تنثني وتتراكب، كما يحدث في <b>طي</b> الصخور.']]]}));
 
+/* ١٨-أ عمر الجبال: حديثة أم قديمة؟ (رسم ثلاثي الأبعاد أصلي) */
+S({id:'mt_age',title:'عمر الجبال: حديثة أم قديمة؟',goal:'h3',page:'ص ١٧٢',gq:'ماذا تخبرنا القمم عن عمر الجبل؟',
+ st:{n:'لاحظ، قارن، استنتج',steps:['نلاحظ الجبل الحديث: كيف تبدو قممه وانحداره؟','نشغّل الرياح والحت عبر ملايين السنين ونراقب تغيّر القمم.','نقارن بين النوعين في جدول المقارنة.','نستنتج: القمم المدببة الوعرة حديثة، والمنبسطة قليلة الانحدار قديمة.'],skill:'المقارنة والاستنتاج',tool:'جدول المقارنة + سؤال تحقّق'},
+ say:'انظروا إلى قمم الجبل لتعرفوا عمره. الجبال الحديثة ما زالت تتكوّن وترتفع، فقممها مرتفعة ذات نهايات مدببة، وانحدارها شديد، مثل جبال الهملايا. أما الجبال القديمة فقد توقّف تكوّنها منذ ملايين السنين، وأخذت الرياح وعوامل الحت تنحت قممها حتى صارت منبسطة قليلة الانحدار، مثل جبال الأبلاش. اضغطوا زر مرور الزمن وراقبوا ما يحدث.',
+ faq:[['متى يكون الجبل حديثًا؟','عندما تكون عملية تكوّنه مستمرة وما زال يرتفع؛ فقممه مرتفعة مدببة شديدة الانحدار، مثل الهملايا.','حديث عمر'],['متى يكون الجبل قديمًا؟','عندما يتوقف تكوّنه منذ ملايين السنين وتنحته عوامل الحت؛ فقممه منبسطة قليلة الانحدار، مثل الأبلاش.','قديم عمر']],
+ checks:[Q('جبل قممه مرتفعة ذات نهايات مدببة؛ ماذا تستنتج؟',['أنه جبل حديث','أنه جبل قديم','أنه توقف عن التكوّن','أن الحت أزال قممه'],0,'القمم المدببة تدل على أن الجبل حديث.'),Q('لماذا تكون قمم الجبال القديمة منبسطة قليلة الانحدار؟',['لأن عوامل الحت تنحتها عبر ملايين السنين','لأنها ما زالت ترتفع','لأن الثلج يغطيها','لأنها تكوّنت حديثًا'],0,'توقّف تكوّنها واستمر الحت.')],
+ build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="470" data-c></canvas><div class="row" data-nopage style="gap:10px;align-items:center;flex:none"><button class="chip sel" data-y>⛰ جبل حديث</button><button class="btn g sm grow" data-p>⏳ مرور ملايين السنين</button><button class="chip" data-o>🏔 جبل قديم</button></div>','<div data-tb></div><div class="card g" style="padding:10px 16px"><p data-rs style="font-size:21px;font-weight:700;margin:0;line-height:1.6"></p></div>',1.3);
+  var c=$('[data-c]',b),a=0,to=0,sp=1,seen={},NX=74,NY=30,off=document.createElement('canvas'),last=-1;off.width=1000;off.height=470;
+  var tb=K.table($('[data-tb]',b),['وجه المقارنة','الحديثة','القديمة'],[['التكوّن','',''],['القمم','',''],['الانحدار','',''],['الغطاء','',''],['مثال','','']]);
+  $('.rth b',b).textContent='📋 جدول المقارنة';
+  var V=[['مستمر؛ ما زالت ترتفع','مرتفعة مدببة','شديد','الثلج','الهملايا'],['توقف منذ ملايين السنين','منبسطة مستديرة','قليل','الغابات','الأبلاش']];
+  var PK=[[.5,.52,1,.15],[.33,.45,.74,.12],[.67,.5,.8,.12],[.2,.6,.5,.11],[.81,.58,.54,.11],[.42,.75,.5,.1],[.59,.78,.46,.1]];
+  function nz(i,j){var s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)}
+  function hgt(u,v,i,j){var y=0,o=0;PK.forEach(function(p){var d=Math.hypot((u-p[0]),(v-p[1])*.55);y=Math.max(y,p[2]*Math.pow(Math.max(0,1-d/(p[3]*1.75)),1.45));var q=Math.max(0,1-Math.pow(d/(p[3]*2.1),2));o=Math.max(o,Math.min(.4,p[2]*.62*q*q))});var ed=Math.min(1,Math.min(u,1-u,v,1-v)*9);y=(y+(nz(i,j)-.5)*.13*(y>.04?1:.15))*ed;o=(o+(nz(i,j)-.5)*.018)*ed;return Math.max(0,y*(1-a)+o*a)}
+  function mix(p,q,t){return p.map(function(z,i){return z+(q[i]-z)*t})}
+  function mesh(){var x=off.getContext('2d'),Z=[],P=[],i,j;x.clearRect(0,0,1000,470);
+   for(j=0;j<=NY;j++){Z[j]=[];P[j]=[];for(i=0;i<=NX;i++){var u=i/NX,v=j/NY,z=hgt(u,v,i,j);Z[j][i]=z;var s=.8+.2*v;P[j][i]=[500+(u-.5)*940*s,272+v*135-z*235*s]}}
+   for(j=0;j<NY;j++)for(i=0;i<NX;i++){var A=P[j][i],B=P[j][i+1],C=P[j+1][i+1],D=P[j+1][i],z=(Z[j][i]+Z[j+1][i+1])/2,gx=(Z[j][i+1]-Z[j][i]+Z[j+1][i+1]-Z[j+1][i])*NX/2,gy=(Z[j+1][i]-Z[j][i])*NY;
+    var l=Math.max(.42,Math.min(1.28,.92-gx*.085-gy*.03+(nz(i+9,j)-.5)*.08)),rock=mix([150,104,72],[134,112,82],a),gr=[104,143,74],col=mix(gr,rock,Math.min(1,Math.max(0,(z-.05-a*.2)*(a>.5?3.2:9))));if(z>.52)col=mix(col,[250,252,255],Math.min(1,(z-.52)*7)*Math.max(0,1-a*2.2));
+    x.fillStyle=x.strokeStyle='rgb('+col.map(function(q){return Math.min(255,q*l)|0}).join(',')+')';x.lineWidth=.8;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.lineTo(C[0],C[1]);x.lineTo(D[0],D[1]);x.closePath();x.fill();x.stroke()}
+   x.fillStyle=K.tex(x,'#8b6a4a','rock');x.beginPath();x.moveTo(P[NY][0][0],P[NY][0][1]);for(i=1;i<=NX;i++)x.lineTo(P[NY][i][0],P[NY][i][1]);x.lineTo(P[NY][NX][0],452);x.lineTo(P[NY][0][0],452);x.closePath();x.fill();last=a}
+  function upd(){var i=a<.02?0:a>.98?1:-1;$('[data-y]',b).classList.toggle('sel',i===0);$('[data-o]',b).classList.toggle('sel',i===1);
+   $("[data-rs]",b).innerHTML=i===0?'<b style="color:var(--tq2)">الجبال الحديثة:</b> تتميز بقمم مرتفعة ذات نهايات مدببة.':i===1?'<b style="color:var(--tq2)">الجبال القديمة:</b> تكون قممها منبسطة قليلة الانحدار.':'راقب: الرياح وعوامل الحت تنحت القمم وتحمل فتاتها…';
+   if(i>=0&&!seen[i]){seen[i]=1;V[i].forEach(function(t,r){tb.cell(r,i,t)});if(seen[0]&&seen[1])E.mark('h3',true)}}
+  var sim=K.sim(c,function(x,t,dt){if(a!==to){a=to>a?Math.min(to,a+dt*sp):Math.max(to,a-dt*sp);if(a===to)upd()}
+   if(a!==last)mesh();var sky=x.createLinearGradient(0,0,0,470);sky.addColorStop(0,'#bfe0f0');sky.addColorStop(1,'#faf1df');x.fillStyle=sky;x.fillRect(0,0,1000,470);x.drawImage(off,0,0);
+   var er=a!==to&&to===1;if(er||a>.98){for(var w=0;w<3;w++){var X=40+((t*130+w*70)%120),Y=120+w*48;x.strokeStyle='rgba(43,110,150,.75)';x.lineWidth=4;x.beginPath();x.moveTo(X,Y);x.lineTo(X+120,Y);x.lineTo(X+106,Y-9);x.moveTo(X+120,Y);x.lineTo(X+106,Y+9);x.stroke()}
+    for(var i=0;i<(er?46:14);i++){var d=(t*.32+nz(i,3))%1;x.fillStyle=i%3?'#d9a23a':'#b9793a';x.beginPath();x.arc(200+d*760,130+nz(i,7)*170+Math.sin(d*9+i)*14+d*d*60,3+nz(i,1)*3,0,7);x.fill()}}
+   if(a<.02){var up=Math.sin(t*2.4)*6;x.fillStyle='#c4512f';x.beginPath();x.moveTo(500,352-up);x.lineTo(470,388-up);x.lineTo(489,388-up);x.lineTo(489,430);x.lineTo(511,430);x.lineTo(511,388-up);x.lineTo(530,388-up);x.closePath();x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();K.pill(x,'ما زال يرتفع',640,418,'#fffaf0','#c4512f',20)}
+   K.pill(x,a<.02?'جبل حديث: قمم مدببة':a>.98?'جبل قديم: قمم منبسطة':'الحت ينحت القمم…',500,30,'#fffaf0','#8f3a20',23)});
+  $('[data-y]',b).onclick=function(){to=0;sp=2;E.sfx.pop()};$('[data-o]',b).onclick=function(){to=1;sp=2;E.sfx.pop()};
+  $('[data-p]',b).onclick=function(){a=0;to=1;sp=.17;upd();E.sfx.pop()};upd();
+  return {enter:function(){sim.start()},leave:function(){sim.stop()}}}});
+
+/* ١٨-ب مخطط أنواع الجبال: مجسمات أصلية قبل وبعد */
+var MB=[
+ {n:'جبال الكتل المتصدعة',d:'كتل صخرية ضخمة <b>مثنية (مائلة)</b>، ومنفصلة عن الصخور المجاورة <b>بصدوع</b>.',f:'قوى الشد',w:'تباعد الصفائح',e:'سييرا نيفادا'},
+ {n:'الجبال المطوية',d:'تتكوّن نتيجة <b>طي طبقات الصخور</b> عند تعرضها لقوى الضغط.',f:'قوى الضغط',w:'تقارب صفيحتين قاريتين',e:'جبال زاجروس'},
+ {n:'الجبال الناهضة',d:'تتكوّن عندما تعمل <b>قوة من باطن الأرض</b> على دفع القشرة إلى أعلى.',f:'قوة تدفع إلى أعلى',w:'من باطن الأرض',e:'جبال الروكي'},
+ {n:'الجبال البركانية',d:'تتكوّن من <b>تراكم اللابة والرماد البركاني</b> عبر الزمن.',f:'تراكم اللابة والرماد',w:'صعود الصهارة إلى السطح',e:'الجبل الأبيض بخيبر'}];
+/* يرسم مقطعًا مجسّمًا في مساحة 1000×520؛ k من ٠ (قبل) إلى ١ (بعد) */
+function mtBlock(x,m,k,t){
+ var DX=150,DY=-78,BY=470,C=['#86b04e','#e0b45f','#b9713c','#cfc6b4','#a06a3e','#7d5233'],H=[0,16,58,104,150,196];
+ function poly(p,f,s){x.beginPath();p.forEach(function(q,i){i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fillStyle=f;x.fill();if(s){x.strokeStyle=s;x.lineWidth=1.5;x.stroke()}}
+ function shade(hex,l){var v=parseInt(hex.slice(1),16);return 'rgb('+[v>>16,v>>8&255,v&255].map(function(z){return Math.max(0,Math.min(255,z*l))|0}).join(',')+')'}
+ function arr(X,Y,dx,dy,col){var L=Math.hypot(dx,dy),u=dx/L,v=dy/L,g=function(s,w){return [X+u*s-v*w,Y+v*s+u*w]};poly([g(0,-9),g(L-30,-9),g(L-30,-24),g(L,0),g(L-30,24),g(L-30,9),g(0,9)],col||'#fffaf0','#7a2a12')}
+ function tree(X,Y,s){x.fillStyle='#6b4423';x.fillRect(X-2*s,Y-8*s,4*s,9*s);for(var i=0;i<3;i++)poly([[X-(13-i*3)*s,Y-(7+i*10)*s],[X+(13-i*3)*s,Y-(7+i*10)*s],[X,Y-(25+i*10)*s]],i%2?'#2f7a43':'#256338')}
+ function top(p,colf){for(var i=0;i<p.length-1;i++){var a=p[i],b=p[i+1],sl=(b[1]-a[1])/Math.max(1,Math.abs(b[0]-a[0]));poly([a,b,[b[0]+DX,b[1]+DY],[a[0]+DX,a[1]+DY]],shade(colf?colf(i):C[0],Math.max(.6,Math.min(1.2,1-sl*.22))),shade(colf?colf(i):C[0],Math.max(.55,Math.min(1.1,.95-sl*.22))))}}
+ function side(X,y0,cols,ys){ys.forEach(function(y,j){var y2=Math.min(BY,j<ys.length-1?ys[j+1]:BY);if(y2>y)poly([[X,y],[X+DX,y+DY],[X+DX,y2+DY],[X,y2]],shade(cols[j],.68))})}
+ x.save();x.lineJoin='round';
+ if(m===0){var W0=450,N=4,w=W0/N,del=62*Math.PI/180,th=k*24*Math.PI/180,dp=del-th,st=w*Math.sin(del)/Math.sin(dp),W=st*N,x0=425-W/2,x1=x0+W,y0=250+.35*w*Math.sin(th),P=[],i,j;
+  var fl=function(X){return y0};for(i=-3;i<=N+1;i++){var px=x0+i*st,R=[px+w*Math.cos(th),y0-w*Math.sin(th)];P.push({p:[px,y0],r:R})}
+  /* السطح العلوي بين x0 و x1 */
+  var pr=[],cl=[];for(i=3;i<3+N;i++){pr.push(P[i].p,P[i].r)}pr.push([x1,y0]);top(pr,function(i){return i%2?C[2]:C[0]});
+  side(x1,y0,C,H.map(function(q){return y0+q}));
+  x.save();x.beginPath();x.rect(x0,0,W,BY);x.clip();x.fillStyle=K.tex(x,C[5],'rock');x.fillRect(x0,y0+40,W,BY);
+  P.forEach(function(q){var f=function(b,h){var L=h/Math.sin(del);return [b[0]+L*Math.cos(dp),b[1]+L*Math.sin(dp)]};for(j=0;j<5;j++)poly([f(q.p,H[j]),f(q.r,H[j]),f(q.r,H[j+1]),f(q.p,H[j+1])],j?K.tex(x,C[j],'rock'):C[0]);
+   if(k>.04){var e=f(q.r,H[5]);x.strokeStyle='#2b1a0e';x.lineWidth=5;x.beginPath();x.moveTo(q.r[0],q.r[1]);x.lineTo(e[0],e[1]);x.stroke()}});x.restore();
+  if(k<.1)[[x0+150,-40],[x0+300,-50],[x0+400,-30]].forEach(function(a){tree(a[0]+60,y0+a[1],1)});
+  arr(x0-10,425,-95,0,'#c4512f');arr(x1+20,425,95,0,'#c4512f')}
+ else if(m===1||m===2){var W=m===1?680-170*k:640,x0=425-W/2,x1=x0+W,S=90,y0=m===1?270:290,A=function(u){return m===1?(Math.cos(u*Math.PI*6)+1)/2*(95*(1-Math.abs(u)*.75))*k+26*k*(1-u*u)*(1-u*u):Math.pow(Math.max(0,1-u*u*1.5),1.5)*185*k},cut=function(u){return m===2?A(u)-Math.max(0,k-.55)/.45*72*Math.pow(Math.max(0,1-u*u*2.6),1)*(1+.16*Math.sin(u*41)):A(u)},pts=function(h){var r=[];for(var i=0;i<=S;i++){var u=i/S*2-1,X=x0+W*i/S,ys=y0-A(u)+h*(m===1?1+.12*k:1),yc=y0-cut(u);r.push([X,Math.min(BY,Math.max(ys,yc))])}return r};
+  if(m===2)C=['#86b04e','#e0b45f','#c98f55','#b7a7a0','#94807c','#7d5233'];
+  var tp=pts(0);top(tp,function(i){if(m===1)return C[0];var u=(i+.5)/S*2-1,g=A(u)-cut(u);return g<2?C[0]:g<H[2]?C[1]:g<H[3]?C[2]:C[3]});
+  side(x1,y0,C,H.map(function(h){return y0-A(1)+h*(m===1?1+.12*k:1)}));
+  for(var j=0;j<6;j++){var q=pts(H[j]);poly(q.concat([[x1,BY],[x0,BY]]),j?K.tex(x,C[j],'rock'):C[0])}
+  if(m===1){arr(x0-115,400,100,0,'#c4512f');arr(x1+DX*.75+95,400,-100,0,'#c4512f');if(k<.1)[120,330,520].forEach(function(a,i){tree(x0+a+70,y0-30-i*8,1)})}
+  else{var g=x.createRadialGradient(425,BY,10,425,BY,150);g.addColorStop(0,'#ffd166');g.addColorStop(.5,'#f2762e');g.addColorStop(1,'rgba(196,81,47,0)');x.save();x.beginPath();x.rect(x0,0,W,BY);x.clip();x.fillStyle=g;x.fillRect(x0,300,W,200);x.restore();arr(425,458,0,-105,'#c4512f');[[70,0],[120,-30],[530,-8],[590,-36]].forEach(function(a){tree(x0+a[0]+45,y0+a[1]-12,1)})}}
+ else{var W=640,x0=105,x1=745,y0=300,cx=425,hh=205*k,R=40+165*k,i,j;top([[x0,y0],[x1,y0]]);side(x1,y0,C,H.map(function(h){return y0+h}));
+  [[60,-14],[110,-44],[560,-12],[600,-44],[520,-56]].forEach(function(a){tree(x0+a[0]+40,y0+a[1],1)});
+  if(k>.02){var bk=[];for(i=0;i<=24;i++){var f=i/24*Math.PI;bk.push([cx+R*Math.cos(f)+R*Math.sin(f)*.5,y0-R*Math.sin(f)*.26])}var L=[cx-22*k,y0-hh],Rr=[cx+22*k,y0-hh];poly([Rr].concat(bk,[L,[cx-8*k,y0-hh-9*k],[cx+34*k,y0-hh-9*k]]),'#4b3a30')}
+  for(j=0;j<6;j++){poly([[x0,y0+H[j]],[x1,y0+H[j]],[x1,BY],[x0,BY]],j?K.tex(x,C[j],'rock'):C[0])}
+  var ly=6;for(j=0;j<ly;j++){var s=1-j/ly,kk=k*ly;if(kk<ly-1-j)continue;var h2=hh*s,r2=40+(R-40)*s;if(k>.02)poly([[cx-r2,y0+2],[cx-22*k,y0-h2],[cx+22*k,y0-h2],[cx+r2,y0+2]],K.tex(x,j%2?'#a9978a':'#5f4638','rock'),'#3a291f')}
+  var g=x.createLinearGradient(0,390,0,BY);g.addColorStop(0,'#ff8a2b');g.addColorStop(1,'#ffd166');x.fillStyle=g;x.beginPath();x.ellipse(cx,438,120,34,0,0,7);x.fill();x.strokeStyle='#8f2a10';x.lineWidth=3;x.stroke();
+  x.fillStyle='#ff6a1f';x.fillRect(cx-10,y0-hh+2,20,y0+110-(y0-hh));
+  if(k>.02){for(i=0;i<16;i++){var d=(t*.55+i*.0625)%1,vx=((i*7)%9-4)*17;x.fillStyle=i%3?'#ff7a1a':'#ffd166';x.beginPath();x.arc(cx+vx*d,y0-hh-95*d*k+110*d*d*k,4+i%3*2,0,7);x.fill()}for(i=0;i<7;i++){var d=(t*.16+i/7)%1;x.fillStyle='rgba(80,72,70,'+(.5*(1-d))+')';x.beginPath();x.arc(cx+25+d*110,y0-hh-20-d*70*k,(10+d*26)*(.4+.6*k),0,7);x.fill()}}
+  arr(cx,400,0,-62,'#fffaf0')}
+ x.restore()}
+S({id:'mt_types',title:'مخطط أنواع الجبال',goal:'h4',page:'ص ١٧٢–١٧٥',gq:'كيف تتغيّر طبقات الأرض ليتكوّن كل نوع من الجبال؟',
+ st:{n:'خريطة المفاهيم (قبل وبعد)',steps:['نقرأ المخطط: أربعة أنواع من الجبال.','تختار كل مجموعة نوعًا وتفتح مجسّمه.','نحرّك المنزلق من «قبل» إلى «بعد» ونصف ما حدث للطبقات.','نذكر التعريف والقوة المسببة والمثال.'],skill:'التصنيف والربط بين السبب والنتيجة',tool:'خريطة مفاهيم + سؤال تحقّق'},
+ say:'على الأرض أربعة أنواع من الجبال. أولًا، جبال الكتل المتصدعة: كتل صخرية ضخمة منفصلة عن الصخور المجاورة بصدوع، تكوّنها قوى الشد. ثانيًا، الجبال المطوية: تتكوّن نتيجة طي طبقات الصخور عند تعرضها لقوى الضغط. ثالثًا، الجبال الناهضة: تتكوّن عندما تعمل قوة من باطن الأرض على دفع القشرة إلى أعلى. رابعًا، الجبال البركانية: تتكوّن من تراكم اللابة والرماد البركاني عبر الزمن. المسوا أي نوع لتشاهدوا ما يحدث قبل وبعد.',
+ faq:[['ما الفرق بين الجبال المتصدعة والمطوية؟','المتصدعة تكوّنها قوى الشد فتنكسر الصخور بصدوع، والمطوية تكوّنها قوى الضغط فتنثني الطبقات.','متصدعه مطويه']],
+ checks:[Q('كتل صخرية ضخمة منفصلة عن الصخور المجاورة بصدوع:',['الجبال الناهضة','جبال الكتل المتصدعة','الجبال المطوية','الجبال البركانية'],1,'الصدوع تفصل بين الكتل.'),Q('أي الجبال تتكوّن من تراكم اللابة والرماد البركاني عبر الزمن؟',['البركانية','المطوية','الناهضة','الكتل المتصدعة'],0,'تتراكم طبقة فوق طبقة.'),Q('قوة من باطن الأرض دفعت القشرة إلى أعلى؛ ما نوع الجبل؟',['مطوي','بركاني','ناهض','كتل متصدعة'],2,'الجبال الناهضة.')],
+ build:function(b){b.style.flexDirection='column';
+  b.innerHTML='<div class="col grow" data-map data-nopage style="gap:0;min-height:0"><div style="align-self:center;background:var(--tq);color:#fff;font:600 27px var(--disp);border-radius:16px;padding:6px 40px;flex:none">أنواع الجبال</div><svg viewBox="0 0 800 40" preserveAspectRatio="none" style="width:100%;height:34px;flex:none;display:block"><path d="M400 0V18M100 40V18H700V40M300 18V40M500 18V40" fill="none" stroke="var(--tq)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg><div class="row grow" style="gap:12px;min-height:0;align-items:stretch">'+MB.map(function(o,i){return '<button class="card" data-i="'+i+'" style="flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;cursor:pointer;font-family:inherit;color:inherit"><b style="background:var(--gd);color:#231a12;border-radius:12px;padding:8px 6px;font:600 22px/1.3 var(--disp);width:100%">'+n(i+1)+'. '+o.n+'</b><canvas width="1000" height="520" style="width:100%;flex:1;min-height:0;object-fit:contain"></canvas><b style="color:var(--tq2);font-size:21px">'+o.f+'</b><span class="hint">المس للشرح قبل وبعد</span></button>'}).join('')+'</div></div>'
+   +'<div class="row grow" data-det data-nopage style="display:none;gap:14px;min-height:0;align-items:stretch"><div class="col" style="flex:1.45;min-width:0;gap:10px"><canvas class="sim grow" width="1000" height="520" data-c></canvas><div class="card row" style="align-items:center;gap:12px;padding:8px 16px;flex:none"><b style="font-size:22px">قبل</b><input type="range" min="0" max="100" value="0" data-k class="grow"><b style="font-size:22px">بعد</b><button class="btn g sm" data-pl>▶ شاهد التكوّن</button></div></div><div class="col grow" style="gap:10px;min-width:0"><div class="card col grow" style="gap:10px;justify-content:center" data-x></div><div class="row" style="gap:8px;flex:none"><button class="btn sm grow" data-m>🗺 المخطط</button><button class="btn g sm grow" data-nx>النوع التالي ←</button></div></div></div>';
+  var map=$('[data-map]',b),det=$('[data-det]',b),c=$('[data-c]',b),rg=$('[data-k]',b),cur=-1,k=0,play=false,seen={},cs=$$('[data-map] canvas',b);
+  var sim=K.sim(c,function(x,t,dt){if(play){k=Math.min(1,k+dt*.3);rg.value=k*100;if(k>=1)play=false}
+   var s=x.createLinearGradient(0,0,0,520);s.addColorStop(0,'#cfe7f1');s.addColorStop(1,'#fbf3e3');x.fillStyle=s;x.fillRect(0,0,1000,520);mtBlock(x,cur,k,t);K.pill(x,k<.03?'قبل: طبقات أفقية':k>.97?'بعد: '+MB[cur].n:'تتكوّن الآن…',500,32,'#fffaf0','#8f3a20',23);
+   if(k>=1&&!seen[cur]){seen[cur]=1;E.sfx.ok();if(seen[0]&&seen[1]&&seen[2]&&seen[3])E.mark('h4',true)}});
+  var mini=K.sim(cs[0],function(x,t){cs.forEach(function(v,i){if(i&&i<3&&t>2)return;if(i===0&&t>2)return;var g=v.getContext('2d');g.clearRect(0,0,1000,520);mtBlock(g,i,Math.min(1,t/1.6),t)})});
+  function open(i){cur=i;k=0;play=true;rg.value=0;var o=MB[i];mini.stop();map.style.display='none';det.style.display='flex';
+   $('[data-x]',b).innerHTML='<h3 style="margin:0;display:flex;align-items:center;gap:10px"><span style="background:var(--tc);color:#fff;border-radius:50%;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;flex:none">'+n(i+1)+'</span>'+o.n+'</h3><p style="font-size:25px;line-height:1.6;margin:0">'+o.d+'</p><p style="font-size:22px;line-height:1.6;margin:0"><b style="color:var(--tq2)">'+(i===3?'السبب':'القوة')+':</b> '+o.f+' ('+o.w+')</p><p style="font-size:22px;margin:0"><b style="color:var(--tq2)">مثال:</b> '+o.e+'</p>';sim.start()}
+  function back(){sim.stop();cur=-1;det.style.display='none';map.style.display='flex';mini.start()}
+  $$('[data-i]',b).forEach(function(z){z.onclick=function(){E.sfx.pop();open(+z.dataset.i)}});$('[data-m]',b).onclick=function(){E.sfx.pop();back()};$('[data-nx]',b).onclick=function(){E.sfx.pop();open((cur+1)%4)};
+  $('[data-pl]',b).onclick=function(){k=0;play=true;E.sfx.pop()};rg.oninput=function(){play=false;k=+rg.value/100};
+  return {enter:function(){if(cur<0)mini.start();else sim.start()},leave:function(){sim.stop();mini.stop()}}}});
+
 /* ١٩ الجبال المطوية والناهضة والبركانية */
 S(E.bk({id:'bk_mt2',title:'الجبال المطوية، والناهضة، والبركانية',goal:'h4',page:'ص ١٧٣–١٧٥',gq:'كيف يتكوّن كل نوع من الجبال؟ وما مثاله؟',cols:3,
  st:{n:'البطاقات المتطابقة (التصنيف)',steps:['تتسلم كل مجموعة بطاقات: نوع الجبل، وطريقة تكوّنه، ومثاله.','تطابق المجموعة البطاقات الثلاث لكل نوع.','نكشف بطاقات الكتاب للتحقق، ونتعرف أجزاء البركان.','نصنّف الجبال في سؤال التحقق.'],skill:'التصنيف والمقارنة',tool:'مطابقة البطاقات + سؤال تحقّق'},
