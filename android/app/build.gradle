@@ -9,12 +9,17 @@ android {
         versionCode 6
         versionName '1.5'
     }
+    // بيانات التوقيع تُقرأ من keystore.properties (غير مرفوع إلى Git) أو من متغيرات البيئة
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) { ksFile.withInputStream { ksProps.load(it) } }
+    def ksValue = { String key, String envName -> ksProps.getProperty(key, System.getenv(envName) ?: '') }
     signingConfigs {
         app {
-            storeFile file('durus.keystore')
-            storePassword 'durus2026'
-            keyAlias 'durus'
-            keyPassword 'durus2026'
+            storeFile file(ksValue('storeFile', 'DURUS_STORE_FILE'))
+            storePassword ksValue('storePassword', 'DURUS_STORE_PASSWORD')
+            keyAlias ksValue('keyAlias', 'DURUS_KEY_ALIAS')
+            keyPassword ksValue('keyPassword', 'DURUS_KEY_PASSWORD')
             enableV1Signing true
             enableV2Signing true
             enableV3Signing true

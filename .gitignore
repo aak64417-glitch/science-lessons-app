@@ -1,1 +1,5 @@
 tools/narr/__pycache__/
+# مفاتيح التوقيع وبياناتها لا تُرفع إلى Git
+*.keystore
+*.jks
+keystore.properties
