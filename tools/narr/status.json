@@ -1,57 +1,18 @@
 {
- "time": "2026-12-16 19:06:11 UTC",
+ "time": "2026-12-17 01:41:59 UTC",
  "key_present": true,
  "log": [
-  "✔ g7c6l1-mt_age، g7c6l1-mt_types",
-  "✔ g7c2l2-st-s6، g7c2l2-st-ev، g7c2l2-st-s5، g7c2l2-st-sum، g7c2l2-st-self، g7c2l2-st-gchk",
-  "✔ g7c2l2-st-s7، g7c2l2-st-ch، g7c2l2-st-final",
-  "✔ g7c2l2-st-intro",
-  "✔ g7c2l2-st-s4",
-  "✔ g7c2l3-st-intro، g7c2l3-st-goals، g7c2l3-st-s1، g7c2l3-st-pw، g7c2l3-st-s2، g7c2l3-st-s3",
-  "✔ g7c2l3-st-s4، g7c2l3-st-s5، g7c2l3-st-s6، g7c2l3-st-s7، g7c2l3-st-rev، g7c2l3-st-gchk",
-  "✔ g7c2l3-st-after، g7c2l3-st-ch، g7c2l3-st-final",
-  "✔ g7c3l1-st-intro، g7c3l1-st-fold، g7c3l1-st-goals، g7c3l1-st-s1، g7c3l1-st-lab1، g7c3l1-st-s2",
+  "✔ g7c6l1-bk_mt1",
   "المتبقي في الطابور: 1466 مقطعًا"
  ],
  "done": [
-  "g7c6l1-mt_age",
-  "g7c6l1-mt_types",
-  "g7c2l2-st-s6",
-  "g7c2l2-st-ev",
-  "g7c2l2-st-s5",
-  "g7c2l2-st-sum",
-  "g7c2l2-st-self",
-  "g7c2l2-st-gchk",
-  "g7c2l2-st-s7",
-  "g7c2l2-st-ch",
-  "g7c2l2-st-final",
-  "g7c2l2-st-intro",
-  "g7c2l2-st-s4",
-  "g7c2l3-st-intro",
-  "g7c2l3-st-goals",
-  "g7c2l3-st-s1",
-  "g7c2l3-st-pw",
-  "g7c2l3-st-s2",
-  "g7c2l3-st-s3",
-  "g7c2l3-st-s4",
-  "g7c2l3-st-s5",
-  "g7c2l3-st-s6",
-  "g7c2l3-st-s7",
-  "g7c2l3-st-rev",
-  "g7c2l3-st-gchk",
-  "g7c2l3-st-after",
-  "g7c2l3-st-ch",
-  "g7c2l3-st-final",
-  "g7c3l1-st-intro",
-  "g7c3l1-st-fold",
-  "g7c3l1-st-goals",
-  "g7c3l1-st-s1",
-  "g7c3l1-st-lab1",
-  "g7c3l1-st-s2"
+  "g7c6l1-bk_mt1"
  ],
  "failed": [],
  "request": {
-  "mode": "queue"
+  "mode": "queue",
+  "budget": 1,
+  "run": 8
  },
  "remaining": 1466
 }
