@@ -6,6 +6,8 @@
   var KEY = 'durus-classes', LS = window.localStorage; if (!LS) return;
   var KEEP = ' مصطفى موسى عيسى يحيى مرتضى مجتبى مرتجى مثنى مولى اعلى أعلى هدى ضحى منى ليلى سلمى نجوى رضوى بشرى لبنى يسرى ذكرى نهى سلوى علا ';
   function fixWord(w) {
+    /* ياء وكاف لوحة المفاتيح الفارسية ورموز الاتجاه المخفية: تبدو متطابقة على الشاشة لكنها تمنع مطابقة الاسم مع السجل */
+    w = w.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\u06a9/g, 'ك').replace(/\u06cc(?=.)/g, 'ي').replace(/\u06cc$/, 'ى');
     if (!/ى$/.test(w)) return w;
     var bare = w.replace(/^(ال|آل)/, '');
     if (KEEP.indexOf(' ' + w + ' ') >= 0 || KEEP.indexOf(' ' + bare + ' ') >= 0) return w;

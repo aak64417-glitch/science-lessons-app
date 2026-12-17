@@ -169,7 +169,8 @@ function ask(text){text=String(text||'').trim();if(!text)return;addMsg('u',E.esc
     $$('.opts button',m).forEach(function(b){b.onclick=function(){ask(al[+b.dataset.i].q)}});E.say('سؤال جميل! لم أجد إجابته في درسنا اليوم، فلن أخمّن. اسأل معلمك عنه.')}}
 E.esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 /* أ. جيو يسأل طالبًا */
-function geoAsk(){var s=LS.screens[IDX],pool=(s.checks||[]).slice();if(!pool.length){LS.screens.forEach(function(x){(x.checks||[]).forEach(function(c){pool.push(c)})})}var q=pool[Math.floor(Math.random()*pool.length)];
+function geoAsk(){var s=LS.screens[IDX],pool=(s.checks||[]).slice();if(!pool.length)for(var bi=IDX-1;bi>=0&&!pool.length;bi--)pool=(LS.screens[bi].checks||[]).slice();   /* لا أسئلة لهذه الشاشة: من آخر محطة شُرحت، لا من محطات لم تُشرح */
+  if(!pool.length){addMsg('g','لم نشرح محتوى بعد. نبدأ الأسئلة بعد أول محطة.');return}var q=pool[Math.floor(Math.random()*pool.length)];
   var p=E.pick();var who=p?('يا '+p.name.split(' ')[0]+' ('+clsLabel(p.cls)+')، '):'';
   var m=addMsg('g','<b>'+(p?'🙋 '+p.name+'<br>':'')+'</b>'+q.q+'<div class="opts">'+q.o.map(function(t,i){return '<button data-i="'+i+'">'+'أبجد'[i]+') '+t+'</button>'}).join('')+'</div>');
   E.say(who+clean(q.q)+' '+q.o.map(function(t,i){return ['أ','ب','ج','د'][i]+'، '+clean(t)}).join('. '));

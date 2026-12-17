@@ -28,7 +28,7 @@
     return Object.keys(cs).filter(function (k) { var m = kz(k).match(/([١٢٣])$/); return !GDIG || !m || m[1] === AR[GDIG]; })
       .sort(function (a, b) { return kz(a).localeCompare(kz(b), 'ar'); });
   }
-  var NORM = function (s) { return String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); };
+  var NORM = function (s) { return String(s || '').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\u06cc/g, 'ي').replace(/\u06a9/g, 'ك').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); };
   /* اسم ظاهر على الشاشة → (الفصل، الاسم) من الكشف المشترك؛ الفصل الحالي أولًا */
   function find(name) {
     var t = NORM(String(name).replace(/^[^ء-ي]+/, '')), r = roster(), cs = r.classes || {};
@@ -120,9 +120,12 @@
       var V = 0, L = []; (j.items || []).forEach(function (x) { var p = x[0].split('|'), m = /^R(\d\/\d)$/.exec(p[1]), q = String(x[1]).split(','); if (!m || !+q[0]) return; L.push([+q[0], kz(m[1]), p[2], +q[1]]); V = Math.max(V, +q[0]); });
       R0.seq = j.seq; if (V > R0.v) { R0.v = V; R0.c = {}; L.filter(function (x) { return x[0] === V; }).sort(function (a, b) { return a[3] - b[3]; }).forEach(function (x) { (R0.c[x[1]] = R0.c[x[1]] || []).push(window.durusFixName ? window.durusFixName(x[2]) : x[2]); }); }
       try { localStorage.setItem(RIN, JSON.stringify(R0)); } catch (e) { } if (panelOpen) render(); cb && cb();
-    }, function () { cb && cb(); });
+    }, function () { clearTimeout(reT); reT = setTimeout(function () { fetchRoster(); }, 15000); cb && cb(); });
   }
-  setTimeout(function () { fetchRoster(); }, 6000);
+  var reT = 0, lastF = 0;
+  function refresh() { readLocal(); if (link() && !D.hidden && Date.now() - lastF > 10000) { lastF = Date.now(); fetchRoster(); } }
+  setTimeout(refresh, 900); setTimeout(refresh, 12000);   // الثانية احتياط إن تأخرت قراءة الربط
+  D.addEventListener('visibilitychange', function () { if (!D.hidden) setTimeout(refresh, 300); });
   function toks(x) { var T = String(x || '').trim().split(/\s+/), o = []; for (var i = 0; i < T.length; i++) { var w = T[i]; if (/^(بن|ابن|إبن)$/.test(w)) continue; if (/^(عبد|ال|آل)$/.test(w) && T[i + 1]) { w += T[i + 1]; i++; } o.push(NORM(w)); } return o; }
   function same(a, b) { if (a.join('') === b.join('')) return 2; var s = a.length < b.length ? a : b, l = s === a ? b : a; if (s.length < 3 || s[0] !== l[0] || s[1] !== l[1] || s[s.length - 1] !== l[l.length - 1]) return 0; var j = 0; l.forEach(function (w) { if (w === s[j]) j++; }); return j === s.length ? 1 : 0; }
   function fullRoster() { try { return JSON.parse((window.__durusFullRaw ? window.__durusFullRaw() : localStorage.getItem('durus-classes')) || '{}') || {}; } catch (e) { return {}; } }
@@ -150,6 +153,11 @@
     if (!SM) { try { SM = JSON.parse(localStorage.getItem(SIN) || 'null'); } catch (e) { } if (!SM || !SM.c) SM = { seq: 0, c: {} }; }
     return SM;
   }
+  /* نسخة ثانية من الدرجات في IndexedDB (قد يكون التخزين المحلي ممتلئًا)، و«scores-local» يكتبها «سجل المتابعة» مباشرة إن كان على الجهاز نفسه */
+  function rd(k, cb) { ldb(function (d) { try { var g = d.transaction('kv').objectStore('kv').get(k); g.onsuccess = function () { try { cb(JSON.parse(g.result || 'null')); } catch (e) { } }; } catch (e) { } }); }
+  function readLocal() { rd('scores-local', function (L) { if (L && L.length) takeScores(L.map(function (x) { return ['|' + x[0], x[1]]; })); }); }
+  rd('scores-in', function (o) { if (!o || !o.c) return; var L = []; Object.keys(o.c).forEach(function (c) { Object.keys(o.c[c]).forEach(function (nm) { L.push(['|R' + c.replace(/[٠-٩]/g, function (d) { return AR.indexOf(d); }) + 's|' + nm, o.c[c][nm].join(',')]); }); }); takeScores(L); });
+  readLocal();
   function takeScores(items, seq) {
     var S = sin(), old = Date.now() / 1000 - 70 * 86400;
     items.forEach(function (x) {
@@ -157,12 +165,15 @@
       var c = kz(m[1]), T = S.c[c] = S.c[c] || {}, nm = window.durusFixName ? window.durusFixName(p[2]) : p[2]; if (!T[nm] || T[nm][0] <= v[0]) T[nm] = v;
     });
     Object.keys(S.c).forEach(function (c) { Object.keys(S.c[c]).forEach(function (nm) { if (S.c[c][nm][0] < old) delete S.c[c][nm]; }); });
-    S.seq = seq; try { localStorage.setItem(SIN, JSON.stringify(S)); } catch (e) { }
+    if (seq != null) S.seq = seq; if (!items.length && seq == null) return; var t = JSON.stringify(S); try { localStorage.setItem(SIN, t); } catch (e) { }
+    ldb(function (d) { try { d.transaction('kv', 'readwrite').objectStore('kv').put(t, 'scores-in'); } catch (e) { } });
+    if (panelOpen && edit == null) render();
   }
   /* [وقت الإرسال، عدد الخانات ف١، ف٢، ثم الدرجات: ف١/١، ف١/٢، ف٢/١، ف٢/٢] */
   function scoreRow(c, nm) {
-    var C = sin().c, T = C[c] || {}; if (T[nm]) return T[nm];
-    var k = toks(nm), g = c.split('/')[1], look = function (t) { var A = [], B = []; Object.keys(t).forEach(function (x) { var v = same(toks(x), k); if (v === 2) A.push(t[x]); else if (v) B.push(t[x]); }); return A.length === 1 ? A[0] : !A.length && B.length === 1 ? B[0] : null; };
+    /* اسم واحد بأكثر من كتابة في السجل: تُعتمد الأحدث، فلا تبقى درجة قديمة لكتابة صُحّحت */
+    var C = sin().c, T = C[c] || {}, sq = NORM(nm).replace(/ /g, '');
+    var k = toks(nm), g = c.split('/')[1], look = function (t) { var A = [], B = []; Object.keys(t).forEach(function (x) { var v = x === nm || NORM(x).replace(/ /g, '') === sq ? 2 : same(toks(x), k); if (v === 2) A.push(t[x]); else if (v) B.push(t[x]); }); return A.length ? A.sort(function (a, b) { return b[0] - a[0]; })[0] : B.length === 1 ? B[0] : null; };
     var r = look(T); if (r) return r;
     var H = []; Object.keys(C).forEach(function (x) { if (x !== c && x.split('/')[1] === g) { var h = look(C[x]); if (h) H.push(h); } }); return H.length === 1 ? H[0] : null;
   }
@@ -179,7 +190,7 @@
     });
     /* طالب في الكشف ولم نجد درجته: يُعامل كمتوسط فصله، لا كأضعفهم */
     if (known) { var A = R.filter(function (x) { return x.k; }), av = A.reduce(function (a, x) { return a + x.s; }, 0) / A.length; R.forEach(function (x) { if (!x.k) x.s = Math.min(9, av + x.s); }); }
-    R.forEach(function (x) { x.done = x.s >= 9.99; }); return { R: R, known: known, t: t };
+    R.forEach(function (x) { x.done = x.s >= 9.99; x.miss = !!known && !x.k; }); return { R: R, known: known, t: t };
   }
   /* الأسماء المسموح ظهورها (دون من أكمل ١٠)، بترتيبها؛ وإن أكمل الفصل كله تعود الأسماء كلها */
   window.durusEligible = function (cls, list) {
@@ -188,17 +199,26 @@
   /* يعيد { pick: الاسم المختار، show: الأسماء التي تدور على الشاشة } */
   window.durusFocus = function (cls, list) {
     if (!list || !list.length) return null;
-    var R = ranks(cls, list).R, E = R.filter(function (x) { return !x.done; }); if (!E.length) E = R;   // الفصل كله أكمل: يُختار من الجميع
-    var rk = function (x) { return x.p + (x.now ? 1000 : 0); }, lo = Math.min.apply(null, E.map(rk));
+    var Z = ranks(cls, list), R = Z.R, E = R.filter(function (x) { return !x.done; });
+    if (!Z.known) note('⚠ لم تصل درجات «سجل المتابعة» بعد، فقد يظهر اسم من أكمل درجاته.' + (link() ? ' افتح السجل دقيقة وهو متصل بالإنترنت.' : ' فعّل الربط من «📊 المشاركون».'));
+    if (!E.length) { E = R; note('✓ أكمل طلاب هذا الفصل كلهم ١٠ درجات، فالاختيار من الجميع.'); }   // الفصل كله أكمل: يُختار من الجميع
+    var rk = function (x) { return x.p + (x.now ? 1000 : 0) + (x.miss ? 1 : 0); }   /* من لم نجد درجته يتأخر دوره */, lo = Math.min.apply(null, E.map(rk));
     var P = E.filter(function (x) { return rk(x) === lo; }).sort(function (a, b) { return a.s - b.s; });
     var cut = P[Math.min(P.length, Math.max(4, Math.ceil(P.length / 3))) - 1].s + 0.001; P = P.filter(function (x) { return x.s <= cut; });
     var w = P[Math.floor(Math.random() * P.length)].nm, M = picked(), c = ck(cls), T = M.c[c] = M.c[c] || {}; T[w] = (T[w] || 0) + 1;
     try { localStorage.setItem(PKD, JSON.stringify(M)); } catch (e) { }
     return { pick: w, show: E.map(function (x) { return x.nm; }) };
   };
-  function wipeIfNew() { if (Object.keys(fullRoster().classes || {}).length) return; SM = PM = null; try { localStorage.removeItem(SIN); localStorage.removeItem(PKD); } catch (e) { } }   // سنة دراسية جديدة
+  /* تنبيه قصير للمعلم، مرة واحدة لكل رسالة في الدرس */
+  var noted = {};
+  function note(t) {
+    if (noted[t]) return; noted[t] = 1; var b = D.createElement('div'); b.setAttribute('data-prt-off', ''); b.textContent = t;
+    b.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;max-width:86vw;background:#7c2d12;color:#fff;border-radius:14px;padding:10px 20px;font:700 19px/1.6 inherit;font-family:inherit;direction:rtl;box-shadow:0 8px 26px rgba(0,0,0,.35);cursor:pointer';
+    b.onclick = function () { b.remove(); }; (D.fullscreenElement || D.body).appendChild(b); setTimeout(function () { b.remove(); }, 8000);
+  }
+  function wipeIfNew() { if (Object.keys(fullRoster().classes || {}).length) return; SM = PM = null; try { localStorage.removeItem(SIN); localStorage.removeItem(PKD); } catch (e) { } ldb(function (d) { try { var o = d.transaction('kv', 'readwrite').objectStore('kv'); o.delete('scores-in'); o.delete('scores-local'); } catch (e) { } }); }   // سنة دراسية جديدة
   setTimeout(wipeIfNew, 1500);
-  setInterval(function () { if (link() && !D.hidden) fetchRoster(); }, 300000);
+  setInterval(refresh, 60000);
   function applyRoster() {
     var X = rosterDiff(true), D = X.D, S = D.stars || {}, C = {}; if (!Object.keys(X.grades).length) return;
     Object.keys(D.classes || {}).forEach(function (k) { if (!X.N[kz(k).replace(/\s/g, '')]) C[k] = (D.classes[k] || []).filter(function (nm) { return !X.map.some(function (m) { return m.k === k && m.n === nm; }); }); });
@@ -464,9 +484,9 @@
     }
     /* أعداد فقط دون أسماء ولا درجات: اللوحة قد تظهر أمام الطلاب */
     function focusHTML() {
-      if (!names.length) return ''; var X = ranks(cls, names), k = X.R.filter(function (x) { return x.done; }).length;
+      if (!names.length) return ''; var X = ranks(cls, names), k = X.R.filter(function (x) { return x.done; }).length, ms = X.R.filter(function (x) { return x.miss; });
       return '<div class="tip">🎯 <b>أولوية اختيار الأسماء:</b> للأقل مشاركة في ' + TERMS[X.t] + '. المستبعَدون لاكتمال ١٠ درجات: <b>' + n(k) + '</b> من ' + n(names.length) + '.' +
-        (X.known ? ' ✓ درجات السجل وصلت.' : ' ⚠ لم تصل درجات السجل بعد، فالاختيار بحسب مشاركات هذا الجهاز. افتح «سجل المتابعة» دقيقة وهو متصل بالإنترنت.') + '</div>';
+        (ms.length ? ' ⚠ لم نجد في السجل: ' + ms.slice(0, 12).map(function (x) { return esc(x.nm); }).join('، ') + ' (طابق كتابة الاسم).' : '') + (X.known ? ' ✓ درجات السجل وصلت.' : ' ⚠ لم تصل درجات السجل بعد، فالاختيار بحسب مشاركات هذا الجهاز. افتح «سجل المتابعة» دقيقة وهو متصل بالإنترنت.') + '</div>';
     }
     function rosterHTML() {
       var X = rosterDiff(false); if (!X.k) return '';
