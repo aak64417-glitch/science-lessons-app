@@ -218,14 +218,16 @@
     try { window.dispatchEvent(new Event('durus-roster')); } catch (e) { }
     edit = null; showDiff = false; pushSoon(300); render(); count();
   }
-  /* زر «✔ اعتماد الدرجة» المشترك لأسئلة «تحقّق من فهمك»: الصحيحة لا تُحسب إلا بعد اعتماد المعلم */
+  /* زرا «✔ اعتماد الدرجة» و«✗ لم يُجب» المشتركان لأسئلة «تحقّق من فهمك»: الصحيحة لا تُحسب إلا بعد اعتماد المعلم */
   window.durusAnswer = function (box, name, ok) {
     if (!box || !name) return; if (!ok) { attempt(name); return; } if (!find(name)) return;
     var b = D.createElement('button'); b.type = 'button'; b.setAttribute('data-prt-off', '');
     b.style.cssText = 'display:inline-block;margin:8px 10px 0 0;border:0;border-radius:14px;padding:10px 20px;font:inherit;font-weight:800;background:#15803d;color:#fff;cursor:pointer;box-shadow:0 3px 0 #14532d';
     b.textContent = '✔ اعتماد الدرجة لـ' + String(name).split(' ').slice(0, 2).join(' ');
-    b.onclick = function (e) { e.stopPropagation(); if (b.disabled) return; b.disabled = true; record(name); b.textContent = '✔ رُصدت الدرجة' + (link() && term() ? ' وتُرسل إلى السجل' : ''); b.style.opacity = .75; };
-    box.appendChild(b);
+    var x = b.cloneNode(false); x.style.background = '#b91c1c'; x.style.boxShadow = '0 3px 0 #7f1d1d'; x.textContent = '✗ لم يُجب';
+    x.onclick = function (e) { e.stopPropagation(); if (x.disabled) return; x.disabled = true; b.remove(); attempt(name); x.textContent = 'سُجّلت محاولة دون درجة'; x.style.opacity = .75; };
+    b.onclick = function (e) { e.stopPropagation(); if (b.disabled) return; b.disabled = true; x.remove(); record(name); b.textContent = '✔ رُصدت الدرجة' + (link() && term() ? ' وتُرسل إلى السجل' : ''); b.style.opacity = .75; };
+    var w = D.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap'; w.appendChild(b); w.appendChild(x); box.appendChild(w);
   };
   var lastRec = {};
   function record(name) {
