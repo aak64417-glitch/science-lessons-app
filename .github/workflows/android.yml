@@ -14,6 +14,16 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
+      - name: Restore signing key from secrets
+        env:
+          KS_B64: ${{ secrets.DURUS_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.DURUS_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DURUS_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.DURUS_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::أضف أسرار التوقيع DURUS_* في إعدادات المستودع"; exit 1; fi
+          echo "$KS_B64" | base64 -d > android/app/durus.keystore
+          printf 'storeFile=durus.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/keystore.properties
       - name: Build APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
