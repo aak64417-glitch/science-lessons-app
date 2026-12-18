@@ -348,6 +348,32 @@ const CCOL={m:'#7cc4ea',n:'#f6d04d',d:'#9fd18b',u:'#c9ced3'};
 const RCOL={'ممثلة':'#f4a261','انتقالية':'#5fb3d9','انتقالية داخلية':'#b48ee8'};
 const SCOL={s:'#a8b5bd',l:'#4aa3df',g:'#f28b82'};
 const bySym=s=>EL.find(e=>e.s===s);
+/* رموز حالة العنصر كما في مفتاح الجدول الدوري بالكتاب: مكعب=صلب، قطرة=سائل، بالون=غاز، دائرة داخل دائرة=مُصنَّع */
+function stIcon(k){return k==='g'?'<path d="M0 -10c5.5 0 9 4.200 9 8.600 0 5-5 9-9 9s-9-4-9-9c0-4.400 3.500-8.600 9-8.600z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/><path d="M-2.500 10L0 7L2.500 10z" fill="#7f1d1d"/><ellipse cx="-3" cy="-4.500" rx="2" ry="3" fill="#fff" opacity=".65"/>'
+ :k==='l'?'<path d="M0 -11C4 -5 8 -1 8 3.500A8 7.500 0 0 1 -8 3.500C-8 -1 -4 -5 0 -11z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/><ellipse cx="-3" cy="3" rx="1.800" ry="3" fill="#fff" opacity=".6"/>'
+ :k==='y'?'<circle r="9" fill="#fff" stroke="#0f172a" stroke-width="2.200"/><circle r="4" fill="#0f172a"/>'
+ :'<path d="M-9 -4L-3 -9H9V4L3 9H-9z" fill="#64748b" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M-9 -4L-3 -9H9L3 -4z" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/><path d="M3 -4L9 -9V4L3 9z" fill="#475569" stroke="#0f172a" stroke-width="1.200" stroke-linejoin="round"/>';}
+const stKey=e=>e.syn?'y':e.st;
+const STK={s:'صلب',l:'سائل',g:'غاز',y:'مُصنَّع'};
+
+/* خانة عنصر كبيرة: الرقم والرمز والاسم وحالة العنصر. اللمس يكشف النوع والحالة */
+const TF_='font-family="IBM Plex Sans Arabic"';
+function bigCell(e,x,y,w,h,fill,on){const n=e.n.length>10?.8:e.n.length>8?.9:1;return `<g style="cursor:pointer" onclick="const n=this.querySelector('[data-n]'),a=n.textContent;n.textContent=n.dataset.n;n.dataset.n=a"><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="9" fill="${fill}" stroke="${on?'#e11d48':'#334155'}" stroke-width="${on?6:1.600}"/><text x="${x+9}" y="${y+21}" font-size="${e.z>99?14:17}" font-weight="700" fill="#0f172a" ${TF_}>${e.z}</text><text x="${x+w/2+(e.z>99&&w<130?5:0)}" y="${y+h*.53}" text-anchor="middle" font-size="35" font-weight="800" fill="#0f172a" ${TF_}>${e.s}</text><text x="${x+w/2}" y="${y+h-13}" text-anchor="middle" font-size="${(21*n).toFixed(1)}" font-weight="800" fill="#0f172a" direction="rtl" ${TF_} data-n="فلز · ${STK[stKey(e)]}">${e.n}</text><g transform="translate(${x+w-18} ${y+19}) scale(1.100)">${stIcon(stKey(e))}</g></g>`;}
+/* العناصر الانتقالية (المجموعات 3–12) بعرض الشاشة */
+function transSVG(ps,sel){const cw=112,ch=79,x0=32,y0=27;let t=`<svg viewBox="0 0 ${x0+10*cw+4} ${y0+ps.length*ch+2}" role="img" aria-label="العناصر الانتقالية في المجموعات 3 إلى 12" style="direction:ltr">`;
+ for(let g=3;g<=12;g++)t+=`<text x="${x0+(g-3)*cw+cw/2}" y="20" text-anchor="middle" font-size="21" font-weight="800" fill="var(--accent)" ${TF_}>${g}</text>`;
+ ps.forEach((p,i)=>{t+=`<text x="15" y="${y0+i*ch+ch/2+7}" text-anchor="middle" font-size="21" font-weight="800" fill="var(--muted)" ${TF_}>${p}</text>`;EL.filter(e=>e.p===p&&e.f==null&&e.g>=3&&e.g<=12).forEach(e=>{t+=bigCell(e,x0+(e.g-3)*cw,y0+i*ch,cw,ch,'#8ecbec',sel&&sel.includes(e.s));});});
+ return t+'</svg>';}
+/* العناصر الانتقالية الداخلية: سلسلتان، كل سلسلة صفّان */
+function innerSVG(){const cw=136,ch=82,x0=4,gp=14;let t=`<svg viewBox="0 0 1156 ${4*ch+gp+2}" role="img" aria-label="سلسلتا العناصر الانتقالية الداخلية: اللانثانيدات والأكتنيدات" style="direction:ltr">`;
+ [[6,'اللانثانيدات','الدورة 6','من 58 إلى 71','#c9b1f3','#5b34a8'],[7,'الأكتنيدات','الدورة 7','من 90 إلى 103','#f6b6cd','#a11d54']].forEach((s,i)=>{const y=i*(2*ch+gp);
+  EL.filter(e=>e.f!=null&&e.p===s[0]).forEach(e=>{t+=bigCell(e,x0+(e.f%7)*cw,y+Math.floor(e.f/7)*ch,cw,ch,s[4]);});
+  const X=x0+7*cw+8,W=1152-X;t+=`<rect x="${X}" y="${y+2}" width="${W}" height="${2*ch-4}" rx="14" fill="${s[5]}"/>`;[[s[1],62,29],[s[2],100,22],[s[3],132,22]].forEach(q=>{t+=`<text x="${X+W/2}" y="${y+q[1]}" text-anchor="middle" font-size="${q[2]}" font-weight="800" fill="#fff" direction="rtl" ${TF_}>${q[0]}</text>`;});});
+ return t+'</svg>';}
+/* خريطة مصغّرة لموقع المجموعة في الجدول */
+function miniMap(hl,c){let t='<svg class="tmini" viewBox="0 0 182 96" role="img" aria-label="موقعها في الجدول" style="direction:ltr">';EL.forEach(e=>{const x=e.f!=null?(e.f+3)*10:(e.g-1)*10,y=e.f!=null?75+(e.p-6)*10:(e.p-1)*10,o=hl(e);t+=`<rect x="${x+1}" y="${y+1}" width="9" height="9" rx="1.500" fill="${o?(typeof c==='function'?c(e):c):'#cbd5e1'}"/>`;});return t+'</svg>';}
+function stateStrip(ks){return `<span class="tkey">${ks.map(k=>`<span><svg viewBox="-12 -12 24 24" aria-hidden="true">${stIcon(k)}</svg>${STK[k]}</span>`).join('')}</span>`;}
+function wideCard(title,map,body,ks){return `<div class="card tcard" data-atom><div class="thead"><h3>${title}</h3>${stateStrip(ks)}<span class="tloc"><b>موقعها<br>في الجدول</b>${map}</span></div><div class="tbl">${body}</div></div>`;}
 /* صندوق مفتاح العنصر بصيغة SVG */
 function keyBox(e,o){o=o||{};const w=o.w||150,h=o.h||170;const stIc=e.st==='g'?'<path d="M0 -9c5 0 8 4 8 8 0 5-8 12-8 12s-8-7-8-12c0-4 3-8 8-8z" fill="#ef4444"/>':e.st==='l'?'<path d="M0 -10 L7 2 A7 7 0 1 1 -7 2z" fill="#3b82f6"/>':'<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#475569"/>';
  return `<svg viewBox="0 0 ${w} ${h}" style="max-width:${w}px;width:100%" role="img" aria-label="مفتاح عنصر ${e.n}"><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="10" fill="${o.fill||CCOL[e.c]}" stroke="#334155" stroke-width="3"/>
@@ -357,15 +383,15 @@ function keyBox(e,o){o=o||{};const w=o.w||150,h=o.h||170;const stIc=e.st==='g'?'
   <text x="${w/2}" y="${h*.68}" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="800" font-size="${h*.3}" fill="#0f172a" ${e.syn?'stroke="#0f172a" stroke-width="1.5" fill-opacity="0"':''} direction="ltr">${e.s}</text>
   <text x="${w/2}" y="${h*.9}" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-weight="700" font-size="${h*.1}" fill="#0f172a" direction="ltr">${e.m}</text></svg>`;}
 /* جدول دوري SVG كامل: mode=cat|reg|st ، sel = رقم ذري ، hl = دالة إبراز */
-function ptSVG(o){o=o||{};const cw=40,ch=44,x0=30,y0=26,gap=14;const W=x0+18*cw+8,H=y0+7*ch+gap+2*ch+30;
+function ptSVG(o){o=o||{};const Z=o.wide,cw=Z?76:40,ch=Z?42:44,x0=30,y0=26,gap=14;const W=x0+18*cw+8,H=y0+7*ch+gap+2*ch+(Z?3:30);
  const col=e=>o.mode==='reg'?RCOL[e.reg]:o.mode==='st'?SCOL[e.st]:o.mode==='syn'?(e.syn?'#f9a8d4':'#e2e8f0'):CCOL[e.c];
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="الجدول الدوري للعناصر" style="direction:ltr">`;
- for(let g=1;g<=18;g++)s+=`<text x="${x0+(g-1)*cw+cw/2}" y="${y0-8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)" font-family="IBM Plex Sans Arabic">${g}</text>`;
- for(let p=1;p<=7;p++)s+=`<text x="${x0-12}" y="${y0+(p-1)*ch+ch/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)" font-family="IBM Plex Sans Arabic">${p}</text>`;
+ for(let g=1;g<=18;g++)s+=`<text x="${x0+(g-1)*cw+cw/2}" y="${y0-8}" text-anchor="middle" font-size="${Z?17:11}" font-weight="700" fill="var(--muted)" font-family="IBM Plex Sans Arabic">${g}</text>`;
+ for(let p=1;p<=7;p++)s+=`<text x="${x0-12}" y="${y0+(p-1)*ch+ch/2+4}" text-anchor="middle" font-size="${Z?17:11}" font-weight="700" fill="var(--muted)" font-family="IBM Plex Sans Arabic">${p}</text>`;
  EL.forEach(e=>{let x,y;if(e.f!=null){x=x0+(e.f+3)*cw;y=y0+7*ch+gap+(e.p-6)*ch;}else{x=x0+(e.g-1)*cw;y=y0+(e.p-1)*ch;}
   const dim=o.hl&&!o.hl(e);const on=o.sel===e.z;
-  s+=`<g class="pt-el" data-z="${e.z}" style="cursor:pointer" opacity="${dim?.18:1}"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${col(e)}" stroke="${on?'#e11d48':'#475569'}" stroke-width="${on?3:.8}"/><text x="${x+4}" y="${y+12}" font-size="9" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.z}</text><text x="${x+cw/2}" y="${y+31}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.s}</text></g>`;});
- s+=`<text x="${x0+2*cw+cw/2}" y="${y0+7*ch+gap+ch/2+4}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="IBM Plex Sans Arabic">اللانثانيدات</text><text x="${x0+2*cw+cw/2}" y="${y0+8*ch+gap+ch/2+4}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="IBM Plex Sans Arabic">الأكتنيدات</text>`;
+  s+=`<g class="pt-el" data-z="${e.z}" style="cursor:pointer" opacity="${dim?.18:1}"><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${col(e)}" stroke="${on?'#e11d48':'#475569'}" stroke-width="${on?3:.8}"/><text x="${x+4}" y="${y+(Z?15:12)}" font-size="${Z?13:9}" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.z}</text><text x="${x+cw/2+(Z?8:0)}" y="${y+(Z?32:31)}" text-anchor="middle" font-size="${Z?25:15}" font-weight="800" fill="#0f172a" font-family="IBM Plex Sans Arabic">${e.s}</text></g>`;});
+ s+=`<text x="${x0+2*cw+cw/2}" y="${y0+7*ch+gap+ch/2+4}" text-anchor="middle" font-size="${Z?15:9.5}" fill="var(--muted)" font-family="IBM Plex Sans Arabic">اللانثانيدات</text><text x="${x0+2*cw+cw/2}" y="${y0+8*ch+gap+ch/2+4}" text-anchor="middle" font-size="${Z?15:9.5}" fill="var(--muted)" font-family="IBM Plex Sans Arabic">الأكتنيدات</text>`;
  return s+'</svg>';}
 const legend=(mode)=>{const L=mode==='reg'?Object.entries(RCOL):mode==='st'?Object.entries(SCOL).map(([k,v])=>[ST[k],v]):mode==='syn'?[['مُصنَّع','#f9a8d4'],['طبيعي','#e2e8f0']]:Object.entries(CCOL).map(([k,v])=>[CAT[k],v]);
  return `<div class="c6-leg">${L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;};
@@ -377,7 +403,7 @@ C.champ=C.champ||{n:'تحدي الأبطال',ic:'⚔',why:'منافسة عاد�
 C.who=C.who||{n:'من أنا؟',ic:'🕵',why:'ألغاز بأدلة متدرجة تنشّط الاستدعاء وتربط العنصر بخواصه واستخداماته.',steps:['يُعرض الدليل الأول.','يحاول الطلاب التخمين؛ كل دليل إضافي يقلل النقاط.','يُكشف العنصر ويُلخّص موقعه وخواصه.'],time:'٥ دقائق',role:'محقق يستنتج'};
 C.time=C.time||{n:'آلة الزمن (الخط الزمني)',ic:'⏳',why:'ترتيب الأحداث زمنيًّا يوضح أن المعرفة العلمية تراكمية وقابلة للتطور.',steps:['تُعرض بطاقات الأحداث مبعثرة.','يرتبها الطلاب زمنيًّا.','يناقشون ماذا أضاف كل عالم لمن قبله.'],time:'٤ دقائق',role:'يرتّب ويربط'};
 C.mbox=C.mbox||{n:'الصندوق الغامض',ic:'🎁',why:'عنصر المفاجأة يثير الفضول ويجعل المراجعة ممتعة.',steps:['يختار الفريق صندوقًا برقمه.','يُفتح الصندوق على سؤال مفاجئ.','تُمنح النقاط عند الإجابة الصحيحة.'],time:'٨ دقائق',role:'يختار ويجيب'};
-window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend};
+window.PT={EL,CAT,ST,CCOL,RCOL,SCOL,bySym,keyBox,ptSVG,legend,transSVG,innerSVG,miniMap,wideCard};
 })();
 
 /* ===== أدوات تقويم مشتركة ===== */
@@ -425,7 +451,7 @@ def('lab8',{after:'s2',n:'🧪 اختبار المغناطيس',eyebrow:'تجر�
    MG.forEach((o,i)=>{const x=50+i*77,up=lift===i&&o.m;s+=`<g class="l8o" data-i="${i}" style="cursor:pointer"><rect x="${x-30}" y="140" width="60" height="100" fill="transparent"/>${lift===i?`<g transform="translate(${x} 70)"><path d="M-22 0v-36h14v36a8 8 0 0 0 16 0v-36h14v36a22 22 0 0 1-44 0z" fill="#dc2626"/><rect x="-22" y="-36" width="14" height="10" fill="#e5e7eb"/><rect x="8" y="-36" width="14" height="10" fill="#e5e7eb"/></g>`:''}<rect x="${x-22}" y="${up?96:214}" width="44" height="22" rx="4" fill="${o.c}" stroke="#475569"/><text x="${x}" y="${up?112:230}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${o.s}</text></g><text x="${x}" y="272" text-anchor="middle" ${AR} font-size="13" font-weight="700" fill="#fff">${o.n}</text>`;});
    $('#l8svg').innerHTML=s;$$('#l8svg .l8o').forEach(g=>g.onclick=()=>test(+g.dataset.i));};
   const res=()=>{$('#l8r').innerHTML=MG.map(o=>`<span class="c6-tile" style="background:${tested[o.s]==null?'#e2e8f0':tested[o.s]?'#bbf7d0':'#fecaca'}"><b>${o.s}</b><small>${tested[o.s]==null?'؟':tested[o.s]?'ينجذب':'لا ينجذب'}</small></span>`).join('');
-   $('#l8pt').innerHTML=PT.ptSVG({mode:'reg',hl:e=>e.p===4&&e.g>=3&&e.g<=12,sel:Object.keys(tested).filter(s=>tested[s]).map(s=>PT.bySym(s).z)[0]});};
+   $('#l8pt').innerHTML=PT.transSVG([4],Object.keys(tested).filter(s=>tested[s]));};
   function test(i){const o=MG[i];lift=i;tested[o.s]=o.m;o.m?SFX.correct():SFX.tick();draw();res();say($('#l8fb'),o.m?'ok':'info',o.m?`${o.n} ينجذب إلى المغناطيس!`:`${o.n} لا ينجذب إلى المغناطيس.`);
    if(Object.keys(tested).length===MG.length&&!STN.lab8.q){STN.lab8.q=1;mcq($('#l8q'),{q:'العناصر التي انجذبت تقع جميعها:',o:['متجاورة في الدورة الرابعة، وهي ثلاثية الحديد','في المجموعة 1','في المجموعة 18','في سلسلة اللانثانيدات'],a:0,why:'Fe وCo وNi في المجموعات 8 و9 و10 من الدورة الرابعة.'},'lab8',()=>G.complete('lab8'));}}
   draw();res();},
@@ -443,7 +469,7 @@ def('lab9',{after:'s4',n:'🧪 فرن الانصهار',eyebrow:'تجربة اف
   const draw=()=>{const T=+$('#l9T').value;$('#l9v').textContent=T;const glow=Math.max(0,Math.min(1,T/2500));
    let s=`<rect width="640" height="280" fill="var(--wall)"/><rect x="20" y="40" width="600" height="200" rx="16" fill="rgb(${60+glow*190|0},${50+glow*60|0},${40})" opacity=".9"/>`;
    MP.forEach((o,i)=>{const x=72+i*99,melt=T>=o.mp;s+=melt?`<ellipse cx="${x}" cy="196" rx="34" ry="9" fill="${o.c}" stroke="#334155"/><ellipse cx="${x-8}" cy="193" rx="10" ry="2" fill="#fff" opacity=".5"/>`:`<rect x="${x-22}" y="150" width="44" height="46" rx="3" fill="${o.c}" stroke="#334155"/>`;
-    s+=`<text x="${x}" y="176" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a" opacity="${melt?0:1}">${o.s}</text><text x="${x}" y="225" text-anchor="middle" ${AR} font-size="13" font-weight="700" fill="#fff">${o.n}</text><text x="${x}" y="70" text-anchor="middle" ${AR} font-size="12" fill="#fff">${melt?'منصهر':'صلب'} · ${o.mp}°س</text><text x="${x}" y="88" text-anchor="middle" ${AR} font-size="11" fill="#fde68a">${o.r?'عنصر ممثل':'عنصر انتقالي'}</text>`;});
+    s+=`<text x="${x}" y="176" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a" opacity="${melt?0:1}">${o.s}</text><text x="${x}" y="225" text-anchor="middle" ${AR} font-size="13" font-weight="700" fill="#fff">${o.n}</text><text x="${x}" y="70" text-anchor="middle" ${AR} font-size="12" fill="#fff">${melt?'منصهر':'صلب'} · ${o.mp}°س</text><text x="${x}" y="88" text-anchor="middle" ${AR} font-size="${Z?17:11}" fill="#fde68a">${o.r?'عنصر ممثل':'عنصر انتقالي'}</text>`;});
    svg.innerHTML=s;};
   $('#l9T').oninput=draw;draw();
   let picked=new Set();$('#l9f').innerHTML=MP.filter(o=>o.s!=='Hg').map(o=>`<button type="button" class="c6-chip" data-s="${o.s}">${o.n}</button>`).join('');
@@ -469,7 +495,7 @@ def('lab10',{after:'s6',n:'🧪 العامل المحفز',eyebrow:'تجربة �
     if(cat)s+=`<rect x="${x-14}" y="246" width="28" height="10" rx="2" fill="#cbd5e1" stroke="#475569"/>`;
     s+=`<text x="${x}" y="40" text-anchor="middle" ${AR} font-size="15" font-weight="700" fill="var(--ink)">${lb}</text><text x="${x}" y="290" text-anchor="middle" ${AR} font-size="13" fill="var(--muted)">الغاز: ${v.toFixed(0)} مل</text>`;});
    $('#l10svg').innerHTML=s;
-   let g='<rect width="300" height="180" fill="var(--surface)"/><path d="M30 10V150H290" stroke="#64748b" stroke-width="2" fill="none"/>';const pl=(arr,c)=>arr.length?`<path d="${arr.map((v,i)=>(i?'L':'M')+(30+i*2.6)+' '+(150-v*2.2)).join('')}" stroke="${c}" stroke-width="3" fill="none"/>`:'';g+=pl(A,'#64748b')+pl(B,'#b45309')+`<text x="160" y="172" text-anchor="middle" font-size="11" fill="var(--muted)" ${AR}>الزمن</text><text x="12" y="80" font-size="11" fill="var(--muted)" ${AR} transform="rotate(-90 12 80)">حجم الغاز</text><text x="200" y="40" font-size="11" fill="#b45309" ${AR}>مع العامل المحفز</text><text x="200" y="120" font-size="11" fill="#64748b" ${AR}>بدونه</text>`;$('#l10g').innerHTML=g;};
+   let g='<rect width="300" height="180" fill="var(--surface)"/><path d="M30 10V150H290" stroke="#64748b" stroke-width="2" fill="none"/>';const pl=(arr,c)=>arr.length?`<path d="${arr.map((v,i)=>(i?'L':'M')+(30+i*2.6)+' '+(150-v*2.2)).join('')}" stroke="${c}" stroke-width="3" fill="none"/>`:'';g+=pl(A,'#64748b')+pl(B,'#b45309')+`<text x="160" y="172" text-anchor="middle" font-size="${Z?17:11}" fill="var(--muted)" ${AR}>الزمن</text><text x="12" y="80" font-size="${Z?17:11}" fill="var(--muted)" ${AR} transform="rotate(-90 12 80)">حجم الغاز</text><text x="200" y="40" font-size="${Z?17:11}" fill="#b45309" ${AR}>مع العامل المحفز</text><text x="200" y="120" font-size="${Z?17:11}" fill="#64748b" ${AR}>بدونه</text>`;$('#l10g').innerHTML=g;};
   $('#l10go').onclick=()=>{clearInterval(tm);t=0;A.length=0;B.length=0;SFX.pop();$('#l10m').textContent='قبل التفاعل: 2.00 جم · بعد التفاعل: …';
    tm=setInterval(()=>{t+=1;A.push(vol(.012,t));B.push(vol(.09,t));draw();if(t>=100){clearInterval(tm);$('#l10m').innerHTML='قبل التفاعل: 2.00 جم · بعد التفاعل: <b>2.00 جم</b> (لم تتغير!)';say($('#l10fb'),'ok','الأنبوب الذي فيه البلاتين أنتج الغاز أسرع بكثير، وكتلة البلاتين لم تتغير.');G.add(5,'lab10');}},60);};
   $('#l10r').onclick=()=>{clearInterval(tm);t=0;A.length=0;B.length=0;draw();};
@@ -550,9 +576,9 @@ def('goals',{n:'الأهداف والمفردات',eyebrow:'الكتاب صفح�
 
 /* ================= S1: الفلزات ================= */
 def('s1',{n:'1 · الفلزات الانتقالية',eyebrow:'المحطة 1 · مدخل الورشة · الكتاب صفحة 192',title:'العناصر الانتقالية: كلها فلزات',goal:'أين تقع العناصر الانتقالية؟ وكيف توجد في الطبيعة؟',plan:5,core:1,icon:tIcon('3–12'),
- body:`<div class="two"><div class="card"><h3>الفلزات</h3><p class="step-text">تُسمّى المجموعات 3–12 <b>العناصر الانتقالية</b>، وجميعها فلزات. وإذا تتبّعنا هذه الفلزات في الجدول الدوري من اليسار إلى اليمين سنجد أنّ خصائص هذه العناصر لا يحكمها نمط تغيّر واضح، مقارنة بالتغير الذي يحدث للعناصر الممثلة.</p><p class="step-text">وتكون معظم العناصر الانتقالية متحدة مع عناصر أخرى على هيئة خامات، وقد يكون بعضها حرًّا مثل الذهب والفضة.</p>
+ body:`${PT.wideCard('المجموعات 3–12: جميعها فلزات',PT.miniMap(e=>e.reg==='انتقالية','#1f8fca'),PT.transSVG([4,5,6,7]),['s','l','y'])}<div class="two"><div class="card"><h3>الفلزات</h3><p class="step-text">تُسمّى المجموعات 3–12 <b>العناصر الانتقالية</b>، وجميعها فلزات. وإذا تتبّعنا هذه الفلزات في الجدول الدوري من اليسار إلى اليمين سنجد أنّ خصائص هذه العناصر لا يحكمها نمط تغيّر واضح، مقارنة بالتغير الذي يحدث للعناصر الممثلة.</p><p class="step-text">وتكون معظم العناصر الانتقالية متحدة مع عناصر أخرى على هيئة خامات، وقد يكون بعضها حرًّا مثل الذهب والفضة.</p>
    ${grid([['s06_875e4829','معدن البيريت FeS₂: اتحاد الحديد مع الكبريت'],['s06_3585fb4d','أكسيد الحديد Fe₂O₃: اتحاد الحديد مع الأكسجين'],['s06_07f27a10','الذهب الحر'],['s06_1118c2ba','الفضة الحرة']])}</div>
-  <div class="card"><div class="stage" style="padding:6px">${PT.ptSVG({mode:'reg',hl:e=>e.reg==='انتقالية'})}</div><p class="hint-line">العناصر الانتقالية (المجموعات 3–12) مبرزة.</p><h3 class="mt">صنّف</h3><div id="s1sort"></div></div></div>`,
+  <div class="card"><h3>صنّف</h3><div id="s1sort"></div></div></div>`,
  init(){sortGame($('#s1sort'),{bins:['يوجد حرًّا في الطبيعة','يوجد متحدًا (خامًا)'],items:[['الذهب',0],['الفضة',0],['البيريت (حديد + كبريت)',1],['أكسيد الحديد (حديد + أكسجين)',1]]},'s1',()=>G.complete('s1'));},
  quiz:[{q:'العناصر الانتقالية تقع في المجموعات:',o:['1–2','3–12','13–18','17–18'],a:1},{q:'من العناصر الانتقالية التي قد توجد حرة في الطبيعة:',o:['الذهب والفضة','الحديد والكوبالت','الصوديوم والبوتاسيوم','الكلور واليود'],a:0}],
  explain:'<p>العناصر الانتقالية (3–12) جميعها فلزات، ولا يحكم خصائصها نمط تغير واضح كالممثلة. معظمها في خامات مثل البيريت FeS₂ وأكسيد الحديد Fe₂O₃، وبعضها حر كالذهب والفضة.</p>'});
@@ -610,7 +636,7 @@ def('s6',{n:'6 · العامل المحفز',eyebrow:'المحطة 6 · ورشة
 
 /* ================= S7: العناصر الانتقالية الداخلية ================= */
 def('s7',{n:'7 · الانتقالية الداخلية',eyebrow:'المحطة 7 · الطابق السفلي · الكتاب صفحة 194',title:'العناصر الانتقالية الداخلية: اللانثانيدات',goal:'ما الاسم الذي يُطلق على العناصر الانتقالية الداخلية؟ ولماذا سُمّيت اللانثانيدات بالعناصر الترابية النادرة؟',plan:7,core:1,icon:tIcon('Ce'),
- body:`<div class="two"><div class="card"><h3>العناصر الانتقالية الداخلية</h3><p class="step-text">هناك سلسلتان من العناصر الانتقالية الداخلية، تمتد الأولى من السيريوم إلى اللوتيتيوم، وتُسمّى <b>اللانثانيدات Lanthanides</b> أو العناصر الترابية النادرة؛ وذلك لأنّ الاعتقاد السائد آنذاك أنها قليلة الوجود، وتوجد عادة متحدة مع الأكسجين في القشرة الأرضية. أمّا السلسلة الثانية فتمتد من الثوريوم إلى اللورنسيوم، وتُسمّى <b>الأكتنيدات Actinides</b>.</p><div class="stage" style="padding:6px">${PT.ptSVG({mode:'reg',hl:e=>e.f!=null})}</div></div>
+ body:`${PT.wideCard('سلسلتان من الفلزات',PT.miniMap(e=>e.f!=null,e=>e.p===6?'#7c4fd0':'#d6336c'),PT.innerSVG(),['s','y'])}<div class="two"><div class="card"><h3>العناصر الانتقالية الداخلية</h3><p class="step-text">هناك سلسلتان من العناصر الانتقالية الداخلية، تمتد الأولى من السيريوم إلى اللوتيتيوم، وتُسمّى <b>اللانثانيدات Lanthanides</b> أو العناصر الترابية النادرة؛ وذلك لأنّ الاعتقاد السائد آنذاك أنها قليلة الوجود، وتوجد عادة متحدة مع الأكسجين في القشرة الأرضية. أمّا السلسلة الثانية فتمتد من الثوريوم إلى اللورنسيوم، وتُسمّى <b>الأكتنيدات Actinides</b>.</p></div>
   <div class="card"><h3>سؤال</h3><div id="s7q1"></div><h3 class="mt">أكمل الفراغ</h3><div id="s7f"></div>
    <div class="c6-enr mt"><b>إثراء من العرض</b><p class="step-text" style="margin:4px 0 0">سُمّيت العناصر الانتقالية الداخلية بهذا الاسم لأن إلكتروناتها تملأ المدارات الفرعية من النوع (f).</p></div></div></div>
   <div class="card" id="s7sl"></div><div class="two"><div class="card"><h3>سؤال</h3><div id="s7q2"></div></div><div class="card"><h3>سؤال</h3><div id="s7q3"></div></div></div>`,
@@ -658,7 +684,7 @@ def('s10',{n:'10 · العناصر المصنعة',eyebrow:'المحطة 10 · �
 def('sum',{n:'الخلاصة',eyebrow:'الخلاصة · الكتاب صفحة 196',title:'الخلاصة',goal:'أهم أفكار الدرس كما في العرض.',plan:2,icon:ICO.doc,
  body:`<div class="two"><div class="card"><h3>العناصر الانتقالية</h3><ul class="step-text" style="margin:0;line-height:1.9"><li>جميع العناصر الانتقالية (عناصر المجموعات من 3–12) فلزات.</li><li>تتغير خصائص العناصر الانتقالية بدرجة أقل من خصائص العناصر الممثلة.</li><li>العناصر المكونة لثلاثية الحديد هي الحديد والنيكل والكوبالت.</li></ul></div>
   <div class="card"><h3>العناصر الانتقالية الداخلية</h3><ul class="step-text" style="margin:0;line-height:1.9"><li>تشمل سلسلة اللانثانيدات العناصر من السيريوم وحتى اللوتيتيوم.</li><li>تعرف اللانثانيدات أيضًا بالعناصر الترابية النادرة.</li><li>تشمل سلسلة الأكتنيدات العناصر من الثوريوم وحتى اللورنسيوم.</li></ul></div></div>
-  <div class="card"><div class="stage" style="padding:6px">${PT.ptSVG({mode:'reg',hl:e=>e.reg!=='ممثلة'})}</div>${PT.legend('reg')}</div>`,init(){},enter(){G.complete('sum');},reset(){},explain:'<p>خلاصة الدرس كما في العرض. <b>تصحيح:</b> رقم الصفحة في شرائح الخلاصة واختبر نفسك في العرض «191»، والصواب 196.</p>'});
+  <div class="card tcard" data-atom><div class="thead"><h3>موقع العناصر الانتقالية</h3>${PT.legend('reg')}</div><div class="tbl">${PT.ptSVG({mode:'reg',wide:1,hl:e=>e.reg!=='ممثلة'})}</div></div>`,init(){},enter(){G.complete('sum');},reset(){},explain:'<p>خلاصة الدرس كما في العرض. <b>تصحيح:</b> رقم الصفحة في شرائح الخلاصة واختبر نفسك في العرض «191»، والصواب 196.</p>'});
 def('self',{n:'اختبر نفسك',eyebrow:'الكتاب صفحة 196 · تسليم الواجب يوم الخميس',title:'اختبر نفسك وتطبيق المهارات',goal:'أسئلة «اختبر نفسك» مع حلول نموذجية، ثم سؤال «تطبيق المهارات».',plan:3,icon:ICO.check,body:'<div class="card" id="selfBox"></div>',
  init(){STN.self.s=solutions($('#selfBox'),[
   {k:'عيّن',q:'فيمَ تختلف العناصر المكوّنة لثلاثية الحديد عن باقي العناصر الانتقالية؟',a:[['الإجابة','لها صفات مغناطيسية، وخصائصها متشابهة، وتقع متجاورة في الدورة الرابعة.']]},
