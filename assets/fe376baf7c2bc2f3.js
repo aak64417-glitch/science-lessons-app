@@ -181,7 +181,7 @@ E.openGeo=function(on){var p=$('#geoPan');p.classList.toggle('on',on==null?!p.cl
 function drawSug(){var s=LS.screens[IDX],qs=(s.faq||[]).map(function(f){return f[0]}).slice(0,6);$('#geoSug').innerHTML=qs.map(function(q){return '<button>'+q+'</button>'}).join('');$$('#geoSug button').forEach(function(b){b.onclick=function(){ask(b.textContent)}})}
 /* تزامن الصوت مع العرض: كل جملة يقولها المعلّم تُضيء العنصر الذي تتحدث عنه في الشاشة، وتكشف المخفي منه */
 E.unspot=function(){$$('.spot').forEach(function(x){x.classList.remove('spot')})};
-function spotFor(text){var sc=SC[IDX];if(!sc)return;var qt=toks(text);if(qt.length<2)return;var best=null,bs=0;
+function spotFor(text){var sc=SC[IDX];if(!sc)return;if(API[IDX].speak&&API[IDX].speak(text))return;var qt=toks(text);if(qt.length<2)return;var best=null,bs=0;
   $$('.card,.def,.lab,.res,.bin,.fig,.flip,.chip,.qb,.tbl tr,.row>.btn',sc).forEach(function(el){if(!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width<40||r.height<20)return;
     var et=toks(el.textContent||'');if(!et.length&&!el.classList.contains('lab'))return;var m=0;qt.forEach(function(w){if(et.some(function(x){return sim(w,x)>0}))m++});var s=m/qt.length+(el.classList.contains('card')||el.classList.contains('def')?.05:0)-(r.width*r.height>600000?.15:0);if(s>bs){bs=s;best=el}});
   if(best&&bs>=.34){E.unspot();var rv=best.classList.contains('rv')?best:best.querySelector('.rv:not(.on)');if(rv)rv.classList.add('on');var p=best.closest('.rv');if(p)p.classList.add('on');best.classList.add('spot')}}
@@ -256,7 +256,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   /* تكبير الخط لضعاف النظر: لا نص في الدرس أصغر من الحد الأدنى */
   E.minFont=function(root,min){$$('*',root).forEach(function(el){if(el.closest('svg'))return;var z=el.closest('[data-min]'),m=z?+z.dataset.min:min;var fs=parseFloat(getComputedStyle(el).fontSize);if(fs&&fs<m)el.style.fontSize=m+'px'})};
   SC.forEach(function(sc){E.minFont(sc,LS.minFont||23)});E.minFont($('#bot'),20);
-  $('#bNext').onclick=function(){go(IDX+1)};$('#bPrev').onclick=function(){go(IDX-1)};
+  function mv(d){var a=API[IDX];if(a&&a.next){if(E._au||E.ctl&&E.ctl()){E.stop();$('#geoBub').classList.remove('on')}if(a.next(d))return}go(IDX+d)}$('#bNext').onclick=function(){mv(1)};$('#bPrev').onclick=function(){mv(-1)};
   $('#bRev').onclick=function(){var a=API[IDX];if(a.reveal&&a.reveal())return;if(E.reveal(SC[IDX]))return;E.toast('لا يوجد ما يُكشف في هذه الشاشة.')};
   $('#chk').onclick=askCheck;$('#bMenu').onclick=menu;$('#bStu').onclick=stuModal;
   $('#bExp').onclick=E.togglePlay;$('#gExp').onclick=E.togglePlay;$('#bExpB').onclick=function(){E.seek(-1)};$('#bExpF').onclick=function(){E.seek(1)};$('#bExpS').onclick=function(){E.stop();$('#geoBub').classList.remove('on')};$('#geoBub .pp').onclick=function(e){e.stopPropagation();E.togglePlay()};$('#geoBub span').onclick=function(){if(E.ctl())E.togglePlay()};E.drawCtl();$('#gAsk').onclick=geoAsk;
@@ -278,7 +278,7 @@ E.boot=function(L){LS=L;L.goals.forEach(function(g,i){g.no=i+1});
   $('#bAuto').onclick=function(){AUTO=!AUTO;try{localStorage.setItem('g7c6-auto',AUTO?'1':'0')}catch(e){}drawAuto();if(AUTO)E.explain();else E.stop()};drawAuto();
   E.autoOn=function(){return AUTO};
   $('#bFs').onclick=function(){var d=D.documentElement;if(!D.fullscreenElement&&!D.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)}else{(D.exitFullscreen||D.webkitExitFullscreen||function(){}).call(D)}};
-  D.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(IDX+1);if(e.key==='ArrowRight')go(IDX-1)});
+  D.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')mv(1);if(e.key==='ArrowRight')mv(-1)});
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});if(window.ResizeObserver)new ResizeObserver(fit).observe(D.documentElement);fit();[100,400,1000,2000].forEach(function(t){setTimeout(fit,t)});
   addMsg('g','مرحبًا! أنا <b>أ. جيو</b>، مرشدكم في '+L.short+'. أستطيع أن <b>أشرح</b> كل شاشة، وأن <b>أسألكم</b> بأسمائكم، وأن <b>أجيب</b> عن أسئلتكم من محتوى الدرس. اكتب سؤالك أو اضغط 🎤.');
   var st=0;try{st=+(location.hash.match(/s(\d+)/)||[])[1]||0}catch(e){}go(st,true)};
