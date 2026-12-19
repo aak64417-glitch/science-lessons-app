@@ -129,6 +129,7 @@ def deck_sheets(n, ext, crawl, n_key=''):
                 m = cand[:max(0, (2 if want else 0) - k)]
                 draw = '' if m or k > 1 or re.search('class="(frayer|cmap|venn|chain)', h) else '<div class="box" style="flex:1;min-height:22mm"><h4>✏ ارسم أو اكتب ما يوضح فكرتك</h4></div>'
                 return h + ''.join(mq(ar(i + 1), q['q'], q['o']) for i, q in enumerate(m)) + draw
+            f.meta = dict(key=key, e=e, nm=nm, cand=mine, ask=ask, gq=X(ask or e['goal'] or e['h']))
             out.append((nm, e['h'], None, f))
     return out
 def fr(d):
