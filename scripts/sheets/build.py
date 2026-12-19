@@ -221,6 +221,8 @@ def render(S, out, fitmin=10.5):
           over = await pg.evaluate("""[...document.querySelectorAll('.hs')].map((h,i)=>{const b=h.querySelector('.body');return [i,b.scrollHeight-b.clientHeight,h.scrollHeight-h.clientHeight]}).filter(x=>x[1]>1||x[2]>1)""")
           print('overflow', over)
           FRAG[0] = await pg.evaluate("document.body.innerHTML")
+          # الرموز التعبيرية تضخّم ملف PDF كثيرًا: تبقى في نسخة المنصة وتُحذف من PDF
+          await pg.evaluate("(()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())n.data=n.data.replace(/[\\u{1F000}-\\u{1FAFF}\\u2600-\\u26FF\\u2702-\\u27BF\\uFE0F\\u200D]/gu,'')})()")
           await pg.pdf(path=out, width='210mm', height='297mm', print_background=True)
           await b.close()
           return over

@@ -47,7 +47,19 @@
     var x = 5381; for (var i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0;
     return 'h' + x.toString(36);
   }
-  function station() { return slideKey(slideEl()); }
+  /* دروس المراحل: لكل بطاقة شرحها (مفتاح المحطة + عنوان البطاقة)، وبطاقات الأسئلة والأنشطة لها توجيه مشترك بحسب نوعها */
+  var TYPES = {"type-mcq": "اقرؤوا السؤال جيدًا، وفكّروا في كل اختيار، واستبعدوا ما لا يناسب، ثم اختاروا الإجابة الصحيحة.", "type-tf": "اقرؤوا كل عبارة بتمعّن، واحكموا عليها، ثم صحّحوا الخطأ إن وجدتموه.", "type-vocab": "هذه مفردات الدرس. اقرؤوا المفردة، وحاولوا تعريفها بأسلوبكم، ثم اقلبوا البطاقة لتتأكدوا.", "type-memory": "لنستعد ما تعلمناه من قبل. أجيبوا من ذاكرتكم أولًا، ثم اكشفوا الإجابة.", "type-fill": "اقرؤوا الجملة كاملة، ثم اختاروا من بنك الكلمات ما يكمل معناها العلمي.", "type-order": "فكّروا في التسلسل العلمي الصحيح: ما الذي يحدث أولًا؟ وما الذي يليه؟ ثم رتّبوا.", "type-sort": "انظروا إلى خصائص كل بطاقة، ثم ضعوها في المجموعة التي تنتمي إليها، وكونوا مستعدين لتفسير اختياركم.", "type-match": "صِلوا كل عبارة بما يناسبها. ابدؤوا بما تعرفونه جيدًا، ثم استنتجوا الباقي.", "type-book": "هذا سؤال من كتابكم. أجيبوا عنه بأسلوبكم أولًا، ثم قارنوا إجابتكم بالإجابة النموذجية.", "type-calc": "حدّدوا المعطيات والمطلوب، ثم اكتبوا القانون، وعوّضوا بالأرقام، ولا تنسوا وحدة القياس.", "type-poe": "توقّعوا أولًا ماذا سيحدث، ثم لاحظوا النتيجة، ثم فسّروها تفسيرًا علميًا.", "type-tps": "فكّروا وحدكم دقيقة، ثم ناقشوا زميلكم، ثم شاركونا ما توصلتم إليه.", "type-map": "أكملوا خريطة المفاهيم، وانتبهوا إلى العلاقة المكتوبة بين كل مفهوم وآخر.", "type-game": "حان وقت المنافسة! أنصتوا إلى السؤال جيدًا، وتشاوروا مع فريقكم، ثم أجيبوا.", "type-goals": "هذه أهداف درسنا اليوم. اقرؤوها جيدًا، فسوف نتحقق من كل هدف منها قبل نهاية الدرس.", "type-exit": "وصلنا إلى نهاية الدرس. أجيبوا عن سؤال بطاقة الخروج، وفكّروا: ماذا تعلمتم اليوم؟", "type-end": "أحسنتم! أكملتم هذا الجزء بنجاح. راجعوا ما تعلمتموه، واستعدوا للخطوة التالية.", "type-read": "اقرؤوا ما في هذه البطاقة بتمعّن، ثم لخّصوا فكرتها في جملة واحدة."};
+  function cardKey() {
+    var el = slideEl(), st = slideKey(el), c = D.querySelector('#stage .pgc:not([hidden])'); if (!c) return st;
+    var h = c.querySelector('h2,h3,.labh'); if (h) { var w = D.createElement('div'), x = D.createElement('h2'); x.textContent = h.textContent; w.appendChild(x); var k = st + '-' + slideKey(w); if (G.lines[k]) return k; }
+    var q = function (s) { return c.matches(s) || c.querySelector(s); };
+    return q('.film') ? 'type-memory' : q('.blank') ? 'type-fill' : q('.slots') ? 'type-order' : q('.cats') ? 'type-sort' : q('.tfi') ? 'type-tf' : q('.inp') ? 'type-calc' : q('.bq') ? 'type-book' :
+      (q('[data-o]') && q('[data-e]')) ? 'type-poe' : /فكّر – زاوج/.test(c.textContent) ? 'type-tps' : q('.cmap') ? 'type-map' : q('.unog,.boxes,.teams') ? 'type-game' : /بطاقة الخروج/.test((el && el.querySelector('h1') || {}).textContent || '') && q('.opts') ? 'type-exit' :
+      q('.opts') ? 'type-mcq' : /صِل|العمود الأيمن/.test(c.textContent) ? 'type-match' : q('.flip') ? 'type-vocab' : /🎯 الأهمية/.test(c.textContent) || /ستتعلم|الأهداف|ستكتشف/.test((el && el.querySelector('h1') || {}).textContent || '') ? 'type-goals' : q('a[href],.badge,.medal') ? 'type-end' : 'type-read';
+  }
+  function station() { return G.cards ? cardKey() : slideKey(slideEl()); }
+  function lineOf(id) { return G.lines[id] || (G.cards && TYPES[id]) || ''; }
+  function srcOf(id) { return base + 'assets/narr/' + (G.lines[id] ? G.prefix + '-' : 'phrases/') + id + '.mp3'; }
   function mouth(on) {
     clearInterval(talkT); if (!P) return; P.classList.toggle('talk', on);
     var ms = D.querySelectorAll('.gd-m'); if (!on) { Array.prototype.forEach.call(ms, function (m) { m.setAttribute('d', MOUTH[0]); }); return; }
@@ -57,14 +69,14 @@
   function stop() { if (AU) { try { AU.pause(); } catch (e) { } } mouth(false); }
   function close() { stop(); open = false; if (P) { P.remove(); P = null; } }
   function show() {
-    var id = station(), txt = G.lines[id];
+    var id = station(), txt = lineOf(id);
     if (!txt) txt = 'تابعوا هذه الشريحة جيدًا، وأجيبوا عن أسئلتها، واسألوا معلمكم عمّا لم يتضح.';
     cur = id; stop();
     if (!P) { P = D.createElement('div'); P.className = 'gdp'; D.body.appendChild(P); }
     P.innerHTML = '<div class="gdf">' + face('p') + '</div><div class="gdx"><h4>' + esc(G.name) + ' يشرح</h4><p>' + esc(txt) + '</p><div class="gdr"><button type="button" data-pl>▶ استمع</button><button type="button" class="gs" data-cl>✕ إغلاق</button><span class="gdn" data-n></span></div></div>';
     var pl = P.querySelector('[data-pl]'), note = P.querySelector('[data-n]');
     P.querySelector('[data-cl]').onclick = close;
-    var src = G.lines[id] ? base + 'assets/narr/' + G.prefix + '-' + id + '.mp3' : '';
+    var src = lineOf(id) ? srcOf(id) : '';
     function play() {
       if (!src) return;
       if (!AU) { AU = new Audio(); AU.onended = function () { mouth(false); if (P) P.querySelector('[data-pl]').textContent = '▶ استمع مرة أخرى'; }; AU.onpause = function () { mouth(false); }; }
@@ -84,6 +96,7 @@
     var host = D.getElementById('kpager'), before = null;
     if (host) before = host.querySelector('.spotb') || host.querySelector('.nx');
     else { var sp = D.querySelector('.spotb:not(.toolsb):not(.navx)'); if (sp) { host = sp.parentNode; before = sp; } }
+    if (!host && !D.querySelector('script[src*="tools/spot.js"]')) { var tb = D.querySelector('header.top'); if (tb) { host = tb; before = D.getElementById('bFull'); } }
     btn = D.createElement('button'); btn.type = 'button'; btn.className = 'gdb'; btn.title = G.name + ' يشرح';
     btn.innerHTML = '<span class="gdf">' + face('b') + '</span>' + esc(G.name) + ' يشرح';
     btn.onclick = function (e) { e.stopPropagation(); if (open && station() === cur) close(); else show(); };

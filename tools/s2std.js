@@ -13,7 +13,7 @@
   /* نوع النشاط ← الاستراتيجية (مرتبة حسب الأولوية) */
   var ST = [
     ['exp', '🔬 التعلم بالاستقصاء'], ['sim', '🧪 التعلم بالتجريب (المختبر الافتراضي)'], ['poe', '🔮 توقّع، لاحظ، فسّر'], ['hero', '🔮 توقّع، لاحظ، فسّر'],
-    ['mystery', '🕵 اللغز العلمي (التعلم بالاكتشاف)'], ['tps', '👥 فكّر، زاوج، شارك'], ['vocab', '🔲 نموذج فراير'], ['match', '🃏 البطاقات المتطابقة'],
+    ['detective', '🕵 المحقق العلمي (التعلم بالاكتشاف)'], ['mystery', '🕵 اللغز العلمي (التعلم بالاكتشاف)'], ['tps', '👥 فكّر، زاوج، شارك'], ['vocab', '🔲 نموذج فراير'], ['match', '🃏 البطاقات المتطابقة'],
     ['memory', '🧠 استدعاء الخبرات السابقة'], ['tf', '📋 توجيه القراءة (موافق/غير موافق)'], ['goals', '🎯 خريطة الأهداف'],
     ['calc', '🧮 حل المشكلات'], ['cmap', '🗺 خريطة المفاهيم'], ['order', '🔢 الترتيب والتسلسل'], ['sort', '🗂 التصنيف'],
     ['uno', '🏆 التعلم باللعب (المسابقات)'], ['challenge', '🏆 التعلم باللعب (المسابقات)'], ['exit', '🚪 بطاقة الخروج'], ['achieve', '🏅 التعزيز الإيجابي'],
@@ -47,7 +47,8 @@
   css.textContent = '#stage .sh{flex-wrap:wrap;row-gap:6px}#stage .sh .stgs{font-size:17px;margin-inline-start:10px}#stage .sh .stg{padding:3px 12px;border-radius:999px;white-space:nowrap}';
   D.head.appendChild(css);
   var t = 0;
-  new MutationObserver(function () { clearTimeout(t); t = setTimeout(banner, 60); }).observe(D.documentElement, { childList: true, subtree: true });
+  /* مهلة ثابتة لا تُعاد مع كل تغيير: الرسوم المتحركة تغيّر الصفحة باستمرار فكان الشريط لا يظهر في محطات المختبر */
+  new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; banner(); }, 60); }).observe(D.documentElement, { childList: true, subtree: true });
   setTimeout(banner, 400);
 
   /* ---- بناء أسئلة تحقق الأهداف من أسئلة الدرس نفسه ---- */
@@ -92,5 +93,5 @@
     qs = qs.filter(function (q) { if (!Object.prototype.hasOwnProperty.call(MAP, q.q)) return true; if (!MAP[q.q]) return false; q.g = MAP[q.q]; return true; });
     return { key: 'goalq-' + (L.id || location.pathname), title: L.title, goals: goals, qs: qs };
   }
-  if (!window.GOALQ) window.GOALQ = { grade: GRADE, mount: 'header.top', build: build };
+  if (!window.GOALQ && !window.S2BANNER) window.GOALQ = { grade: GRADE, mount: 'header.top', build: build };
 })();

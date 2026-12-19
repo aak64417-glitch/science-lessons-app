@@ -20,3 +20,10 @@
     python3 scripts/slim.py
 
 الأداة آمنة للتكرار، وتنقل أي صورة أو خط أو مكتبة مضمّنة إلى `assets/` تلقائيًّا.
+
+## إضافات كل درس (خط عريض، مقدمة متحركة، طباعة، شرح جابر)
+بعد إضافة درس جديد إلى الفهرس:
+- المقدمة المتحركة: سطر في `tools/cine/data.js` (المشهد من `tools/cine/scenes.js` ونصوص اللقطات والسؤال).
+- أوراق الاستراتيجيات: `scripts/sheets/gen_all.py`، وتُسجَّل في `sheets/index.json`.
+- شرح جابر وطابور الصوت: `tools/narr/build_guides.py`.
+- ثم `python3 scripts/inject_plus.py` لربطها بالدروس (آمن للتكرار).

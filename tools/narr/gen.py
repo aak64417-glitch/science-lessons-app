@@ -41,7 +41,7 @@ def http(method, url, body=None):
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={'x-goog-api-key': KEY, 'Content-Type': 'application/json'})
     try:
-        with urllib.request.urlopen(req, timeout=180) as r:
+        with urllib.request.urlopen(req, timeout=900) as r:
             return r.status, json.loads(r.read().decode() or '{}')
     except urllib.error.HTTPError as e:
         txt = e.read().decode(errors='replace')
@@ -247,40 +247,46 @@ def run_queue(req):
     voice = q['voice']; budget = int(req.get('budget', q.get('budget', 9)))
     single = set(q.get('single', []))
     used = 0
-    for job in q['jobs']:
-        while job['items'] and used < budget:
-            items = job['items']; batch = []; chars = 0
-            for k, t in items:
-                if batch and (len(batch) >= int(job.get('max', 5)) or chars + len(t) > 1400 or (job['prefix'] + k) in single
-                              or (job['prefix'] + batch[0][0]) in single):
-                    break
-                batch.append((k, t)); chars += len(t)
-            used += 1
-            names = [job['prefix'] + k for k, _ in batch]
-            globals()['STYLE'] = job.get('style') or BASE_STYLE  # نبرة خاصة لكل مهمة (مثل علبة ألواني للأطفال)
+    lim = int(q.get('lim', 3000))  # حد حروف الدفعة: يتكيّف تلقائيًا حسب نجاح التقسيم
+    while used < budget:
+        # دفعة واحدة قد تجمع مقاطع من أكثر من درس (بالنبرة نفسها) لاستثمار كل طلب من الحد اليومي
+        batch = []; chars = 0; style = None; stop = False
+        for job in q['jobs']:
+            for k, t in job['items']:
+                nm = job['prefix'] + k
+                if batch and (job.get('style') != style or len(batch) >= 16 or chars + len(t) > lim or nm in single or batch[0][1] in single):
+                    stop = True; break
+                if not batch: style = job.get('style')
+                batch.append((job, nm, k, t)); chars += len(t)
+            if stop: break
+        if not batch: break
+        used += 1; names = [x[1] for x in batch]
+        globals()['STYLE'] = style or BASE_STYLE  # نبرة خاصة لكل مهمة (مثل علبة ألواني للأطفال)
+        try:
+            wav, m = tts_any(PAUSE.join(x[3] for x in batch), voice, q.get('model'))
             try:
-                wav, m = tts_any(PAUSE.join(t for _, t in batch), voice, q.get('model'))
-                try:
-                    parts = split_batch(wav, len(batch), [len(t) for _, t in batch])
-                except Exception:
-                    to_mp3(wav, os.path.join(OUT, '_debug', names[0].replace('/', '_') + '-batch.mp3'))
-                    raise
-                for (k, _), part in zip(batch, parts):
-                    to_mp3(part, os.path.join(OUT, job['prefix'] + k + '.mp3'))
-                del items[:len(batch)]
-                status['done'] += names; log('✔ ' + '، '.join(names))
-            except Exception as e:
-                msg = str(e); log('✘ %s: %s' % ('، '.join(names), msg))
-                status['failed'].append({'items': names, 'error': msg})
-                if ' 429' in msg:
-                    used = budget; break
-                if len(batch) > 1:
-                    single.update(names)  # تُولَّد منفردة في المحاولة القادمة
-                else:
-                    items.append(items.pop(0))
-            q['single'] = sorted(single)
-            json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            save_status(); time.sleep(4)
+                parts = split_batch(wav, len(batch), [len(x[3]) for x in batch])
+            except Exception:
+                to_mp3(wav, os.path.join(OUT, '_debug', names[0].replace('/', '_') + '-batch.mp3'))
+                raise
+            for (job, nm, k, t), part in zip(batch, parts):
+                to_mp3(part, os.path.join(OUT, nm + '.mp3'))
+                job['items'] = [i for i in job['items'] if i[0] != k]
+            status['done'] += names; log('✔ %d مقطعًا (%d حرفًا): %s' % (len(names), chars, '، '.join(names)))
+        except Exception as e:
+            msg = str(e); log('✘ %s: %s' % ('، '.join(names), msg))
+            status['failed'].append({'items': names, 'error': msg})
+            if ' 429' in msg:
+                break
+            if len(batch) > 1 and chars > 1500:
+                lim = max(1400, int(chars * 0.6)); log('خُفّض حجم الدفعة إلى %d حرفًا' % lim)
+            elif len(batch) > 1:
+                single.update(names)  # تُولَّد منفردة في المحاولة القادمة
+            else:
+                j = batch[0][0]; j['items'].append(j['items'].pop(0))
+        q['lim'] = lim; q['single'] = sorted(single)
+        json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        save_status(); time.sleep(4)
     q['jobs'] = [j for j in q['jobs'] if j['items']]
     json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     status['remaining'] = sum(len(j['items']) for j in q['jobs'])

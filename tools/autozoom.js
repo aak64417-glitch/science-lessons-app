@@ -6,7 +6,7 @@
   "use strict";
   if (window.__autozoom) return; window.__autozoom = 1;
   var C = window.AUTOZOOM || {}, D = document;
-  var AVOID = C.avoid || '#kpager,.k1sbar>*,.ctl,.nextbig,#ctl,.bot,.foot,footer.nav,#nextBtn,.hud', MAX = C.max || 1.7, MIN = C.min || 0.75, PAD = C.pad == null ? 6 : C.pad;
+  var AVOID = C.avoid || '#kpager,.k1sbar>*,.ctl,.nextbig,#ctl,.bot,.foot,footer.nav,#nextBtn,.hud', MAX = C.max || 1.7, MIN = C.min || (/#stage/.test(String(C.target)) ? 0.68 : 0.75), PAD = C.pad == null ? 6 : C.pad;
   var cur = null, busy = false, t = 0, last = '';
   function $(s, r) { return (r || D).querySelector(s); }
   function target() { var e = typeof C.target === 'function' ? C.target() : $(C.target); return e && e.offsetParent !== null ? e : null; }
@@ -114,7 +114,13 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { D.documentElement.classList.remove('az-run'); }); });
     busy = false;
   }
-  function later(ms) { clearTimeout(t); t = setTimeout(run, ms || 150); }
+  /* الرسوم المتحركة تغيّر الصفحة باستمرار: لا نؤجل الضبط أكثر من نصف ثانية، وإلا بقيت الشريحة مقصوصة */
+  var t0 = 0, runs = 0, rw = 0;
+  function later(ms) {
+    var n = performance.now(); if (t && n - t0 > 500) return; if (!t) t0 = n; clearTimeout(t);
+    if (n - rw > 4000) { rw = n; runs = 0; }
+    t = setTimeout(function () { t = 0; runs++; run(); }, runs > 3 ? 1200 : (ms || 150));
+  }
   var mo = new MutationObserver(function (list) {
     if (busy) return;
     for (var i = 0; i < list.length; i++) { var x = list[i]; if (x.type === 'attributes' && x.attributeName === 'style' && x.target.dataset && x.target.dataset.az !== undefined) continue; later(160); return; }

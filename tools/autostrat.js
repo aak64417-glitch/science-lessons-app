@@ -50,6 +50,7 @@
   css.textContent = '.stgs.auto{display:flex!important;width:max-content;max-width:100%;margin:6px 0 8px;font-size:' + (C.size || '18px') + '}.stgs.auto{flex-wrap:nowrap!important}.stgs.auto .stg{padding:3px 12px;border-radius:999px;white-space:nowrap}';
   D.head.appendChild(css);
   var t = 0;
-  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 80); }).observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  /* مهلة ثابتة: لا تتأخر مع الرسوم المتحركة */
+  new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; run(); }, 80); }).observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setTimeout(run, 500);
 })();
