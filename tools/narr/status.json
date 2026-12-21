@@ -1,57 +1,46 @@
 {
- "time": "2026-12-21 18:04:30 UTC",
+ "time": "2026-12-21 18:27:02 UTC",
  "key_present": true,
  "log": [
-  "✔ 11 مقطعًا (1290 حرفًا): vid-exam-s1، vid-exam-s2، vid-exam-s3، vid-exam-s4، vid-exam-s5، vid-exam-s6، vid-exam-s7، vid-exam-s8، g9c1l1-st-final، g9c1l2-st-intro، g9c1l2-st-goals",
-  "✔ 7 مقطعًا (1321 حرفًا): g9c1l2-st-s1، g9c1l2-st-s2، g9c1l2-st-lab1، g9c1l2-st-s3، g9c1l2-st-s4، g9c1l2-st-s5، g9c1l2-st-ev1",
-  "✔ 6 مقطعًا (1217 حرفًا): g9c1l2-st-s6، g9c1l2-st-s7، g9c1l2-st-lab2، g9c1l2-st-lab3، g9c1l2-st-ev2، g9c1l2-st-sum",
-  "✘ g9c1l2-st-self، g9c1l2-st-gchk، g9c1l2-st-x1، g9c1l2-st-x2، g9c1l2-st-ch، g9c1l2-st-final، g9c1l3-st-intro: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 13h52m22s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1874 مقطعًا"
+  "✔ 11 مقطعًا (1415 حرفًا): vid2-ero-s1، vid2-ero-s2، vid2-ero-s3، vid2-ero-s4، vid2-ero-s5، vid2-ero-s6، vid2-ero-s7، vid2-ero-s8، vid2-ero-s9، vid2-exam-s1، vid2-exam-s2",
+  "✘ vid2-exam-s3، vid2-exam-s4، vid2-exam-s5، vid2-exam-s6، vid2-exam-s7، vid2-exam-s8، g9c1l2-st-self، g9c1l2-st-gchk، g9c1l2-st-x1، g9c1l2-st-x2، g9c1l2-st-ch: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 13h31m10s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 1880 مقطعًا"
  ],
  "done": [
-  "vid-exam-s1",
-  "vid-exam-s2",
-  "vid-exam-s3",
-  "vid-exam-s4",
-  "vid-exam-s5",
-  "vid-exam-s6",
-  "vid-exam-s7",
-  "vid-exam-s8",
-  "g9c1l1-st-final",
-  "g9c1l2-st-intro",
-  "g9c1l2-st-goals",
-  "g9c1l2-st-s1",
-  "g9c1l2-st-s2",
-  "g9c1l2-st-lab1",
-  "g9c1l2-st-s3",
-  "g9c1l2-st-s4",
-  "g9c1l2-st-s5",
-  "g9c1l2-st-ev1",
-  "g9c1l2-st-s6",
-  "g9c1l2-st-s7",
-  "g9c1l2-st-lab2",
-  "g9c1l2-st-lab3",
-  "g9c1l2-st-ev2",
-  "g9c1l2-st-sum"
+  "vid2-ero-s1",
+  "vid2-ero-s2",
+  "vid2-ero-s3",
+  "vid2-ero-s4",
+  "vid2-ero-s5",
+  "vid2-ero-s6",
+  "vid2-ero-s7",
+  "vid2-ero-s8",
+  "vid2-ero-s9",
+  "vid2-exam-s1",
+  "vid2-exam-s2"
  ],
  "failed": [
   {
    "items": [
+    "vid2-exam-s3",
+    "vid2-exam-s4",
+    "vid2-exam-s5",
+    "vid2-exam-s6",
+    "vid2-exam-s7",
+    "vid2-exam-s8",
     "g9c1l2-st-self",
     "g9c1l2-st-gchk",
     "g9c1l2-st-x1",
     "g9c1l2-st-x2",
-    "g9c1l2-st-ch",
-    "g9c1l2-st-final",
-    "g9c1l3-st-intro"
+    "g9c1l2-st-ch"
    ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 13h52m22s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 13h31m10s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
   }
  ],
  "request": {
   "mode": "queue",
-  "budget": 8,
-  "run": 10
+  "budget": 17,
+  "run": 11
  },
- "remaining": 1874
+ "remaining": 1880
 }
