@@ -125,9 +125,9 @@
   var mo = new MutationObserver(function (list) {
     if (busy) return;
     var tg = target();
-    for (var i = 0; i < list.length; i++) { var x = list[i]; if (x.type === 'attributes' && x.attributeName === 'style' && x.target.dataset && x.target.dataset.az !== undefined) continue; if (tg && tg.dataset.az !== undefined && !tg.contains(x.target) && !x.target.contains(tg)) continue; later(160); return; }
+    for (var i = 0; i < list.length; i++) { var x = list[i]; if (x.type === 'attributes' && x.attributeName === 'style' && x.target.dataset && x.target.dataset.az !== undefined) continue; if (tg && tg.dataset.az !== undefined && !tg.contains(x.target) && !x.target.contains(tg)) continue; if (x.type === 'attributes' && x.oldValue === x.target.getAttribute(x.attributeName)) continue; later(160); return; }
   });
-  mo.observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  mo.observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden'] });
   window.addEventListener('resize', function () { later(250); });
   D.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') later(200); }, true);
   setTimeout(run, 400);

@@ -392,7 +392,9 @@ S({id:'soil',title:'مختبر التربة: من صخرة مفتتة إلى أ�
  say:'أضيفوا مكونات التربة إلى الوعاء: صخرًا تعرّض للتجوية، ومواد عضوية هي الدبال، وماءً، وهواءً. عندما تكتمل المكونات ينمو النبات. ثم أكملوا الفقرة.',
  faq:[['ما مكونات التربة؟','مواد عضوية، وماء، وهواء، وصخر تعرّض للتجوية.','مكونات']],
  checks:[Q('مادة قاتمة اللون تتكوّن من تحلل المواد العضوية وتساعد التربة على حفظ الماء:',['الدبال','الكاولين','الرمل','الطين'],0,'الدبال.')],
- build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="500" data-c></canvas><div data-t></div>','<div data-tb></div><div class="card"><h3 style="font-size:21px">أكمل الفقرة</h3><div data-cz></div></div>'+'<div class="card" style="padding:8px">'+img('p_soilf','width:100%;height:140px;object-fit:contain;background:#fff')+'</div>',1.4);
+ build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="500" data-c></canvas><div data-t></div>','<div data-tb></div><div class="card"><h3 style="font-size:21px;display:flex;align-items:center;justify-content:space-between;gap:10px">أكمل الفقرة<button type="button" class="tool" data-sf style="width:auto;padding:6px 14px;font-size:18px">🖼 عوامل تكوّن التربة</button></h3><div data-cz></div></div>',1.1);
+  /* صورة العوامل تُعرض مكبّرة عند الطلب بدل بطاقة صغيرة تزحم العمود (الزحام كان يصغّر النص ويهزّ الشاشة) */
+  $('[data-sf]',b).onclick=function(){E.modal('<div style="text-align:center"><h2 style="margin:0 0 10px">العوامل المؤثرة في تكوّن التربة</h2>'+img('p_soilf','width:100%;max-height:640px;object-fit:contain;background:#fff;border-radius:14px')+'<button type="button" class="tool" data-close style="width:auto;margin-top:12px;padding:8px 30px">إغلاق</button></div>',1200)};
   var c=$('[data-c]',b),add=[0,0,0,0],grow=0;var tb=K.table($('[data-tb]',b),['المكوّن','أُضيف؟'],SOIL.map(function(s){return [s[1],'']}));
   E.cloze($('[data-cz]',b),{goal:'h3',text:'التربة خليط من [[مواد عضوية]] وماء وهواء و[[صخر]] تعرّض للتجوية، و[[الدبال]] مادة قاتمة تساعد التربة على حفظ الماء.',extra:['ثلج']});
   var sim=K.sim(c,function(x,t,dt){var by=440;K.bench(x,1000,500,by);var X=330,W=340,Y=100,H=330;K.shadow(x,X+W/2,by+4,220,22,.4);K.glass(x,X,Y,W,H);

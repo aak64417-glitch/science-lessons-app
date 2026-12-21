@@ -14,6 +14,8 @@
   function hasLab(c) { return !!c.querySelector(':scope > [data-lab], :scope > .lab, :scope > canvas, :scope > svg'); }
 
   function fitCol(c) {
+    /* حماية من الدوران: إن أُعيد ضبط العمود أكثر من ٤ مرات خلال ٤ ثوانٍ نُبقي حالته كما هي (كان يتناوب مع أدوات أخرى فتهتز الشاشة) */
+    var now = Date.now(); if (!c.__fgT || now - c.__fgT > 6000) { c.__fgT = now; c.__fgN = 0; } if (++c.__fgN > 3) return;
     var ks = kids(c);
     ks.forEach(function (k) { k.style.zoom = ''; });
     c.classList.remove('fg-scroll');
@@ -43,8 +45,8 @@
   function later(ms) { clearTimeout(timer); timer = setTimeout(run, ms || 120); }
   function watch() {
     if (!cur || !window.MutationObserver) return;
-    obs = obs || new MutationObserver(function () { later(140); });
-    obs.observe(cur, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    obs = obs || new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'attributes' && m.oldValue === m.target.getAttribute(m.attributeName)) continue; if (m.target.classList && /bxp-/.test(m.target.className) ) continue; later(140); return; } });
+    obs.observe(cur, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden'] });
   }
   function pick() {
     var s = document.querySelector('.scr.on');
