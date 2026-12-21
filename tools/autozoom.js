@@ -107,7 +107,8 @@
       else for (var k = 0; k < 7; k++) { var m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
       lo = Math.floor(lo * 100) / 100; if (lo > 1) lo = Math.max(1, Math.floor(lo * 98) / 100);
       if (!ok(lo) && lo > 1) lo = 1;
-      setZ(lo); BASE = null;
+      var pz = parseFloat(el.__azLast); if (pz && Math.abs(pz - lo) < 0.03 && ok(pz)) lo = pz;
+      setZ(lo); BASE = null; el.__azLast = lo;
       el.dataset.az = el.style.zoom;
     } catch (e) { }
     void el.offsetHeight;
@@ -123,7 +124,8 @@
   }
   var mo = new MutationObserver(function (list) {
     if (busy) return;
-    for (var i = 0; i < list.length; i++) { var x = list[i]; if (x.type === 'attributes' && x.attributeName === 'style' && x.target.dataset && x.target.dataset.az !== undefined) continue; later(160); return; }
+    var tg = target();
+    for (var i = 0; i < list.length; i++) { var x = list[i]; if (x.type === 'attributes' && x.attributeName === 'style' && x.target.dataset && x.target.dataset.az !== undefined) continue; if (tg && tg.dataset.az !== undefined && !tg.contains(x.target) && !x.target.contains(tg)) continue; later(160); return; }
   });
   mo.observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   window.addEventListener('resize', function () { later(250); });
