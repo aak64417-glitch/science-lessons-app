@@ -18,7 +18,8 @@ OUT = os.path.join(ROOT, 'assets', 'narr')
 KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 API = 'https://generativelanguage.googleapis.com/v1beta'
 STYLE = ('اقرأ بالعربية الفصحى السليمة بنطق واضح ومخارج حروف صحيحة، بنبرة معلم علوم '
-         'رجل ودود وواثق يشرح لطلاب المرحلة المتوسطة، بسرعة متوسطة ووقفات طبيعية عند علامات الترقيم.')
+         'رجل ودود وواثق يشرح لطلاب المرحلة المتوسطة، بسرعة متوسطة ووقفات قصيرة عند علامات الترقيم، '
+         'ودون أي صوت تنفّس أو شهيق مسموع بين الجمل.')
 BASE_STYLE = STYLE
 MODELS = ['gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview']
 
@@ -114,6 +115,7 @@ def to_mp3(wav, path):
     tmp = path + '.wav'
     open(tmp, 'wb').write(wav)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af',
+                    'agate=threshold=0.03:ratio=8:attack=3:release=80:range=0.05:knee=1.5,'  # يخفض أصوات التنفّس الخافتة بين الجمل
                     'silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
                     'silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur=0.25',
                     '-ac', '1', '-b:a', '64k', path], check=True)
