@@ -1,0 +1,90 @@
+/* s2fit.css — دروس الفصل الدراسي الثاني: رأس شريحة مختصر (العنوان والاستراتيجية في سطر، والهدف في سطر) ليبقى معظم الشاشة للمحتوى بخط أكبر */
+/* أول وثاني متوسط */
+#stage .sh{zoom:var(--azi,1);flex-wrap:wrap;gap:6px 12px;align-items:center}
+#stage .wrap{gap:14px}
+#stage{padding-top:12px;padding-bottom:12px}
+#stage .sh .ic{width:46px;height:46px;border-radius:14px;font-size:26px}
+#stage .sh h1{display:contents;font-size:26px;line-height:1.25}
+#stage .sh h1 .sgoal{order:9;flex:1 1 100%}
+#stage .sh .stgs{font-size:15px!important;margin:0!important}
+#stage .sh .pg{font-size:15px;padding:1px 9px;margin-inline-start:0}
+#stage .sh .dots i{width:8px;height:8px}#stage .sh .dots i.on{width:18px}
+#stage .sh .dots{order:8}
+/* ثالث متوسط */
+.screen>h2{zoom:var(--azi,1);flex-wrap:wrap;gap:5px 12px!important;font-size:27px!important;line-height:1.25}
+.screen>h2 .tag{font-size:15px!important;white-space:nowrap}
+.screen>h2 .sgoal{flex:1 1 100%!important}
+.screen>h2 .stgs.auto{margin:0!important;font-size:15px!important}
+/* الاثنان */
+.sgoal{margin:0!important;padding:4px 6px 4px 12px!important;font-size:18px!important;line-height:1.35!important;flex-wrap:nowrap!important;border-width:2px!important}
+.sgoal .sgt{flex:1 1 auto!important}
+.sgoal button{font-size:16px!important;padding:4px 12px!important;flex:none}
+.stgs{padding:4px 10px 4px 8px!important;border-width:2px!important;gap:6px!important}
+.stgs::before{font-size:1.05em!important}
+@media (orientation:portrait){.sgoal{flex-wrap:wrap!important}.stgs,.stgs.auto{flex-wrap:wrap!important}}
+/* نصوص صغيرة كانت لا تُقرأ من آخر الفصل */
+#stage .whob{font-size:19px}
+/* صور متحركة */
+.afig{position:relative;background:#fff;overflow:hidden}
+.afig canvas{display:block;width:100%;height:auto;aspect-ratio:900/560;max-width:100%;margin:0 auto;border-radius:12px;object-fit:contain;touch-action:manipulation}
+#stage .fig.afig figcaption{font-size:22px;color:#0f172a}
+.afig .abar{position:absolute;top:14px;left:14px;display:flex;gap:6px;z-index:2;direction:rtl}
+.afig .abar button{border:0;border-radius:99px;background:rgba(15,23,42,.72);color:#fff;font:800 16px/1 inherit;font-family:inherit;min-height:36px;min-width:36px;padding:6px 12px;cursor:pointer}
+.imgbox.afig{display:flex;align-items:center;justify-content:center;background:#fff}
+.imgbox.afig canvas{height:100%;width:auto;max-height:100%;max-width:100%}
+.imgbox.afig .cap{font-size:.85em}
+.afig.book canvas{display:none}.afig:not(.book) img{display:none!important}
+.hero.ahero{display:flex;flex-direction:column;background:#fff}
+.hero.ahero canvas{flex:1 1 0;min-height:0;width:100%;height:auto;object-fit:contain}
+.hero.ahero .over{position:static;flex:none;border-radius:0}
+#stage .fig.afig canvas,#stage .fig.afig img{max-height:calc(40vh*min(1,var(--azi,1)))!important}
+#stage .fig.afig{padding:8px}
+#stage .fig.afig .abar{zoom:var(--azi,1)}
+.imgbox.afig{flex-direction:column}
+.imgbox.afig canvas,.imgbox.afig.book img{flex:1 1 0;min-height:0;width:100%!important;height:auto;object-fit:contain!important}
+.afig .abar{position:static;justify-content:center;padding:6px 0 4px;flex:none;flex-wrap:wrap}
+.afig:not(.book) figcaption,.imgbox.afig:not(.book) .cap{display:none!important}
+.imgbox.afig .cap{position:static}
+#stage .two:has(.afig){grid-template-columns:1fr 1.12fr}
+@media (max-width:900px){#stage .two:has(.afig){grid-template-columns:1fr}}
+#stage .fig.afig img{max-height:56vh}
+.aorig:not(.on),.afig.aoff{display:none!important}
+.aorig.on{position:relative}
+.aback{display:flex;justify-content:center;padding:6px 0}
+.abar button,.awatch{border:0;border-radius:99px;background:#1e293b;color:#fff;font:800 16px/1.1 inherit;font-family:inherit!important;min-height:36px;padding:7px 14px;cursor:pointer}
+.awatch{background:#be123c!important;font-size:16px!important;flex:none}
+.aov{position:fixed;inset:0;z-index:9000;background:rgba(6,12,32,.86);display:flex;align-items:center;justify-content:center;padding:14px;zoom:1}
+.aov .afig{width:min(96vw,calc((100vh - 100px)*900/560));background:#fff;border-radius:18px;padding:10px}
+.aov .afig canvas{width:100%;height:auto}
+.aov .abar button{font-size:20px;min-height:46px;padding:9px 22px}
+/* سؤال مع صورة: الصورة بجانب السؤال لا فوقه، فيبقى الخط كبيرًا */
+#stage .fig:not(.afig) img{max-height:calc(43vh*min(1,var(--azi,1)))}
+@media (min-width:901px){
+#stage .card.pgc:not([hidden]):has(>.fig){display:grid;grid-template-columns:1.35fr 1fr;column-gap:22px;align-items:start;align-content:start;grid-auto-rows:min-content}
+#stage .card.pgc:has(>.fig)>*{grid-column:1;justify-self:start}
+#stage .card.pgc:has(>.fig)>.opts{justify-self:stretch;grid-template-columns:1fr}
+#stage .card.pgc:has(>.fig)>:is(textarea,.fb,.ans,.q){justify-self:stretch}
+#stage .card.pgc:has(>.fig)>.fig{grid-column:2;grid-row:1/span 14;justify-self:stretch}
+#stage .card.pgc.hasw:has(>.fig)>.fig{margin-top:calc(46px*var(--azi,1))!important}
+}
+#stage .card.pgc>.fig:not(.afig) img{max-height:calc(37vh*min(1,var(--azi,1)))}
+#stage .frames{min-width:0}#stage .frame{min-width:0}
+/* بطاقات المفردات: ارتفاعها بقدر نصها، فلا يُقص التعريف */
+#stage .flip .in{display:grid;height:auto}
+#stage .flip .fa,#stage .flip .fb2{position:relative;inset:auto;grid-area:1/1;min-width:0}
+.afig.book [data-ap],.afig.book [data-ar],.afig.book [data-az]{display:none}
+/* التجارب الافتراضية: نصوص الدفتر والقراءات والأزرار أكبر، والتجربة كلها ظاهرة */
+#stage .inq-stage canvas{max-height:calc(100dvh - 435px)!important;width:auto!important;max-width:100%!important;height:auto!important}
+#stage .labsim>canvas{max-height:calc(100dvh - 370px)!important;width:auto!important;max-width:100%!important;height:auto!important;justify-self:center}
+#stage .inq-head{font-size:23px;padding:0 6px}#stage .inq-sub{font-size:18px}
+#stage .inq-bt{font-size:23px}#stage .inq-tasks{gap:9px}#stage .inq-tasks li{font-size:20px!important;line-height:1.5}
+#stage .inq-gl,#stage .inq-gl output,#stage .inq-seg button{font-size:19px}
+#stage .inq-go{font-size:20px}#stage .inq-tile small,#stage .inq-tile i{font-size:17px}#stage .inq-tile b{font-size:26px}
+#stage .inq-t{font-size:19px}#stage .inq-tab,#stage .inq-quiz,#stage .inq-end{font-size:19px}
+#stage .pgc:has(.labsim),#stage .pgc.labsim{padding-top:10px;padding-bottom:10px}
+#stage .wrap:has(.pgc:not([hidden]) .labsim){gap:8px}
+#stage .wrap:has(.pgc:not([hidden]) .labsim) .sh .ic{width:36px;height:36px;font-size:20px}
+#stage .frame .fq{overflow-wrap:anywhere}#stage .frame{flex:1 1 0}
+.screen svg{overflow:visible}
+.tans{font-size:.95em!important}
+#stage .labc .labh{font-size:30px}#stage .labc .labq{font-size:25px}#stage .labc .labinfo summary{font-size:21px}#stage .labc .labinfo li,#stage .labc .labtools,#stage .labc .safety{font-size:21px}#stage .labc>.tag{font-size:22px}

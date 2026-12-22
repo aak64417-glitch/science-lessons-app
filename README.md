@@ -27,3 +27,6 @@
 - أوراق الاستراتيجيات: `scripts/sheets/gen_all.py`، وتُسجَّل في `sheets/index.json`.
 - شرح جابر وطابور الصوت: `tools/narr/build_guides.py`.
 - ثم `python3 scripts/inject_plus.py` لربطها بالدروس (آمن للتكرار).
+
+## الصور المتحركة في دروس الفصل الدراسي الثاني
+المشاهد في `scripts/anim/*.js`، والربط بين الدرس والمشهد في `scripts/anim/90-map.js`. بعد أي تعديل شغّل `bash scripts/anim/build.sh`.

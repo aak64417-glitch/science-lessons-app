@@ -27,6 +27,9 @@
   }
   /* مناطق مرنة (صناديق التصنيف ومناطق الإفلات) تنضغط عند التكبير دون أن «تفيض»: نمنع انضغاطها */
   var FLEX = [];
+  /* دروس الفصل الدراسي الثاني: لا تنضغط الرسوم عند التكبير، ولا يُقص نص في بطاقة صغيرة */
+  var S2 = /s2-c/.test(location.pathname), MED = [], ZN = 1;
+  function medScan(el) { MED = []; if (!S2) return; el.querySelectorAll('svg,canvas,img').forEach(function (e) { if (MED.length > 60 || e.closest('.afig') || !e.getClientRects().length || (e.parentElement && e.parentElement.closest('svg'))) return; var h = e.getBoundingClientRect().height; if (h > 24) MED.push([e, h]); }); }
   function flexScan(el) {
     FLEX = [];
     var all = el.querySelectorAll('*'), n = Math.min(all.length, 900);
@@ -37,7 +40,12 @@
       }
     }
   }
-  function squeeze() { var p = 0; FLEX.forEach(function (f) { var h = f[0].getBoundingClientRect().height; if (h < f[1] - 1) p = Math.max(p, f[1] - h); }); return p; }
+  function squeeze() {
+    var p = 0, z = S2 ? Math.min(1, ZN) : 1;
+    FLEX.forEach(function (f) { var h = f[0].getBoundingClientRect().height, n = f[1] * z; if (h < n - 1) p = Math.max(p, n - h); });
+    MED.forEach(function (f) { var h = f[0].getBoundingClientRect().height, n = f[1] * 0.86 * z; if (h < n) p = Math.max(p, n - h + 2); });
+    return p;
+  }
   /* مقدار ما يفيض من المحتوى. BASE (إن وُجد) يحفظ ما كان يفيض عند ١٠٠٪ لكل عنصر على حدة،
      فيُطرح فيض الزخارف الثابت ولا يحجب فيضًا حقيقيًا يزداد بالتكبير. */
   var BASE = null, REC = null;
@@ -51,7 +59,7 @@
       var r = e.getBoundingClientRect(); if (!r.width && !r.height) continue;
       var d = Math.max(r.bottom - (br.bottom - PAD), br.top - r.top, r.right - br.right, br.left - r.left);
       if (d > 0) { var cs = getComputedStyle(e); if (cs.position !== 'fixed' && cs.visibility !== 'hidden') ex = Math.max(ex, put(e, d)); }
-      if (e.clientHeight > 30 && e.scrollHeight > e.clientHeight + 3) { var o = getComputedStyle(e).overflowY; if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight)); else if (o === 'visible' && /^(DIV|SECTION|ARTICLE|UL|OL|MAIN|ASIDE|FORM)$/.test(tag)) ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight - 6)); }
+      if (e.clientHeight > (S2 ? 6 : 30) && e.scrollHeight > e.clientHeight + 3 && (e.clientHeight > 30 || getComputedStyle(e).overflowY === 'hidden')) { var o = getComputedStyle(e).overflowY; if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight)); else if (o === 'visible' && /^(DIV|SECTION|ARTICLE|UL|OL|MAIN|ASIDE|FORM)$/.test(tag)) ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight - 6)); }
     }
     var hx = D.documentElement.scrollWidth - innerWidth; if (hx > 2) ex = Math.max(ex, put('hx', hx));
     var bx = box.scrollWidth - box.clientWidth; if (bx > 2) ex = Math.max(ex, put('bx', bx));
@@ -61,6 +69,8 @@
   }
   function run() {
     var el = target(); if (!el || busy) return;
+    /* منصات التجارب ارتفاعها ثابت بالشاشة: يضبطها محرك الدرس نفسه */
+    if (S2 && el.querySelector('.pgc:not([hidden]) .labsim,.pgc.labsim:not([hidden])')) { el.style.zoom = 1; el.style.setProperty('--azi', 1); el.dataset.az = '1'; return; }
     /* أثناء حركة دخول الشريحة تكون المقاسات غير نهائية: ننتظر انتهاءها */
     try {
       var an = [];
@@ -76,7 +86,7 @@
       var box = boxOf(el);
       var SIDES = ['top', 'right', 'bottom', 'left'];
       if (el.__azPad === undefined) { el.__azPad = el.style.padding || ''; el.__azPos = SIDES.map(function (k) { return el.style[k] || ''; }); }
-      el.style.padding = el.__azPad; SIDES.forEach(function (k, i) { el.style[k] = el.__azPos[i]; }); el.style.zoom = 1;
+      el.style.padding = el.__azPad; SIDES.forEach(function (k, i) { el.style[k] = el.__azPos[i]; }); el.style.zoom = 1; if (S2) el.style.setProperty('--azi', 1);
       /* التكبير يغيّر الحشوة أيضًا: نثبّتها كما هي حتى لا يصعد المحتوى تحت الشريط العلوي أو ينزل تحت السفلي */
       var cs0 = getComputedStyle(el), P0 = ['Top', 'Right', 'Bottom', 'Left'].map(function (k) { return parseFloat(cs0['padding' + k]) || 0; });
       var pos = cs0.position !== 'static', O0 = SIDES.map(function (k) { var v = cs0[k]; return pos && /px$/.test(v) ? parseFloat(v) : null; });
@@ -87,10 +97,10 @@
         if (L && O0[0] !== null && er.top < L.top - 2) O0[0] += L.top - er.top;
       }
       var setZ = function (z) {
-        el.style.zoom = z; el.style.padding = P0.map(function (v) { return (v / z).toFixed(2) + 'px'; }).join(' ');
+        el.style.zoom = z; ZN = z; if (S2) el.style.setProperty('--azi', Math.min(1.47, 1 / z).toFixed(3)); el.style.padding = P0.map(function (v) { return (v / z).toFixed(2) + 'px'; }).join(' ');
         SIDES.forEach(function (k, i) { if (O0[i] !== null && O0[i] !== 0) el.style[k] = (O0[i] / z).toFixed(2) + 'px'; });
       };
-      setZ(1); FLEX = []; flexScan(el); BASE = null;
+      setZ(1); FLEX = []; MED = []; flexScan(el); medScan(el); BASE = null;
       var A1 = Math.max(0, excess(el, box)), real = el.scrollHeight > el.clientHeight + 2;
       if (!real && A1 > 1) {
         /* فيض موجود عند ١٠٠٪: إن قلّ بالتصغير فهو محتوى حقيقي مقصوص، لا زخرفة */
@@ -120,6 +130,7 @@
   function later(ms) {
     var n = performance.now(); if (t && n - t0 > 500) return; if (!t) t0 = n; clearTimeout(t);
     if (n - rw > 4000) { rw = n; runs = 0; }
+    if (S2) { var ct = target(); if (ct !== cur) { cur = ct; runs = 0; rw = n; } }
     t = setTimeout(function () { t = 0; runs++; run(); }, runs > 3 ? 1200 : (ms || 150));
   }
   var mo = new MutationObserver(function (list) {
@@ -129,7 +140,8 @@
   });
   mo.observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden'] });
   window.addEventListener('resize', function () { later(250); });
-  D.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') later(200); }, true);
+  D.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') { if (S2) { var tt = target(); if (tt && tt.contains(e.target)) { clearTimeout(run.im); run.im = setTimeout(run, 30); } } else later(200); } }, true);
   setTimeout(run, 400);
+  if (S2) setTimeout(function () { var I = window.IMG || {}; Object.keys(I).forEach(function (k) { if (typeof I[k] === 'string') (new Image()).src = I[k]; }); }, 2500);
   window.autoZoom = run; run.limits = function () { var el = target(); return el ? limits(el, boxOf(el)) : null; }; run.excess = function () { var el = target(); BASE = null; return el ? excess(el, boxOf(el)) : -1; };
 })();

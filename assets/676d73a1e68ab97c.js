@@ -135,26 +135,29 @@
     show();
   }
   var PAGE = {};
-  var WHO = { mcq: 1, book: 1, calc: 1, tf: 1, poe: 1, exit: 1, detective: 1, order: 1, fill: 1, sort: 1, match: 1, cmap: 1, tps: 1, uno: 1, memory: 1, mystery: 1, challenge: 1, exp: 1 };
+  var WHO = { mcq: 1, book: 1, calc: 1, tf: 1, poe: 1, exit: 1, detective: 1, order: 1, fill: 1, sort: 1, match: 1, cmap: 1, tps: 1 };
   // ملاءمة البطاقة لارتفاع الشاشة: تصغير اللوحة والصور حتى لا يلزم التمرير
   function fit() {
     var st = $('#stage'); if (!st) return; var cur = st.querySelector('.pgc:not([hidden])'); if (!cur) return;
     var media = [].slice.call(cur.querySelectorAll('.sim:not(.labsim) canvas, .fig img'));
     media.forEach(function (m) { m.style.maxHeight = ''; });
     cur.style.zoom = '';
+    /* التكبير التلقائي يضبط الشريحة كلها: نقيس عند ١٠٠٪ ثم نتركه يكبّر، حتى لا تُصغَّر البطاقة مرتين */
+    var AZ = window.AUTOZOOM && window.autoZoom && !cur.querySelector('.labsim') && !cur.matches('.labsim'), wr = $('.wrap', st); if (window.autoZoom && wr) { wr.style.zoom = 1; wr.style.setProperty('--azi', 1); }
     var over = st.scrollHeight - st.clientHeight;
     if (over > 0 && media.length) {
       media.forEach(function (m) { var h = m.getBoundingClientRect().height; m.style.maxHeight = Math.max(150, h - over / media.length - 4) + 'px'; });
       over = st.scrollHeight - st.clientHeight;
     }
-    if (over > 2) { var h0 = cur.offsetHeight, z = Math.max(0.6, (h0 - over - 4) / h0); cur.style.zoom = z.toFixed(3); }
+    if (over > 2) { var h0 = cur.offsetHeight, z = Math.max(0.6, (h0 - over - 4) / h0); if (AZ) z = Math.min(1, z / 0.72); if (z < 1) cur.style.zoom = z.toFixed(3); }
+    if (AZ) window.autoZoom();
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fit); });
 
   // ---------- الكتل ----------
   var B = {};
   function card(cls, html) { return el('div', 'card ' + (cls || ''), html || ''); }
-  function figure(src, cap) { return '<figure class="fig" style="margin:0"><img loading="lazy" decoding="async" src="' + (window.IMG && IMG[src] || src) + '" alt="' + (cap || '') + '">' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
+  function figure(src, cap) { if (window.ANIMFIG && src && src.charAt(0) === '@') return ANIMFIG.html(src, cap); return '<figure class="fig" style="margin:0"><img loading="lazy" decoding="async" src="' + (window.IMG && IMG[src] || src) + '" alt="' + (cap || '') + '">' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
   window.FIG = figure;
   B.html = function (b) { var c = card(b.cls, b.html); return c; };
   B.text = function (b) {

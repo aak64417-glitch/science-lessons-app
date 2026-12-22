@@ -42,6 +42,8 @@
   function fit(){
     pend = 0; var s = D.getElementById('stage'); if (!s || s.tagName !== 'MAIN') return;
     var w = s.querySelector(':scope > .wrap'); if (!w) return;
+    /* دروس الفصل الدراسي الثاني يضبطها autozoom وحده؛ التصغير المزدوج كان يصغّر الخط */
+    if (window.autoZoom && /s2-c/.test(location.pathname) && !w.querySelector('.pgc:not([hidden]) .labsim,.pgc.labsim:not([hidden])')) { if (w.style.transform) { w.style.transform = ''; w.style.marginBottom = ''; w.style.transformOrigin = ''; } return; }
     busy = true;
     w.style.transform = ''; w.style.marginBottom = ''; w.style.transformOrigin = '';
     var over = s.scrollHeight - s.clientHeight, h = w.offsetHeight;

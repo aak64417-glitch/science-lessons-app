@@ -18,6 +18,10 @@ for f in files:
     if not has('tools/guide.js') and os.path.exists(f'tools/guide/{g}.js'): p.append(f'<script src="../tools/guide/{g}.js"></script><script src="../tools/guide.js"></script>')
     if b in cine or any(c.startswith(b + '-l') for c in cine): p.append('<script src="../tools/cine/data.js"></script><script src="../tools/cine/scenes.js"></script><script src="../tools/cine.js"></script>')
     p.append('<script src="../tools/lessonplus.js"></script>')
+    if re.match(r'g\ds2-', n):   # الفصل الدراسي الثاني: رأس مختصر وخط أكبر، وصور متحركة
+        if n[1] == '8' and not has('tools/autozoom.js'): p.append("<script>window.AUTOZOOM={target:'#stage .wrap',box:'#stage',max:1.45};</script><script src=\"../tools/autozoom.js\"></script>")
+        p.append('<link rel="stylesheet" href="../tools/s2fit.css">')
+        if n[1] == '9' and 'review' not in n: p.append('<script src="../tools/anim.js"></script>')
     i = s.rfind('</body>'); i = len(s) if i < 0 else i
     s = s[:i].rstrip('\n') + '\n<!--plus-->' + ''.join(p) + '<!--/plus-->\n' + s[i:]
     open(f, 'w', encoding='utf8').write(s)

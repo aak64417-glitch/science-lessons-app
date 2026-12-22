@@ -8,7 +8,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   // تحويل الأرقام إلى العربية في نصوص الدرس
-  var SKIP = { img: 1, kind: 1, t: 1, k: 1, theme: 1, id: 1, href: 1, chapterKey: 1, c: 1, cls: 1, raw: 1 };
+  var SKIP = { img: 1, kind: 1, t: 1, k: 1, theme: 1, id: 1, href: 1, chapterKey: 1, c: 1, cls: 1 };
   function ar(s) { return s.replace(/<[^>]*>|&#?\w+;|[^<&]+|&/g, function (m) { return /^(<|&.)/.test(m) ? m : m.replace(/(\d)\.(\d)/g, '$1٫$2').replace(/%/g, '٪').replace(/\d/g, function (d) { return AR[d]; }); }); }
   (function walk(o) { Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (!SKIP[k] || (k === 't' && /[\u0600-\u06FF]/.test(v))) o[k] = ar(v); } else if (v && typeof v === 'object' && k !== 'theme') walk(v); }); })(L);
   var KEY = 'durus-s2-' + L.id;
@@ -135,28 +135,31 @@
     show();
   }
   var PAGE = {};
-  var WHO = { mcq: 1, book: 1, calc: 1, tf: 1, poe: 1, exit: 1, detective: 1, order: 1, fill: 1, sort: 1, match: 1, cmap: 1, tps: 1 };
+  var WHO = { mcq: 1, book: 1, calc: 1, tf: 1, poe: 1, exit: 1, detective: 1, order: 1, fill: 1, sort: 1, match: 1, cmap: 1, tps: 1, uno: 1, memory: 1, mystery: 1, challenge: 1, exp: 1 };
   // ملاءمة البطاقة لارتفاع الشاشة: تصغير اللوحة والصور حتى لا يلزم التمرير
   function fit() {
     var st = $('#stage'); if (!st) return; var cur = st.querySelector('.pgc:not([hidden])'); if (!cur) return;
     var media = [].slice.call(cur.querySelectorAll('.sim:not(.labsim) canvas, .fig img'));
     media.forEach(function (m) { m.style.maxHeight = ''; });
     cur.style.zoom = '';
+    /* التكبير التلقائي يضبط الشريحة كلها: نقيس عند ١٠٠٪ ثم نتركه يكبّر، حتى لا تُصغَّر البطاقة مرتين */
+    var AZ = window.AUTOZOOM && window.autoZoom && !cur.querySelector('.labsim') && !cur.matches('.labsim'), wr = $('.wrap', st); if (window.autoZoom && wr) { wr.style.zoom = 1; wr.style.setProperty('--azi', 1); }
     var over = st.scrollHeight - st.clientHeight;
     if (over > 0 && media.length) {
       media.forEach(function (m) { var h = m.getBoundingClientRect().height; m.style.maxHeight = Math.max(150, h - over / media.length - 4) + 'px'; });
       over = st.scrollHeight - st.clientHeight;
     }
-    if (over > 2) { var h0 = cur.offsetHeight, z = Math.max(0.6, (h0 - over - 4) / h0); cur.style.zoom = z.toFixed(3); }
+    if (over > 2) { var h0 = cur.offsetHeight, z = Math.max(0.6, (h0 - over - 4) / h0); if (AZ) z = Math.min(1, z / 0.72); if (z < 1) cur.style.zoom = z.toFixed(3); }
+    if (AZ) window.autoZoom();
   }
   window.addEventListener('resize', function () { requestAnimationFrame(fit); });
 
   // ---------- الكتل ----------
   var B = {};
   function card(cls, html) { return el('div', 'card ' + (cls || ''), html || ''); }
-  function figure(src, cap) { return '<figure class="fig" style="margin:0"><img src="' + (window.IMG && IMG[src] || src) + '" alt="' + (cap || '') + '">' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
+  function figure(src, cap) { if (window.ANIMFIG && src && src.charAt(0) === '@') return ANIMFIG.html(src, cap); return '<figure class="fig" style="margin:0"><img loading="lazy" decoding="async" src="' + (window.IMG && IMG[src] || src) + '" alt="' + (cap || '') + '">' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
   window.FIG = figure;
-  B.html = function (b) { var c = card(b.cls, b.raw || b.html); return c; };
+  B.html = function (b) { var c = card(b.cls, b.html); return c; };
   B.text = function (b) {
     var body = (b.lead ? '<p class="lead">' + b.lead + '</p>' : '') + (b.html || '') + (b.list ? '<ul class="bl">' + b.list.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '');
     if (!b.img) return card(b.cls, (b.h ? '<h2>' + b.h + '</h2>' : '') + body);
@@ -190,7 +193,7 @@
   function zoom(o) {
     var bg = el('div', 'zm'); bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true');
     var box = el('div', 'zmbox'); box.style.setProperty('--cc', o.col); bg.appendChild(box);
-    box.innerHTML = '<div class="zmtop"><span class="zmk">' + o.kind + '</span></div>' + (o.img ? '<img class="zmimg" src="' + o.img + '" alt="">' : '') + '<div class="zmq">' + o.q + '</div><div class="zma" hidden>' + o.a + '</div>';
+    box.innerHTML = '<div class="zmtop"><span class="zmk">' + o.kind + '</span></div>' + (o.img ? '<img loading="lazy" decoding="async" class="zmimg" src="' + o.img + '" alt="">' : '') + '<div class="zmq">' + o.q + '</div><div class="zma" hidden>' + o.a + '</div>';
     var bar = el('div', 'zmbar'); box.appendChild(bar);
     var show = el('button', 'btn', '👁 إظهار الإجابة'), back = el('button', 'btn ghost', '↩ تراجع');
     if (window.STU) { var wz = el('button', 'btn gh', '🎯 من يجيب؟'); wz.onclick = function () { STU.who(box); }; bar.appendChild(wz); }
@@ -209,7 +212,7 @@
     var done = 0, endEl = el('div', 'end', '🔗 ' + b.end); endEl.hidden = true;
     b.items.forEach(function (it, i) {
       var src = it.img ? (window.IMG && IMG[it.img] || '') : '';
-      var f = el('button', 'frame', (src ? '<img src="' + src + '" alt="">' : '') + '<span class="fq"><small>' + n(i + 1) + '</small>' + it.q + '</span>');
+      var f = el('button', 'frame', (src ? '<img loading="lazy" decoding="async" src="' + src + '" alt="">' : '') + '<span class="fq"><small>' + n(i + 1) + '</small>' + it.q + '</span>');
       f.setAttribute('aria-label', 'سؤال الذكرى ' + n(i + 1));
       f.onclick = function () { zoom({ kind: '🎞 ذكرى ' + n(i + 1), col: '#1F2937', q: it.q, a: it.a, img: src, onclose: function () { if (!f.classList.contains('seen')) { f.classList.add('seen'); done++; if (done === b.items.length) endEl.hidden = false; } } }); };
       row.appendChild(f);
