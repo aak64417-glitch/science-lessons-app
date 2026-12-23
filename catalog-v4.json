@@ -1,5 +1,5 @@
 {
- "version": 85,
+ "version": 86,
  "items": [
   {
    "id": "game-all-g7-t1",
@@ -125,7 +125,7 @@
    "desc": "سباق الحركة: السرعة والتسارع",
    "color": "#0B6884",
    "file": "lessons/g7-c2-l1-r2.html",
-   "cover": "img/cover-g7-c2-l1.webp"
+   "cover": "img/cover-real-g7-c2-l1.webp"
   },
   {
    "id": "g7-c2-l2",
@@ -137,7 +137,7 @@
    "desc": "ساحة نيوتن: القوة والقوانين الثلاثة",
    "color": "#2E7031",
    "file": "lessons/g7-c2-l2-r2.html",
-   "cover": "img/cover-g7-c2-l2.webp"
+   "cover": "img/cover-real-g7-c2-l2.webp"
   },
   {
    "id": "g7-c2-l3",
@@ -149,7 +149,7 @@
    "desc": "ورشة الآلات: الشغل والفائدة الآلية",
    "color": "#A8323A",
    "file": "lessons/g7-c2-l3-r2.html",
-   "cover": "img/cover-g7-c2-l3.webp"
+   "cover": "img/cover-real-g7-c2-l3.webp"
   },
   {
    "id": "g7-c3-l1",
@@ -221,7 +221,7 @@
    "desc": "«دفتر العالِم الصغير»: تجربة الأوعية الثلاثة «هل تخدعك حواسك؟»، ومحطة أدوات القياس، والقانون والنظرية، ومهارات العلم، ودفتر العلوم، وخزانة الهروب والبنغو.",
    "color": "#9f1239",
    "file": "lessons/g9-c1-l1.html",
-   "cover": "img/cover-g9-c1-l1.webp"
+   "cover": "img/cover-real-g9-c1-l1.webp"
   },
   {
    "id": "g9-c1-l2",
@@ -233,7 +233,7 @@
    "desc": "«مختبر المحققين»: كن جون سنو واكتشف مصدر الكوليرا، وأطباق البكتيريا والتجربة المضبوطة، ولماذا نكرر المحاولات، وخطوات الطريقة العلمية، والنماذج ووحدات SI.",
    "color": "#1d4ed8",
    "file": "lessons/g9-c1-l2.html",
-   "cover": "img/cover-g9-c1-l2.webp"
+   "cover": "img/cover-real-g9-c1-l2.webp"
   },
   {
    "id": "g9-c1-l3",
@@ -245,7 +245,7 @@
    "desc": "«جسر الاكتشافات»: قراءة الصور قبل/بعد، وسباق نشر الاكتشاف، وكاشف المصادر الموثوقة، وجهود العلماء، وتقنية المعلومات، وسؤال نافس.",
    "color": "#0f766e",
    "file": "lessons/g9-c1-l3.html",
-   "cover": "img/cover-g9-c1-l3.webp"
+   "cover": "img/cover-real-g9-c1-l3.webp"
   },
   {
    "id": "g9-c1-rv",
@@ -257,7 +257,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٧) من الكتاب ص ٤٦–٤٧، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#9f1239",
    "file": "lessons/g9-c1-review.html",
-   "cover": "img/cover-g9-c1-rv.webp"
+   "cover": "img/cover-real-g9-c1-rv.webp"
   },
   {
    "id": "sheet-g9-c1-l1",
@@ -401,7 +401,7 @@
    "desc": "«مرصد الهزات»: مختبر الإجهاد والارتداد المرن، ومولّد الصدوع، وسباق الموجات P وS والسطحية، وتحديد المركز السطحي بثلاث محطات، وحاسبة رختر، ومحاكي التسونامي.",
    "color": "#b45309",
    "file": "lessons/g9-c2-l1.html",
-   "cover": "img/cover-g9-c2-l1.webp"
+   "cover": "img/cover-real-g9-c2-l1.webp"
   },
   {
    "id": "g9-c2-l2",
@@ -413,7 +413,7 @@
    "desc": "«فوهة النار»: تشريح البركان، ومختبر السليكا والغازات (هادئ أم عنيف؟)، وباني البراكين الدرعية والمخروطية والمركبة، وبراكين المملكة، وتطبيق الرياضيات.",
    "color": "#c2410c",
    "file": "lessons/g9-c2-l2.html",
-   "cover": "img/cover-g9-c2-l2.webp"
+   "cover": "img/cover-real-g9-c2-l2.webp"
   },
   {
    "id": "g9-c2-l3",
@@ -425,7 +425,7 @@
    "desc": "«أحجية الأرض»: محاكي حدود الصفائح، وصانع جزر البقعة الساخنة، وخزان تيارات الحمل، وحدود الصفيحة العربية، وحساب زمن موجات P.",
    "color": "#4d7c0f",
    "file": "lessons/g9-c2-l3.html",
-   "cover": "img/cover-g9-c2-l3.webp"
+   "cover": "img/cover-real-g9-c2-l3.webp"
   },
   {
    "id": "g9-c2-rv",
@@ -437,7 +437,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٦) من الكتاب ص ٧٨–٧٩، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#b45309",
    "file": "lessons/g9-c2-review.html",
-   "cover": "img/cover-g9-c2-rv.webp"
+   "cover": "img/cover-real-g9-c2-rv.webp"
   },
   {
    "id": "sheet-g9-c2-l1",
@@ -581,7 +581,7 @@
    "desc": "جولة في «مدينة الخلية»: الغشاء البلازمي والنفاذية الاختيارية، والانتشار والأسموزية، والنقل النشط والبلعمة، والبناء الضوئي والتنفس الخلوي والتخمر.",
    "color": "#1fae7a",
    "file": "lessons/g9-c3-v8.html#l1",
-   "cover": "img/cover-g9-c3v3-l1.webp"
+   "cover": "img/cover-real-g9-c3-l1.webp"
   },
   {
    "id": "g9-c3-l2",
@@ -593,7 +593,7 @@
    "desc": "دورة الخلية والكروموسومات، وشريط أطوار الانقسام المتساوي، والتكاثر اللاجنسي والجنسي والإخصاب، والانقسام المنصف. ومعه خطة الدرس وشارات الاستراتيجيات التدريسية وأدوات صفية.",
    "color": "#ff6b5b",
    "file": "lessons/g9-c3-v8.html#l2",
-   "cover": "img/cover-g9-c3v2-l2.webp"
+   "cover": "img/cover-real-g9-c3-l2.webp"
   },
   {
    "id": "g9-c3-rv",
@@ -605,7 +605,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٩) من الكتاب ص ١١٦–١١٧، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#0f766e",
    "file": "lessons/g9-c3-review.html",
-   "cover": "img/cover-g9-c3-rv.webp"
+   "cover": "img/cover-real-g9-c3-rv.webp"
   },
   {
    "id": "sheet-g9-c3-l1",
@@ -773,7 +773,7 @@
    "desc": "«شيفرة الحياة»: قصة اكتشاف DNA، واستخلاصه من الفراولة، وبناء نموذجه، وآلة تضاعفه، ومصنع البروتين وأنواع RNA، ومختبر الطفرات.",
    "color": "#6c3fd1",
    "file": "lessons/g9-c4-r4.html#l1",
-   "cover": "img/cover-g9-c4-l1.webp"
+   "cover": "img/cover-real-g9-c4-l1.webp"
   },
   {
    "id": "g9-c4-l2",
@@ -785,7 +785,7 @@
    "desc": "رحلة الجينات المتقابلة، وحديقة مندل، ومختبر التلقيح، والسائد والمتنحي، ومختبر العملتين للاحتمالات، وورشة مربع بانيت.",
    "color": "#e23e64",
    "file": "lessons/g9-c4-r4.html#l2",
-   "cover": "img/cover-g9-c4-l2.webp"
+   "cover": "img/cover-real-g9-c4-l2.webp"
   },
   {
    "id": "g9-c4-rv",
@@ -797,7 +797,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٣) من الكتاب ص ١٤٠–١٤١، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#6c3fd1",
    "file": "lessons/g9-c4-review.html",
-   "cover": "img/cover-g9-c4-rv.webp"
+   "cover": "img/cover-real-g9-c4-rv.webp"
   },
   {
    "id": "sheet-g9-c4-l1",
@@ -917,7 +917,7 @@
    "desc": "«آلة الزمن الذرية»: من فلاسفة الإغريق إلى السحابة الإلكترونية؛ مختبر كروكس، ومدفع جسيمات ألفا على صفيحة الذهب، ومحكمة نموذج طومسون، وتحدي الأبطال والصندوق الغامض واكتشف الخطأ.",
    "color": "#3d2bd4",
    "file": "lessons/g9-c5-v2.html#l11",
-   "cover": "img/cover-g9-c5-l1.webp"
+   "cover": "img/cover-real-g9-c5-l1.webp"
   },
   {
    "id": "g9-c5-l2",
@@ -929,7 +929,7 @@
    "desc": "«مفاعل الأسرار»: باني الأنوية والنظائر، وأقفال شيفرة النظير، وآلة تحلل ألفا وبيتا، ومحاكي عمر النصف، ومحقق الأحافير بالكربون-١٤، وتطبيقات الإشعاع.",
    "color": "#b8002e",
    "file": "lessons/g9-c5-v2.html#l12",
-   "cover": "img/cover-g9-c5-l2.webp"
+   "cover": "img/cover-real-g9-c5-l2.webp"
   },
   {
    "id": "g9-c5-rv",
@@ -941,7 +941,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٤) من الكتاب ص ١٧٢–١٧٣، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#3d2bd4",
    "file": "lessons/g9-c5-review.html",
-   "cover": "img/cover-g9-c5-rv.webp"
+   "cover": "img/cover-real-g9-c5-rv.webp"
   },
   {
    "id": "sheet-g9-c5-l1",
@@ -1061,7 +1061,7 @@
    "desc": "«خريطة مدينة العناصر»: من مندليف إلى موزلي، ومستكشف تفاعلي للعناصر الـ118، ومختبر الترتيب بالكتلة أم بالعدد الذري، ومختبر خواص الفلزات واللافلزات، ورسم دورية الصفات، ومفتاح العنصر، وغرفة الهروب والبنغو.",
    "color": "#be185d",
    "file": "lessons/g9-c6-l1.html",
-   "cover": "img/cover-g9-c6-l1.webp"
+   "cover": "img/cover-real-g9-c6-l1.webp"
   },
   {
    "id": "g9-c6-l2",
@@ -1073,7 +1073,7 @@
    "desc": "«جولة في أحياء الممثلة»: حوض نشاط الفلزات القلوية، ومختبر أشباه الموصلات، ومصنع الأملاح للهالوجينات، وأنابيب الغازات النبيلة والبالونات، وهرم العناصر ومزاد المعرفة.",
    "color": "#0e7490",
    "file": "lessons/g9-c6-l2.html",
-   "cover": "img/cover-g9-c6-l2.webp"
+   "cover": "img/cover-real-g9-c6-l2.webp"
   },
   {
    "id": "g9-c6-l3",
@@ -1085,7 +1085,7 @@
    "desc": "«ورشة الفلزات الانتقالية»: اختبار المغناطيس لثلاثية الحديد، وفرن الانصهار وتحدي الفتيل، وسباق العامل المحفز، ومسرّع الجسيمات لصنع عنصر جديد، وخزنة الورشة وجولة البرق.",
    "color": "#b45309",
    "file": "lessons/g9-c6-l3.html",
-   "cover": "img/cover-g9-c6-l3.webp"
+   "cover": "img/cover-real-g9-c6-l3.webp"
   },
   {
    "id": "g9-c6-rv",
@@ -1097,7 +1097,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٧) من الكتاب ص ٢٠٢–٢٠٣، سؤالًا سؤالًا بخط كبير وواضح",
    "color": "#0e7490",
    "file": "lessons/g9-c6-review.html",
-   "cover": "img/cover-g9-c6-rv.webp"
+   "cover": "img/cover-real-g9-c6-rv.webp"
   },
   {
    "id": "sheet-g9-c6-l1",
@@ -1625,7 +1625,7 @@
    "desc": "الجدول الدوري التفاعلي، والنظائر، ومصنع المركبات، ومختبر المخاليط، وغرفة الهروب. ومعه خطة الدرس وشارات الاستراتيجيات التدريسية وأدوات صفية.",
    "color": "#6a4be0",
    "file": "lessons/g7-c4-r17.html#l2",
-   "cover": "img/cover-g7-c4-l2.webp"
+   "cover": "img/cover-real-g7-c4-l2.webp"
   },
   {
    "id": "g7-c4-rv",
@@ -1637,7 +1637,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٠) سؤالًا سؤالًا بخط كبير وواضح للعرض في الفصل وفي التيمز",
    "color": "#5b3fd6",
    "file": "lessons/g7-c4-review.html",
-   "cover": "img/cover-g7-c4-rv.webp"
+   "cover": "img/cover-real-g7-c4-rv.webp"
   },
   {
    "id": "sheet-g7-c4-l1",
@@ -1757,7 +1757,7 @@
    "desc": "بعثة الجيولوجي: فاحص شروط المعدن، وتشكّل المعادن، ومختبرات الانفصام والمخدش والقساوة، ولغز المعدن المجهول، مع المرشد «جيو» واستراتيجية لكل محطة.",
    "color": "#9b5de5",
    "file": "lessons/g7-c5-l1.html",
-   "cover": "img/cover-g7-c5-l1-3d.webp"
+   "cover": "img/cover-real-g7-c5-l1.webp"
   },
   {
    "id": "g7-c5-rv",
@@ -1769,7 +1769,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٦) سؤالًا سؤالًا بخط كبير وواضح للعرض في الفصل وفي التيمز",
    "color": "#b4530a",
    "file": "lessons/g7-c5-review.html",
-   "cover": "img/cover-g7-c5-rv.webp"
+   "cover": "img/cover-real-g7-c5-rv.webp"
   },
   {
    "id": "g7-c5-l2",
@@ -1781,7 +1781,7 @@
    "desc": "بعثة الجيولوجي: مقطع الأرض، ومصنع الصخور البركانية، وبناء الطبقات، والأحافير، ومكبس التحول، ومهمات دورة الصخور، مع المرشد «جيو» وتقويم بالأهداف.",
    "color": "#e2662b",
    "file": "lessons/g7-c5-l2.html",
-   "cover": "img/cover-g7-c5-l2-3d.webp"
+   "cover": "img/cover-real-g7-c5-l2.webp"
   },
   {
    "id": "lab-minr-7",
@@ -1913,7 +1913,7 @@
    "desc": "بعثة إلى باطن الأرض: مختبر الموجات الزلزالية، ونموذج الطين، وحدود الصفائح، وتيارات الحمل، وورشة صناعة الجبال، ومختبر التوازن.",
    "color": "#8A5A2B",
    "file": "lessons/g7-c6-l1.html",
-   "cover": "img/cover-g7-c6-l1-3d.webp"
+   "cover": "img/cover-real-g7-c6-l1.webp"
   },
   {
    "id": "g7-c6-l2",
@@ -1925,7 +1925,7 @@
    "desc": "من شقّ في صخرة إلى دلتا: التجمد والجذور، ومختبر الأحماض، ومقياس المناخ، والتربة، ومنحدر الجاذبية، والجليديات والرياح، وحوض الجريان.",
    "color": "#8A5A2B",
    "file": "lessons/g7-c6-l2.html",
-   "cover": "img/cover-g7-c6-l2-3d.webp"
+   "cover": "img/cover-real-g7-c6-l2.webp"
   },
   {
    "id": "g7-c6-rv",
@@ -1937,7 +1937,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (١–٢٩) سؤالًا سؤالًا بخط كبير وواضح للعرض في الفصل وفي التيمز",
    "color": "#8A5A2B",
    "file": "lessons/g7-c6-review.html",
-   "cover": "img/cover-g7-c6-rv.webp"
+   "cover": "img/cover-real-g7-c6-rv.webp"
   },
   {
    "id": "sheet-g7-c6-l1",
@@ -2084,7 +2084,7 @@
    "desc": "حلول أسئلة مراجعة الفصل والتحدي الشامل",
    "color": "#6D28D9",
    "file": "lessons/g7s2-c7-review.html",
-   "cover": "img/cover-g7s2-c7-rv.webp"
+   "cover": "img/cover-real-g7s2-c7-rv.webp"
   },
   {
    "id": "sheet-g7s2-c7-l1",
@@ -2227,7 +2227,7 @@
    "desc": "مرصد النجوم: الطيف والمناظير وحياة النجوم والمجرات والسنة الضوئية",
    "color": "#A82C68",
    "file": "lessons/g7s2-c8-l2.html",
-   "cover": "img/cover-g7s2-c8-l2.webp"
+   "cover": "img/cover-real-g7s2-c8-l2.webp"
   },
   {
    "id": "g7s2-c8-rv",
@@ -2240,7 +2240,7 @@
    "desc": "الاستقصاء وحلول أسئلة المراجعة والاختبار المقنن والتحدي الشامل",
    "color": "#A86400",
    "file": "lessons/g7s2-c8-review.html",
-   "cover": "img/cover-g7s2-c8-rv.webp"
+   "cover": "img/cover-real-g7s2-c8-rv.webp"
   },
   {
    "id": "sheet-g7s2-c8-l1",
@@ -2370,7 +2370,7 @@
    "desc": "رحلة داخل الخلية: نظرية الخلية والمجهر وأجزاء الخلية والطاقة",
    "color": "#2E8B57",
    "file": "lessons/g7s2-c9-l1.html",
-   "cover": "img/cover-g7s2-c9-l1.webp"
+   "cover": "img/cover-real-g7s2-c9-l1.webp"
   },
   {
    "id": "g7s2-c9-l2",
@@ -2383,7 +2383,7 @@
    "desc": "خلايا متخصصة، ومستويات التنظيم: نسيج وعضو وجهاز",
    "color": "#C2410C",
    "file": "lessons/g7s2-c9-l2.html",
-   "cover": "img/cover-g7s2-c9-l2.webp"
+   "cover": "img/cover-real-g7s2-c9-l2.webp"
   },
   {
    "id": "g7s2-c9-rv",
@@ -2396,7 +2396,7 @@
    "desc": "استقصاء انتقال الماء في النبات وحلول أسئلة مراجعة الفصل",
    "color": "#0E7490",
    "file": "lessons/g7s2-c9-review.html",
-   "cover": "img/cover-g7s2-c9-rv.webp"
+   "cover": "img/cover-real-g7s2-c9-rv.webp"
   },
   {
    "id": "sheet-g7s2-c9-l1",
@@ -2552,7 +2552,7 @@
    "desc": "استقصاء ديدان تأكل الفضلات، وقوة الحبار، وحلول أسئلة مراجعة الفصل",
    "color": "#7C3AED",
    "file": "lessons/g7s2-c10-review.html",
-   "cover": "img/cover-g7s2-c10-rv.webp"
+   "cover": "img/cover-real-g7s2-c10-rv.webp"
   },
   {
    "id": "sheet-g7s2-c10-l1",
@@ -2838,7 +2838,7 @@
    "desc": "الأنظمة البيئية والغلاف الحيوي، والعوامل الحيوية واللاحيوية: التربة والحرارة والماء والضوء",
    "color": "#15803D",
    "file": "lessons/g7s2-c12-l1.html",
-   "cover": "img/cover-g7s2-c12-l1.webp"
+   "cover": "img/cover-real-g7s2-c12-l1.webp"
   },
   {
    "id": "g7s2-c12-l2",
@@ -2864,7 +2864,7 @@
    "desc": "استقصاء العوامل المحددة، وأشجار اليوكاليبتوس، وحلول أسئلة مراجعة الفصل",
    "color": "#A21CAF",
    "file": "lessons/g7s2-c12-review.html",
-   "cover": "img/cover-g7s2-c12-rv.webp"
+   "cover": "img/cover-real-g7s2-c12-rv.webp"
   },
   {
    "id": "sheet-g7s2-c12-l1",
@@ -3150,7 +3150,7 @@
    "desc": "«لغز المنطاد»: مختبر المغناطيس والمشابك، ومختبر بناء الذرة، وسلّم الطاقة و2ن²، والجدول الدوري التفاعلي، ومختبر التمثيل النقطي، والمحقق العلمي، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0891B2",
    "file": "lessons/g9s2-c7-l1.html",
-   "cover": "img/cover-g9s2-c7-l1.webp"
+   "cover": "img/cover-real-g9s2-c7-l1.webp"
   },
   {
    "id": "g9s2-c7-l2",
@@ -3163,7 +3163,7 @@
    "desc": "«سمّ + فلز = ملح؟»: مختبر الرابطة الأيونية، والتوصيل الكهربائي، والرابطة الفلزية، وتحدي العالم الصغير للروابط التساهمية، ومختبر القطبية، وفك شيفرة الصيغ، وماذا قرأت؟ واختبر نفسك.",
    "color": "#6D28D9",
    "file": "lessons/g9s2-c7-l2.html",
-   "cover": "img/cover-g9s2-c7-l2.webp"
+   "cover": "img/cover-real-g9s2-c7-l2.webp"
   },
   {
    "id": "g9s2-c7-rv",
@@ -3176,7 +3176,7 @@
    "desc": "حلول أسئلة مراجعة الفصل (1–27) والاستقصاء والتحدي الشامل",
    "color": "#C2410C",
    "file": "lessons/g9s2-c7-review.html",
-   "cover": "img/cover-g9s2-c7-rv.webp"
+   "cover": "img/cover-real-g9s2-c7-rv.webp"
   },
   {
    "id": "contest-g9s2-c7-escape",
@@ -3397,7 +3397,7 @@
    "desc": "«من السكر إلى الكربون»: مختبر تسخين السكر، ومختبر حفظ الكتلة بالميزان، وموازن المعادلات بالذرات، ومختبر الطاقة طارد أم ماص، وماذا قرأت؟ واختبر نفسك.",
    "color": "#B45309",
    "file": "lessons/g9s2-c8-l1.html",
-   "cover": "img/cover-g9s2-c8-l1.webp"
+   "cover": "img/cover-real-g9s2-c8-l1.webp"
   },
   {
    "id": "g9s2-c8-l2",
@@ -3410,7 +3410,7 @@
    "desc": "«لماذا تفسد الفاكهة؟»: محاكاة تصادم الجزيئات (الحرارة والتركيز ومساحة السطح والمحفز)، ومختبر المثبطات والمحفزات، ونموذج طاقة التنشيط، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0F766E",
    "file": "lessons/g9s2-c8-l2.html",
-   "cover": "img/cover-g9s2-c8-l2.webp"
+   "cover": "img/cover-real-g9s2-c8-l2.webp"
   },
   {
    "id": "g9s2-c8-rv",
@@ -3423,7 +3423,7 @@
    "desc": "حلول ماذا قرأت؟ واختبر نفسك وأسئلة مراجعة الفصل والاستقصاء والتحدي الشامل",
    "color": "#B45309",
    "file": "lessons/g9s2-c8-review.html",
-   "cover": "img/cover-g9s2-c8-rv.webp"
+   "cover": "img/cover-real-g9s2-c8-rv.webp"
   },
   {
    "id": "sheet-g9s2-c8-l1",
@@ -3631,7 +3631,7 @@
    "desc": "«سباق المدرسة»: مختبر المسافة والإزاحة في الحديقة، ومختبر منحنى المسافة–الزمن، ومختبر قياس السرعة المتوسطة، ومختبر الحركة بعد التصادم، وماذا قرأت؟ واختبر نفسك.",
    "color": "#1D4ED8",
    "file": "lessons/g9s2-c9-l1.html",
-   "cover": "img/cover-g9s2-c9-l1.webp"
+   "cover": "img/cover-real-g9s2-c9-l1.webp"
   },
   {
    "id": "g9s2-c9-l2",
@@ -3644,7 +3644,7 @@
    "desc": "«انطلاق الصاروخ»: مختبر قيادة السيارة ورسم منحنى السرعة–الزمن، ومختبر نمذجة التسارع بالعلامات والتصفيق، وحساب التسارع الموجب والسالب، وماذا قرأت؟ واختبر نفسك.",
    "color": "#7C3AED",
    "file": "lessons/g9s2-c9-l2.html",
-   "cover": "img/cover-g9s2-c9-l2.webp"
+   "cover": "img/cover-real-g9s2-c9-l2.webp"
   },
   {
    "id": "g9s2-c9-l3",
@@ -3657,7 +3657,7 @@
    "desc": "«كرة البلياردو»: مختبر التصادمات وحفظ الزخم (مرن ومتلاحم)، والمتزلج والكرة، والكرات الزجاجية، ومختبر اختبارات الأمان في السيارات، وماذا قرأت؟ واختبر نفسك.",
    "color": "#BE123C",
    "file": "lessons/g9s2-c9-l3.html",
-   "cover": "img/cover-g9s2-c9-l3.webp"
+   "cover": "img/cover-real-g9s2-c9-l3.webp"
   },
   {
    "id": "g9s2-c9-rv",
@@ -3670,7 +3670,7 @@
    "desc": "حلول ماذا قرأت؟ واختبر نفسك وأسئلة مراجعة الفصل والاستقصاء والتحدي الشامل",
    "color": "#1D4ED8",
    "file": "lessons/g9s2-c9-review.html",
-   "cover": "img/cover-g9s2-c9-rv.webp"
+   "cover": "img/cover-real-g9s2-c9-rv.webp"
   },
   {
    "id": "sheet-g9s2-c9-l1",
@@ -3930,7 +3930,7 @@
    "desc": "«مكوك الفضاء»: مختبر القوة المحصلة، ومختبر الاحتكاك على الدفتر المائل، ومختبر القانون الثاني بعربة التسوق، والوزن على الكواكب، والقمر الاصطناعي، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0F766E",
    "file": "lessons/g9s2-c10-l1.html",
-   "cover": "img/cover-g9s2-c10-l1.webp"
+   "cover": "img/cover-real-g9s2-c10-l1.webp"
   },
   {
    "id": "g9s2-c10-l2",
@@ -3943,7 +3943,7 @@
    "desc": "«انطلاق الصاروخ»: مختبر قياس زوجي القوة بالميزانين النابضيين، والمزلاج والطفل، وإطلاق الصاروخ، والميزان في المصعد الساقط، ونمذجة الحركة في بعدين، واختبر نفسك.",
    "color": "#B45309",
    "file": "lessons/g9s2-c10-l2.html",
-   "cover": "img/cover-g9s2-c10-l2.webp"
+   "cover": "img/cover-real-g9s2-c10-l2.webp"
   },
   {
    "id": "g9s2-c10-rv",
@@ -3956,7 +3956,7 @@
    "desc": "حلول ماذا قرأت؟ واختبر نفسك وأسئلة مراجعة الفصل والاستقصاء والتحدي الشامل",
    "color": "#0F766E",
    "file": "lessons/g9s2-c10-review.html",
-   "cover": "img/cover-g9s2-c10-rv.webp"
+   "cover": "img/cover-real-g9s2-c10-rv.webp"
   },
   {
    "id": "sheet-g9s2-c10-l1",
@@ -4229,7 +4229,7 @@
    "desc": "«طاقة البرق»: مختبر البالون المشحون، والقوة الكهربائية والمسافة، والشرارة عند مقبض الباب، والملح والفلفل، واختبار الموصلات والعوازل، ومقاومة الأسلاك، وماذا قرأت؟ واختبر نفسك.",
    "color": "#7C3AED",
    "file": "lessons/g9s2-c11-l1.html",
-   "cover": "img/cover-g9s2-c11-l1.webp"
+   "cover": "img/cover-real-g9s2-c11-l1.webp"
   },
   {
    "id": "g9s2-c11-l2",
@@ -4242,7 +4242,7 @@
    "desc": "«الدوائر الكهربائية»: مختبر تكوين دائرة بسيطة، وقانون أوم بالأميتر والفولتميتر، والتوالي والتوازي، والمنصهر، والقدرة وتكلفة الطاقة، ونموذج القمع والخرطوم، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0369A1",
    "file": "lessons/g9s2-c11-l2.html",
-   "cover": "img/cover-g9s2-c11-l2.webp"
+   "cover": "img/cover-real-g9s2-c11-l2.webp"
   },
   {
    "id": "g9s2-c11-rv",
@@ -4255,7 +4255,7 @@
    "desc": "حلول ماذا قرأت؟ واختبر نفسك وأسئلة مراجعة الفصل والاستقصاء والتحدي الشامل",
    "color": "#7C3AED",
    "file": "lessons/g9s2-c11-review.html",
-   "cover": "img/cover-g9s2-c11-rv.webp"
+   "cover": "img/cover-real-g9s2-c11-rv.webp"
   },
   {
    "id": "sheet-g9s2-c11-l1",
@@ -4541,7 +4541,7 @@
    "desc": "«القطار المعلق»: مختبر القوى المغناطيسية بين مغناطيسين، وبرادة الحديد وخطوط المجال، والمناطق المغناطيسية ومشابك الورق، والبوصلة ومجال الأرض، وماذا قرأت؟ واختبر نفسك.",
    "color": "#BE123C",
    "file": "lessons/g9s2-c12-l1.html",
-   "cover": "img/cover-g9s2-c12-l1.webp"
+   "cover": "img/cover-real-g9s2-c12-l1.webp"
   },
   {
    "id": "g9s2-c12-l2",
@@ -4554,7 +4554,7 @@
    "desc": "«الكهرومغناطيسية»: مختبر صنع مغناطيس كهربائي بالمسمار والمشابك، والجرس الكهربائي، وبناء المحرك الكهربائي، والمولد والتيار المتردد، والمحول الرافع والخافض، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0E7490",
    "file": "lessons/g9s2-c12-l2.html",
-   "cover": "img/cover-g9s2-c12-l2.webp"
+   "cover": "img/cover-real-g9s2-c12-l2.webp"
   },
   {
    "id": "g9s2-c12-rv",
@@ -4567,7 +4567,7 @@
    "desc": "حلول ماذا قرأت؟ واختبر نفسك وأسئلة مراجعة الفصل والاستقصاء والتحدي الشامل",
    "color": "#BE123C",
    "file": "lessons/g9s2-c12-review.html",
-   "cover": "img/cover-g9s2-c12-rv.webp"
+   "cover": "img/cover-real-g9s2-c12-rv.webp"
   },
   {
    "id": "sheet-g9s2-c12-l1",
@@ -5706,7 +5706,7 @@
    "desc": "العلم والتقنية، وعلم الآثار وفرعاه، ومراحل استكشاف المواقع الأثرية",
    "color": "#9A3412",
    "file": "lessons/g8-c1-l1.html",
-   "cover": "img/cover-g8-c1-l1.webp"
+   "cover": "img/cover-real-g8-c1-l1.webp"
   },
   {
    "id": "g8-c1-l2",
@@ -5719,7 +5719,7 @@
    "desc": "خطوات الطرائق العلمية، والفرضية، والمتغيرات والثوابت، وتجربة ري النبات",
    "color": "#9A3412",
    "file": "lessons/g8-c1-l2.html",
-   "cover": "img/cover-g8-c1-l2.webp"
+   "cover": "img/cover-real-g8-c1-l2.webp"
   },
   {
    "id": "g8-c1-rv",
@@ -5732,7 +5732,7 @@
    "desc": "استقصاء نمذجة موقع أثري، وابن الهيثم، وحلول أسئلة مراجعة الفصل",
    "color": "#9A3412",
    "file": "lessons/g8-c1-review.html",
-   "cover": "img/cover-g8-c1-rv.webp"
+   "cover": "img/cover-real-g8-c1-rv.webp"
   },
   {
    "id": "sheet-g8-c1-l1",
@@ -5925,7 +5925,7 @@
    "desc": "المادة النقية والمخاليط، وأنواع المحاليل، والماء مذيب عام، والذائبية والتركيز",
    "color": "#0E7490",
    "file": "lessons/g8-c2-l1.html",
-   "cover": "img/cover-g8-c2-l1.webp"
+   "cover": "img/cover-real-g8-c2-l1.webp"
   },
   {
    "id": "g8-c2-l2",
@@ -5938,7 +5938,7 @@
    "desc": "الأحماض والقواعد، والرقم الهيدروجيني pH، والكواشف، والتعادل",
    "color": "#0E7490",
    "file": "lessons/g8-c2-l2.html",
-   "cover": "img/cover-g8-c2-l2.webp"
+   "cover": "img/cover-real-g8-c2-l2.webp"
   },
   {
    "id": "g8-c2-rv",
@@ -5951,7 +5951,7 @@
    "desc": "استقصاء الكواشف الطبيعية، وحلول أسئلة مراجعة الفصل، والاختبار المقنن للوحدة الأولى",
    "color": "#0E7490",
    "file": "lessons/g8-c2-review.html",
-   "cover": "img/cover-g8-c2-rv.webp"
+   "cover": "img/cover-real-g8-c2-rv.webp"
   },
   {
    "id": "sheet-g8-c2-l1",
@@ -6144,7 +6144,7 @@
    "desc": "المادة وحالاتها، والمواد الصلبة البلورية وغير البلورية، والسوائل واللزوجة والتوتر السطحي، والغازات",
    "color": "#4338CA",
    "file": "lessons/g8-c3-l1.html",
-   "cover": "img/cover-g8-c3-l1.webp"
+   "cover": "img/cover-real-g8-c3-l1.webp"
   },
   {
    "id": "g8-c3-l2",
@@ -6157,7 +6157,7 @@
    "desc": "الطاقة الحرارية ودرجة الحرارة، والانصهار والتجمد، والتبخر والتكثف، والتسامي",
    "color": "#C2410C",
    "file": "lessons/g8-c3-l2.html",
-   "cover": "img/cover-g8-c3-l2.webp"
+   "cover": "img/cover-real-g8-c3-l2.webp"
   },
   {
    "id": "g8-c3-l3",
@@ -6170,7 +6170,7 @@
    "desc": "الضغط والضغط الجوي، وقوة الطفو ومبدأ أرخميدس، والكثافة، ومبدأ باسكال",
    "color": "#047857",
    "file": "lessons/g8-c3-l3.html",
-   "cover": "img/cover-g8-c3-l3.webp"
+   "cover": "img/cover-real-g8-c3-l3.webp"
   },
   {
    "id": "g8-c3-rv",
@@ -6183,7 +6183,7 @@
    "desc": "استقصاء: صمّم سفينتك، واكتشافات مفاجئة، وحلول أسئلة مراجعة الفصل",
    "color": "#4338CA",
    "file": "lessons/g8-c3-review.html",
-   "cover": "img/cover-g8-c3-rv.webp"
+   "cover": "img/cover-real-g8-c3-rv.webp"
   },
   {
    "id": "sheet-g8-c3-l1",
@@ -6391,7 +6391,7 @@
    "desc": "طبيعة الطاقة، والطاقة الحركية وطاقة الوضع، والطاقة الحرارية والكيميائية والإشعاعية والكهربائية والنووية",
    "color": "#B45309",
    "file": "lessons/g8-c4-l1.html",
-   "cover": "img/cover-g8-c4-l1.webp"
+   "cover": "img/cover-real-g8-c4-l1.webp"
   },
   {
    "id": "g8-c4-l2",
@@ -6404,7 +6404,7 @@
    "desc": "تتبع تحولات الطاقة، وقانون حفظ الطاقة، وتحولات الطاقة في العضلات والأجهزة، وتوليد الطاقة الكهربائية",
    "color": "#0E7490",
    "file": "lessons/g8-c4-l2.html",
-   "cover": "img/cover-g8-c4-l2.webp"
+   "cover": "img/cover-real-g8-c4-l2.webp"
   },
   {
    "id": "g8-c4-rv",
@@ -6417,7 +6417,7 @@
    "desc": "استقصاء: الطاقة تنير حياتك، وأرقام قياسية، وحلول أسئلة مراجعة الفصل وأسئلة الطاقة من الاختبار المقنن",
    "color": "#9D174D",
    "file": "lessons/g8-c4-review.html",
-   "cover": "img/cover-g8-c4-rv.webp"
+   "cover": "img/cover-real-g8-c4-rv.webp"
   },
   {
    "id": "sheet-g8-c4-l1",
@@ -6586,7 +6586,7 @@
    "desc": "رحلة داخل الجسم: الدم ومكوناته، والتخثر وفصائل الدم وأمراضه، والقلب ودورات الدم، والأوعية وضغط الدم، والجهاز اللمفي",
    "color": "#BE123C",
    "file": "lessons/g8-c5-l1.html",
-   "cover": "img/cover-g8-c5-l1.webp"
+   "cover": "img/cover-real-g8-c5-l1.webp"
   },
   {
    "id": "g8-c5-l2",
@@ -6599,7 +6599,7 @@
    "desc": "رحلة داخل الجسم: خطوط الدفاع والمناعة والتطعيم، والمرض عبر التاريخ، والأمراض المعدية وHIV، والأمراض المزمنة",
    "color": "#6D28D9",
    "file": "lessons/g8-c5-l2.html",
-   "cover": "img/cover-g8-c5-l2.webp"
+   "cover": "img/cover-real-g8-c5-l2.webp"
   },
   {
    "id": "g8-c5-rv",
@@ -6612,7 +6612,7 @@
    "desc": "استقصاء: تفاعلات فصيلة الدم، وابن النفيس، ودليل المراجعة، وحلول أسئلة مراجعة الفصل",
    "color": "#0F766E",
    "file": "lessons/g8-c5-review.html",
-   "cover": "img/cover-g8-c5-rv.webp"
+   "cover": "img/cover-real-g8-c5-rv.webp"
   },
   {
    "id": "sheet-g8-c5-l1",
@@ -6781,7 +6781,7 @@
    "desc": "رحلة اللقمة: وظائف الهضم والإنزيمات، والفم والمريء والمعدة، والأمعاء وبكتيريا الهضم، والمواد الغذائية الست ومجموعات الأطعمة",
    "color": "#C2410C",
    "file": "lessons/g8-c6-l1.html",
-   "cover": "img/cover-g8-c6-l1.webp"
+   "cover": "img/cover-real-g8-c6-l1.webp"
   },
   {
    "id": "g8-c6-l2",
@@ -6794,7 +6794,7 @@
    "desc": "رحلة النَّفَس: أجزاء الجهاز التنفسي والشهيق والزفير والدفع البطني، وأمراض التنفسي، والجهاز البولي والكلية، واتزان الماء",
    "color": "#0369A1",
    "file": "lessons/g8-c6-l2.html",
-   "cover": "img/cover-g8-c6-l2.webp"
+   "cover": "img/cover-real-g8-c6-l2.webp"
   },
   {
    "id": "g8-c6-rv",
@@ -6807,7 +6807,7 @@
    "desc": "استقصاء: حجم الجسيمات والامتصاص، والعلم والمجتمع، ودليل المراجعة، وحلول أسئلة الفصل وأسئلة الاختبار المقنن المرتبطة به",
    "color": "#4D7C0F",
    "file": "lessons/g8-c6-review.html",
-   "cover": "img/cover-g8-c6-rv.webp"
+   "cover": "img/cover-real-g8-c6-rv.webp"
   },
   {
    "id": "sheet-g8-c6-l1",
@@ -6976,7 +6976,7 @@
    "desc": "«هندسة الجسم»: طبقات الجلد والميلانين، ومختبر منظّم الحرارة وتجربة لماذا تعرق؟، وإصابات الجلد، ومجهر الأنسجة العضلية، ومختبر الروافع وعمل العضلات في أزواج، وماذا قرأت؟ واختبر نفسك.",
    "color": "#BE123C",
    "file": "lessons/g8s2-c7-l1.html",
-   "cover": "img/cover-g8s2-c7-l1.webp"
+   "cover": "img/cover-real-g8s2-c7-l1.webp"
   },
   {
    "id": "g8s2-c7-l2",
@@ -6989,7 +6989,7 @@
    "desc": "«هندسة الجسم»: مختبر العظم وحجمه، ومختبر المفاصل، والعصبونات والشق التشابكي ورد الفعل المنعكس، ومختبر العين، وتجربة الاتزان، والشم والتذوق، وتأثير المواد، وماذا قرأت؟ واختبر نفسك.",
    "color": "#4338CA",
    "file": "lessons/g8s2-c7-l2.html",
-   "cover": "img/cover-g8s2-c7-l2.webp"
+   "cover": "img/cover-real-g8s2-c7-l2.webp"
   },
   {
    "id": "g8s2-c7-rv",
@@ -7002,7 +7002,7 @@
    "desc": "استقصاء حساسية الجلد (مختبر تمييز النقطتين)، واكتشافات مفاجئة، ودليل المراجعة والخريطة المفاهيمية، وحلول جميع أسئلة مراجعة الفصل والتحدي الشامل.",
    "color": "#0F766E",
    "file": "lessons/g8s2-c7-review.html",
-   "cover": "img/cover-g8s2-c7-rv.webp"
+   "cover": "img/cover-real-g8s2-c7-rv.webp"
   },
   {
    "id": "sheet-g8s2-c7-l1",
@@ -7171,7 +7171,7 @@
    "desc": "«رسائل الحياة»: التجربة الاستهلالية لانتقال المواد الكيميائية، ومختبر خريطة الغدد، ومختبر منظّم السكر والأنسولين (التغذية الراجعة السلبية)، والجهاز التناسلي ومختبر رحلة البويضة، ودورة الحيض وتجربة تمثيل التغير الهرموني، وبرنامج الزواج الصحي، وماذا قرأت؟ واختبر نفسك.",
    "color": "#BE185D",
    "file": "lessons/g8s2-c8-l1.html",
-   "cover": "img/cover-g8s2-c8-l1.webp"
+   "cover": "img/cover-real-g8s2-c8-l1.webp"
   },
   {
    "id": "g8s2-c8-l2",
@@ -7184,7 +7184,7 @@
    "desc": "«رسائل الحياة»: مختبر الإخصاب والانقسام، ومختبر التوائم، والنمو الجنيني وتجربة تمثيل نمو الجنين، وعملية الولادة، ومختبر رحلة العمر لمراحل الحياة، وأرقام قياسية، وماذا قرأت؟ واختبر نفسك.",
    "color": "#0E7490",
    "file": "lessons/g8s2-c8-l2.html",
-   "cover": "img/cover-g8s2-c8-l2.webp"
+   "cover": "img/cover-real-g8s2-c8-l2.webp"
   },
   {
    "id": "g8s2-c8-rv",
@@ -7197,7 +7197,7 @@
    "desc": "استقصاء التغير في نسبة نمو أجزاء الجسم (مختبر نسب الجسم)، ودليل المراجعة، وحلول جميع أسئلة مراجعة الفصل، والاختبار المقنن للوحدة الرابعة.",
    "color": "#6D28D9",
    "file": "lessons/g8s2-c8-review.html",
-   "cover": "img/cover-g8s2-c8-rv.webp"
+   "cover": "img/cover-real-g8s2-c8-rv.webp"
   },
   {
    "id": "sheet-g8s2-c8-l1",
@@ -7366,7 +7366,7 @@
    "desc": "«حديقة الحياة»: ما النباتات وتصنيفها، والحزازيات والحشائش الكبدية والبوقية مع تجربة امتصاص الحزازيات للماء، ومختبر الأنواع الرائدة، ومختبر النقل في الوعائية، والسرخسيات وذيل الحصان، ومختبر تكوّن الفحم، وماذا قرأت؟ واختبر نفسك.",
    "color": "#15803D",
    "file": "lessons/g8s2-c9-l1.html",
-   "cover": "img/cover-g8s2-c9-l1.webp"
+   "cover": "img/cover-real-g8s2-c9-l1.webp"
   },
   {
    "id": "g8s2-c9-l2",
@@ -7379,7 +7379,7 @@
    "desc": "«حديقة الحياة»: مختبر تركيب الورقة، ومختبر الثغور والخلايا الحارسة، وتجربة انتقال الماء في البصل، ومختبر مقطع الساق، والمعرّاة والمغطاة البذور، ومختبر ذوات الفلقة والفلقتين، ودورة الحياة والمنتجات، واختبر نفسك.",
    "color": "#B45309",
    "file": "lessons/g8s2-c9-l2.html",
-   "cover": "img/cover-g8s2-c9-l2.webp"
+   "cover": "img/cover-real-g8s2-c9-l2.webp"
   },
   {
    "id": "g8s2-c9-rv",
@@ -7392,7 +7392,7 @@
    "desc": "استقصاء «من النباتات دواء»، ومختبر تصنيف النباتات، ودليل المراجعة، واكتشافات مفاجئة، وحلول جميع أسئلة مراجعة الفصل.",
    "color": "#3F6212",
    "file": "lessons/g8s2-c9-review.html",
-   "cover": "img/cover-g8s2-c9-rv.webp"
+   "cover": "img/cover-real-g8s2-c9-rv.webp"
   },
   {
    "id": "sheet-g8s2-c9-l1",
@@ -7561,7 +7561,7 @@
    "desc": "«كوكب مستدام»: الموارد المتجددة وغير المتجددة والوقود الأحفوري وبدائله، مع مختبرات استقصائية: تعرية التربة، ومنجم الكعكة، وغرفة التحكم بمحطات الكهرباء.",
    "color": "#0E7490",
    "file": "lessons/g8s2-c10-l1.html",
-   "cover": "img/cover-g8s2-c10-l1.webp"
+   "cover": "img/cover-real-g8s2-c10-l1.webp"
   },
   {
    "id": "g8s2-c10-l2",
@@ -7574,7 +7574,7 @@
    "desc": "«كوكب مستدام»: تلوث الهواء والماء والتربة والاحتباس الحراري والأوزون وحماية الموارد، مع مختبر الحموضة والبيت الزجاجي وبحيرة الطحالب ومحطة الفرز.",
    "color": "#15803D",
    "file": "lessons/g8s2-c10-l2.html",
-   "cover": "img/cover-g8s2-c10-l2.webp"
+   "cover": "img/cover-real-g8s2-c10-l2.webp"
   },
   {
    "id": "g8s2-c10-rv",
@@ -7587,7 +7587,7 @@
    "desc": "استقصاء «الطبخ بالطاقة الشمسية» في ورشة افتراضية، والعلوم والأدب، ودليل المراجعة، وحل أسئلة الفصل، واختبار مقنن الوحدة الخامسة.",
    "color": "#155E75",
    "file": "lessons/g8s2-c10-review.html",
-   "cover": "img/cover-g8s2-c10-rv.webp"
+   "cover": "img/cover-real-g8s2-c10-rv.webp"
   },
   {
    "id": "sheet-g8s2-c10-l1",
@@ -7756,7 +7756,7 @@
    "desc": "«جمرة وطاقة»: درجة الحرارة والطاقة الحرارية والتمدد ومقاييس الحرارة والتحويل بينها، مع مختبرات: الأحواض الثلاثة، والتمدد الحراري، ومقاييس الحرارة.",
    "color": "#C2410C",
    "file": "lessons/g8s2-c11-l1.html",
-   "cover": "img/cover-g8s2-c11-l1.webp"
+   "cover": "img/cover-real-g8s2-c11-l1.webp"
   },
   {
    "id": "g8s2-c11-l2",
@@ -7769,7 +7769,7 @@
    "desc": "«جمرة وطاقة»: التوصيل والإشعاع والحمل والموصلات والعوازل والحرارة النوعية والتلوث الحراري، مع سباق الانصهار وكأس الحمل وشاطئ الرمل والماء.",
    "color": "#B91C1C",
    "file": "lessons/g8s2-c11-l2.html",
-   "cover": "img/cover-g8s2-c11-l2.webp"
+   "cover": "img/cover-real-g8s2-c11-l2.webp"
   },
   {
    "id": "g8s2-c11-l3",
@@ -7782,7 +7782,7 @@
    "desc": "«جمرة وطاقة»: المحركات الحرارية والدورة الرباعية الأشواط والثلاجات والمضخات الحرارية، مع ورشة المحرك ودورة الثلاجة.",
    "color": "#1D4ED8",
    "file": "lessons/g8s2-c11-l3.html",
-   "cover": "img/cover-g8s2-c11-l3.webp"
+   "cover": "img/cover-real-g8s2-c11-l3.webp"
   },
   {
    "id": "g8s2-c11-rv",
@@ -7795,7 +7795,7 @@
    "desc": "استقصاء «مقارنة المواد العازلة» في مختبر الأكواب، والعلم والمجتمع، ودليل المراجعة، وحل جميع أسئلة الفصل.",
    "color": "#9A3412",
    "file": "lessons/g8s2-c11-review.html",
-   "cover": "img/cover-g8s2-c11-rv.webp"
+   "cover": "img/cover-real-g8s2-c11-rv.webp"
   },
   {
    "id": "sheet-g8s2-c11-l1",
@@ -8003,7 +8003,7 @@
    "desc": "«طيف وصدى»: أنواع الموجات وخصائصها وسرعتها والانعكاس والانكسار والحيود، مع مختبرات: السلك الموجي، وحوض الموجات، واتجاه الموجات، والقلم في كأس الماء.",
    "color": "#6D28D9",
    "file": "lessons/g8s2-c12-l1.html",
-   "cover": "img/cover-g8s2-c12-l1.webp"
+   "cover": "img/cover-real-g8s2-c12-l1.webp"
   },
   {
    "id": "g8s2-c12-l2",
@@ -8016,7 +8016,7 @@
    "desc": "«طيف وصدى»: تكوّن الصوت وسرعته في الأوساط والشدة والديسبل والحدّة والصدى، مع سباق الصوت ومختبر العلو والحدّة ومختبر الصدى.",
    "color": "#BE185D",
    "file": "lessons/g8s2-c12-l2.html",
-   "cover": "img/cover-g8s2-c12-l2.webp"
+   "cover": "img/cover-real-g8s2-c12-l2.webp"
   },
   {
    "id": "g8s2-c12-l3",
@@ -8029,7 +8029,7 @@
    "desc": "«طيف وصدى»: الموجات الكهرومغناطيسية والطيف والضوء المرئي والعين وعيوب الإبصار، مع مستكشف الطيف ومختبر المنشور ومختبر العين.",
    "color": "#0891B2",
    "file": "lessons/g8s2-c12-l3.html",
-   "cover": "img/cover-g8s2-c12-l3.webp"
+   "cover": "img/cover-real-g8s2-c12-l3.webp"
   },
   {
    "id": "g8s2-c12-rv",
@@ -8042,7 +8042,7 @@
    "desc": "استقصاء «انحناء الضوء» في مختبر تفاعلي، واكتشافات مفاجئة، ودليل المراجعة، وحل جميع أسئلة الفصل واختبار الوحدة السادسة المقنن.",
    "color": "#4C1D95",
    "file": "lessons/g8s2-c12-review.html",
-   "cover": "img/cover-g8s2-c12-rv.webp"
+   "cover": "img/cover-real-g8s2-c12-rv.webp"
   },
   {
    "id": "sheet-g8s2-c12-l1",

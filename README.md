@@ -24,9 +24,10 @@
 ## إضافات كل درس (خط عريض، مقدمة متحركة، طباعة، شرح جابر)
 بعد إضافة درس جديد إلى الفهرس:
 - المقدمة المتحركة: سطر في `tools/cine/data.js` (المشهد من `tools/cine/scenes.js` ونصوص اللقطات والسؤال).
+- صور المقدمة الواقعية: سطر في `tools/cine/photo-data.js` (ثلاث لقطات من `assets/cine/` مع المؤثرات)؛ المحرك `tools/cine/photo.js`، والمشهد المرسوم بديل احتياطي.
 - أوراق الاستراتيجيات: `scripts/sheets/gen_all.py`، وتُسجَّل في `sheets/index.json`.
 - شرح جابر وطابور الصوت: `tools/narr/build_guides.py`.
 - ثم `python3 scripts/inject_plus.py` لربطها بالدروس (آمن للتكرار).
 
 ## الصور المتحركة في دروس الفصل الدراسي الثاني
-المشاهد في `scripts/anim/*.js`، والربط بين الدرس والمشهد في `scripts/anim/90-map.js`. بعد أي تعديل شغّل `bash scripts/anim/build.sh`.
+المشاهد في `scripts/anim/*.js` (الخامات الواقعية في `01-real.js`)، والربط بين الدرس والمشهد في `scripts/anim/90-map.js`. بعد أي تعديل شغّل `bash scripts/anim/build.sh`.

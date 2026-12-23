@@ -1,4 +1,4 @@
-/* cine.js — «🎬 المقدمة المتحركة»: مشهد متحرك بملء الشاشة في بداية الدرس، مرسوم حسب موضوعه،
+/* cine.js — «🎬 المقدمة المتحركة»: مشهد واقعي متحرك بملء الشاشة في بداية الدرس (tools/cine/photo.js)، والمشهد المرسوم بديل احتياطي،
    يعرض لغز الدرس على ثلاث لقطات ثم يطرح سؤاله. البيانات في window.CINE (tools/cine/data.js) والمشاهد في tools/cine/scenes.js.
    يظهر بعد «ابدأ الدرس»، ويُعاد من زر «🎬 المقدمة المتحركة» في الشريحة الأولى. الصوت: assets/narr/cine/<id>.mp3 إن وُجد. */
 (function () {
@@ -11,6 +11,9 @@
   var C = (window.CINE || {})[id]; if (!C || !window.CineScenes) return;
   var fn = window.CineScenes[C.s]; if (!fn) return;
   var me = D.querySelector('script[src*="tools/cine.js"]'), base = me ? me.src.replace(/tools\/cine\.js.*$/, '') : '../';
+  /* المقدمة الواقعية (صور + مؤثرات): تُحمَّل مبكرًا أثناء عرض بطاقة الدرس، وإن تعذرت يبقى المشهد المرسوم */
+  var PH = null, PHW = 0;
+  (function load(L) { var f = L.shift(); if (!f) { try { PH = window.CinePhoto && CinePhoto.make(id, base); } catch (e) { PH = null; } PHW = 1; return; } var x = D.createElement('script'); x.src = base + 'tools/cine/' + f; x.onload = function () { load(L); }; x.onerror = function () { PHW = 1; }; D.head.appendChild(x); })(['photo-data.js', 'photo.js']);
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var css = D.createElement('style');
   css.textContent = [
@@ -58,23 +61,26 @@
     function scale(d) { var k = (d + 0.6) / tot; if (k > 0.75 && k < 3) { L = L.map(function (x) { return x * k; }); tot *= k; T *= k; } }
     AU = new Audio(base + 'assets/narr/cine/' + id + '.mp3'); var au = AU;
     au.onloadedmetadata = function () { if (isFinite(au.duration)) scale(au.duration); }; au.onerror = function () { };
-    var pr = au.play(); if (pr && pr.catch) pr.catch(function () { });
+    var hold = 0, go = false, ph = false;
+    function begin() { go = true; ph = !!(PH && PH.ready() && PH.loaded()); if (!stop) { var pr = au.play(); if (pr && pr.catch) pr.catch(function () { }); } }
     function frame(now) {
       if (!R || R.querySelector('canvas') !== cv) { window.removeEventListener('resize', size); return; }
       raf = requestAnimationFrame(frame);
-      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (stop) return; T += dt; draw();
+      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (stop) return;
+      if (!go) { hold += dt; if ((PH ? PH.loaded() || !PH.ready() : PHW) || hold > 3) begin(); else { g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); return; } }
+      T += dt; draw();
     }
     function draw() {
       var a = 0, b = 0; while (b < L.length - 1 && T > a + L[b]) { a += L[b]; b++; }
       var u = Math.max(0, Math.min(1, (T - a) / L[b])); if (b !== cur) { cur = b; p.textContent = C.c[b]; p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
       for (var i = 0; i < us.length; i++) us[i].style.width = (i < b ? 100 : i === b ? u * 100 : 0) + '%';
-      g.save(); try { fn(g, W, H, T, b + u, C); } catch (e) { if (!window.__cineErr) { window.__cineErr = String(e && e.stack || e); } } g.restore();
+      g.save(); try { if (ph && PH.ready()) PH.draw(g, W, H, T, b + u); else fn(g, W, H, T, b + u, C); } catch (e) { if (!window.__cineErr) { window.__cineErr = String(e && e.stack || e); } } g.restore();
       if (T >= tot && !done) { done = true; qb.hidden = false; cap.hidden = true; pb.hidden = true; }
     }
     function restart() { T = 0; cur = -1; done = false; stop = false; qb.hidden = true; cap.hidden = false; pb.hidden = false; pb.textContent = '⏸ إيقاف'; try { au.currentTime = 0; var r = au.play(); if (r && r.catch) r.catch(function () { }); } catch (e) { } }
     pb.onclick = function () { stop = !stop; pb.textContent = stop ? '▶ متابعة' : '⏸ إيقاف'; if (stop) au.pause(); else if (au.currentTime > 0 && !au.ended) au.play().catch(function () { }); };
     R.querySelector('[data-x]').onclick = close; R.querySelector('[data-g]').onclick = close; R.querySelector('[data-r]').onclick = restart;
-    R.__seek = function (x) { stop = true; var a = 0, b = Math.min(L.length - 1, Math.floor(x)); for (var i = 0; i < b; i++) a += L[i]; T = a + (x - b) * L[b]; draw(); };
+    R.__seek = function (x) { stop = true; if (!go) begin(); var a = 0, b = Math.min(L.length - 1, Math.floor(x)); for (var i = 0; i < b; i++) a += L[i]; T = a + (x - b) * L[b]; draw(); };
     raf = requestAnimationFrame(frame);
   }
   /* زر الإعادة في الشريحة الأولى */
