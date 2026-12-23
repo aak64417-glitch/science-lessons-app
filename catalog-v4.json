@@ -1,5 +1,5 @@
 {
- "version": 84,
+ "version": 85,
  "items": [
   {
    "id": "game-all-g7-t1",
@@ -248,6 +248,18 @@
    "cover": "img/cover-g9-c1-l3.webp"
   },
   {
+   "id": "g9-c1-rv",
+   "title": "حل أسئلة مراجعة الفصل الأول",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل الأول: طبيعة العلم",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٧) من الكتاب ص ٤٦–٤٧، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#9f1239",
+   "file": "lessons/g9-c1-review.html",
+   "cover": "img/cover-g9-c1-rv.webp"
+  },
+  {
    "id": "sheet-g9-c1-l1",
    "type": "sheet",
    "grade": "9",
@@ -416,6 +428,18 @@
    "cover": "img/cover-g9-c2-l3.webp"
   },
   {
+   "id": "g9-c2-rv",
+   "title": "حل أسئلة مراجعة الفصل الثاني",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل الثاني: تغيرات الأرض",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٦) من الكتاب ص ٧٨–٧٩، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#b45309",
+   "file": "lessons/g9-c2-review.html",
+   "cover": "img/cover-g9-c2-rv.webp"
+  },
+  {
    "id": "sheet-g9-c2-l1",
    "type": "sheet",
    "grade": "9",
@@ -570,6 +594,18 @@
    "color": "#ff6b5b",
    "file": "lessons/g9-c3-v8.html#l2",
    "cover": "img/cover-g9-c3v2-l2.webp"
+  },
+  {
+   "id": "g9-c3-rv",
+   "title": "حل أسئلة مراجعة الفصل الثالث",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل الثالث: أنشطة وعمليات في الخلية",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٩) من الكتاب ص ١١٦–١١٧، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#0f766e",
+   "file": "lessons/g9-c3-review.html",
+   "cover": "img/cover-g9-c3-rv.webp"
   },
   {
    "id": "sheet-g9-c3-l1",
@@ -752,6 +788,18 @@
    "cover": "img/cover-g9-c4-l2.webp"
   },
   {
+   "id": "g9-c4-rv",
+   "title": "حل أسئلة مراجعة الفصل الرابع",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل الرابع: الوراثة",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٣) من الكتاب ص ١٤٠–١٤١، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#6c3fd1",
+   "file": "lessons/g9-c4-review.html",
+   "cover": "img/cover-g9-c4-rv.webp"
+  },
+  {
    "id": "sheet-g9-c4-l1",
    "type": "sheet",
    "grade": "9",
@@ -882,6 +930,18 @@
    "color": "#b8002e",
    "file": "lessons/g9-c5-v2.html#l12",
    "cover": "img/cover-g9-c5-l2.webp"
+  },
+  {
+   "id": "g9-c5-rv",
+   "title": "حل أسئلة مراجعة الفصل الخامس",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل الخامس: تركيب الذرة",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٤) من الكتاب ص ١٧٢–١٧٣، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#3d2bd4",
+   "file": "lessons/g9-c5-review.html",
+   "cover": "img/cover-g9-c5-rv.webp"
   },
   {
    "id": "sheet-g9-c5-l1",
@@ -1026,6 +1086,18 @@
    "color": "#b45309",
    "file": "lessons/g9-c6-l3.html",
    "cover": "img/cover-g9-c6-l3.webp"
+  },
+  {
+   "id": "g9-c6-rv",
+   "title": "حل أسئلة مراجعة الفصل السادس",
+   "type": "lesson",
+   "grade": "9",
+   "no": 0,
+   "chapter": "الفصل السادس: الجدول الدوري",
+   "desc": "حلول أسئلة مراجعة الفصل (١–٢٧) من الكتاب ص ٢٠٢–٢٠٣، سؤالًا سؤالًا بخط كبير وواضح",
+   "color": "#0e7490",
+   "file": "lessons/g9-c6-review.html",
+   "cover": "img/cover-g9-c6-rv.webp"
   },
   {
    "id": "sheet-g9-c6-l1",
