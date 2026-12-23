@@ -1,29 +1,78 @@
 {
- "time": "2026-12-23 03:10:23 UTC",
+ "time": "2026-12-23 15:57:50 UTC",
  "key_present": true,
  "log": [
-  "✘ g7c6l2-bk2-h1k76cg6، g7c6l2-bk2-hd0m3th، g7c6l2-bk2-h1ka7toz، g7c6l2-bk2-hlpo6ze، g7c6l2-bk2-h2mo6n6، g7c6l2-bk2-h1i7w5lf، g7c6l2-bk2-h1x221a1: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h48m21s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1787 مقطعًا"
+  "✔ 7 مقطعًا (1404 حرفًا): g7c6l2-bk2-h1k76cg6، g7c6l2-bk2-hd0m3th، g7c6l2-bk2-h1ka7toz، g7c6l2-bk2-hlpo6ze، g7c6l2-bk2-h2mo6n6، g7c6l2-bk2-h1i7w5lf، g7c6l2-bk2-h1x221a1",
+  "✔ 6 مقطعًا (1212 حرفًا): g7c6l2-bk2-h1rd5lrk، g7c6l2-bk2-h11vy8g9، g7c6l2-bk2-h1nfsos2، g7c6l2-bk2-h1khs3ft، g7c6l2-chrev-hjynqdu، g7c6l2-chrev-hvm9ebw",
+  "✔ 7 مقطعًا (1316 حرفًا): g7c6l2-chrev-h1mzfcms، g7c6l2-chrev-hztiksl، g7c6l2-chrev-h1uo3z1c، g7c6l2-chrev-h11vgs0v، g7c6l2-chrev-h10edbgo، g7c6l2-chrev-hgx3nj3، g7c6l2-chrev-h2i2wo8",
+  "✔ 10 مقطعًا (1350 حرفًا): g7c6l2-chrev-h1uckp9، g7c6l2-chrev-hlqgtug، g7c6l2-chrev-h1u16xv، g7c6l2-chrev-h56ofik، g7c6l2-chrev-hrxw64x، g7c6l2-chrev-ht7lx5r، g7c6l2-chrev-h14scbn4، g7c6l2-chrev-h1sap6ll، g7c6l2-chrev-h17hovgk، g7c6l2-chrev-hqboyui",
+  "✔ 9 مقطعًا (1440 حرفًا): g7c6l2-chrev-hv031wo، g7c6l2-chrev-h1kqf1uz، g7c6l2-chrev-h1fl717e، g7c6l2-chrev-h2brir8، g7c6l2-chrev-hwqf5yd، g7c6l2-chrev-h15t0x6q، g7c6l2-chrev-h1tdh8xx، g7c6l2-chrev-hb5pu6، g7c6l2-chrev-h4x9e11",
+  "✘ g7c6l2-chrev-h1uzzwva، g7c6l2-bk_ice، g7c6l2-bk_wind، g9c5v2-hmsizw2، g9c5v2-h1y3k6c1، g9c5v2-h1hfcrtd، g9c5v2-hdplcu5: أطوال المقاطع غير متناسبة مع النصوص",
+  "✔ 1 مقطعًا (196 حرفًا): g7c6l2-chrev-h1uzzwva",
+  "✔ 1 مقطعًا (341 حرفًا): g7c6l2-bk_ice",
+  "✔ 1 مقطعًا (185 حرفًا): g7c6l2-bk_wind",
+  "المتبقي في الطابور: 1745 مقطعًا"
  ],
- "done": [],
+ "done": [
+  "g7c6l2-bk2-h1k76cg6",
+  "g7c6l2-bk2-hd0m3th",
+  "g7c6l2-bk2-h1ka7toz",
+  "g7c6l2-bk2-hlpo6ze",
+  "g7c6l2-bk2-h2mo6n6",
+  "g7c6l2-bk2-h1i7w5lf",
+  "g7c6l2-bk2-h1x221a1",
+  "g7c6l2-bk2-h1rd5lrk",
+  "g7c6l2-bk2-h11vy8g9",
+  "g7c6l2-bk2-h1nfsos2",
+  "g7c6l2-bk2-h1khs3ft",
+  "g7c6l2-chrev-hjynqdu",
+  "g7c6l2-chrev-hvm9ebw",
+  "g7c6l2-chrev-h1mzfcms",
+  "g7c6l2-chrev-hztiksl",
+  "g7c6l2-chrev-h1uo3z1c",
+  "g7c6l2-chrev-h11vgs0v",
+  "g7c6l2-chrev-h10edbgo",
+  "g7c6l2-chrev-hgx3nj3",
+  "g7c6l2-chrev-h2i2wo8",
+  "g7c6l2-chrev-h1uckp9",
+  "g7c6l2-chrev-hlqgtug",
+  "g7c6l2-chrev-h1u16xv",
+  "g7c6l2-chrev-h56ofik",
+  "g7c6l2-chrev-hrxw64x",
+  "g7c6l2-chrev-ht7lx5r",
+  "g7c6l2-chrev-h14scbn4",
+  "g7c6l2-chrev-h1sap6ll",
+  "g7c6l2-chrev-h17hovgk",
+  "g7c6l2-chrev-hqboyui",
+  "g7c6l2-chrev-hv031wo",
+  "g7c6l2-chrev-h1kqf1uz",
+  "g7c6l2-chrev-h1fl717e",
+  "g7c6l2-chrev-h2brir8",
+  "g7c6l2-chrev-hwqf5yd",
+  "g7c6l2-chrev-h15t0x6q",
+  "g7c6l2-chrev-h1tdh8xx",
+  "g7c6l2-chrev-hb5pu6",
+  "g7c6l2-chrev-h4x9e11",
+  "g7c6l2-chrev-h1uzzwva",
+  "g7c6l2-bk_ice",
+  "g7c6l2-bk_wind"
+ ],
  "failed": [
   {
    "items": [
-    "g7c6l2-bk2-h1k76cg6",
-    "g7c6l2-bk2-hd0m3th",
-    "g7c6l2-bk2-h1ka7toz",
-    "g7c6l2-bk2-hlpo6ze",
-    "g7c6l2-bk2-h2mo6n6",
-    "g7c6l2-bk2-h1i7w5lf",
-    "g7c6l2-bk2-h1x221a1"
+    "g7c6l2-chrev-h1uzzwva",
+    "g7c6l2-bk_ice",
+    "g7c6l2-bk_wind",
+    "g9c5v2-hmsizw2",
+    "g9c5v2-h1y3k6c1",
+    "g9c5v2-h1hfcrtd",
+    "g9c5v2-hdplcu5"
    ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h48m21s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+   "error": "أطوال المقاطع غير متناسبة مع النصوص"
   }
  ],
  "request": {
-  "mode": "queue",
-  "budget": 10,
-  "run": 13
+  "mode": "queue"
  },
- "remaining": 1787
+ "remaining": 1745
 }
