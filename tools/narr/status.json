@@ -1,79 +1,29 @@
 {
- "time": "2026-12-22 16:05:53 UTC",
+ "time": "2026-12-23 03:10:23 UTC",
  "key_present": true,
  "log": [
-  "✔ 10 مقطعًا (1262 حرفًا): g9c2l3-st-x1، g9c2l3-st-x2، g9c2l3-st-ch، g9c2l3-st-final، g9c3v8-hpgr41r، g9c3v8-htagequ، g9c3v8-h1w12bxq، g9c3v8-h11sdou، g9c3v8-h1dqglwp، g9c3v8-h1mioq5e",
-  "✔ 9 مقطعًا (1366 حرفًا): g9c3v8-hs5j0zl، g9c3v8-h5i84lp، g9c3v8-hecticp، g9c3v8-h1d6qoae، g9c3v8-hjnicm، g9c3v8-h1lvvfrl، g9c3v8-h1akxd0f، g9c3v8-h1u184rv، g9c3v8-h16fik7e",
-  "✔ 9 مقطعًا (1338 حرفًا): g9c3v8-hiydp1i، g9c3v8-hgoi6yf، g9c3v8-hhlb0zw، g9c3v8-hbya3fr، g9c4r4-h1kyl5sj، g9c4r4-htagequ، g9c4r4-h1pw2edu، g9c4r4-hjn36ow، g9c4r4-h1nwu8wq",
-  "✔ 9 مقطعًا (1434 حرفًا): g9c4r4-h19cco9u، g9c4r4-h1q7a1zl، g9c4r4-hh38q97، g9c4r4-h10au66p، g9c4r4-h1mlwxxz، g9c4r4-h6rqsqe، g9c4r4-h1c7gtxj، g9c4r4-hgoi6yf، g9c4r4-h1dfrbzw",
-  "✔ 7 مقطعًا (1379 حرفًا): g9c4r4-hbya3fr، g9c5v2-hthy8ag، g9c5v2-h87vh7s، g9c5v2-h10ym6yr، g9c5v2-hno7dtz، g9c5v2-hipm11q، g9c5v2-hscx22b",
-  "✘ g9c5v2-hmsizw2، g9c5v2-h1y3k6c1، g9c5v2-h1hfcrtd، g9c5v2-hdplcu5، g9c5v2-hudt93a، g9c5v2-h1prkacr، g9c5v2-h1srsg1j، g9c5v2-h1ue2isc، g9c5v2-h1s0025d: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h50m or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1745 مقطعًا"
+  "✘ g7c6l2-bk2-h1k76cg6، g7c6l2-bk2-hd0m3th، g7c6l2-bk2-h1ka7toz، g7c6l2-bk2-hlpo6ze، g7c6l2-bk2-h2mo6n6، g7c6l2-bk2-h1i7w5lf، g7c6l2-bk2-h1x221a1: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h48m21s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 1787 مقطعًا"
  ],
- "done": [
-  "g9c2l3-st-x1",
-  "g9c2l3-st-x2",
-  "g9c2l3-st-ch",
-  "g9c2l3-st-final",
-  "g9c3v8-hpgr41r",
-  "g9c3v8-htagequ",
-  "g9c3v8-h1w12bxq",
-  "g9c3v8-h11sdou",
-  "g9c3v8-h1dqglwp",
-  "g9c3v8-h1mioq5e",
-  "g9c3v8-hs5j0zl",
-  "g9c3v8-h5i84lp",
-  "g9c3v8-hecticp",
-  "g9c3v8-h1d6qoae",
-  "g9c3v8-hjnicm",
-  "g9c3v8-h1lvvfrl",
-  "g9c3v8-h1akxd0f",
-  "g9c3v8-h1u184rv",
-  "g9c3v8-h16fik7e",
-  "g9c3v8-hiydp1i",
-  "g9c3v8-hgoi6yf",
-  "g9c3v8-hhlb0zw",
-  "g9c3v8-hbya3fr",
-  "g9c4r4-h1kyl5sj",
-  "g9c4r4-htagequ",
-  "g9c4r4-h1pw2edu",
-  "g9c4r4-hjn36ow",
-  "g9c4r4-h1nwu8wq",
-  "g9c4r4-h19cco9u",
-  "g9c4r4-h1q7a1zl",
-  "g9c4r4-hh38q97",
-  "g9c4r4-h10au66p",
-  "g9c4r4-h1mlwxxz",
-  "g9c4r4-h6rqsqe",
-  "g9c4r4-h1c7gtxj",
-  "g9c4r4-hgoi6yf",
-  "g9c4r4-h1dfrbzw",
-  "g9c4r4-hbya3fr",
-  "g9c5v2-hthy8ag",
-  "g9c5v2-h87vh7s",
-  "g9c5v2-h10ym6yr",
-  "g9c5v2-hno7dtz",
-  "g9c5v2-hipm11q",
-  "g9c5v2-hscx22b"
- ],
+ "done": [],
  "failed": [
   {
    "items": [
-    "g9c5v2-hmsizw2",
-    "g9c5v2-h1y3k6c1",
-    "g9c5v2-h1hfcrtd",
-    "g9c5v2-hdplcu5",
-    "g9c5v2-hudt93a",
-    "g9c5v2-h1prkacr",
-    "g9c5v2-h1srsg1j",
-    "g9c5v2-h1ue2isc",
-    "g9c5v2-h1s0025d"
+    "g7c6l2-bk2-h1k76cg6",
+    "g7c6l2-bk2-hd0m3th",
+    "g7c6l2-bk2-h1ka7toz",
+    "g7c6l2-bk2-hlpo6ze",
+    "g7c6l2-bk2-h2mo6n6",
+    "g7c6l2-bk2-h1i7w5lf",
+    "g7c6l2-bk2-h1x221a1"
    ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h50m or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 4h48m21s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
   }
  ],
  "request": {
-  "mode": "queue"
+  "mode": "queue",
+  "budget": 10,
+  "run": 13
  },
- "remaining": 1745
+ "remaining": 1787
 }
