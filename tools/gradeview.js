@@ -84,7 +84,7 @@
       if (e.id === 'stage' || e.tagName === 'BODY' || e.tagName === 'CANVAS') continue;
       var cs = getComputedStyle(e); if (!/(auto|scroll)/.test(cs.overflowY)) continue;
       if (!e.offsetParent || e.clientHeight < 180 || e.clientWidth < 220) continue;
-      if (e.closest(SKIP)) continue;
+      if (e.closest(SKIP) || e.__bxp) continue;
       if (e.scrollHeight > e.clientHeight + 4 || e.getAttribute('data-fitz')) out.push(e); }
     return out;
   }

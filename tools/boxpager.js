@@ -38,6 +38,8 @@
 
   function setup(box) {
     var st = { page: 0, pages: [], list: listOf(box) }; box.__bxp = st;
+    /* الصندوق المقسّم لا يُصغَّر: نزيل تصغير الأدوات الأخرى مرة واحدة فلا تتناوب معه */
+    Array.prototype.forEach.call(box.children, function (k) { k.style.zoom = ''; }); box.removeAttribute('data-fitz'); box.classList.remove('fg-col', 'fg-scroll');
     var bar = D.createElement('div'); bar.className = 'bxp-bar';
     bar.innerHTML = '<button type="button" data-p>→ السابق</button><span></span><button type="button" data-n>التالي ←</button>';
     box.appendChild(bar);

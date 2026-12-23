@@ -55,11 +55,11 @@
     var all = el.querySelectorAll('*'), n = Math.min(all.length, 700), ex = 0;
     for (var i = 0; i < n; i++) {
       var e = all[i]; if (!e.getClientRects().length) continue;
-      var tag = e.tagName; if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION') continue;
+      var tag = e.tagName; if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION') continue; if (e.closest('[data-azfree]')) continue; /* صندوق يضبط مقاسه بنفسه (خطوات الحل): لا يغيّر تكبير الشاشة كلها فلا تقفز مع كل سؤال */
       var r = e.getBoundingClientRect(); if (!r.width && !r.height) continue;
       var d = Math.max(r.bottom - (br.bottom - PAD), br.top - r.top, r.right - br.right, br.left - r.left);
       if (d > 0) { var cs = getComputedStyle(e); if (cs.position !== 'fixed' && cs.visibility !== 'hidden') ex = Math.max(ex, put(e, d)); }
-      if (e.clientHeight > (S2 ? 6 : 30) && e.scrollHeight > e.clientHeight + 3 && (e.clientHeight > 30 || getComputedStyle(e).overflowY === 'hidden')) { var o = getComputedStyle(e).overflowY; if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight)); else if (o === 'visible' && /^(DIV|SECTION|ARTICLE|UL|OL|MAIN|ASIDE|FORM)$/.test(tag)) ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight - 6)); }
+      if (e.clientHeight > (S2 ? 6 : 30) && e.scrollHeight > e.clientHeight + 3 && (e.clientHeight > 30 || getComputedStyle(e).overflowY === 'hidden')) { var cz = getComputedStyle(e), o = cz.overflowY; if (cz.webkitLineClamp && cz.webkitLineClamp !== 'none') o = ''; /* نص مختصر عمدًا بنقاط (…) ليس فيضًا */ if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight)); else if (o === 'visible' && /^(DIV|SECTION|ARTICLE|UL|OL|MAIN|ASIDE|FORM)$/.test(tag)) ex = Math.max(ex, put(e.__azk || (e.__azk = {}), e.scrollHeight - e.clientHeight - 6)); }
     }
     var hx = D.documentElement.scrollWidth - innerWidth; if (hx > 2) ex = Math.max(ex, put('hx', hx));
     var bx = box.scrollWidth - box.clientWidth; if (bx > 2) ex = Math.max(ex, put('bx', bx));

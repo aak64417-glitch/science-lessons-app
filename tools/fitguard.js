@@ -14,6 +14,7 @@
   function hasLab(c) { return !!c.querySelector(':scope > [data-lab], :scope > .lab, :scope > canvas, :scope > svg'); }
 
   function fitCol(c) {
+    if (c.__bxp) return; /* صندوق مقسّم إلى صفحات (boxpager): لا تصغير حتى لا تتصارع الأدوات فتهتز القائمة */
     /* حماية من الدوران: إن أُعيد ضبط العمود أكثر من ٤ مرات خلال ٤ ثوانٍ نُبقي حالته كما هي (كان يتناوب مع أدوات أخرى فتهتز الشاشة) */
     var now = Date.now(); if (!c.__fgT || now - c.__fgT > 6000) { c.__fgT = now; c.__fgN = 0; } if (++c.__fgN > 3) return;
     var ks = kids(c);
