@@ -628,7 +628,7 @@ def('s5',{n:'5 · الكروم',eyebrow:'المحطة 5 · ركن الألوان
 
 /* ================= S6: العامل المحفز ================= */
 def('s6',{n:'6 · العامل المحفز',eyebrow:'المحطة 6 · ورشة التسريع · الكتاب صفحة 193',title:'مجموعة البلاتين والعامل المحفز',goal:'عرّف العامل المحفز، وعدّد ثلاث مواد تُستخدم العناصر الانتقالية عوامل مساعدة في إنتاجها.',plan:6,core:1,icon:tIcon('Pt'),
- body:`<div class="two"><div class="card"><p class="step-text">ونجد أيضًا أنّ عناصر الروثينيوم والروديوم والبلاديوم والأوزميوم والإريديوم والتي تُسمّى أحيانًا <b>مجموعة البلاتين</b>؛ لها صفات متشابهة، فهي لا تتحد بسهولة مع العناصر الأخرى، وتُستخدم في التفاعلات الكيميائية بوصفها عوامل مساعدة.</p><p class="def"><b>العامل المحفز (المساعد) Catalyst:</b> مادة تعمل على زيادة سرعة التفاعل دون أن تتغير.</p><p class="step-text">ومن العناصر الانتقالية الأخرى التي تعمل بوصفها عوامل مساعدة النيكل والكوبالت والخارصين. وتُستخدم العناصر الانتقالية بوصفها عوامل مساعدة في إنتاج المواد الإلكترونية والاستهلاكية والبلاستيك والأدوية.</p>${fig('s17_98e31e49','العامل المحفز يدخل التفاعل ويخرج منه دون أن يتغير',380)}</div>
+ body:`<div class="two"><div class="card"><p class="step-text">ونجد أيضًا أنّ عناصر الروثينيوم والروديوم والبلاديوم والأوزميوم والإريديوم والتي تُسمّى أحيانًا <b>مجموعة البلاتين</b>؛ لها صفات متشابهة، فهي لا تتحد بسهولة مع العناصر الأخرى، وتُستخدم في التفاعلات الكيميائية بوصفها عوامل مساعدة.</p><p class="def"><b>العامل المحفز (المساعد) Catalyst:</b> مادة تعمل على زيادة سرعة التفاعل دون أن تتغير.</p><p class="step-text">ومن العناصر الانتقالية الأخرى التي تعمل بوصفها عوامل مساعدة النيكل والكوبالت والخارصين. وتُستخدم العناصر الانتقالية بوصفها عوامل مساعدة في إنتاج المواد الإلكترونية والاستهلاكية والبلاستيك والأدوية.</p><figure class="c6-fig" style="max-width:720px;text-align:center;margin:10px auto 0"><canvas class="cat-anim" width="760" height="440" style="width:100%;height:auto;border-radius:14px;background:#f8fafc" role="img" aria-label="صورة متحركة لدور العامل المحفز"></canvas><figcaption class="step-text">العامل المحفز يدخل التفاعل ويخرج منه دون أن يتغير</figcaption></figure></div>
   <div class="card"><h3>سؤال: عرّف العامل المحفز</h3><div id="s6q1"></div><h3 class="mt">تُستخدم العناصر الانتقالية بوصفها عوامل مساعدة في إنتاج الكثير من المواد. عدّد ثلاثة منها:</h3><div id="s6m"></div></div></div>`,
  init(){let n=0;const c=()=>{if(++n>=2)G.complete('s6');};
   mcq($('#s6q1'),{q:'العامل المحفز:',o:['مادة تزيد سرعة التفاعل دون أن تتغير','مادة تبطئ التفاعل وتُستهلك','مادة ناتجة من التفاعل','مادة مشعة'],a:0},'s6',c);
@@ -771,3 +771,43 @@ K.boot({chapter:'الفصل السادس: الجدول الدوري',chapterShor
 $$('.top h1').forEach(h=>h.dataset.sym='Fe');
 })();
 
+
+/* ===== صورة متحركة: دور العامل المحفز (تعمل على كل canvas.cat-anim الظاهرة) ===== */
+(function(){
+ var T0=performance.now(),CY=9;
+ function E(t){t=Math.max(0,Math.min(1,t));return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+ function L(a,b,t){return a+(b-a)*t}
+ function draw(cv,t){var x=cv.getContext('2d'),W=cv.width,H=cv.height,f=(getComputedStyle(document.body).fontFamily||'sans-serif');
+  x.clearRect(0,0,W,H);x.fillStyle='#f8fafc';x.fillRect(0,0,W,H);
+  var u=t%CY;
+  // مواقع: أ (أسود) ب (أحمر) والعامل (ذهبي) في الوسط
+  var cx=380,cy=250,ax,ay,bx,by,ph,cap;
+  if(u<1.6){ph=0;var k=E(u/1.6);ax=L(110,150,k);ay=L(150,170,k);bx=L(650,610,k);by=L(150,170,k);cap='مادتان متفاعلتان تقتربان ببطء'}
+  else if(u<3.4){ph=1;var k=E((u-1.6)/1.6);ax=L(150,cx-62,k);ay=L(170,cy-8,k);bx=L(610,cx+62,k);by=L(170,cy-8,k);cap='ترتبطان بسطح العامل المحفز'}
+  else if(u<5){ph=2;var k=E((u-3.4)/1.2);ax=L(cx-62,cx-27,k);ay=cy-8;bx=L(cx+62,cx+27,k);by=cy-8;cap='يسهّل العامل المحفز التفاعل فيتكوّن الناتج بسرعة'}
+  else if(u<7.2){ph=3;var k=E((u-5)/1.8);ax=cx-27;ay=L(cy-8,95,k);bx=cx+27;by=ay;ax+=L(0,-150,k);bx+=L(0,-150,k);cap='يخرج الناتج ويبقى العامل المحفز كما هو'}
+  else{ph=4;ax=bx=-999;cap='يُستخدم العامل المحفز مرة أخرى دون أن يُستهلك'}
+  // سطح العامل المحفز
+  var glow=ph>=3?(0.5+0.5*Math.sin(u*6)):0;
+  x.save();x.shadowColor='rgba(234,179,8,'+(0.35+0.4*glow)+')';x.shadowBlur=18+24*glow;
+  var g=x.createLinearGradient(0,cy+20,0,cy+90);g.addColorStop(0,'#facc15');g.addColorStop(1,'#ca8a04');x.fillStyle=g;
+  x.beginPath();x.roundRect?x.roundRect(cx-150,cy+22,300,64,18):x.rect(cx-150,cy+22,300,64);x.fill();x.restore();
+  for(var i=0;i<7;i++){x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.arc(cx-120+i*40,cy+40,6,0,7);x.fill()}
+  x.fillStyle='#713f12';x.font='700 30px '+f;x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText('العامل المحفز',cx,cy+68);
+  if(ph>=3){x.fillStyle='#15803d';x.font='700 26px '+f;x.fillText('✓ لم يتغيّر',cx+235,cy+55)}
+  // الجزيئات
+  function ball(X,Y,c,lab){x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=10;x.fillStyle=c;x.beginPath();x.arc(X,Y,30,0,7);x.fill();x.restore();if(lab){x.fillStyle='#334155';x.font='700 24px '+f;x.fillText(lab,X,Y-52)}}
+  var bond=ph>=2?(ph==2?E((u-3.4)/1.2):1):0;
+  if(bond>0&&ax>-900){x.strokeStyle='rgba(51,65,85,'+bond+')';x.lineWidth=10;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke()}
+  if(ax>-900){ball(ax,ay,'#111827',ph<2?'مادة متفاعلة':'');ball(bx,by,'#dc2626',ph<2?'مادة متفاعلة':'');if(ph>=2){x.fillStyle='#334155';x.font='700 26px '+f;x.fillText('الناتج',(ax+bx)/2,ay-56)}}
+  // أسهم نحو العامل في المرحلة ١
+  if(ph==1){x.strokeStyle='rgba(100,116,139,.6)';x.lineWidth=4;x.setLineDash([8,8]);x.beginPath();x.moveTo(ax,ay+36);x.lineTo(cx-62,cy+18);x.moveTo(bx,by+36);x.lineTo(cx+62,cy+18);x.stroke();x.setLineDash([])}
+  // شريط الشرح
+  x.fillStyle='rgba(15,23,42,.85)';var w=Math.min(W-40,x.measureText(cap).width+60);x.font='700 28px '+f;w=Math.min(W-40,x.measureText(cap).width+60);
+  x.beginPath();x.roundRect?x.roundRect(W/2-w/2,H-62,w,48,24):x.rect(W/2-w/2,H-62,w,48);x.fill();x.fillStyle='#fff';x.fillText(cap,W/2,H-37);
+  // مؤشر المراحل
+  for(var i=0;i<5;i++){x.fillStyle=i==ph?'#ca8a04':'#cbd5e1';x.beginPath();x.arc(W/2+60-i*30,26,8,0,7);x.fill()}
+ }
+ function loop(){var t=(performance.now()-T0)/1000;document.querySelectorAll('canvas.cat-anim').forEach(function(cv){if(cv.offsetParent)draw(cv,t)});requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+})();
