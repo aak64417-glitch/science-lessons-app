@@ -212,7 +212,7 @@ SM.delta=function(x,t){var u=cyc(t,10),k=E1(u/.85),R=20+k*250;x.fillStyle='#8fae
 function CV(){return '<canvas class="vim" width="900" height="560"></canvas>'}
 function sim(){var a=arguments;return function(s){var f=$$('canvas',s).map(function(c,i){var x=c.getContext('2d');return function(t){SM[a[i]](x,t)}});return function(t){f.forEach(function(g){g(t)})}}}
 /* مشهد: لوحة متحركة + سؤال + كشف (+ صورة الكتاب) */
-function SC1(n2,k,re,h,ask,ans,o){o=o||{};var tx=vtxt(h,ask,ans);if(o.img)tx=tx.replace('<div class="vtx">','<div class="vtx"><div class="vhd"><div>').replace('</p>','</p></div><figure class="vbk">'+P(o.img,'','صورة من الكتاب')+'<figcaption>من الكتاب</figcaption></figure></div>');if(o.pick)tx=tx.replace('<p class="vans','<div class="vch">'+o.pick.map(function(p){return '<button class="chip">'+p+'</button>'}).join('')+'</div><p class="vans');
+function SC1(n2,k,re,h,ask,ans,o){o=o||{};var tx=vtxt(h,ask,ans);if(o.img)tx=tx.replace('<div class="vtx">','<div class="vtx"><div class="vhd"><div>').replace('</p>','</p></div><figure class="vbk'+(o.cap?' vbkc':'')+'">'+P(o.img,'','صورة من الكتاب')+'<figcaption>'+(o.cap||'من الكتاب')+'</figcaption></figure></div>');if(o.pick)tx=tx.replace('<p class="vans','<div class="vch">'+o.pick.map(function(p){return '<button class="chip">'+p+'</button>'}).join('')+'</div><p class="vans');
  return {n:n2,th:'t_'+k,re:re,fx:sim(k),html:'<div class="vpic vcn">'+CV()+'</div>'+tx,init:o.pick?function(x){$$('.vch .chip',x).forEach(function(c){c.onclick=function(){var ok=c.textContent===o.ok;if(ok)$$('.vch .chip',x).forEach(function(z){z.classList.remove('no')});c.classList.add(ok?'ok':'no');if(ok){$('.vans',x).classList.add('on');E.sfx.pop()}}})}:null}}
 function TRI(a){return '<div class="vseq">'+a.map(function(f,i){return '<div class="vcd">'+(f[2]||CV())+'<div class="vcp"><h3><span class="bkn">'+n(i+1)+'</span>'+f[0]+'</h3><p class="vs">'+f[1]+'</p></div></div>'}).join('<span class="var">←</span>')+'</div>'}
 /* ===== أسئلة التقييم: كل سؤال في مشهد بصورته، والمس الإجابة للتحقق ===== */
@@ -495,9 +495,9 @@ S(E.viz({id:'bk_water',title:'الماء وأثر التعرية',goal:'h5',page
  checks:[Q('تتكوّن الدلتا عندما:',['تنخفض سرعة النهر عند وصوله إلى بحر أو بحيرة فيرسّب حمولته','تزداد سرعة النهر','يتجمد النهر','تهب الرياح على الرمال'],0,'مثل دلتا نهر النيل.')],
  scenes:[
  SC1('الجريان السطحي','flow',/الجريان السطحي/,'الجريان السطحي','أيّ الماءين يحمل أحجارًا أكبر؟',['حركة الماء على سطح الأرض، وهو <b>عامل رئيس</b> في التعرية.','كلما زادت <b>سرعة الماء</b> زادت <b>مقدرته على حمل المواد</b>.']),
- {n:'طرائق الجريان',th:'t_gully',re:/صفائحي/,full:true,fx:sim('sheet','gully','river'),html:TRI([['الجريان الصفائحي','<b>طبقة رقيقة</b>، كالماء على سطح سيارة.'],['الجداول والأخاديد','<b>يتعمق</b> المجرى، وهي أقدر على التعرية.'],['الأنهار','<b>تحتّ</b> جانبًا و<b>ترسّب</b> على الآخر.']])},
+ {n:'طرائق الجريان',th:'t_gully',re:/صفائحي/,full:true,fx:sim('sheet','gully','river'),html:TRI([['الجريان الصفائحي','ماء يجري على المنحدر في <b>طبقة رقيقة</b>.'],['الجداول والأخاديد','يتجمّع الماء في <b>قنوات تتعمّق</b>، فيُعرّي أكثر.'],['الأنهار','ماء دائم الجريان <b>يحتّ</b> الصخور و<b>ينقلها</b>.']])},
  SC1('الوديان','canyon',/الأنهار التي/,'الأنهار تنحت الوديان','ماذا يفعل النهر السريع بالصخر؟',['الأنهار من <b>أهم عوامل الحتّ</b>، تقطع الصخور الصلبة.','تكوّن <b>وديانًا ضخمة</b> مع الزمن.'],{img:'p_river'}),
- SC1('الدلتا','delta',/الدلتا/,'الدلتا','ماذا يحدث للنهر عندما يصل إلى البحر؟',['<b>تنخفض سرعته</b> فيرسّب حمولته مكوّنًا <b>الدلتا</b>، مثل دلتا النيل.','تربتها من <b>أخصب</b> أنواع التربة.'],{img:'p_delta'}),
+ SC1('الدلتا','delta',/الدلتا/,'الدلتا','ماذا يحدث للنهر عندما يصل إلى البحر؟',['<b>تنخفض سرعته</b> فيرسّب حمولته مكوّنًا <b>الدلتا</b>، مثل دلتا النيل.','تربتها من <b>أخصب</b> أنواع التربة.'],{img:'p_delta',cap:'<b>الدلتا:</b> رواسب النهر عند وصوله إلى بحر أو بحيرة.'}),
  {n:'إزالة أم ترسيب؟',th:'p_delta',full:true,html:'<div class="vmap"><div class="card grow" style="display:flex;flex-direction:column;gap:8px;min-height:0"><h3>🗂 أين تُزال المواد؟ وأين تترسب؟</h3><div data-srt class="grow"></div></div><p class="vans vs">جميع عوامل التعرية <b>تنقل</b> الصخور والرسوبيات من مكان إلى آخر، فتشكّل سطح الأرض.</p></div>',init:function(x){E.sorter($('[data-srt]',x),{bins:['إزالة','ترسيب'],items:[['الوديان',0],['الأخاديد',0],['الدلتا',1],['الكثبان الرملية',1]],hint:'صنّف المظاهر.',onDone:function(){E.mark('h5',true)}})}}
  ]}));
 
@@ -508,13 +508,45 @@ S({id:'water',title:'حوض الجريان: من قطرة مطر إلى دلتا
  faq:[],checks:[Q('أيّ مما يلي يحدث حيث تترسب المواد؟',['الدلتا','الأخاديد','الوديان','الوادي على شكل U'],0,'الدلتا والكثبان.')],
  build:function(b){E.labLay(b,'<canvas class="sim grow" width="1000" height="500" data-c></canvas><div data-t></div>','<div data-tb></div><div class="row" style="gap:8px">'+img('p_river','height:120px','نهر يحتّ مجراه')+img('p_delta','height:120px','دلتا عند المصب')+'</div><div class="card g"><h3 style="font-size:21px">🤔 متى يحتّ النهر؟ ومتى يرسّب؟</h3><p style="font-size:19px">يحتّ الصخور عندما يجري بسرعة، ويرسّب حمولته عندما تنخفض سرعته عند بحر أو بحيرة.</p></div>',1.45);
   var c=$('[data-c]',b),m=-1,k=[0,0,0,0];var tb=K.table($('[data-tb]',b),['المرحلة','ماذا حدث؟'],WS.map(function(w){return [w[1],'']}));
-  var sim=K.sim(c,function(x,t,dt){if(m>=0)k[m]=Math.min(1,k[m]+dt*.18);x.fillStyle=K.tex(x,'#c9a46a','soil');x.fillRect(0,0,760,500);x.fillStyle='#2f7fb0';x.fillRect(760,0,240,500);K.T(x,'البحر',880,40,22,'#fff');
-    if(k[0]>0){x.fillStyle='rgba(90,160,216,'+(.16*k[0])+')';x.fillRect(0,0,760,500);x.fillStyle='rgba(255,255,255,'+(.12*k[0])+')';for(var w=0;w<12;w++)x.fillRect(0,30+w*40+Math.sin(t+w)*4,760,2)}
-    if(k[1]>0){x.strokeStyle='rgba(60,40,20,.55)';x.lineWidth=3+6*k[1];for(var j=0;j<6;j++){x.beginPath();x.moveTo(40+j*60,20);x.bezierCurveTo(200+j*40,120,300+j*20,200,420,250);x.stroke()}}
-    if(k[2]>0){x.strokeStyle='#7a5a32';x.lineWidth=40+30*k[2];x.beginPath();x.moveTo(420,250);x.bezierCurveTo(520,200,600,300,760,250);x.stroke();x.strokeStyle='#3a8cc0';x.lineWidth=24+10*k[2];x.stroke();if(k[2]>.4)K.pill(x,'وادٍ يتعمق بالحتّ',560,150,'#fffaf0','#5a4330',16)}
-    if(k[3]>0){x.fillStyle=K.tex(x,'#d6b47a','soil');x.beginPath();x.moveTo(760,215);x.quadraticCurveTo(760+180*k[3],180-60*k[3],760+200*k[3],250);x.quadraticCurveTo(760+180*k[3],320+60*k[3],760,285);x.closePath();x.fill();if(k[3]>.5)K.pill(x,'الدلتا',760+120*k[3],130,'#fffaf0','#5a4330',19)}
-    if(m===0||m===1){x.strokeStyle='rgba(70,130,200,.6)';x.lineWidth=2;for(var i=0;i<(m?90:40);i++){var px=(i*37)%760,py=(i*29+t*600)%500;x.beginPath();x.moveTo(px,py);x.lineTo(px-2,py+10);x.stroke()}}
-    if(m<0)K.pill(x,'منحدر من الرمل والتربة يميل نحو البحر · اختر أداة',380,40,'#fffaf0','#2f2416',18);
+  var sim=K.sim(c,function(x,t,dt){if(m>=0)k[m]=Math.min(1,k[m]+dt*.18);var q=m<0?0:k[m];
+    var arw=function(x1,y1,x2,y2,col,w){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();var a=Math.atan2(y2-y1,x2-x1),h=w*3;x.beginPath();x.moveTo(x2+Math.cos(a)*h*.6,y2+Math.sin(a)*h*.6);x.lineTo(x2-Math.cos(a-.6)*h,y2-Math.sin(a-.6)*h);x.lineTo(x2-Math.cos(a+.6)*h,y2-Math.sin(a+.6)*h);x.closePath();x.fill()};
+    var rain=function(n,len,al){x.strokeStyle='rgba(40,110,190,'+al+')';x.lineWidth=2.5;for(var i=0;i<n;i++){var px=(i*53)%1000,py=(i*31+t*(len*45))%520-20;x.beginPath();x.moveTo(px,py);x.lineTo(px-3,py+len);x.stroke()}};
+    var sky=function(){var g=x.createLinearGradient(0,0,0,500);g.addColorStop(0,'#9fcbe8');g.addColorStop(1,'#e6f2fa');x.fillStyle=g;x.fillRect(0,0,1000,500)};
+    var cap=function(s){K.pill(x,s,500,34,'#8f3a20','#fff',24)};
+    if(m<=0){/* ١) مطر خفيف: مقطع جانبي لمنحدر تغطيه طبقة رقيقة من الماء */
+      sky();var Y=function(px){return 150+px*.27};x.fillStyle=K.tex(x,'#b88d58','soil');x.beginPath();x.moveTo(0,Y(0));x.lineTo(1000,Y(1000));x.lineTo(1000,500);x.lineTo(0,500);x.closePath();x.fill();
+      x.strokeStyle='#6b4a28';x.lineWidth=5;x.beginPath();x.moveTo(0,Y(0));x.lineTo(1000,Y(1000));x.stroke();
+      if(m===0){var th=4+10*q;x.fillStyle='rgba(40,125,205,.85)';x.beginPath();x.moveTo(0,Y(0)-th);x.lineTo(1000,Y(1000)-th);x.lineTo(1000,Y(1000));x.lineTo(0,Y(0));x.closePath();x.fill();
+        x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;for(var i=0;i<14;i++){var px=((i*80+t*90)%1080)-40;x.beginPath();x.moveTo(px,Y(px)-th*.55);x.lineTo(px+34,Y(px+34)-th*.55);x.stroke()}
+        rain(45,14,.55);arw(250,Y(250)-60,430,Y(430)-60,'#1f5f9a',6);K.pill(x,'يجري الماء على المنحدر كله',330,Y(330)-110,'#fffaf0','#1f5f9a',22);
+        if(q>.35){x.strokeStyle='#8f3a20';x.lineWidth=3;x.beginPath();x.moveTo(700,Y(700)-th);x.lineTo(700,Y(700)+70);x.stroke();K.pill(x,'طبقة رقيقة من الماء = جريان صفائحي',700,Y(700)+100,'#fffaf0','#8f3a20',24)}
+        cap('١ · مطر خفيف على المنحدر')}
+      else K.pill(x,'منحدر من التربة يميل نحو البحر · ابدأ بالمطر الخفيف',500,60,'#fffaf0','#2f2416',22)}
+    else if(m===1){/* ٢) مطر غزير: منظر علوي لجداول وأخاديد تتجمع وتتعمق */
+      x.fillStyle=K.tex(x,'#c49a62','soil');x.fillRect(0,0,1000,500);
+      var P=[[[60,70],[200,140],[330,200],[480,270]],[[190,30],[260,120],[360,190],[480,270]],[[360,40],[390,130],[430,200],[480,270]],[[560,50],[540,130],[510,200],[480,270]],[[80,420],[230,380],[360,320],[480,270]],[[480,270],[620,300],[760,330],[960,360]]];
+      P.forEach(function(p,j){var main=j===5,w=(main?14:6)+(main?26:14)*q;x.lineCap='round';x.strokeStyle='#5b3d1e';x.lineWidth=w+8;x.beginPath();x.moveTo(p[0][0],p[0][1]);x.bezierCurveTo(p[1][0],p[1][1],p[2][0],p[2][1],p[3][0],p[3][1]);x.stroke();x.strokeStyle='#3a8fd0';x.lineWidth=w;x.stroke();
+        x.fillStyle='#fff';for(var i=0;i<5;i++){var u=((t*.35+i/5+j*.13)%1),a=1-u,X=a*a*a*p[0][0]+3*a*a*u*p[1][0]+3*a*u*u*p[2][0]+u*u*u*p[3][0],Yy=a*a*a*p[0][1]+3*a*a*u*p[1][1]+3*a*u*u*p[2][1]+u*u*u*p[3][1];x.beginPath();x.arc(X,Yy,3.5,0,7);x.fill()}});
+      rain(130,22,.6);
+      K.rr(x,700,360,280,130,14);x.fillStyle='#fffaf0';x.fill();var d=12+55*q;x.fillStyle=K.tex(x,'#b88d58','soil');x.beginPath();x.moveTo(715,395);x.lineTo(800,395);x.lineTo(840,395+d);x.lineTo(880,395);x.lineTo(965,395);x.lineTo(965,478);x.lineTo(715,478);x.closePath();x.fill();x.fillStyle='#3a8fd0';x.beginPath();x.moveTo(832,395+d-12);x.lineTo(848,395+d-12);x.lineTo(840,395+d);x.closePath();x.fill();K.T(x,'مقطع: الأخدود يتعمّق',840,378,19,'#5a4330');
+      if(q>.35)K.pill(x,'يتجمّع الماء في جداول وأخاديد تتعمّق',300,460,'#fffaf0','#8f3a20',23);cap('٢ · مطر غزير')}
+    else if(m===2){/* ٣) نهر دائم: مقطع عرضي لوادٍ يتعمّق بالحتّ */
+      sky();var dep=60+250*q,hw=120+260*q,top=110,cx=500;var L3=['#c9a46a','#a87d4c','#8a6440','#6f5036'];
+      L3.forEach(function(col,i){x.fillStyle=col;x.fillRect(0,top+i*100,1000,100)});x.fillStyle='#6f5036';x.fillRect(0,top+400,1000,100);
+      x.fillStyle='#b4d6ec';x.beginPath();x.moveTo(cx-hw,top);x.lineTo(cx-22,top+dep);x.lineTo(cx+22,top+dep);x.lineTo(cx+hw,top);x.closePath();var g=x.createLinearGradient(0,0,0,top);x.fill();
+      x.fillStyle='#2f86c8';x.beginPath();x.moveTo(cx-48,top+dep-32);x.lineTo(cx+48,top+dep-32);x.lineTo(cx+22,top+dep);x.lineTo(cx-22,top+dep);x.closePath();x.fill();
+      x.strokeStyle='#4a3420';x.lineWidth=4;x.beginPath();x.moveTo(0,top);x.lineTo(cx-hw,top);x.lineTo(cx-22,top+dep);x.lineTo(cx+22,top+dep);x.lineTo(cx+hw,top);x.lineTo(1000,top);x.stroke();
+      x.fillStyle='#7a5a3a';for(var i=0;i<6;i++){var u=(t*.5+i/6)%1,sx=i%2?cx+hw*(1-u):cx-hw*(1-u),sy=top+dep*u-8;x.beginPath();x.arc(sx+(i%2?-10:10),sy,6,0,7);x.fill()}
+      arw(cx,top+dep-80,cx,top+dep+30,'#8f3a20',6);K.pill(x,'النهر يحتّ قاعه',cx+190,top+dep-10,'#fffaf0','#8f3a20',22);
+      if(q>.35)K.pill(x,'يتكوّن وادٍ يتعمّق مع الزمن',cx,top+dep+75>470?470:top+dep+75,'#fffaf0','#1f5f9a',24);cap('٣ · نهر دائم الجريان')}
+    else{/* ٤) الدلتا: منظر علوي لنهر يصل إلى البحر فتنخفض سرعته ويرسّب */
+      x.fillStyle=K.tex(x,'#8fae62','soil');x.fillRect(0,0,600,500);var sg=x.createLinearGradient(600,0,1000,0);sg.addColorStop(0,'#4f9ad6');sg.addColorStop(1,'#2a6fa8');x.fillStyle=sg;x.fillRect(600,0,400,500);
+      var R=40+250*q;x.fillStyle=K.tex(x,'#d9b77c','soil');x.beginPath();x.moveTo(600,250-30);for(var a=-1.2;a<=1.21;a+=.1){var rr=R*(1+.12*Math.sin(a*7));x.lineTo(600+Math.cos(a)*rr,250+Math.sin(a)*rr)}x.lineTo(600,250+30);x.closePath();x.fill();
+      x.strokeStyle='#3f93d1';x.lineWidth=9;x.lineCap='round';[-0.7,0,0.7].forEach(function(a){x.beginPath();x.moveTo(600,250);x.lineTo(600+Math.cos(a)*R*.95,250+Math.sin(a)*R*.95);x.stroke()});
+      x.strokeStyle='#3a8fd0';x.lineWidth=46;x.beginPath();x.moveTo(0,240);x.bezierCurveTo(200,170,380,320,600,250);x.stroke();
+      x.fillStyle='#6b4a28';for(var i=0;i<14;i++){var u=(t*.25+i/14)%1,sp=u<.75?u/.75:1,X=sp*600,Yy=240+Math.sin(sp*6+i)*8;if(u>=.75){var a=(i%5-2)*.3,r2=(u-.75)/.25*R*.9;X=600+Math.cos(a)*r2;Yy=250+Math.sin(a)*r2}x.beginPath();x.arc(X,Yy,4,0,7);x.fill()}
+      arw(60,150,260,150,'#1f5f9a',9);K.T(x,'سريع',160,118,24,'#1f5f9a');arw(470,150,540,150,'#1f5f9a',4);K.T(x,'تنخفض السرعة',505,118,22,'#1f5f9a');
+      K.T(x,'البحر',900,60,26,'#fff');if(q>.35)K.pill(x,'الدلتا: يترسّب ما يحمله النهر',600+R*.55,430,'#fffaf0','#8f3a20',23);cap('٤ · يصل النهر إلى البحر')}
     if(m>=0&&k[m]>=1&&!tb.has(m)){tb.fill(m,[WS[m][2]]);E.sfx.ok();if(tb.count()===4)E.mark('h5',true)}});
   K.tools($('[data-t]',b),WS.map(function(w){return [w[0],w[1]]}),function(i,bt){if(i>0&&!tb.has(i-1)){E.toast('اتبعوا المراحل بالترتيب');E.sfx.no();return}m=i;bt.classList.add('on');E.sfx.page()});
   return {enter:function(){sim.start()},leave:function(){sim.stop()}}}});
