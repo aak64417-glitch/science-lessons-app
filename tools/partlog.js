@@ -333,8 +333,21 @@
     else if ((x = el.closest('.stu-win')) && x.querySelector('.stu-row')) x.querySelector('.stu-row').appendChild(b);
     else if (el.id === 'nm' && el.parentElement.querySelector('.sgacts')) { x = el.parentElement.querySelector('.sgacts'); x.parentNode.insertBefore(b, x); }
     else if (el.id === 'stuN') el.parentNode.insertBefore(b, el.nextSibling);
-    else { D.querySelectorAll('.prtok.fl').forEach(function (z) { z.remove(); }); b.classList.add('fl'); var t = D.createElement('b'); t.textContent = f.nm; b.insertBefore(t, b.firstChild); (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); }
+    else { D.querySelectorAll('.prtok.fl').forEach(function (z) { z.remove(); }); b.classList.add('fl'); var t = D.createElement('b'); t.textContent = f.nm; b.insertBefore(t, b.firstChild); (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); later(b); }
     chips.push({ el: el, b: b, nm: f.nm, t: Date.now() });
+  }
+  /* الشريط العائم لا يظهر لحظة اختيار الاسم فيغطي خيارات السؤال، بل بعد أن يجيب الطالب
+     (أول لمسة على السؤال نفسه: خيار، كشف الحل، تحقّق…)؛ لمسات اختيار الطالب والتنقل لا تُظهره */
+  var NOSHOW = '[data-stu],.stu-row,.stu-win,.qpbar,.stu-badge,select,.prtok,#prtHost,.ctl,.bot,footer,header,.tool,[data-pv],[data-nx]';
+  function later(b) {
+    b.style.display = 'none';
+    var h = function (ev) {
+      if (!b.isConnected) { D.removeEventListener('click', h, true); return; }
+      var t = ev.target; if (!t || !t.closest || t.closest(NOSHOW)) return;
+      D.removeEventListener('click', h, true);
+      setTimeout(function () { if (b.isConnected) b.style.display = ''; }, 700);
+    };
+    D.addEventListener('click', h, true);
   }
   /* أدوات تكتب الاسم مرة واحدة بلا دوران: نتيجة عجلة الأسماء والقرعة، وبطاقة «يجيب الآن» */
   function fixedName(node) {
@@ -389,7 +402,7 @@
     var b = btn.querySelector('b'), v = n(s); if (b && b.textContent !== v) b.textContent = v;
   }
   var css = D.createElement('style');
-  css.textContent = '.prtok{display:inline-flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 6px;direction:rtl}.prtok button,.qpbar .prtok button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;color:#fff;background:#15803d;box-shadow:0 3px 0 #14532d;width:auto;height:auto}.prtok button.x,.qpbar .prtok button.x{background:#b91c1c;box-shadow:0 3px 0 #7f1d1d}.prtok button:disabled{opacity:.8;cursor:default}.prtok.fl{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#fffdf7;border:2px solid #0f766e;border-radius:18px;padding:8px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);margin:0;color:#1f2937;font-size:20px}' +
+  css.textContent = '.prtok{display:inline-flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 6px;direction:rtl}.prtok button,.qpbar .prtok button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;color:#fff;background:#15803d;box-shadow:0 3px 0 #14532d;width:auto;height:auto}.prtok button.x,.qpbar .prtok button.x{background:#b91c1c;box-shadow:0 3px 0 #7f1d1d}.prtok button:disabled{opacity:.8;cursor:default}.prtok.fl{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#fffdf7;border:2px solid #0f766e;border-radius:18px;padding:8px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);margin:0;color:#1f2937;font-size:20px}.prtok.fl{flex-wrap:nowrap;white-space:nowrap;bottom:70px;padding:6px 12px;font-size:18px}.prtok.fl button{padding:6px 14px;font-size:17px}' +
     '.prtb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0b4f4a;white-space:nowrap}.prtb b{background:#fff;color:#0f766e;border-radius:99px;padding:0 8px;font-size:15px}.prtb.pp{animation:prtP .6s}@keyframes prtP{40%{transform:scale(1.18)}}' +
     '.ctl .prtb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center;position:relative}.ctl .prtb::before{content:"📊";font-size:22px}.ctl .prtb b{position:absolute;top:-6px;left:-6px;font-size:12px;padding:0 5px}' +
     'header.top .prtb{font-size:15px;padding:6px 10px;flex:0 0 auto}';
