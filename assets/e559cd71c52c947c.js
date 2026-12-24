@@ -298,7 +298,7 @@ E.stuStrip=function(el,after){var C=E.classes(),ks=Object.keys(C).sort(function(
   if(!ks.length){el.innerHTML='';after&&after(null);return {get:function(){return null},spin:function(cb){cb&&cb(null)}}}
   el.innerHTML='<div class="stus"><span class="stul">🎲 من يجيب؟</span><select class="stuc">'+ks.map(function(k){return '<option value="'+E.esc(k)+'"'+(k===E.curClass()?' selected':'')+'>'+clsLabel(k)+'</option>'}).join('')+'</select><b class="stun">—</b><button class="btn sm w stur">🎲 طالب آخر</button></div>';
   var nm=$('.stun',el);
-  function spin(cb){var nx=E.pick(),L=nx&&nx.show||C[E.curClass()]||[],t=0;nm.classList.add('spin');var iv=setInterval(function(){nm.textContent=L[Math.floor(Math.random()*L.length)]||'—';E.sfx.tick();if(++t>12){clearInterval(iv);cur=nx;nm.textContent=cur?cur.name:'—';nm.classList.remove('spin');E.sfx.ok();cb&&cb(cur)}},65)}
+  function spin(cb){/* لا يُختار أحد لشاشة لم تُعرض بعد (تُبنى الشاشات كلها عند فتح الدرس) حتى لا يضيع دوره */var sc=el.closest('.scr');if((sc&&!sc.classList.contains('on'))||(!sc&&!el.closest('#mod')))return;if(nm.classList.contains('spin'))return;var nx=E.pick(),L=nx&&nx.show||C[E.curClass()]||[],t=0;nm.classList.add('spin');var iv=setInterval(function(){nm.textContent=L[Math.floor(Math.random()*L.length)]||'—';E.sfx.tick();if(++t>12){clearInterval(iv);cur=nx;nm.textContent=cur?cur.name:'—';nm.classList.remove('spin');E.sfx.ok();cb&&cb(cur)}},65)}
   $('.stuc',el).onchange=function(){E.setClass(this.value);spin(after)};$('.stur',el).onclick=function(){spin(after)};
   return {get:function(){return cur},spin:spin}};
 function checkModal(auto){var s=LS.screens[IDX],qs=s.checks||[];if(!qs.length)return;var k=0;

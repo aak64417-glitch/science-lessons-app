@@ -141,12 +141,10 @@
     nw.forEach(function (x) { if (!x.m) added.push(x); });
     return { N: N, D: D, od: od, map: map, added: added, gone: gone, k: map.length + added.length + gone.length, grades: grades };
   }
-  /* ===== 🎯 أولوية الاختيار في «تحقّق من فهمك» وعجلة الأسماء والأعواد و«من يجيب؟» =====
-     «سجل المتابعة» يرسل درجة المشاركة (من ١٠) لكل طالب في كل فترة إلى الصندوق الخاص، ومنها:
-     • من أكمل ١٠ من ١٠ في الفترة المختارة لا يظهر اسمه.   • الاختيار عشوائي بين الأقل مشاركة ممن لم يُختاروا اليوم.
-     • من شارك اليوم أو اختير اليوم يتأخر دوره.   • ما اعتُمد هنا ولم يرصده السجل بعد يُضاف تقديرًا.
-     إن لم تصل درجات السجل يُعتمد على مشاركات هذا الجهاز. لا تُعرض الدرجات على الشاشة. */
-  var SIN = 'durus-score-in', PKD = 'durus-picked', SM = null, PM = null;
+  /* ===== 🎯 الدور العادل في «تحقّق من فهمك» وعجلة الأسماء والأعواد و«من يجيب؟» =====
+     لكل فصل «دورة» واحدة مشتركة بين كل الدروس والأدوات: يُختار عشوائيًّا ممن لم يأتِ دوره بعد، ولا يتكرر اسم حتى يُختار كل طلاب الفصل،
+     ثم تبدأ دورة جديدة. الجميع متساوون مهما كانت درجاتهم. تُحفظ الدورة على الجهاز وتُستكمل في الحصة التالية. */
+  var SIN = 'durus-score-in', RND = 'durus-round', SM = null, RM = null;
   function dstr(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function ck(c) { return kz(c).replace(/\s/g, ''); }
   function sin() {
@@ -169,45 +167,31 @@
     ldb(function (d) { try { d.transaction('kv', 'readwrite').objectStore('kv').put(t, 'scores-in'); } catch (e) { } });
     if (panelOpen && edit == null) render();
   }
-  /* [وقت الإرسال، عدد الخانات ف١، ف٢، ثم الدرجات: ف١/١، ف١/٢، ف٢/١، ف٢/٢] */
-  function scoreRow(c, nm) {
-    /* اسم واحد بأكثر من كتابة في السجل: تُعتمد الأحدث، فلا تبقى درجة قديمة لكتابة صُحّحت */
-    var C = sin().c, T = C[c] || {}, sq = NORM(nm).replace(/ /g, '');
-    var k = toks(nm), g = c.split('/')[1], look = function (t) { var A = [], B = []; Object.keys(t).forEach(function (x) { var v = x === nm || NORM(x).replace(/ /g, '') === sq ? 2 : same(toks(x), k); if (v === 2) A.push(t[x]); else if (v) B.push(t[x]); }); return A.length ? A.sort(function (a, b) { return b[0] - a[0]; })[0] : B.length === 1 ? B[0] : null; };
-    var r = look(T); if (r) return r;
-    var H = []; Object.keys(C).forEach(function (x) { if (x !== c && x.split('/')[1] === g) { var h = look(C[x]); if (h) H.push(h); } }); return H.length === 1 ? H[0] : null;
+  /* الدورة: { t: وقت آخر تغيير، c: { الفصل: { u: [من جاء دورهم]، l: آخر اسم، k: رقم الدورة } } } */
+  function rounds() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(RND) || 'null'); } catch (e) { }
+    if (o && o.c && (!RM || o.t > RM.t)) RM = o; return RM || (RM = { t: 0, c: {} });
   }
-  function picked() { var d = today(); if (!PM || PM.d !== d) { try { PM = JSON.parse(localStorage.getItem(PKD) || 'null'); } catch (e) { } if (!PM || PM.d !== d) PM = { d: d, c: {} }; } return PM; }
-  function ranks(cls, list) {
-    var o = load(), td = today(), t = term(), c = ck(cls), K = Object.keys(TERMS), known = 0, pk = picked().c[c] || {};
-    var raw = list.map(function (nm) { return scoreRow(c, nm); });
-    if (!t) { K.forEach(function (k, i) { if (raw.some(function (r) { return r && r[3 + i] > 0; })) t = k; }); t = t || K[0]; }
-    var ti = K.indexOf(t), days = Object.keys(o.days), key = cls; Object.keys(roster().classes || {}).forEach(function (x) { if (ck(x) === c) key = x; });
-    var R = list.map(function (nm, i) {
-      var r = raw[i], cols = r && r[1 + (ti >> 1)] || 10, s = r ? r[3 + ti] : 0, at = r ? dstr(r[0] * 1000) : '', now = 0; if (r) known++;
-      days.forEach(function (d) { if (r && d !== td && d <= at) return; var e = ((o.days[d] || {})[key] || {})[nm]; if (!e || !e.n || (e.t && e.t !== t)) return; s += 10 / cols; if (d === td) now = 1; });
-      return { nm: nm, s: s, k: !!r, now: now, p: pk[nm] || 0 };
-    });
-    /* طالب في الكشف ولم نجد درجته: يُعامل كمتوسط فصله، لا كأضعفهم */
-    if (known) { var A = R.filter(function (x) { return x.k; }), av = A.reduce(function (a, x) { return a + x.s; }, 0) / A.length; R.forEach(function (x) { if (!x.k) x.s = Math.min(9, av + x.s); }); }
-    R.forEach(function (x) { x.done = x.s >= 9.99; x.miss = !!known && !x.k; }); return { R: R, known: known, t: t };
+  rd('round', function (o) { if (o && o.c && o.t > rounds().t) RM = o; });
+  function saveRounds() {
+    RM.t = Date.now(); var t = JSON.stringify(RM); try { localStorage.setItem(RND, t); } catch (e) { }
+    ldb(function (d) { try { d.transaction('kv', 'readwrite').objectStore('kv').put(t, 'round'); } catch (e) { } });
   }
-  /* الأسماء المسموح ظهورها (دون من أكمل ١٠)، بترتيبها؛ وإن أكمل الفصل كله تعود الأسماء كلها */
-  window.durusEligible = function (cls, list) {
-    list = list || []; var E = list.length ? ranks(cls, list).R.filter(function (x) { return !x.done; }).map(function (x) { return x.nm; }) : []; return E.length ? E : list.slice();
-  };
+  function clsNames(c, list) { var C = roster().classes || {}, A = null; Object.keys(C).forEach(function (k) { if (ck(k) === c && (C[k] || []).length) A = C[k]; }); return A && list.every(function (x) { return A.indexOf(x) >= 0; }) ? A : list; }
+  function round(cls, list) {
+    var M = rounds(), c = ck(cls), T = M.c[c] || (M.c[c] = { u: [], l: '', k: 1 }), all = clsNames(c, list);
+    return { T: T, all: all, left: all.filter(function (x) { return T.u.indexOf(x) < 0; }) };
+  }
+  window.durusEligible = function (cls, list) { return (list || []).slice(); };   // كل الطلاب لهم فرصة، ولا يُستبعد أحد
   /* يعيد { pick: الاسم المختار، show: الأسماء التي تدور على الشاشة } */
   window.durusFocus = function (cls, list) {
     if (!list || !list.length) return null;
-    var Z = ranks(cls, list), R = Z.R, E = R.filter(function (x) { return !x.done; });
-    if (!Z.known) note('⚠ لم تصل درجات «سجل المتابعة» بعد، فقد يظهر اسم من أكمل درجاته.' + (link() ? ' افتح السجل دقيقة وهو متصل بالإنترنت.' : ' فعّل الربط من «📊 المشاركون».'));
-    if (!E.length) { E = R; note('✓ أكمل طلاب هذا الفصل كلهم ١٠ درجات، فالاختيار من الجميع.'); }   // الفصل كله أكمل: يُختار من الجميع
-    var rk = function (x) { return x.p + (x.now ? 1000 : 0) + (x.miss ? 1 : 0); }   /* من لم نجد درجته يتأخر دوره */, lo = Math.min.apply(null, E.map(rk));
-    var P = E.filter(function (x) { return rk(x) === lo; }).sort(function (a, b) { return a.s - b.s; });
-    var cut = P[Math.min(P.length, Math.max(4, Math.ceil(P.length / 3))) - 1].s + 0.001; P = P.filter(function (x) { return x.s <= cut; });
-    var w = P[Math.floor(Math.random() * P.length)].nm, M = picked(), c = ck(cls), T = M.c[c] = M.c[c] || {}; T[w] = (T[w] || 0) + 1;
-    try { localStorage.setItem(PKD, JSON.stringify(M)); } catch (e) { }
-    return { pick: w, show: E.map(function (x) { return x.nm; }) };
+    var X = round(cls, list), T = X.T;
+    if (!X.left.length) { T.u = []; T.k = (T.k || 1) + 1; }   // أخذ الجميع دورهم: دورة جديدة
+    var P = list.filter(function (x) { return T.u.indexOf(x) < 0; }); if (!P.length) P = list.slice();
+    if (P.length > 1) P = P.filter(function (x) { return x !== T.l; });   // لا يتتالى الاسم نفسه بين نهاية دورة وبداية أخرى
+    var w = P[Math.floor(Math.random() * P.length)]; if (T.u.indexOf(w) < 0) T.u.push(w); T.l = w; saveRounds();
+    return { pick: w, show: list.slice() };
   };
   /* تنبيه قصير للمعلم، مرة واحدة لكل رسالة في الدرس */
   var noted = {};
@@ -216,7 +200,7 @@
     b.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;max-width:86vw;background:#7c2d12;color:#fff;border-radius:14px;padding:10px 20px;font:700 19px/1.6 inherit;font-family:inherit;direction:rtl;box-shadow:0 8px 26px rgba(0,0,0,.35);cursor:pointer';
     b.onclick = function () { b.remove(); }; (D.fullscreenElement || D.body).appendChild(b); setTimeout(function () { b.remove(); }, 8000);
   }
-  function wipeIfNew() { if (Object.keys(fullRoster().classes || {}).length) return; SM = PM = null; try { localStorage.removeItem(SIN); localStorage.removeItem(PKD); } catch (e) { } ldb(function (d) { try { var o = d.transaction('kv', 'readwrite').objectStore('kv'); o.delete('scores-in'); o.delete('scores-local'); } catch (e) { } }); }   // سنة دراسية جديدة
+  function wipeIfNew() { if (Object.keys(fullRoster().classes || {}).length) return; SM = RM = null; try { localStorage.removeItem(SIN); localStorage.removeItem(RND); } catch (e) { } ldb(function (d) { try { var o = d.transaction('kv', 'readwrite').objectStore('kv'); o.delete('scores-in'); o.delete('round'); o.delete('scores-local'); } catch (e) { } }); }   // سنة دراسية جديدة
   setTimeout(wipeIfNew, 1500);
   setInterval(refresh, 60000);
   function applyRoster() {
@@ -503,9 +487,8 @@
     }
     /* أعداد فقط دون أسماء ولا درجات: اللوحة قد تظهر أمام الطلاب */
     function focusHTML() {
-      if (!names.length) return ''; var X = ranks(cls, names), k = X.R.filter(function (x) { return x.done; }).length, ms = X.R.filter(function (x) { return x.miss; });
-      return '<div class="tip">🎯 <b>أولوية اختيار الأسماء:</b> للأقل مشاركة في ' + TERMS[X.t] + '. المستبعَدون لاكتمال ١٠ درجات: <b>' + n(k) + '</b> من ' + n(names.length) + '.' +
-        (ms.length ? ' ⚠ لم نجد في السجل: ' + ms.slice(0, 12).map(function (x) { return esc(x.nm); }).join('، ') + ' (طابق كتابة الاسم).' : '') + (X.known ? ' ✓ درجات السجل وصلت.' : ' ⚠ لم تصل درجات السجل بعد، فالاختيار بحسب مشاركات هذا الجهاز. افتح «سجل المتابعة» دقيقة وهو متصل بالإنترنت.') + '</div>';
+      if (!names.length) return ''; var X = round(cls, names), d = X.all.length - X.left.length;
+      return '<div class="tip">🎯 <b>الدور العادل:</b> يُختار كل طالب مرة واحدة، ولا يتكرر اسم حتى يأخذ الجميع دورهم. جاء دور <b>' + n(d) + '</b> من ' + n(X.all.length) + '، وبقي <b>' + n(X.left.length) + '</b>. <button class="ul" data-nr>ابدأ الدورة من جديد</button></div>';
     }
     function rosterHTML() {
       var X = rosterDiff(false); if (!X.k) return '';
@@ -519,6 +502,7 @@
     }
     if ($('[data-rv]')) $('[data-rv]').onclick = function () { showDiff = !showDiff; render(); };
     if ($('[data-ra]')) $('[data-ra]').onclick = function () { if (!this.dataset.s) { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; return; } applyRoster(); };
+    if ($('[data-nr]')) $('[data-nr]').onclick = function () { if (!this.dataset.s) { this.dataset.s = 1; this.textContent = 'اضغط مرة أخرى للتأكيد'; return; } var T = round(cls, names).T; T.u = []; saveRounds(); render(); };
     if ($('[data-lk]')) $('[data-lk]').onclick = function () { setup = !setup; render(); };
     if ($('[data-li]')) $('[data-li]').oninput = function () {
       var l = decodeLink(this.value), m = $('[data-lm]'); if (!this.value.trim()) { m.textContent = ''; return; } if (!l) { m.textContent = 'الرمز غير مكتمل. انسخه من السجل كما هو.'; return; }
