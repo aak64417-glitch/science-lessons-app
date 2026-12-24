@@ -333,19 +333,25 @@
     else if ((x = el.closest('.stu-win')) && x.querySelector('.stu-row')) x.querySelector('.stu-row').appendChild(b);
     else if (el.id === 'nm' && el.parentElement.querySelector('.sgacts')) { x = el.parentElement.querySelector('.sgacts'); x.parentNode.insertBefore(b, x); }
     else if (el.id === 'stuN') el.parentNode.insertBefore(b, el.nextSibling);
-    else { D.querySelectorAll('.prtok.fl').forEach(function (z) { z.remove(); }); b.classList.add('fl'); var t = D.createElement('b'); t.textContent = f.nm; b.insertBefore(t, b.firstChild); (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); later(b); }
+    else { D.querySelectorAll('.prtok.fl').forEach(function (z) { z.remove(); }); b.classList.add('fl'); var t = D.createElement('b'); t.textContent = f.nm; b.insertBefore(t, b.firstChild); (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); later(b, el); }
     chips.push({ el: el, b: b, nm: f.nm, t: Date.now() });
   }
   /* الشريط العائم لا يظهر لحظة اختيار الاسم فيغطي خيارات السؤال، بل بعد أن يجيب الطالب
      (أول لمسة على السؤال نفسه: خيار، كشف الحل، تحقّق…)؛ لمسات اختيار الطالب والتنقل لا تُظهره */
   var NOSHOW = '[data-stu],.stu-row,.stu-win,.qpbar,.stu-badge,select,.prtok,#prtHost,.ctl,.bot,footer,header,.tool,[data-pv],[data-nx]';
-  function later(b) {
+  /* في دروس محرك المحطات: يوضع الشريط فوق وسط الشريط السفلي، فلا يغطي السؤال ولا تفسير الإجابة */
+  function dock(b, el) {
+    if (!el.closest('.stus')) return; var f = Array.prototype.filter.call(D.querySelectorAll('footer,.bot,.foot'), function (x) { return x.offsetWidth > innerWidth * 0.6; })[0]; if (!f) return;
+    var r = f.getBoundingClientRect(), h = b.offsetHeight; b.style.top = Math.max(r.top + 2, r.top + (r.height - h) / 2) + 'px'; b.style.bottom = 'auto';
+  }
+  function later(b, el) {
     b.style.display = 'none';
     var h = function (ev) {
       if (!b.isConnected) { D.removeEventListener('click', h, true); return; }
-      var t = ev.target; if (!t || !t.closest || t.closest(NOSHOW)) return;
+      var t = ev.target; if (!t || !t.closest) return; var bt = t.closest('button');
+      if (t.closest(NOSHOW) && !(bt && /كشف/.test(bt.textContent))) return;
       D.removeEventListener('click', h, true);
-      setTimeout(function () { if (b.isConnected) b.style.display = ''; }, 700);
+      setTimeout(function () { if (!b.isConnected) return; b.style.display = ''; dock(b, el); }, 700);
     };
     D.addEventListener('click', h, true);
   }
