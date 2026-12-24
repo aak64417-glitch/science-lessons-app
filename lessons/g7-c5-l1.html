@@ -1,4 +1,5 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0e6b6b"><title>المعادن – جواهر الأرض · الفصل الخامس</title><script src="../tools/tts-shim.js"></script><script src="../tools/namefix.js"></script><script src="../tools/gradeview.js"></script><style>@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(../assets/15a5836d9b4088c0.woff2) format("woff2")}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0e6b6b"><title>المعادن – جواهر الأرض · الفصل الخامس</title><script src="../tools/realtex.js"></script>
+<script src="../tools/tts-shim.js"></script><script src="../tools/namefix.js"></script><script src="../tools/gradeview.js"></script><style>@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(../assets/15a5836d9b4088c0.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(../assets/3fdd599eb7926b93.woff2) format("woff2")}
 @font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url(../assets/3fdd599eb7926b93.woff2) format("woff2")}
 @font-face{font-family:"Baloo Bhaijaan 2";font-weight:600;font-display:swap;src:url(../assets/42db99155c9a947e.woff2) format("woff2")}
@@ -245,7 +246,11 @@ var E=window.E,$=E.$,$$=E.$$,n=E.n,h=E.h;
 function mix(a,c,k){var p=function(x,i){return parseInt(x.substr(1+i*2,2),16)};var r=[0,1,2].map(function(i){return Math.round(p(a,i)+(p(c,i)-p(a,i))*k).toString(16).padStart(2,'0')});return '#'+r.join('')}
 E.mix=mix;
 /* رسم صخرة/عينة بلون وحبيبات */
-E.rock=function(o){o=o||{};var c=o.c||'#9a8f84',s=o.s||[],seed=o.seed||3,w=o.w||200,hh=o.h||150;
+var MN={ev0:'granite',ev1:'geode',ev2:'fluor',ga:'gold',gb:'gold2',stgold:'gold',stpyr:'pyrite',sthem:'hemat',gb_:'gabbro',lvobs:'obsid',lvpum:'pum',lvrhyo:'rhyo',lvbasalt:'basalt'};
+if(window.RX)RX.svg({'#7cc4e4':['water',.35],'#9fd3ea':['water',.4],'#e8dcc6':['lime',.3],'#d6ecf5':['ice',.35],'#5b4636':['soil',.3]});
+E.rock=function(o){o=o||{};var mn=MN[o.id==='gb'&&o.c==='#4a4744'?'gb_':o.id],ms='" alt="" style="display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(40,25,10,.35))';
+  if(mn)return '<img src="../assets/cine/m-'+mn+'.webp'+ms+'">';
+  if(o.id==='chm'){var lv=parseInt((o.c||'#808080').substr(1,2),16)/255;return '<img src="../assets/cine/m-basalt.webp'+ms+' brightness('+(.55+lv*1.75).toFixed(2)+') sepia('+(lv*.55).toFixed(2)+')">'}var c=o.c||'#9a8f84',s=o.s||[],seed=o.seed||3,w=o.w||200,hh=o.h||150;
   function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
   var pts=[],N=11;for(var i=0;i<N;i++){var a=i/N*Math.PI*2,r=.78+rnd()*.22;pts.push((w/2+Math.cos(a)*w*.46*r).toFixed(1)+','+(hh/2+Math.sin(a)*hh*.44*r).toFixed(1))}
   var g='';s.forEach(function(sp){for(var k=0;k<sp[1];k++){var x=w*.18+rnd()*w*.64,y=hh*.2+rnd()*hh*.6,z=sp[2]*(.6+rnd()*.8);g+=(sp[3]==='c'?'<circle cx="'+x+'" cy="'+y+'" r="'+z/2+'" fill="'+sp[0]+'"/>':'<rect x="'+x+'" y="'+y+'" width="'+z+'" height="'+z*.8+'" fill="'+sp[0]+'" transform="rotate('+(rnd()*90)+' '+x+' '+y+')"/>')}});
@@ -346,6 +351,6 @@ E.sumScreen=function(L,o){return {id:'sum',title:'الخلاصة وبطاقة ا
     '<div class="card g" style="padding:8px 14px"><h3 style="font-size:20px;margin-bottom:2px">🎟 بطاقة الخروج</h3><p style="font-size:16px;line-height:1.45"><b>٣</b> أشياء تعلّمتها اليوم.<br><b>٢</b> أريد معرفة المزيد عنهما.<br><b>١</b> سؤال ما زال لديّ (اسأل «أ. صخر» عنه!).</p></div></div>';
     $$('.tl',b).forEach(function(t){t.style.cssText='width:'+(crit.length>8?28:34)+'px;height:'+(crit.length>8?28:34)+'px;border-radius:50%;font-size:'+(crit.length>8?14:17)+'px;opacity:.35;flex:none';t.onclick=function(){$$('.tl',t.parentNode).forEach(function(z){z.style.opacity=.35});t.style.opacity=1;E.sfx.pop()}})}}};
 })();
-</script><script src="../assets/4059ee3095b7ac6b.js"></script><script>E.boot(window.LESSON);</script><script src="../tools/fitguard.js"></script><script>window.AUTOZOOM={target:'#main > .scr.on',box:'#main',max:1.35};</script><script src="../tools/autozoom.js"></script><script src="../tools/boxpager.js" defer></script><script src="../tools/spot.js"></script><script src="../tools/partlog.js"></script><script src="../pen.js" defer></script>
+</script><script src="../assets/947b5b1ebc0aafa6.js"></script><script>E.boot(window.LESSON);</script><script src="../tools/fitguard.js"></script><script>window.AUTOZOOM={target:'#main > .scr.on',box:'#main',max:1.35};</script><script src="../tools/autozoom.js"></script><script src="../tools/boxpager.js" defer></script><script src="../tools/spot.js"></script><script src="../tools/partlog.js"></script><script src="../pen.js" defer></script>
 <!--plus--><link rel="stylesheet" href="../tools/bold.css"><script src="../tools/cine/data.js"></script><script src="../tools/cine/scenes.js"></script><script src="../tools/cine.js"></script><script src="../tools/lessonplus.js"></script><!--/plus-->
 </body></html>
