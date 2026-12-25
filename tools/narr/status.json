@@ -1,69 +1,48 @@
 {
- "time": "2026-12-24 15:53:02 UTC",
+ "time": "2026-12-25 15:56:20 UTC",
  "key_present": true,
  "log": [
-  "✔ 1 مقطعًا (144 حرفًا): g9c5v2-hmsizw2",
-  "✔ 1 مقطعًا (97 حرفًا): g9c5v2-h1y3k6c1",
-  "✔ 1 مقطعًا (163 حرفًا): g9c5v2-h1hfcrtd",
-  "✔ 1 مقطعًا (214 حرفًا): g9c5v2-hdplcu5",
-  "✔ 8 مقطعًا (1376 حرفًا): g9c5v2-hudt93a، g9c5v2-h1prkacr، g9c5v2-h1srsg1j، g9c5v2-h1ue2isc، g9c5v2-h1s0025d، g9c5v2-h1ibawn6، g9c5v2-h1mdnbny، g9c5v2-ht765rv",
-  "✔ 8 مقطعًا (1301 حرفًا): g9c5v2-h1pmz2fm، g9c5v2-hgffpjx، g9c5v2-hgs2afd، g9c5v2-h8q085n، g9c5v2-h4gbgco، g9c5v2-h1fmdc5m، g9c5v2-hn6xgt9، g9c5v2-h5wpcde",
-  "✔ 8 مقطعًا (1345 حرفًا): cine/g7s2-c7-l1، cine/g7s2-c8-l1، cine/g7s2-c8-l2، cine/g7s2-c9-l1، cine/g7s2-c9-l2، cine/g7s2-c10-l1، cine/g7s2-c10-l2، cine/g7s2-c11-l1",
-  "✔ 9 مقطعًا (1387 حرفًا): cine/g7s2-c11-l2، cine/g7s2-c12-l1، cine/g7s2-c12-l2، cine/g7s2-c13-l1، cine/g7s2-c13-l2، cine/g9s2-c7-l1، cine/g9s2-c7-l2، cine/g9s2-c8-l1، cine/g9s2-c8-l2",
-  "✔ 9 مقطعًا (1417 حرفًا): cine/g9s2-c9-l1، cine/g9s2-c9-l2، cine/g9s2-c9-l3، cine/g9s2-c10-l1، cine/g9s2-c10-l2، cine/g9s2-c11-l1، cine/g9s2-c11-l2، cine/g9s2-c12-l1، cine/g9s2-c12-l2",
-  "المتبقي في الطابور: 1699 مقطعًا"
+  "✘ cine/g8-c1-l1، cine/g8-c1-l2، cine/g8-c2-l1، cine/g8-c2-l2، cine/g8-c3-l1، cine/g8-c3-l2، cine/g8-c3-l3، cine/g8-c4-l1: gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "✔ 1 مقطعًا (179 حرفًا): cine/g8-c1-l1",
+  "✔ 1 مقطعًا (147 حرفًا): cine/g8-c1-l2",
+  "✔ 1 مقطعًا (162 حرفًا): cine/g8-c2-l1",
+  "✔ 1 مقطعًا (157 حرفًا): cine/g8-c2-l2",
+  "✔ 1 مقطعًا (164 حرفًا): cine/g8-c3-l1",
+  "✔ 1 مقطعًا (162 حرفًا): cine/g8-c3-l2",
+  "✘ cine/g8-c3-l3: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h56m7s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
+  "المتبقي في الطابور: 1693 مقطعًا"
  ],
  "done": [
-  "g9c5v2-hmsizw2",
-  "g9c5v2-h1y3k6c1",
-  "g9c5v2-h1hfcrtd",
-  "g9c5v2-hdplcu5",
-  "g9c5v2-hudt93a",
-  "g9c5v2-h1prkacr",
-  "g9c5v2-h1srsg1j",
-  "g9c5v2-h1ue2isc",
-  "g9c5v2-h1s0025d",
-  "g9c5v2-h1ibawn6",
-  "g9c5v2-h1mdnbny",
-  "g9c5v2-ht765rv",
-  "g9c5v2-h1pmz2fm",
-  "g9c5v2-hgffpjx",
-  "g9c5v2-hgs2afd",
-  "g9c5v2-h8q085n",
-  "g9c5v2-h4gbgco",
-  "g9c5v2-h1fmdc5m",
-  "g9c5v2-hn6xgt9",
-  "g9c5v2-h5wpcde",
-  "cine/g7s2-c7-l1",
-  "cine/g7s2-c8-l1",
-  "cine/g7s2-c8-l2",
-  "cine/g7s2-c9-l1",
-  "cine/g7s2-c9-l2",
-  "cine/g7s2-c10-l1",
-  "cine/g7s2-c10-l2",
-  "cine/g7s2-c11-l1",
-  "cine/g7s2-c11-l2",
-  "cine/g7s2-c12-l1",
-  "cine/g7s2-c12-l2",
-  "cine/g7s2-c13-l1",
-  "cine/g7s2-c13-l2",
-  "cine/g9s2-c7-l1",
-  "cine/g9s2-c7-l2",
-  "cine/g9s2-c8-l1",
-  "cine/g9s2-c8-l2",
-  "cine/g9s2-c9-l1",
-  "cine/g9s2-c9-l2",
-  "cine/g9s2-c9-l3",
-  "cine/g9s2-c10-l1",
-  "cine/g9s2-c10-l2",
-  "cine/g9s2-c11-l1",
-  "cine/g9s2-c11-l2",
-  "cine/g9s2-c12-l1",
-  "cine/g9s2-c12-l2"
+  "cine/g8-c1-l1",
+  "cine/g8-c1-l2",
+  "cine/g8-c2-l1",
+  "cine/g8-c2-l2",
+  "cine/g8-c3-l1",
+  "cine/g8-c3-l2"
  ],
- "failed": [],
+ "failed": [
+  {
+   "items": [
+    "cine/g8-c1-l1",
+    "cine/g8-c1-l2",
+    "cine/g8-c2-l1",
+    "cine/g8-c2-l2",
+    "cine/g8-c3-l1",
+    "cine/g8-c3-l2",
+    "cine/g8-c3-l3",
+    "cine/g8-c4-l1"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  },
+  {
+   "items": [
+    "cine/g8-c3-l3"
+   ],
+   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h56m7s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
+  }
+ ],
  "request": {
   "mode": "queue"
  },
- "remaining": 1699
+ "remaining": 1693
 }
