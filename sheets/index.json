@@ -31,83 +31,103 @@
  },
  "g7-c1-l1": {
   "file": "sheets/g7-c1-l1.pdf",
-  "n": 39
+  "n": 39,
+  "sol": "sheets/g7-c1-l1-sol.pdf"
  },
  "g7-c1-l2": {
   "file": "sheets/g7-c1-l2.pdf",
-  "n": 23
+  "n": 23,
+  "sol": "sheets/g7-c1-l2-sol.pdf"
  },
  "g7-c1-l3": {
   "file": "sheets/g7-c1-l3.pdf",
-  "n": 27
+  "n": 27,
+  "sol": "sheets/g7-c1-l3-sol.pdf"
  },
  "g7-c2-l1": {
   "file": "sheets/g7-c2-l1.pdf",
-  "n": 19
+  "n": 19,
+  "sol": "sheets/g7-c2-l1-sol.pdf"
  },
  "g7-c2-l2": {
   "file": "sheets/g7-c2-l2.pdf",
-  "n": 20
+  "n": 20,
+  "sol": "sheets/g7-c2-l2-sol.pdf"
  },
  "g7-c2-l3": {
   "file": "sheets/g7-c2-l3.pdf",
-  "n": 19
+  "n": 19,
+  "sol": "sheets/g7-c2-l3-sol.pdf"
  },
  "g7-c3-l1": {
   "file": "sheets/g7-c3-l1.pdf",
-  "n": 28
+  "n": 28,
+  "sol": "sheets/g7-c3-l1-sol.pdf"
  },
  "g7-c3-l2": {
   "file": "sheets/g7-c3-l2.pdf",
-  "n": 26
+  "n": 26,
+  "sol": "sheets/g7-c3-l2-sol.pdf"
  },
  "g9-c1-l1": {
   "file": "sheets/g9-c1-l1.pdf",
-  "n": 27
+  "n": 27,
+  "sol": "sheets/g9-c1-l1-sol.pdf"
  },
  "g9-c1-l2": {
   "file": "sheets/g9-c1-l2.pdf",
-  "n": 32
+  "n": 32,
+  "sol": "sheets/g9-c1-l2-sol.pdf"
  },
  "g9-c1-l3": {
   "file": "sheets/g9-c1-l3.pdf",
-  "n": 28
+  "n": 28,
+  "sol": "sheets/g9-c1-l3-sol.pdf"
  },
  "g9-c2-l1": {
   "file": "sheets/g9-c2-l1.pdf",
-  "n": 37
+  "n": 37,
+  "sol": "sheets/g9-c2-l1-sol.pdf"
  },
  "g9-c2-l2": {
   "file": "sheets/g9-c2-l2.pdf",
-  "n": 25
+  "n": 25,
+  "sol": "sheets/g9-c2-l2-sol.pdf"
  },
  "g9-c2-l3": {
   "file": "sheets/g9-c2-l3.pdf",
-  "n": 32
+  "n": 32,
+  "sol": "sheets/g9-c2-l3-sol.pdf"
  },
  "g9-c3-l1": {
   "file": "sheets/g9-c3-l1.pdf",
-  "n": 20
+  "n": 20,
+  "sol": "sheets/g9-c3-l1-sol.pdf"
  },
  "g9-c3-l2": {
   "file": "sheets/g9-c3-l2.pdf",
-  "n": 25
+  "n": 25,
+  "sol": "sheets/g9-c3-l2-sol.pdf"
  },
  "g9-c4-l1": {
   "file": "sheets/g9-c4-l1.pdf",
-  "n": 22
+  "n": 22,
+  "sol": "sheets/g9-c4-l1-sol.pdf"
  },
  "g9-c4-l2": {
   "file": "sheets/g9-c4-l2.pdf",
-  "n": 23
+  "n": 23,
+  "sol": "sheets/g9-c4-l2-sol.pdf"
  },
  "g9-c5-l1": {
   "file": "sheets/g9-c5-l1.pdf",
-  "n": 46
+  "n": 46,
+  "sol": "sheets/g9-c5-l1-sol.pdf"
  },
  "g9-c5-l2": {
   "file": "sheets/g9-c5-l2.pdf",
-  "n": 47
+  "n": 47,
+  "sol": "sheets/g9-c5-l2-sol.pdf"
  },
  "g9-c6-l1": {
   "file": "sheets/g9-c6-l1.pdf",
@@ -121,11 +141,13 @@
  },
  "g7-c4-l1": {
   "file": "sheets/g7-c4-l1.pdf",
-  "n": 32
+  "n": 32,
+  "sol": "sheets/g7-c4-l1-sol.pdf"
  },
  "g7-c4-l2": {
   "file": "sheets/g7-c4-l2.pdf",
-  "n": 58
+  "n": 58,
+  "sol": "sheets/g7-c4-l2-sol.pdf"
  },
  "g7s2-c7-l1": {
   "file": "sheets/g7s2-c7-l1.pdf",
@@ -234,7 +256,8 @@
  },
  "g9s2-c7-l2": {
   "file": "sheets/g9s2-c7-l2.pdf",
-  "n": 22
+  "n": 22,
+  "sol": "sheets/g9s2-c7-l2-sol.pdf"
  },
  "g9s2-c7-rv": {
   "file": "sheets/g9s2-c7-rv.pdf",
@@ -243,11 +266,13 @@
  },
  "g9s2-c8-l1": {
   "file": "sheets/g9s2-c8-l1.pdf",
-  "n": 35
+  "n": 35,
+  "sol": "sheets/g9s2-c8-l1-sol.pdf"
  },
  "g9s2-c8-l2": {
   "file": "sheets/g9s2-c8-l2.pdf",
-  "n": 38
+  "n": 38,
+  "sol": "sheets/g9s2-c8-l2-sol.pdf"
  },
  "g9s2-c8-rv": {
   "file": "sheets/g9s2-c8-rv.pdf",
@@ -256,15 +281,18 @@
  },
  "g9s2-c9-l1": {
   "file": "sheets/g9s2-c9-l1.pdf",
-  "n": 30
+  "n": 30,
+  "sol": "sheets/g9s2-c9-l1-sol.pdf"
  },
  "g9s2-c9-l2": {
   "file": "sheets/g9s2-c9-l2.pdf",
-  "n": 23
+  "n": 23,
+  "sol": "sheets/g9s2-c9-l2-sol.pdf"
  },
  "g9s2-c9-l3": {
   "file": "sheets/g9s2-c9-l3.pdf",
-  "n": 28
+  "n": 28,
+  "sol": "sheets/g9s2-c9-l3-sol.pdf"
  },
  "g9s2-c9-rv": {
   "file": "sheets/g9s2-c9-rv.pdf",
@@ -273,11 +301,13 @@
  },
  "g9s2-c10-l1": {
   "file": "sheets/g9s2-c10-l1.pdf",
-  "n": 41
+  "n": 41,
+  "sol": "sheets/g9s2-c10-l1-sol.pdf"
  },
  "g9s2-c10-l2": {
   "file": "sheets/g9s2-c10-l2.pdf",
-  "n": 30
+  "n": 30,
+  "sol": "sheets/g9s2-c10-l2-sol.pdf"
  },
  "g9s2-c10-rv": {
   "file": "sheets/g9s2-c10-rv.pdf",
@@ -286,11 +316,13 @@
  },
  "g9s2-c11-l1": {
   "file": "sheets/g9s2-c11-l1.pdf",
-  "n": 39
+  "n": 39,
+  "sol": "sheets/g9s2-c11-l1-sol.pdf"
  },
  "g9s2-c11-l2": {
   "file": "sheets/g9s2-c11-l2.pdf",
-  "n": 35
+  "n": 35,
+  "sol": "sheets/g9s2-c11-l2-sol.pdf"
  },
  "g9s2-c11-rv": {
   "file": "sheets/g9s2-c11-rv.pdf",
@@ -299,11 +331,13 @@
  },
  "g9s2-c12-l1": {
   "file": "sheets/g9s2-c12-l1.pdf",
-  "n": 36
+  "n": 36,
+  "sol": "sheets/g9s2-c12-l1-sol.pdf"
  },
  "g9s2-c12-l2": {
   "file": "sheets/g9s2-c12-l2.pdf",
-  "n": 37
+  "n": 37,
+  "sol": "sheets/g9s2-c12-l2-sol.pdf"
  },
  "g9s2-c12-rv": {
   "file": "sheets/g9s2-c12-rv.pdf",

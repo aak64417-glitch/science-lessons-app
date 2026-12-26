@@ -67,7 +67,12 @@ async def main():
     S = sheets(0); new = ['<div class="pg">' + hs(*s, i + 2, 0) + cut + hs(*s, i + 2, 0) + '</div>' for i, s in enumerate(S)]
     old = [re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', p) for k, p in zip([1] + list(range(8, 8 + len(pgs))), pgs)]
     Z = [hs(*s, i + 2, 1) for i, s in enumerate(sheets(1))]
-    docs = [(F, st, ''.join(old[:1] + new + old[1:]), 0), (F + '-sol', solst, ''.join('<div class="pg">' + Z[i] + cut + Z[i + 1] + '</div>' for i in range(0, 6, 2)), 1)]
+    # حلول بقية أوراق الدرس (من solve.py) تبقى، وتدخل بينها حلول الأوراق الست بالترقيم نفسه
+    solst, sb = open(F + '-sol.html', encoding='utf-8').read().split('</style>', 1); END = 'نموذج إجابة للمعلم</b></span></div></div>'
+    os_ = [x.split(END)[0] + END for x in sb.split('<div class="hs"')[1:] if not x.startswith(' data-ab')]; os_ = ['<div class="hs"' + re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', x, count=1) for k, x in zip([1] + list(range(8, 8 + len(os_))), os_)]
+    if len(os_) != len(pgs): sys.exit(f'عدد الحلول {len(os_)} لا يطابق الأوراق {len(pgs)}')
+    Z = os_[:1] + Z + os_[1:] + ['']
+    docs = [(F, st, ''.join(old[:1] + new + old[1:]), 0), (F + '-sol', solst, ''.join('<div class="pg">' + Z[i] + cut + Z[i + 1] + '</div>' for i in range(0, len(Z) - 1, 2)), 1)]
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for f, s, d, sol in docs:

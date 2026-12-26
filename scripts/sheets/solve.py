@@ -5,7 +5,7 @@
 import json, re, sys, os, asyncio, html as H
 ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import gen_all as A, build as B, shorten
+import gen_all as A, build as B, shorten, stfill
 from gen_all import X, cut, strip, ar
 REPO = B.REPO
 def rd(f):
@@ -20,7 +20,7 @@ B.CSS += '''
 .why{color:#0b6b35;font-size:.86em;font-weight:600}.solb{align-self:stretch;display:grid;place-items:center;background:#0b6b35;color:#fff;font-weight:800;font-size:13pt;padding:0 5mm;min-width:42mm}
 .fq{overflow:hidden}.cw .an{font-size:.9em}.cx{display:grid;place-items:center;text-align:center;border-style:solid!important;background:#f0faf4;font-size:.8em;padding:.5mm 1mm}.frayer{min-height:44mm}
 .seq span{display:grid;place-items:center;color:#0b6b35;font-weight:700;font-size:.85em;height:auto!important;min-height:2em;padding:0 .5mm;text-align:center;min-width:0}.col .seq{gap:.5mm;font-size:.9em}.col .seq span{line-height:1.2}
-.sq{color:#0b6b35;font-weight:800;text-align:center;line-height:6mm;background:#e3f6ea}div.sq{height:auto!important;min-height:8mm;padding:.5mm 1mm;line-height:1.4}.t td .an{display:block}
+.sq{color:#0b6b35;font-weight:800;text-align:center;line-height:6mm;background:#e3f6ea}div.sq{height:auto!important;min-height:8mm;padding:.5mm 1mm;line-height:1.4}.t td .an{display:block}.t th .an{color:#ffe9a8}
 '''
 SLOT = re.compile(r'(?P<ln>(?:<div class="ln ?[^"]*"></div>)+)|(?P<td><td[^>]*></td>)|(?P<cw><div class="cw"></div>)|(?P<cx><div class="cx x\d"></div>)'
     r'|(?P<dots>(?:<span class="dots"[^>]*></span>)+)|(?P<fq><div class="fq"><h4>[^<]*</h4></div>)|(?P<sq><span class="sq"></span>)|(?P<dsq><div class="sq"[^>]*></div>)'
@@ -66,6 +66,16 @@ def mark(h, pool, lid=''):
         return f'<div class="qt">{qt}</div><div class="ops">' + re.sub(r'<span class="op">.*?</span>', o, m[2]) + '</div>' + (f'<div class="why">التعليل: {w}</div>' if w else '')
     return re.sub(r'<div class="qt">((?:(?!<div).)*?)</div><div class="ops">(.*?)</div>', one, h)
 
+def pick(h, Q):   # «?ورقة|سؤال|خيار» من ملف الدرس
+    n = [0]
+    def one(m):
+        n[0] += 1; a = Q.get(n[0])
+        if not a: return m[0]
+        k = [0]
+        def o(x): k[0] += 1; return x[0].replace('"op"', '"op ok"').replace('</span>', ' ✔</span>') if k[0] == a else x[0]
+        return re.sub(r'<span class="op">.*?</span>', o, m[0])
+    return re.sub(r'<div class="ops">.*?</div>', one, h)
+
 def pool_of(E):
     P = []; L = E.get('L') or {}
     def add(q, o, a, w=''):
@@ -75,7 +85,7 @@ def pool_of(E):
             if x.get('o') and x.get('q'): add(x['q'], x['o'], x.get('a', x.get('c')), x.get('why') or x.get('x') or '')
             for v in x.values(): walk(v)
         elif isinstance(x, list): [walk(v) for v in x]
-    walk(L); walk(E.get('G') or {}); return P
+    walk(L); walk(E.get('G') or {}); walk(E.get('EV') or {}); return P
 
 def facts(les, n):   # معلومات بارزة من شرح الدرس لبطاقة الخروج
     out = []
@@ -145,7 +155,9 @@ def stage_keys(les):   # بالترتيب نفسه في gen_all.stage_sheets
 
 def solve(lid, E, nk=0):
     src = open(f'{REPO}/sheets/{lid}.html', encoding='utf-8').read().split('<div class="pg">')[1:]
+    src = [p for p in src if 'data-ab' not in p]   # أوراق atombuild.py لها حلولها: شغّله بعد هذا الملف
     les = E.get('L') if E.get('L') and 'stages' in E['L'] else None; ks = stage_keys(les) if les else None; P = pool_of(E); out = []
+    ST = None if ks else stfill.load(lid)   # إجابات مكتوبة بحسب المحطات
     if ks and len(ks) != len(src): sys.exit(f'{lid}: عدد الأوراق لا يطابق {len(ks)} {len(src)}')
     for i, p in enumerate(src):
         hs = p.split('<div class="cut">')[0]; a, r = re.split(r'(?=<div class="body")', hs, maxsplit=1); bd, ft = r.split('<div class="ft">', 1)
@@ -155,12 +167,16 @@ def solve(lid, E, nk=0):
             if nm not in a: sys.exit(f'{key}: الاستراتيجية لا تطابق {nm}')
             if t == 'talk': k = len(re.findall('<tr>', bd)) - 1; v = [cut(' • '.join(X(x) for x in (b.get('list') or [b.get('html') or ''])[:3]), 260) for b in bl[:k]] + ['يُقبل أي سؤال مرتبط بالموضوع.']
             else: v = answers(t, bl, bd, key, les)
+        elif ST:
+            v, w = stfill.slots(i, bd, ST)
+            if w: print('   ⚠', lid, w)
         else: v = HAND[key]
         if ks and t == 'poe':
             n = [-1]
             def op(m): n[0] += 1; return m[0].replace('"op"', '"op ok"').replace('</span>', ' ✔</span>') if n[0] == bl[0].get('a') else m[0]
             bd = re.sub(r'<span class="op">.*?</span>', op, bd)
         bd = fill(bd, [x or '-' for x in v], key); bd = mark(bd, P, key)
+        if ST: bd = pick(bd, {q: a for (j, q), a in ST[2].items() if j == i})
         bd = re.sub(r'<div class="box" style="flex: ?1[^"]*"><h4>✏ ارسم أو[^<]*</h4></div>', '<p class="why">✏ الرسم: يُقبل كل رسم صحيح عليه أسماء الأجزاء.</p>', bd).replace('<div class="draw"></div>', an('دوائر متداخلة من المركز: اللب الداخلي، ثم اللب الخارجي، ثم الستار، ثم القشرة.'))
         bd = bd.replace('font-size: 15pt;', '')
         a = re.sub(r'<div class="who">.*?</div>(?=</div>$)', '<div class="solb">✅ نموذج الحل</div>', a, flags=re.S)
@@ -188,7 +204,7 @@ async def render(jobs):
     json.dump(ix, open(REPO + '/sheets/index.json', 'w'), ensure_ascii=False, indent=1)
 
 if __name__ == '__main__':
-    ext = json.load(open(ARGS[0])); only = ARGS[1:]; jobs = []; done = {k.split(':')[0] for k in HAND}
+    ext = json.load(open(ARGS[0])); only = ARGS[1:]; jobs = []; done = {k.split(':')[0] for k in HAND} | {f[:-4] for f in os.listdir(HERE + '/sol/st')}
     for it in json.load(open(REPO + '/catalog-v4.json'))['items']:
         f = it.get('file', ''); lid = it['id']
         if not f.startswith('lessons/') or (only and lid not in only) or not os.path.exists(f'{REPO}/sheets/{lid}.html'): continue
