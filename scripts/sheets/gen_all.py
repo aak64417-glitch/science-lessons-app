@@ -38,23 +38,23 @@ def body(t, bl, k, page):
     b = bl[0]
     if t == 'hero': return f'<div class="case">{cut(b.get("text"), 330 - 110 * k)}</div>' + ins('؟ ' + cut(b['q'], 160)) + boxes([('🔮 أتوقّع', '', 2), ('👀 ألاحظ', '', 2), ('💡 أفسّر', '', 2)])
     if t == 'detective': return f'<div class="case">{cut(b.get("case"), 260 - 70 * k)}</div>' + T(['الدليل', 'ماذا يدل؟'], [[cut(c, 80), ''] for c in b['clues'][:3]], ['50%', '50%'], 8) + mq('؟', b['q'], b['o'])
-    if t == 'poe': return ins(cut(b['q'], 230 - 50 * k)) + ('<div class="ops">' + ''.join(f'<span class="op"><b>{G.LET[i]}</b> {X(o)}</span>' for i, o in enumerate((b.get('opts') or [])[:4])) + '</div>') + boxes([('🔮 توقّعي ولماذا؟', '', 2), ('👀 ماذا لاحظت؟', '', 2), ('💡 تفسيري', '', 2)])
-    if t == 'tps': return ins(cut(b['q'], 260 - 60 * k)) + boxes([('🧠 فكّر (وحدك)', '', 3), ('👥 زاوج (مع زميلك)', '<p>زميلي: ' + D + '</p>', 2), ('📣 شارك (فكرتنا)', '', 3)])
+    if t == 'poe': return ins(cut(b['q'], 230 - 50 * k)) + ('<div class="ops">' + ''.join(f'<span class="op"><b>{G.LET[i]}</b> {X(o)}</span>' for i, o in enumerate((b.get('opts') or [])[:4])) + '</div>') + boxes([('🔮 ما توقّعك؟ ولماذا؟', '', 2), ('👀 ماذا لاحظت؟', '', 2), ('💡 التفسير', '', 2)])
+    if t == 'tps': return ins(cut(b['q'], 260 - 60 * k)) + boxes([('🧠 فكّر (وحدك)', '', 3), ('👥 زاوج (مع زميلك)', '<p>الزميل: ' + D + '</p>', 2), ('📣 شارك (فكرتنا)', '', 3)])
     if t == 'exp':
         st = [cut(s, 90) for s in (b.get('steps') or [])][:3 - k]
-        return f'<p class="ins"><b>{X(b.get("h"))}</b></p>' + ins('سؤال الاستقصاء: ' + cut(b.get('q') or b.get('h'), 170)) + '<p class="ins"><b>فرضيتي:</b></p>' + L(1) + T(['ماذا فعلنا؟', 'ماذا لاحظنا؟'], [[s, ''] for s in st] or [['', '']] * 3, ['52%', '48%'], 9) + Q('✔', 'الاستنتاج:', L(1))
-    if t == 'sim': return f'<p class="ins"><b>{X(b.get("h"))}</b></p>' + ins(cut(b.get('lead') or '', 170)) + '<p class="ins"><b>توقعي قبل التجريب:</b></p>' + L(1) + T(['ماذا غيّرت في المختبر؟', 'ماذا لاحظت؟'], [['', '']] * 3, ['45%', '55%'], 11) + Q('✔', 'ماذا أستنتج؟', L(1))
+        return f'<p class="ins"><b>{X(b.get("h"))}</b></p>' + ins('سؤال الاستقصاء: ' + cut(b.get('q') or b.get('h'), 170)) + '<p class="ins"><b>الفرضية:</b></p>' + L(1) + T(['ماذا فعلنا؟', 'ماذا لاحظنا؟'], [[s, ''] for s in st] or [['', '']] * 3, ['52%', '48%'], 9) + Q('✔', 'الاستنتاج:', L(1))
+    if t == 'sim': return f'<p class="ins"><b>{X(b.get("h"))}</b></p>' + ins(cut(b.get('lead') or '', 170)) + '<p class="ins"><b>التوقّع قبل التجريب:</b></p>' + L(1) + T(['ماذا غيّرت في المختبر؟', 'ماذا لاحظت؟'], [['', '']] * 3, ['45%', '55%'], 11) + Q('✔', 'ماذا أستنتج؟', L(1))
     if t == 'vocab':
         it = [i for x in bl for i in x['items']]; new = [i for x in bl[-1:] for i in x['items']] or it
         oth = [X(i['term']) for i in it if i is not new[0]][:6]
-        return (f'<div class="frayer"><div class="fc">{X(new[0]["term"])}</div>' + ''.join(f'<div class="fq"><h4>{x}</h4></div>' for x in ['التعريف بأسلوبي', 'الخصائص', 'أمثلة', 'ليست أمثلة']) + '</div>') + (BANK(oth).replace('بنك الكلمات', 'طبّق النموذج في دفترك على مفردة أخرى') if oth else '')
+        return (f'<div class="frayer"><div class="fc">{X(new[0]["term"])}</div>' + ''.join(f'<div class="fq"><h4>{x}</h4></div>' for x in ['التعريف بأسلوبك', 'الخصائص', 'أمثلة', 'ليست أمثلة']) + '</div>') + (BANK(oth).replace('بنك الكلمات', 'طبّق النموذج في دفترك على مفردة أخرى') if oth else '')
     if t == 'match':
         p = b['pairs'][:6 - k]; r = shuf(range(len(p)), str(p[0]))
         return ins('اكتب رقم البطاقة المناسبة داخل المربع:') + '<div class="mt">' + ''.join(f'<div><b>{ar(i + 1)}.</b> {X(p[i][0])}</div><div><span class="sq"></span>{cut(p[j][1], 90)}</div>' for i, j in enumerate(r)) + '</div>'
     if t == 'memory': return ins('أجب من ذاكرتك قبل أن نكشف البطاقات:') + qs([i['q'] for i in b['items']], 5 - k)
     if t == 'tf':
         it = b['items'][:5 - k]; return ins('اكتب (موافق) أو (غير موافق) قبل الدرس، ثم عُد إليها بعده وصحّح الخطأ:') + T(['م', 'العبارة', 'قبل', 'بعد'], [[ar(i + 1), re.sub(r'^[٠-٩]+[.\-)]\s*', '', cut(x['s'], 130)), '', ''] for i, x in enumerate(it)], ['6%', '62%', '16%', '16%'], 8) + '<p class="ins">تصحيح عبارة خاطئة:</p>' + L(1)
-    if t == 'goals': return ins('حدّد مستواك في كل هدف قبل الدرس وبعده:') + T(['الهدف', 'قبل', 'بعد', 'دليلي على تحققه'], [[cut(x, 90), '', '', ''] for x in b['list'][:6 - k]], ['50%', '11%', '11%', '28%'], 8)
+    if t == 'goals': return ins('حدّد مستواك في كل هدف قبل الدرس وبعده:') + T(['الهدف', 'قبل', 'بعد', 'الدليل على تحققه'], [[cut(x, 90), '', '', ''] for x in b['list'][:6 - k]], ['50%', '11%', '11%', '28%'], 8)
     if t == 'calc': return ins(cut(b['q'], 300 - 60 * k)) + '<div class="row" style="flex:none"><div class="col box"><h4>📌 المعطيات</h4>' + L(3) + '</div><div class="col box"><h4>🎯 المطلوب والقانون</h4>' + L(3) + '</div></div><div class="box"><h4>🧮 الحل</h4>' + L(2) + '<p>الناتج: ' + D + ' ' + X(b.get('unit')) + '</p></div>'
     if t == 'cmap':
         cells = [c for col in b['cols'] for c in col]; bank = shuf([X(c['t']) for c in cells if c.get('blank')] + [X(x) for x in b.get('extra', [])], X(b['root']))
@@ -67,7 +67,7 @@ def body(t, bl, k, page):
     if t == 'uno': return ins('مسابقة البطاقات — أجب مع فريقك، ولكل إجابة صحيحة نقاطها:') + T(['السؤال', 'إجابة الفريق', 'النقاط'], [[cut(c['q'], 110), '', ''] for c in b['cards'][:5 - k]], ['50%', '38%', '12%'], 9)
     if t == 'challenge': return ins('تحدي السرعة — ضع دائرة حول الإجابة الصحيحة:') + ''.join(mq(ar(i + 1), x['q'], x['o']) for i, x in enumerate(b['qs'][:4 - k]))
     if t == 'mystery': return ins(cut(b.get('lead') or 'افتح الصندوق وأجب', 130)) + qs([i['q'] for i in b['items']], 5 - k)
-    if t == 'exit': return mq('١', b['q'], b['o']) + '<div class="row" style="flex:none"><div class="col box"><h4>٣ أشياء تعلّمتها</h4>' + L(3) + '</div><div class="col box"><h4>٢ معلومتان أثارتا اهتمامي</h4>' + L(1) + '<h4>١ سؤال ما زال لديّ</h4>' + L(1) + '</div></div><div class="tl">إشارة المرور: <span>🟢 فهمت جيدًا</span><span>🟡 فهمت بعضه</span><span>🔴 أحتاج مساعدة</span></div>'
+    if t == 'exit': return mq('١', b['q'], b['o']) + '<div class="row" style="flex:none"><div class="col box"><h4>٣ أشياء تعلّمتها</h4>' + L(3) + '</div><div class="col box"><h4>٢ معلومتان أثارتا الاهتمام</h4>' + L(1) + '<h4>١ سؤال ما زال لديّ</h4>' + L(1) + '</div></div><div class="tl">إشارة المرور: <span>🟢 فهمت جيدًا</span><span>🟡 فهمت بعضه</span><span>🔴 أحتاج مساعدة</span></div>'
     if t == 'mcq': return ''.join(mq(ar(i + 1), x['q'], x['o']) for i, x in enumerate(bl[:4 - k]))
     if t == 'fill':
         items = b['items'][:6 - k]; return BANK(shuf([X(x) for x in b['answers'][:len(b['items'])] + b.get('extra', [])], str(b['answers'][0]))) + ''.join(Q(ar(i + 1), X(x).replace('___', D), '') for i, x in enumerate(items))
@@ -137,11 +137,11 @@ def fr(d):
     if 'فراير' in n and re.search('المفردات|المصطلحات|الأهداف', d['title']): d['title'] = 'المفردة: ..................'
     if 'KWL' in n or 'استدعاء الخبرات' in n: return boxes([('ماذا أعرف؟', '', 4), ('ماذا أريد أن أعرف؟', '', 4), ('ماذا تعلّمت؟', '', 4)]), 1
     if 'خريطة الأهداف' in n or 'التقويم الذاتي' in n: return ins(gq) + T(['ما تعلّمته في هذه المحطة', 'أتقنته', 'أحتاج مراجعة'], [['', '', '']] * 3, ['64%', '18%', '18%'], 11), 1
-    if 'اللغز' in n or 'من أنا' in n or 'الاكتشاف' in n: return ins(gq) + boxes([('🔍 الأدلة', '', 4), ('🧠 تفسيري', '', 4)]), 1
+    if 'اللغز' in n or 'من أنا' in n or 'الاكتشاف' in n: return ins(gq) + boxes([('🔍 الأدلة', '', 4), ('🧠 التفسير', '', 4)]), 1
     if 'مسابقات' in n or 'باللعب' in n or 'تحدي' in n: return ins(gq) + T(['سؤال الفريق', 'الإجابة', 'النقاط'], [['', '', '']] * 3, ['44%', '42%', '14%'], 11), 1
-    if 'الرؤوس' in n or 'أعواد' in n or 'الملوّنة' in n: return ins(gq) + '<p class="ins">رقمي في المجموعة: ' + D + '</p><p class="ins"><b>إجابتي مع الدليل:</b></p>' + L(2) + '<p class="ins"><b>إجابة مجموعتي بعد النقاش:</b></p>' + L(1), 1
+    if 'الرؤوس' in n or 'أعواد' in n or 'الملوّنة' in n: return ins(gq) + '<p class="ins">الرقم في المجموعة: ' + D + '</p><p class="ins"><b>الإجابة مع الدليل:</b></p>' + L(2) + '<p class="ins"><b>إجابة المجموعة بعد النقاش:</b></p>' + L(1), 1
     if 'الترتيب' in n or 'الزمن' in n: d['st']['n'] = 'سلسلة'
-    if 'المناقشة' in n: return ins(gq) + boxes([('💬 رأيي', '', 2), ('👂 رأي زميلي', '', 2), ('✔ ما اتفقنا عليه', '', 2)]), 1
+    if 'المناقشة' in n: return ins(gq) + boxes([('💬 رأي الطالب', '', 2), ('👂 رأي الزميل', '', 2), ('✔ ما اتفقنا عليه', '', 2)]), 1
     if 'التعاوني' in n: return ins(gq) + T(['عضو المجموعة', 'فكرته', 'ما اتفقنا عليه'], [['', '', '']] * 3, ['26%', '37%', '37%'], 11), 1
     if 'التصنيف' in n or 'المتطابقة' in n: return ins(gq) + T(['المجموعة: ' + D] * 3, [['', '', '']] * 4, None, 10).replace('class="dots"', 'class="dots" style="min-width:18mm;border-color:#fff"'), 1
     return frame(d, None)

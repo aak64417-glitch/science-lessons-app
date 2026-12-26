@@ -5,7 +5,7 @@
 import json, re, sys, os, asyncio, html as H
 ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import gen_all as A, build as B
+import gen_all as A, build as B, shorten
 from gen_all import X, cut, strip, ar
 REPO = B.REPO
 def rd(f):
@@ -165,7 +165,7 @@ def solve(lid, E, nk=0):
         bd = bd.replace('font-size: 15pt;', '')
         a = re.sub(r'<div class="who">.*?</div>(?=</div>$)', '<div class="solb">✅ نموذج الحل</div>', a, flags=re.S)
         ft = re.sub(r'<span class="sa">.*', '<span><b>نموذج إجابة للمعلم</b></span></div></div>', ft, flags=re.S)
-        out.append(a + bd + '<div class="ft">' + ft)
+        out.append(shorten.labels(a + shorten.short(bd) + '<div class="ft">' + ft))   # الصياغة المختصرة من sol/short.json
     return out
 
 async def render(jobs):
@@ -178,7 +178,7 @@ async def render(jobs):
             open('/home/claude/sheets/sol.html', 'w', encoding='utf-8').write(f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>{B.CSS}</style></head><body>{pages}</body></html>')
             g = await b.new_page(); await g.goto('file:///home/claude/sheets/sol.html'); await g.wait_for_timeout(500)
             small = await g.evaluate("""(()=>{const out=[];const bad=b=>b.scrollHeight>b.clientHeight+1||[...b.querySelectorAll('.fq,.cx')].some(x=>x.scrollHeight>x.clientHeight+2);
-              document.querySelectorAll('.body').forEach((b,i)=>{let f=13.5;b.style.fontSize=f+'pt';while(f>6.5&&bad(b)){f-=.25;b.style.fontSize=f+'pt'}if(f<8.5||bad(b))out.push([i,f,bad(b)])});return out})()""")
+              document.querySelectorAll('.body').forEach((b,i)=>{let f=15;b.style.fontSize=f+'pt';while(f>6.5&&bad(b)){f-=.25;b.style.fontSize=f+'pt'}if(f<8.5||bad(b))out.push([i,f,bad(b)])});return out})()""")
             if small: bad += 1
             fr = await g.evaluate('document.body.innerHTML'); open(f'{REPO}/sheets/{lid}-sol.html', 'w', encoding='utf-8').write('<style>' + B.scope_css(B.CSS) + '</style><div class="shdoc">' + fr + '</div>')
             await g.evaluate("(()=>{const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())n.data=n.data.replace(/✔/gu,'√').replace(/[\\u{1F000}-\\u{1FAFF}\\u2600-\\u26FF\\u2702-\\u27BF\\uFE0F\\u200D]/gu,'')})()")

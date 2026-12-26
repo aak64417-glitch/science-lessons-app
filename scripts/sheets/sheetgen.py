@@ -60,9 +60,9 @@ def frame(s, ant):
     if has('أرى، أفكّر، أتساءل'):
         return f'<p class="ins"><b>{gq}</b></p>' + boxes([('👁 ماذا أرى؟', '', 3), ('🧠 بماذا أفكّر؟', '', 3), ('❓ ماذا أتساءل؟', '', 3)]), 1
     if has('فكّر، زاوج، شارك'):
-        return f'<p class="ins"><b>{gq}</b></p>' + boxes([('🧠 فكّر (وحدك)', '', 2), ('👥 زاوج (مع زميلك)', '<p>اسم زميلي: ' + D + '</p>', 1), ('📣 شارك (فكرتنا)', '', 2)]), 1
+        return f'<p class="ins"><b>{gq}</b></p>' + boxes([('🧠 فكّر (وحدك)', '', 2), ('👥 زاوج (مع زميلك)', '<p>اسم الزميل: ' + D + '</p>', 1), ('📣 شارك (فكرتنا)', '', 2)]), 1
     if has('بطاقة الخروج'):
-        return ('<div class="row" style="flex:none"><div class="col box"><h4>٣ أشياء تعلّمتها</h4>' + L(3) + '</div><div class="col box"><h4>٢ معلومتان أثارتا اهتمامي</h4>' + L(2) +
+        return ('<div class="row" style="flex:none"><div class="col box"><h4>٣ أشياء تعلّمتها</h4>' + L(3) + '</div><div class="col box"><h4>٢ معلومتان أثارتا الاهتمام</h4>' + L(2) +
                 '<h4>١ سؤال ما زال لديّ</h4>' + L(1) + '</div></div><div class="tl">إشارة المرور: <span class="g">🟢 فهمت جيدًا</span><span class="y">🟡 فهمت بعضه</span><span class="r">🔴 أحتاج مساعدة</span></div>'), 0
     if has('نموذج فراير'):
         c = title.split(':')[0].split('؟')[0]
@@ -98,7 +98,7 @@ def frame(s, ant):
         cats = listfrom(title) or ['', '', '']
         return f'<p class="ins"><b>{gq}</b></p>' + T(cats, [[''] * len(cats) for _ in range(3)], None, 10), 1
     # التجريب / الاستقصاء / المختبر / النمذجة / المحاكاة / الاكتشاف / القرار … تقرير مختبر مصغّر
-    return ('<p class="ins"><b>سؤال المحطة:</b> ' + gq + '</p><p class="ins"><b>توقعي:</b> ' + D + D + '</p>' +
+    return ('<p class="ins"><b>سؤال المحطة:</b> ' + gq + '</p><p class="ins"><b>التوقّع:</b> ' + D + D + '</p>' +
             T(['ماذا فعلنا / غيّرنا؟', 'ماذا لاحظنا؟'], [['', ''] for _ in range(3)], ['45%', '55%'], 9) +
             Q('✔', 'الاستنتاج:', L(1))), 1
 
