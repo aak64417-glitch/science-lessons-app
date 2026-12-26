@@ -410,7 +410,7 @@
     'g8s2-c12-l1': '5.0 boat|6.0 trans|6.1 longi|7.0 wfreq|7.1 wampl|9.0 wrefl|9.1 diffr',
     'g8s2-c12-l2': '4.0 drumw|4.1 bellv|6.0 loudn|7.0 pitch|8.0 echo',
     'g8s2-c12-l3': '4.0 radia|5.0 emfld|6.0 spect|6.2 prism|8.0 eyef|8.1 myopi|8.3 cones',
-    'g9s2-c7-l1': '1 balln!|15 bond9',
+    'g9s2-c7-l1': '5 balln!|19 bond9',
     'g9s2-c7-l2': '5 ionic+|13 cryst+',
     'g9s2-c8-l1': '10 vineg|19 hoxy|22 elysi',
     'g9s2-c8-l2': '1 ripen!|7 candl|13 catal|15 enzym',

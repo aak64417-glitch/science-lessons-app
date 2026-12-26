@@ -473,7 +473,7 @@ function mount(sel, node) { const t = typeof sel === 'string' ? $(sel) : sel; t.
 
 /* ===== shared chemistry data ===== */
 const EL = [null, ['H', 'هيدروجين'], ['He', 'هيليوم'], ['Li', 'ليثيوم'], ['Be', 'بيريليوم'], ['B', 'بورون'], ['C', 'كربون'], ['N', 'نيتروجين'], ['O', 'أكسجين'], ['F', 'فلور'], ['Ne', 'نيون'],
-  ['Na', 'صوديوم'], ['Mg', 'ماغنيسيوم'], ['Al', 'ألومنيوم'], ['Si', 'سليكون'], ['P', 'فوسفور'], ['S', 'كبريت'], ['Cl', 'كلور'], ['Ar', 'أرجون'], ['K', 'بوتاسيوم'], ['Ca', 'كالسيوم']];
+  ['Na', 'صوديوم'], ['Mg', 'ماجنسيوم'], ['Al', 'ألومنيوم'], ['Si', 'سليكون'], ['P', 'فوسفور'], ['S', 'كبريت'], ['Cl', 'كلور'], ['Ar', 'أرجون'], ['K', 'بوتاسيوم'], ['Ca', 'كالسيوم']];
 function shells(z) { const caps = [2, 8, 8, 2], o = []; for (const c of caps) { if (z <= 0) break; const n = Math.min(z, c); o.push(n); z -= n; } return o; }
 function groupOf(z) { if (z === 1) return 1; if (z === 2) return 18; const s = shells(z), v = s[s.length - 1]; if (z >= 19) return v; return v <= 2 ? v : v + 10; }
 function periodOf(z) { return shells(z).length; }
@@ -513,7 +513,170 @@ function dotSVG(sym, n, opts = {}) {
   }
   return s + '</svg>';
 }
-</script><script src="../assets/ab20d43722aac047.js"></script><script>Lesson.init({
+</script><script src="../assets/ab20d43722aac047.js"></script><script>/*atombuild*/
+/* ===== بداية الدرس: طريقة البناء الذري (الجسيمات ← الخطوات ← المختبر ← التحدي) — للعناصر 1–18 ===== */
+const AB = {
+  A: [0, 1, 4, 7, 9, 11, 12, 14, 16, 19, 20, 23, 24, 27, 28, 31, 32, 35, 40], CAP: [2, 8, 18], ORD: ['الأول', 'الثاني', 'الثالث'], R: [88, 138, 188], id: 0,
+  atom(o) { // {p, n, lv:[..], rings, sym, hit}
+    const c = 225, u = 'ab' + (++this.id), rings = o.rings || 3; let s = `<svg viewBox="${o.vb || '0 0 450 450'}" data-noanim width="100%" height="100%" style="display:block;min-height:0"><defs>` +
+      [['p', '#ffd2b0', '#f97316', '#9a3412'], ['n', '#f1f5f9', '#94a3b8', '#475569'], ['e', '#bfdbfe', '#2563eb', '#1e3a8a']].map(g => `<radialGradient id="${u}${g[0]}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g[1]}"/><stop offset=".55" stop-color="${g[2]}"/><stop offset="1" stop-color="${g[3]}"/></radialGradient>`).join('') +
+      `<radialGradient id="${u}c"><stop offset="0" stop-color="#fde68a" stop-opacity=".9"/><stop offset=".25" stop-color="#bae6fd" stop-opacity=".55"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="220" fill="url(#${u}c)"/>`;
+    for (let i = rings - 1; i >= 0; i--) {
+      const r = this.R[i], on = o.cur === i;
+      if (o.hit) s += `<circle class="hit" data-l="${i}" cx="${c}" cy="${c}" r="${r}" fill="none" stroke="transparent" stroke-width="46" style="cursor:pointer;pointer-events:stroke"/>`;
+      s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${on ? '#ea7a0c' : '#3b82c4'}" stroke-width="${on ? 5 : 3}" pointer-events="none"/>`;
+      const x = c + r * .7071, y = c - r * .7071; s += `<circle cx="${x}" cy="${y}" r="13" fill="${on ? '#ea7a0c' : '#0b1f3a'}" pointer-events="none"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" fill="#fff" pointer-events="none">${i + 1}</text>`;
+    }
+    const tot = (o.p || 0) + (o.n || 0), br = tot > 22 ? 8.5 : tot > 10 ? 10.5 : 13, step = br * 1.22; s += `<circle class="nuc" cx="${c}" cy="${c}" r="56" fill="#fff7ed" stroke="#fdba74" stroke-width="2.5" ${tot ? '' : 'stroke-dasharray="7 6"'}/>`;
+    let pi = 0, ni = 0; for (let k = 0; k < tot; k++) {
+      const isP = ni >= (o.n || 0) || (pi < o.p && pi / (o.p || 1) <= ni / (o.n || 1)); isP ? pi++ : ni++;
+      const rr = tot === 1 ? 0 : step * .86 * Math.sqrt(k + .35), a = k * 2.39996, x = c + rr * Math.cos(a), y = c + rr * Math.sin(a);
+      s += `<circle cx="${x}" cy="${y}" r="${br}" fill="url(#${u}${isP ? 'p' : 'n'})"/>` + (isP ? `<text x="${x}" y="${y + br * .52}" text-anchor="middle" font-size="${br * 1.6}" fill="#fff">+</text>` : '');
+    }
+    if (!tot && o.nt !== '') s += `<text x="${c}" y="${c + 7}" text-anchor="middle" font-size="20" fill="#9a3412">${o.nt || 'النواة'}</text>`;
+    (o.lv || []).forEach((n, i) => (n ? n === 9 ? electronAngles(9).map(a => a + 20) : electronAngles(n, i === 0) : []).forEach((a, k) => {
+      const x = c + this.R[i] * Math.cos(a * Math.PI / 180), y = c + this.R[i] * Math.sin(a * Math.PI / 180), nw = o.pop && o.pop[0] === i && k === n - 1;
+      s += `<g pointer-events="none"${nw ? ' class="abpop"' : ''} style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="13" fill="url(#${u}e)"/><rect x="${x - 6}" y="${y - 1.6}" width="12" height="3.2" rx="1" fill="#fff"/></g>`;
+    }));
+    return s + '</svg>';
+  },
+  key(z) { return `<div class="abkey"><span>${z}</span><b class="ltr">${EL[z][0]}</b><em>${EL[z][1]}</em><span>${this.A[z]}</span></div>`; },
+  dist(a) { return `<b class="ltr abd">${a.join(' , ')}</b>`; }
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+.abs{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.abv{padding:.3em!important;display:flex;align-items:center;justify-content:center}.abr{display:flex;flex-direction:column;gap:.45em;justify-content:space-evenly}
+.abr table.data{font-size:1em}.abr table.data td,.abr table.data th{padding:.32em .3em}
+.abp{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}.abp button{padding:.45em .3em;color:#fff;font-weight:800;border:4px solid transparent}.abp button.on{border-color:#facc15;box-shadow:0 0 0 3px #0b1f3a}.abp button:disabled{opacity:.4}
+.abm{border-radius:12px;padding:.4em .7em;background:#f1f5f9;border:2px solid #cbd5e1;line-height:1.45;min-height:2.4em}.abm.g{background:var(--greenL);border-color:var(--green);color:#14532d}.abm.b{background:var(--orangeL);border-color:var(--orange);color:#7c2d12}
+.abkey{flex:none;display:grid;justify-items:center;background:#fff;border:3px solid var(--navy);border-radius:12px;padding:.1em .7em;line-height:1.2;color:var(--navy);min-width:4.6em}.abkey b{font-size:1.7em}.abkey em{font-style:normal;font-size:.85em}.abkey span{font-weight:800;color:#c2410c}
+.abd{color:#1d4ed8;font-size:1.25em}.abst{display:flex;gap:.5em;align-items:flex-start;border-radius:12px;padding:.35em .6em;background:#f1f5f9;border:2.5px solid transparent;line-height:1.45;color:#475569}.abst i{flex:none;font-style:normal;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:#94a3b8;color:#fff}
+.abst.on{background:#fff;border-color:var(--orange);color:var(--text)}.abst.on i{background:var(--orange)}.abst.dn{background:var(--greenL);color:var(--text)}.abst.dn i{background:var(--green)}.abst>div{min-width:0}
+.abc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.25em .5em}.abc .row{gap:.25em;flex-wrap:nowrap}.abc .btn{padding:.15em .6em;min-width:2.2em}.abc b.v{min-width:1.7em;text-align:center;font-size:1.15em}
+.abmods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;min-height:0}.abmod{background:#fff;border:4px solid var(--line);border-radius:16px;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:.3em;color:var(--text)}.abmod.r{border-color:var(--green);background:var(--greenL)}.abmod.w{border-color:var(--red);background:var(--redL)}.abmod .cp{min-height:3em;line-height:1.4;display:grid;place-items:center;text-align:center}
+.abpop{animation:abpop .35s ease-out}@keyframes abpop{from{transform:scale(2.4);opacity:.2}to{transform:none;opacity:1}}
+@media (orientation:portrait){.abs{grid-template-columns:1fr!important;grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)!important}}
+</style>`);
+/* 1) الجسيمات الثلاثة: أين مكان كل جسيم وما شحنته؟ */
+function abParticles(body) {
+  body.className = 'body abs';
+  const P = { p: ['البروتون', '#c2410c', 'موجبة (+)', 'النواة', 'p⁺'], n: ['النيوترون', '#475569', 'متعادلة (0)', 'النواة', 'n⁰'], e: ['الإلكترون', '#1d4ed8', 'سالبة (−)', 'مستويات الطاقة حول النواة', 'e⁻'] };
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><h3 style="margin:0">اختر جسيمًا، ثم اضغط مكانه في الذرة</h3>
+    <div class="abp">${Object.keys(P).map(k => `<button data-p="${k}" style="background:${P[k][1]}">${P[k][0]}</button>`).join('')}</div>
+    <table class="data"><thead><tr><th>الجسيم</th><th>الرمز</th><th>الشحنة</th><th>المكان</th></tr></thead><tbody>${Object.keys(P).map(k => `<tr data-r="${k}"><td><b style="color:${P[k][1]}">${P[k][0]}</b></td><td class="ltr" style="display:table-cell">؟</td><td>؟</td><td>؟</td></tr>`).join('')}</tbody></table>
+    <div class="abm"></div><div class="row"><button class="btn alt rs">↺ إعادة</button></div></div>`;
+  const v = body.querySelector('.abv'), m = body.querySelector('.abm'); let sel, dn;
+  const say = (t, c) => { m.className = 'abm ' + (c || ''); m.innerHTML = t; };
+  const draw = () => { v.innerHTML = AB.atom({ p: dn.p ? 6 : 0, n: dn.n ? 6 : 0, lv: dn.e ? [2, 4] : [], rings: 2, vb: '65 65 320 320', hit: 1 }); };
+  const pick = k => { sel = k; body.querySelectorAll('.abp button').forEach(b => { b.classList.toggle('on', b.dataset.p === k); b.disabled = !!dn[b.dataset.p]; }); };
+  function place(nuc) {
+    if (!sel) { say('اختر جسيمًا أولًا.', 'b'); return; }
+    if ((sel === 'e') === nuc) { beep(false); say(sel === 'e' ? '✘ الإلكترون لا يوجد داخل النواة، بل يتحرك حولها.' : '✘ ' + P[sel][0] + ' لا يدور حول النواة، بل يوجد داخلها.', 'b'); return; }
+    dn[sel] = 1; beep(true); const td = body.querySelectorAll(`[data-r="${sel}"] td`); td[1].textContent = P[sel][4]; td[2].textContent = P[sel][2]; td[3].textContent = P[sel][3];
+    say('✔ ' + P[sel][0] + ': شحنته ' + P[sel][2] + '، ومكانه ' + P[sel][3] + '.', 'g'); pick(null); draw();
+    if (dn.p && dn.n && dn.e) say('✔ <b>الخلاصة:</b> البروتونات والنيوترونات في النواة، والإلكترونات في المستويات. وفي الذرة المتعادلة: عدد البروتونات = عدد الإلكترونات.', 'g');
+  }
+  v.onclick = e => { if (!e.target.closest('svg')) return; const r = v.querySelector('.nuc').getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); place(d < r.width * .62); };
+  body.querySelectorAll('.abp button').forEach(b => b.onclick = () => { pick(b.dataset.p); say('أين مكان ' + P[sel][0] + '؟ اضغط النواة أو أحد المستويات.'); });
+  const reset = () => { dn = {}; body.querySelectorAll('[data-r]').forEach(r => r.querySelectorAll('td').forEach((t, i) => { if (i) t.textContent = '؟'; })); pick(null); draw(); say('في الذرة ثلاثة جسيمات. ضع كلًّا منها في مكانه.'); };
+  body.querySelector('.rs').onclick = reset; reset();
+}
+/* 2) خطوات البناء بمثال متحرك */
+function abSteps(body) {
+  body.className = 'body abs'; const EX = [6, 8, 11, 17];
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="kk"></div><div class="row ex">${EX.map(z => `<button class="btn alt" data-z="${z}">${EL[z][1]}</button>`).join('')}</div></div>
+    ${[1, 2, 3, 4].map(i => `<div class="abst" data-s="${i}"><i>${i}</i><div></div></div>`).join('')}
+    <div class="row"><button class="btn orange nx">الخطوة التالية ◀</button><button class="btn alt rs">↺ من البداية</button></div></div>`;
+  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); let z = 11, st = 0, lv = [], t = 0, cur = -1;
+  const T = () => { const A = AB.A[z], sh = shells(z); return [
+    ['اقرأ مفتاح العنصر', `العدد الذري = <b>${z}</b>، والعدد الكتلي = <b>${A}</b>`],
+    ['احسب عدد الجسيمات', `البروتونات = <b>${z}</b>، الإلكترونات = <b>${z}</b>، النيوترونات = <bdi class="ltr">${A} − ${z} = <b>${A - z}</b></bdi>`],
+    ['ابنِ النواة', `<b>${z}</b> بروتونًا مع <b>${A - z}</b> نيوترونًا في المركز`.replace(/<b>(\d+)<\/b> (بروتون|نيوترون)ًا/g, (a, n, w) => `<b>${n}</b> ${+n <= 10 ? w + 'ات' : w + 'ًا'}`)],
+    ['وزّع الإلكترونات من الأقرب إلى الأبعد', st > 4 ? `التوزيع: ${AB.dist(sh)}` : `الأول يتسع لـ <b>2</b>، والثاني لـ <b>8</b>، والباقي في الثالث`]]; };
+  function draw(pop) {
+    v.innerHTML = AB.atom({ p: st >= 3 ? z : 0, n: st >= 3 ? AB.A[z] - z : 0, lv, rings: shells(z).length, vb: shells(z).length < 3 ? '62 62 326 326' : 0, cur, pop });
+    body.querySelector('.kk').innerHTML = AB.key(z); body.querySelectorAll('.ex button').forEach(b => b.className = 'btn ' + (+b.dataset.z === z ? 'navy' : 'alt'));
+    T().forEach((x, i) => { const e = body.querySelector(`[data-s="${i + 1}"]`), on = Math.min(st, 4) === i + 1 && st < 5; e.className = 'abst ' + (on ? 'on' : st > i + 1 || st > 4 ? 'dn' : ''); e.lastElementChild.innerHTML = `<b>${x[0]}</b>` + (st > i ? '<br>' + x[1] : ''); });
+  }
+  function run() { // إلكترون بعد إلكترون
+    const sh = shells(z); let l = 0; lv = [0]; cur = 0; nx.disabled = true; draw();
+    const d = body.querySelector('[data-s="4"]').lastElementChild; clearInterval(t);
+    t = setInterval(() => {
+      if (lv[l] >= sh[l]) { if (l === sh.length - 1) { clearInterval(t); st = 5; cur = -1; nx.disabled = false; nx.textContent = 'عنصر آخر ◀'; draw(); beep(true); return; } l++; lv.push(0); cur = l; }
+      lv[l]++; draw([l]); const left = z - lv.reduce((a, b) => a + b, 0);
+      d.innerHTML = `<b>وزّع الإلكترونات من الأقرب إلى الأبعد</b><br>المستوى ${AB.ORD[l]}: <b>${lv[l]}</b>${lv[l] === AB.CAP[l] ? ' ✔ امتلأ' : ''} — بقي <b>${left}</b>`;
+    }, 480);
+  }
+  const reset = k => { clearInterval(t); z = k || z; st = 0; lv = []; cur = -1; nx.disabled = false; nx.textContent = 'الخطوة التالية ◀'; draw(); };
+  nx.onclick = () => { if (st >= 5) { reset(EX[(EX.indexOf(z) + 1) % EX.length]); return; } st++; if (st === 4) run(); else draw(); };
+  body.querySelectorAll('.ex button').forEach(b => b.onclick = () => reset(+b.dataset.z)); body.querySelector('.rs').onclick = () => reset(); reset();
+}
+/* 3) المختبر: يبني الطالب الذرة بيده */
+function abWork(body) {
+  body.className = 'body abs';
+  const row = (k, n, c) => `<span style="color:${c};font-weight:800">${n}</span><div class="row"><button class="btn" data-k="${k}" data-d="-1" style="background:${c}">−</button><b class="v" data-v="${k}">0</b><button class="btn" data-k="${k}" data-d="1" style="background:${c}">+</button>${k < 3 ? '' : `<button class="btn" data-k="${k}" data-d="5" style="background:${c}">+5</button>`}</div>`;
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="row" style="flex-wrap:nowrap"><div class="kk"></div><div><h3 style="margin:0">ابنِ هذه الذرة</h3><div>ابنِ النواة، ثم وزّع الإلكترونات.</div><div class="pill" style="background:var(--greenL);color:var(--green)">ذرات بنيتها: <b class="sc">0</b></div></div></div>
+    <div class="abc">${row('p', 'البروتونات (في النواة)', '#c2410c')}${row('n', 'النيوترونات (في النواة)', '#475569')}${[0, 1, 2].map(i => row(i, `المستوى ${AB.ORD[i]} (سعته ${AB.CAP[i]})`, '#1d4ed8')).join('')}</div>
+    <div class="abm"></div><div class="row"><button class="btn green ck">✔ تحقّق</button><button class="btn navy nw">عنصر جديد</button><button class="btn alt cl">مسح</button><button class="btn orange tonly so">الحل</button></div></div>`;
+  const v = body.querySelector('.abv'), m = body.querySelector('.abm'); let z, S, ok = 0, q = [], solved;
+  body.querySelectorAll('.abc button').forEach(b => { if (/^[012]$/.test(b.dataset.k) && b.dataset.d === '5') b.remove(); });
+  const say = (t, c) => { m.className = 'abm ' + (c || ''); m.innerHTML = t; };
+  function draw(pop) { const lv = [S[0], S[1], S[2]]; v.innerHTML = AB.atom({ p: S.p, n: S.n, lv, hit: 1, pop }); body.querySelectorAll('[data-v]').forEach(x => x.textContent = S[x.dataset.v]); }
+  function add(k, d) {
+    if (solved) return; const l = +k;
+    if (k !== 'p' && k !== 'n' && d > 0) {
+      for (let i = 0; i < l; i++) if (S[i] < AB.CAP[i]) { beep(false); say(`ابدأ بالأقرب إلى النواة: المستوى ${AB.ORD[i]} لم يمتلئ بعد.`, 'b'); return; }
+      if (S[l] >= (l === 2 ? 8 : AB.CAP[l])) { beep(false); say(l === 2 ? 'راجع عدد الإلكترونات: يساوي العدد الذري.' : `امتلأ المستوى ${AB.ORD[l]}؛ سعته ${AB.CAP[l]}. انتقل إلى المستوى التالي.`, 'b'); return; }
+    }
+    if (k !== 'p' && k !== 'n' && d < 0) for (let i = l + 1; i < 3; i++) if (S[i]) { say('أزِل أولًا إلكترونات المستوى الأبعد.', 'b'); return; }
+    S[k] = Math.max(0, Math.min(22, S[k] + d)); draw(d > 0 && l >= 0 ? [l] : 0);
+  }
+  function check() {
+    const A = AB.A[z], e = S[0] + S[1] + S[2];
+    if (S.p !== z) return bad(`عدد البروتونات = العدد الذري. وضعت ${S.p}، والعدد الذري ${z}.`);
+    if (S.n !== A - z) return bad(`عدد النيوترونات = العدد الكتلي − العدد الذري. احسب: <bdi class="ltr">${A} − ${z}</bdi>`);
+    if (e !== z) return bad(`الذرة متعادلة: عدد الإلكترونات = عدد البروتونات = ${z}. وضعت ${e}.`);
+    if (!solved) { ok++; solved = 1; body.querySelector('.sc').textContent = ok; } beep(true); say(`✔ أحسنت! ذرة ${EL[z][1]} صحيحة. التوزيع: ${AB.dist(shells(z))}`, 'g');
+  }
+  const bad = t => { beep(false); say('✘ ' + t, 'b'); };
+  function next() {
+    if (!q.length) { const mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); q = mix([2, 3, 4, 5, 6, 7, 8, 9, 10]).concat(mix([11, 12, 13, 14, 15, 16, 17, 18])); }
+    z = q.shift(); body.querySelector('.kk').innerHTML = AB.key(z); clear();
+  }
+  function clear() { solved = 0; S = { p: 0, n: 0, 0: 0, 1: 0, 2: 0 }; draw(); say('استعمل الأزرار، أو اضغط على المستوى في الرسم لتضيف إلكترونًا.'); }
+  v.onclick = e => { const h = e.target.closest('.hit'); if (h) add(h.dataset.l, 1); };
+  body.querySelectorAll('.abc button').forEach(b => b.onclick = () => add(b.dataset.k, +b.dataset.d));
+  body.querySelector('.ck').onclick = check; body.querySelector('.nw').onclick = next; body.querySelector('.cl').onclick = clear;
+  body.querySelector('.so').onclick = () => { const s = shells(z); solved = 1; S = { p: z, n: AB.A[z] - z, 0: s[0], 1: s[1] || 0, 2: s[2] || 0 }; draw(); say(`الحل: ${z} بروتون، و${AB.A[z] - z} نيوترون، والتوزيع ${AB.dist(s)}`, 'g'); };
+  next();
+}
+/* 4) التحدي: أيّ النماذج صحيح؟ */
+function abSpot(body) {
+  body.className = 'body'; body.style.gridTemplateRows = 'auto minmax(0,1fr) auto'; body.style.gridTemplateColumns = 'minmax(0,1fr)';
+  const Q = [[3, [[3], 'المستوى الأول لا يتسع لأكثر من 2'], [[2, 1], ''], [[1, 2], 'بدأ بالثاني قبل أن يمتلئ الأول']],
+    [8, [[2, 6], ''], [[4, 4], 'المستوى الأول لا يتسع لأكثر من 2'], [[2, 8], 'عدد الإلكترونات 10، والصحيح 8']],
+    [11, [[2, 9], 'المستوى الثاني لا يتسع لأكثر من 8'], [[2, 7, 2], 'انتقل إلى الثالث قبل أن يمتلئ الثاني'], [[2, 8, 1], '']],
+    [17, [[2, 8, 8], 'عدد الإلكترونات 18، والصحيح 17'], [[2, 8, 7], ''], [[2, 7, 8], 'انتقل إلى الثالث قبل أن يمتلئ الثاني']]];
+  body.innerHTML = `<div class="row" style="justify-content:space-between"><div class="q"></div><span class="pill" style="background:var(--accentL);color:var(--accent)"></span></div><div class="abmods" data-nopage></div><div class="row"><div class="abm" style="flex:1"></div><button class="btn orange nx">التالي في التحدي ◀</button></div>`;
+  let r = 0; const m = body.querySelector('.abm'), nx = body.querySelector('.nx');
+  function show() {
+    const q = Q[r], z = q[0]; let done = 0; nx.disabled = true; nx.textContent = r === Q.length - 1 ? '↺ أعد التحدي' : 'التالي في التحدي ◀';
+    body.querySelector('.q').innerHTML = `ذرة ${EL[z][1]} <bdi class="ltr">${EL[z][0]}</bdi>: عددها الذري ${z}. أيّ النماذج صحيح؟`; body.querySelector('.pill').textContent = `الجولة ${r + 1} من ${Q.length}`;
+    m.className = 'abm'; m.textContent = 'عُدّ الإلكترونات، ثم افحص سعة كل مستوى من الداخل إلى الخارج.';
+    const g = body.querySelector('.abmods'); g.innerHTML = '';
+    q.slice(1).forEach(([lv, why]) => {
+      const b = h(`<button class="abmod"><div style="min-height:0">${AB.atom({ p: 0, n: 0, nt: '+' + z, lv, rings: lv.length, vb: lv.length < 3 ? '62 62 326 326' : 0 })}</div><div class="cp">${AB.dist(lv)}</div></button>`); b._why = why; g.appendChild(b);
+      b.onclick = () => {
+        if (done || b.classList.contains('w')) return;
+        if (why) { beep(false); b.classList.add('w'); b.lastElementChild.innerHTML = '✘ ' + why; m.className = 'abm b'; m.textContent = 'ليس هذا. اقرأ السبب تحت النموذج، ثم حاول مرة أخرى.'; return; }
+        done = 1; beep(true); b.classList.add('r'); b.lastElementChild.innerHTML = '✔ ' + AB.dist(lv); m.className = 'abm g'; m.textContent = '✔ صحيح! امتلأ الأقرب إلى النواة أولًا، والمجموع يساوي العدد الذري.'; nx.disabled = false;
+        g.querySelectorAll('.abmod').forEach(x => { if (x._why) { x.classList.add('w'); x.lastElementChild.innerHTML = '✘ ' + x._why; } });
+      };
+    });
+  }
+  nx.onclick = () => { r = (r + 1) % Q.length; show(); }; show();
+}
+/*/atombuild*/</script><script>Lesson.init({
   id: 'L1', title: 'الدرس 1: اتحاد الذرات', sub: 'الفصل 7 | البناء الذري والروابط الكيميائية', short: 'الدرس', home: '../index.html', platform: true, chapterKey: 'الفصل السابع: البناء الذري والروابط الكيميائية',
   accent: '#0891b2', accentL: '#ddf4fa',
   screens: [
@@ -522,6 +685,10 @@ function dotSVG(sym, n, opts = {}) {
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:.4em"><h3>في نهاية الدرس سأكون قادرًا على أن:</h3>
       <ul class="list big"><li>أصف التوزيع الإلكتروني في السحابة المحيطة بالنواة.</li><li>أقارن أعداد الإلكترونات التي تستوعبها مستويات الطاقة.</li><li>أربط ترتيب الإلكترونات بموقع العنصر في الجدول الدوري.</li></ul>
       <div class="pill" style="background:var(--accentL);color:var(--accent)">الأهمية: تحدث التفاعلات الكيميائية في كل مكان من حولنا</div></div>` },
+    { title: 'جسيمات الذرة الثلاثة', tag: 'نموذج الذرة', phase: 'بناء المفهوم', init(b) { abParticles(b); } },
+    { title: 'خطوات بناء الذرة وتوزيع إلكتروناتها', tag: 'مثال محلول', phase: 'بناء المفهوم', init(b) { abSteps(b); } },
+    { title: 'مختبر البناء الذري: ابنِ الذرة بيدك', tag: 'تدريب', phase: 'التطبيق', init(b) { abWork(b); } },
+    { title: 'تحدّي النماذج: أيّها صحيح؟', tag: 'اكتشف الخطأ', phase: 'التطبيق', init(b) { abSpot(b); } },
     { title: 'لغز المنطاد', phase: 'إثارة الفضول', layout: 'cols-2-1',
       html: `<div class="hero"><img loading="lazy" decoding="async" src="../assets/41c8559cf4885f13.webp" alt=""><div class="over"><h3>قديمًا وحديثًا</h3><p>مُلئت مناطيد قديمة بالهيدروجين فاحترق بعضها، واليوم تُملأ بالهيليوم الذي لا يحترق.</p></div></div>
       <div class="card" style="display:flex;flex-direction:column;gap:.5em;justify-content:center"><div class="q">توقّع: لماذا يبقى الهيليوم «هادئًا» بينما يتفاعل الهيدروجين بسهولة؟</div>
@@ -641,7 +808,7 @@ function dotSVG(sym, n, opts = {}) {
         <div class="rv" data-a="2 ، 8 ، 18 ، 32 ، 50">5. احسب أقصى عدد إلكترونات في كل من المستويات الخمسة الأولى (2ن²).</div></div>` },
     { title: 'تحديات بثلاثة مستويات', phase: 'التطبيق', layout: 'cols-3',
       html: `<div class="lvl l1"><h3 style="color:#fff">⭐ تأسيسي</h3><div class="rv" data-a="H: 1 | C: 4 | Ne: 8">اكتب عدد الإلكترونات الخارجية لـ: H و C و Ne.</div></div>
-      <div class="lvl l2"><h3 style="color:#fff">⭐⭐ متوسط</h3><div class="rv" data-a="2,8,2 ← المجموعة 2، الدورة 3.">ارسم نموذج الماغنيسيوم (12 إلكترونًا) وحدّد مجموعته ودورته.</div></div>
+      <div class="lvl l2"><h3 style="color:#fff">⭐⭐ متوسط</h3><div class="rv" data-a="2,8,2 ← المجموعة 2، الدورة 3.">ارسم نموذج الماجنسيوم (12 إلكترونًا) وحدّد مجموعته ودورته.</div></div>
       <div class="lvl l3"><h3 style="color:#fff">⭐⭐⭐ متقدم</h3><div class="rv" data-a="الهالوجين يكتسب إلكترونًا: كلما ابتعد المستوى ضعف جذب النواة فيقل النشاط. والفلز القلوي يفقد إلكترونًا: كلما ابتعد سهُل فقده فيزداد النشاط.">لماذا يقل نشاط الهالوجينات إلى أسفل بينما يزداد نشاط الفلزات القلوية؟</div></div>`,
       init(b) { b.querySelectorAll('.lvl .q').forEach(q => q.style.color = '#fff'); b.querySelectorAll('.lvl .ans').forEach(a => a.style.color = '#0f172a'); } },
     { title: 'بطاقة الخروج', phase: 'التقويم', layout: 'cols',

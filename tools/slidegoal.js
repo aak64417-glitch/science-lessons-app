@@ -215,6 +215,8 @@
         pool = bk && bk.qs ? QR.pick(slideText(el), bk.qs, 4) : [];
         /* وأسئلة جزء الشرح نفسه (حُدِّدت لكل سؤال شريحته بعد مراجعة الدرس كاملًا) */
         var SL = window.GOALQ_SL, hk = SL ? headKey(el) : '';
+        /* إن كان للشريحة أسئلة محددة فلا يُضاف إليها سؤال شريحة أخرى لمجرد تشابه الكلمات */
+        if (hk && bk && bk.qs && bk.qs.some(function (q) { return SL[q.q] === hk; })) pool = pool.filter(function (q) { return !SL[q.q] || SL[q.q] === hk; });
         if (hk && bk && bk.qs) bk.qs.forEach(function (q) { if (pool.length < 4 && SL[q.q] === hk && pool.indexOf(q) < 0) pool.push(q); });
         if (pool.length) { gs = []; pool.forEach(function (q) { if (gs.indexOf(q.g) < 0) gs.push(q.g); }); gs.sort(function (a, b) { return a - b; }); }
       }
