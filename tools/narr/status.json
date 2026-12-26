@@ -1,48 +1,78 @@
 {
- "time": "2026-12-25 15:56:20 UTC",
+ "time": "2026-12-26 15:11:02 UTC",
  "key_present": true,
  "log": [
-  "✘ cine/g8-c1-l1، cine/g8-c1-l2، cine/g8-c2-l1، cine/g8-c2-l2، cine/g8-c3-l1، cine/g8-c3-l2، cine/g8-c3-l3، cine/g8-c4-l1: gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "✔ 1 مقطعًا (179 حرفًا): cine/g8-c1-l1",
-  "✔ 1 مقطعًا (147 حرفًا): cine/g8-c1-l2",
-  "✔ 1 مقطعًا (162 حرفًا): cine/g8-c2-l1",
-  "✔ 1 مقطعًا (157 حرفًا): cine/g8-c2-l2",
-  "✔ 1 مقطعًا (164 حرفًا): cine/g8-c3-l1",
-  "✔ 1 مقطعًا (162 حرفًا): cine/g8-c3-l2",
-  "✘ cine/g8-c3-l3: gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h56m7s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:",
-  "المتبقي في الطابور: 1693 مقطعًا"
+  "✔ 4 مقطعًا (823 حرفًا): g9s2c7l1-h1d05722، g9s2c7l1-h152apuz، g9s2c7l1-he9zl1u، g9s2c7l1-hmqm3gq",
+  "✔ 1 مقطعًا (154 حرفًا): cine/g8-c3-l3",
+  "✔ 1 مقطعًا (169 حرفًا): cine/g8-c4-l1",
+  "✔ 9 مقطعًا (1399 حرفًا): cine/g8-c4-l2، cine/g8-c5-l1، cine/g8-c5-l2، cine/g8-c6-l1، cine/g8-c6-l2، cine/g8s2-c7-l1، cine/g8s2-c7-l2، cine/g8s2-c8-l1، cine/g8s2-c8-l2",
+  "✔ 9 مقطعًا (1362 حرفًا): cine/g8s2-c9-l1، cine/g8s2-c9-l2، cine/g8s2-c10-l1، cine/g8s2-c10-l2، cine/g8s2-c11-l1، cine/g8s2-c11-l2، cine/g8s2-c11-l3، cine/g8s2-c12-l1، cine/g8s2-c12-l2",
+  "✔ 7 مقطعًا (1308 حرفًا): cine/g8s2-c12-l3، g7s2c7l1-hxzc5nm-h1ru6q93، g7s2c7l1-hxzc5nm-h9xpyml، g7s2c7l1-hxzc5nm-hno1yzv، g7s2c7l1-hpgr41r-h93lvo2، g7s2c7l1-h7ixte9-h1lefxw2، g7s2c7l1-h16l9qcs-hl4hzzg",
+  "✔ 8 مقطعًا (1291 حرفًا): g7s2c7l1-h16l9qcs-h1ore9p2، g7s2c7l1-h16l9qcs-hgfz5k4، g7s2c7l1-h16l9qcs-hmssf7m، g7s2c7l1-hjktdje-h1rn90hb، g7s2c7l1-hjktdje-h1635adz، g7s2c7l1-hjktdje-hzd7bhc، g7s2c7l1-hjktdje-h8w6dhe، g7s2c7l1-hjktdje-hs48y4l",
+  "✔ 8 مقطعًا (1428 حرفًا): g7s2c7l1-h1an3uc8-ho4zivh، g7s2c7l1-h1an3uc8-hjg3k6y، g7s2c7l1-h1an3uc8-h1m9avh7، g7s2c7l1-h1an3uc8-h1568z1g، g7s2c7l1-h1an3uc8-hx0osn4، g7s2c7l1-h1an3uc8-hu06tke، g7s2c7l1-h7u3lzx-h2f8dll، g7s2c7l1-h7u3lzx-htfbp10",
+  "✔ 8 مقطعًا (1388 حرفًا): g7s2c7l1-h7u3lzx-h1js2c3q، g7s2c7l1-h7u3lzx-hb9e9bv، g7s2c7l1-h7u3lzx-hb8smca، g7s2c7l1-h7u3lzx-hb99987، g7s2c7l1-h7u3lzx-hsu1gnu، g7s2c7l1-h7u3lzx-h1p0vkef، g7s2c7l1-h1yjv2h-h14bafux، g7s2c7l1-h37ca95-hkts1rc",
+  "المتبقي في الطابور: 1642 مقطعًا"
  ],
  "done": [
-  "cine/g8-c1-l1",
-  "cine/g8-c1-l2",
-  "cine/g8-c2-l1",
-  "cine/g8-c2-l2",
-  "cine/g8-c3-l1",
-  "cine/g8-c3-l2"
+  "g9s2c7l1-h1d05722",
+  "g9s2c7l1-h152apuz",
+  "g9s2c7l1-he9zl1u",
+  "g9s2c7l1-hmqm3gq",
+  "cine/g8-c3-l3",
+  "cine/g8-c4-l1",
+  "cine/g8-c4-l2",
+  "cine/g8-c5-l1",
+  "cine/g8-c5-l2",
+  "cine/g8-c6-l1",
+  "cine/g8-c6-l2",
+  "cine/g8s2-c7-l1",
+  "cine/g8s2-c7-l2",
+  "cine/g8s2-c8-l1",
+  "cine/g8s2-c8-l2",
+  "cine/g8s2-c9-l1",
+  "cine/g8s2-c9-l2",
+  "cine/g8s2-c10-l1",
+  "cine/g8s2-c10-l2",
+  "cine/g8s2-c11-l1",
+  "cine/g8s2-c11-l2",
+  "cine/g8s2-c11-l3",
+  "cine/g8s2-c12-l1",
+  "cine/g8s2-c12-l2",
+  "cine/g8s2-c12-l3",
+  "g7s2c7l1-hxzc5nm-h1ru6q93",
+  "g7s2c7l1-hxzc5nm-h9xpyml",
+  "g7s2c7l1-hxzc5nm-hno1yzv",
+  "g7s2c7l1-hpgr41r-h93lvo2",
+  "g7s2c7l1-h7ixte9-h1lefxw2",
+  "g7s2c7l1-h16l9qcs-hl4hzzg",
+  "g7s2c7l1-h16l9qcs-h1ore9p2",
+  "g7s2c7l1-h16l9qcs-hgfz5k4",
+  "g7s2c7l1-h16l9qcs-hmssf7m",
+  "g7s2c7l1-hjktdje-h1rn90hb",
+  "g7s2c7l1-hjktdje-h1635adz",
+  "g7s2c7l1-hjktdje-hzd7bhc",
+  "g7s2c7l1-hjktdje-h8w6dhe",
+  "g7s2c7l1-hjktdje-hs48y4l",
+  "g7s2c7l1-h1an3uc8-ho4zivh",
+  "g7s2c7l1-h1an3uc8-hjg3k6y",
+  "g7s2c7l1-h1an3uc8-h1m9avh7",
+  "g7s2c7l1-h1an3uc8-h1568z1g",
+  "g7s2c7l1-h1an3uc8-hx0osn4",
+  "g7s2c7l1-h1an3uc8-hu06tke",
+  "g7s2c7l1-h7u3lzx-h2f8dll",
+  "g7s2c7l1-h7u3lzx-htfbp10",
+  "g7s2c7l1-h7u3lzx-h1js2c3q",
+  "g7s2c7l1-h7u3lzx-hb9e9bv",
+  "g7s2c7l1-h7u3lzx-hb8smca",
+  "g7s2c7l1-h7u3lzx-hb99987",
+  "g7s2c7l1-h7u3lzx-hsu1gnu",
+  "g7s2c7l1-h7u3lzx-h1p0vkef",
+  "g7s2c7l1-h1yjv2h-h14bafux",
+  "g7s2c7l1-h37ca95-hkts1rc"
  ],
- "failed": [
-  {
-   "items": [
-    "cine/g8-c1-l1",
-    "cine/g8-c1-l2",
-    "cine/g8-c2-l1",
-    "cine/g8-c2-l2",
-    "cine/g8-c3-l1",
-    "cine/g8-c3-l2",
-    "cine/g8-c3-l3",
-    "cine/g8-c4-l1"
-   ],
-   "error": "gemini-3.8-flash-tts HTTP 503: gemini-3.8-flash-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
-  },
-  {
-   "items": [
-    "cine/g8-c3-l3"
-   ],
-   "error": "gemini-3.8-flash-tts HTTP 429: Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h56m7s or upgrade your tier at https://aistudio.google.com/rate-limit. | gemini-3.1-flash-tts-preview HTTP 400: No matching speaker voice found for name: ar-001-tutor-2 and language:"
-  }
- ],
+ "failed": [],
  "request": {
   "mode": "queue"
  },
- "remaining": 1693
+ "remaining": 1642
 }
