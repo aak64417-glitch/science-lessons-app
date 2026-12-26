@@ -53,7 +53,7 @@
      • العنوان والمفتاح يحفظهما المعلم على جهازه فقط (‹durus-link-v1›) ولا يوجدان في ملفات الموقع.
      • ما لم يصل (انقطاع الإنترنت) يبقى في الجهاز ويُعاد إرساله تلقائيًّا.
      • إنقاص الدرجة إلى صفر أو تغيير الفترة لليوم نفسه يُرسل تصحيحًا إلى السجل. */
-  var LINK = 'durus-link-v1', TERM = 'durus-part-term', TERMS = { '1|1': 'الفصل الأول · الفترة الأولى', '1|2': 'الفصل الأول · الفترة الثانية', '2|1': 'الفصل الثاني · الفترة الأولى', '2|2': 'الفصل الثاني · الفترة الثانية' };
+  var LINK = 'durus-link-v1', TERM = 'durus-part-term', TERMS = { '1|1': 'الفصل الدراسي الأول · الفترة الأولى', '1|2': 'الفصل الدراسي الأول · الفترة الثانية', '2|1': 'الفصل الدراسي الثاني · الفترة الأولى', '2|2': 'الفصل الدراسي الثاني · الفترة الثانية' };
   var upState = '', upBusy = false, upT = 0, setup = false;
   /* نسخة ثانية من الربط في IndexedDB لأن التخزين المحلي قد يكون ممتلئًا */
   var LM = null;
@@ -65,7 +65,37 @@
   function setTerm(t) {
     try { localStorage.setItem(TERM, t); } catch (e) { }
     var o = load(), dd = o.days[today()] || {}; Object.keys(dd).forEach(function (c) { Object.keys(dd[c]).forEach(function (nm) { dd[c][nm].t = t; }); });   // اليوم كله في فترة واحدة
-    save(o); pushSoon(100);
+    save(o); pushSoon(100); paintDest();
+  }
+  /* ===== «📒 يُرصد في»: فصل الطالب والفترة ظاهران بجانب زر الاعتماد، وتُغيَّر الفترة بلمسة =====
+     وإن لم تُحدَّد الفترة بعد: يُسأل المعلم عنها فور الاعتماد، والدرجة محفوظة لا تضيع. */
+  var LSEM = GRADE ? (/^g[789]s2/.test(LESSON) ? '2' : '1') : '';
+  function destText(c) { var t = term(); return '📒 الفصل ' + kz(c) + ' · ' + (t ? TERMS[t] : 'حدّد الفترة') + ' ▾'; }
+  function paintDest() { D.querySelectorAll('.prtd').forEach(function (b) { b.textContent = destText(b.getAttribute('data-c')); b.classList.toggle('no', !term() || !!LSEM && term().charAt(0) !== LSEM); }); }
+  function destBtn(c) {
+    var b = D.createElement('button'); b.type = 'button'; b.className = 'prtd'; b.setAttribute('data-c', c); b.setAttribute('data-prt-off', ''); b.title = 'تغيير الفترة';
+    b.onclick = function (e) { e.stopPropagation(); e.preventDefault(); askTerm(); }; setTimeout(paintDest, 0); return b;
+  }
+  window.durusDest = function (el, name) {
+    var f = find(name); if (!el || !el.parentNode || !f) return; Array.prototype.forEach.call(el.parentNode.querySelectorAll('.prtd'), function (x) { x.remove(); });
+    el.parentNode.appendChild(destBtn(f.c));
+  };
+  function askTerm(cb) {
+    D.querySelectorAll('.prtdlg').forEach(function (x) { x.remove(); });
+    var g = D.createElement('div'), t = term(); g.className = 'prtdlg'; g.setAttribute('data-prt-off', '');
+    g.innerHTML = '<div><h3>📒 في أي فترة تُرصد الدرجات؟</h3><p>تُحفظ لبقية الحصص، وتشمل كل درجات اليوم.' + (LSEM ? ' هذا الدرس من الفصل الدراسي ' + (LSEM === '2' ? 'الثاني' : 'الأول') + '.' : '') + '</p>' +
+      Object.keys(TERMS).map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === t ? ' class="on"' : '') + '>' + (k === t ? '✓ ' : '') + TERMS[k] + '</button>'; }).join('') + '<button type="button" class="c">إغلاق</button></div>';
+    g.onclick = function (e) {
+      e.stopPropagation(); var b = e.target.closest('button'); if (!b && e.target !== g) return; g.remove();
+      if (b && b.dataset.k) { setTerm(b.dataset.k); if (panelOpen) render(); cb && cb(); }
+    };
+    (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(g);
+  }
+  function told(f) {
+    D.querySelectorAll('.prttold').forEach(function (x) { x.remove(); });
+    var b = D.createElement('div'); b.className = 'prttold'; b.setAttribute('data-prt-off', '');
+    b.textContent = '✔ رُصدت لـ' + f.nm.split(' ').slice(0, 2).join(' ') + ' · الفصل ' + kz(f.c) + ' · ' + TERMS[term()];
+    (D.fullscreenElement || D.webkitFullscreenElement || D.body).appendChild(b); setTimeout(function () { b.remove(); }, 4000);
   }
   function decodeLink(x) {
     var m = String(x || '').match(/DURUS-LINK:([A-Za-z0-9+\/=]+)/); if (!m) return null;
@@ -231,13 +261,13 @@
     var x = b.cloneNode(false); x.style.background = '#b91c1c'; x.style.boxShadow = '0 3px 0 #7f1d1d'; x.textContent = '✗ لم يُجب';
     x.onclick = function (e) { e.stopPropagation(); if (x.disabled) return; x.disabled = true; b.remove(); attempt(name); x.textContent = 'سُجّلت محاولة دون درجة'; x.style.opacity = .75; };
     b.onclick = function (e) { e.stopPropagation(); if (b.disabled) return; b.disabled = true; x.remove(); record(name); b.textContent = '✔ رُصدت الدرجة' + (link() && term() ? ' وتُرسل إلى السجل' : ''); b.style.opacity = .75; };
-    var w = D.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap'; w.appendChild(b); w.appendChild(x); box.appendChild(w);
+    var w = D.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap'; w.style.whiteSpace = 'normal'; w.appendChild(b); w.appendChild(x); w.appendChild(destBtn(find(name).c)); box.appendChild(w);
   };
   var lastRec = {};
   function record(name) {
     var f = find(name); if (!f) return false;
     var k = f.c + '|' + f.nm, now = Date.now(); if (lastRec[k] && now - lastRec[k] < 4000) return true;   // نفس الاختيار لا يُحسب مرتين
-    lastRec[k] = now; add(f.c, f.nm, 1); pulse(); return true;
+    lastRec[k] = now; add(f.c, f.nm, 1); pulse(); if (term()) told(f); else askTerm(function () { told(f); }); return true;
   }
   /* صوت «أ. جيو» عند بدء اختيار طالب: «لنرَ من سيجيب هذه المرة» (المقطع نفسه المولَّد لشرح الدروس).
      لا يُنطق اسم الطالب: يظهر مكتوبًا فقط، ولا تُحفظ أصوات أسماء في الموقع. */
@@ -309,6 +339,7 @@
     unchip(el);
     var b = D.createElement('span'), x; b.setAttribute('data-prt-off', ''); b.className = 'prtok';
     b.innerHTML = '<button type="button" class="y">✔ أجاب: اعتماد الدرجة</button><button type="button" class="x">✗ لم يُجب</button>';
+    b.appendChild(destBtn(f.c));
     var Y = b.querySelector('.y'), X = b.querySelector('.x');
     Y.onclick = function (e) { e.stopPropagation(); if (Y.disabled) return; Y.disabled = true; X.remove(); record(f.nm); Y.textContent = '✔ رُصدت الدرجة لـ' + f.nm.split(' ')[0]; done(); };
     X.onclick = function (e) { e.stopPropagation(); if (X.disabled) return; X.disabled = true; Y.remove(); attempt(f.nm); X.textContent = 'سُجّلت محاولة دون درجة'; done(); };
@@ -322,7 +353,7 @@
   }
   /* الشريط العائم لا يظهر لحظة اختيار الاسم فيغطي خيارات السؤال، بل بعد أن يجيب الطالب
      (أول لمسة على السؤال نفسه: خيار، كشف الحل، تحقّق…)؛ لمسات اختيار الطالب والتنقل لا تُظهره */
-  var NOSHOW = '[data-stu],.stu-row,.stu-win,.qpbar,.stu-badge,select,.prtok,#prtHost,.ctl,.bot,footer,header,.tool,[data-pv],[data-nx]';
+  var NOSHOW = '[data-stu],.stu-row,.stu-win,.qpbar,.stu-badge,select,.prtok,.prtd,.prtdlg,#prtHost,.ctl,.bot,footer,header,.tool,[data-pv],[data-nx]';
   /* في دروس محرك المحطات: يوضع الشريط فوق وسط الشريط السفلي، فلا يغطي السؤال ولا تفسير الإجابة */
   function dock(b, el) {
     if (!el.closest('.stus')) return; var f = Array.prototype.filter.call(D.querySelectorAll('footer,.bot,.foot'), function (x) { return x.offsetWidth > innerWidth * 0.6; })[0]; if (!f) return;
@@ -393,6 +424,9 @@
   }
   var css = D.createElement('style');
   css.textContent = '.prtok{display:inline-flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 6px;direction:rtl}.prtok button,.qpbar .prtok button{font:inherit;font-size:18px;font-weight:800;border:0;border-radius:14px;padding:8px 16px;cursor:pointer;color:#fff;background:#15803d;box-shadow:0 3px 0 #14532d;width:auto;height:auto}.prtok button.x,.qpbar .prtok button.x{background:#b91c1c;box-shadow:0 3px 0 #7f1d1d}.prtok button:disabled{opacity:.8;cursor:default}.prtok.fl{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:2147482000;background:#fffdf7;border:2px solid #0f766e;border-radius:18px;padding:8px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);margin:0;color:#1f2937;font-size:20px}.prtok.fl{flex-wrap:nowrap;white-space:nowrap;bottom:70px;padding:6px 12px;font-size:18px}.prtok.fl button{padding:6px 14px;font-size:17px}' +
+    '.prtd,.prtok button.prtd,.qpbar .prtok button.prtd{font:inherit;font-size:18px;font-weight:800;line-height:1.5;border:2px solid #0f766e;border-radius:14px;padding:6px 14px;margin:4px 6px;background:#ecfdf5;color:#134e4a;cursor:pointer;box-shadow:none;width:auto;height:auto;white-space:normal}.prtok button.prtd{margin:0}.prtd.no,.prtok button.prtd.no,.qpbar .prtok button.prtd.no{border-color:#b45309;background:#fef3c7;color:#7c2d12}.prtok.fl button.prtd{font-size:16px;padding:4px 10px}.prtok.fl{width:max-content;max-width:96vw;box-sizing:border-box;flex-wrap:wrap}' +
+    '.prtdlg{position:fixed;inset:0;z-index:2147483200;background:rgba(15,23,42,.6);display:grid;place-items:center;direction:rtl}.prtdlg>div{width:min(560px,92vw);max-height:94vh;overflow:auto;box-sizing:border-box;background:#fffdf7;color:#1f2937;border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;text-align:center}.prtdlg h3{margin:0;font-size:26px;color:#0f766e}.prtdlg p{margin:0;font-size:18px;font-weight:700;color:#475569}.prtdlg button{font:inherit;font-size:21px;font-weight:800;border:2px solid #0f766e;border-radius:14px;padding:11px;background:#fff;color:#134e4a;cursor:pointer;width:auto;height:auto}.prtdlg button.on{background:#0f766e;color:#fff}.prtdlg button.c{border-color:#cbd5e1;color:#475569;font-size:18px;padding:7px}' +
+    '.prttold{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483100;width:max-content;box-sizing:border-box;max-width:92vw;background:#14532d;color:#fff;border-radius:14px;padding:10px 22px;font-size:20px;font-weight:800;direction:rtl;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.35)}' +
     '.prtb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:800;font-size:16px;background:#0f766e;color:#fff;cursor:pointer;box-shadow:0 3px 0 #0b4f4a;white-space:nowrap}.prtb b{background:#fff;color:#0f766e;border-radius:99px;padding:0 8px;font-size:15px}.prtb.pp{animation:prtP .6s}@keyframes prtP{40%{transform:scale(1.18)}}' +
     '.ctl .prtb{width:44px!important;height:44px!important;padding:0!important;font-size:0!important;justify-content:center;position:relative}.ctl .prtb::before{content:"📊";font-size:22px}.ctl .prtb b{position:absolute;top:-6px;left:-6px;font-size:12px;padding:0 5px}' +
     'header.top .prtb{font-size:15px;padding:6px 10px;flex:0 0 auto}';
@@ -419,7 +453,7 @@
   /* نص النقل: على الآيباد لكل تطبيق مثبّت تخزين مستقل، فتنتقل المشاركات إلى السجل بالنسخ واللصق */
   function payload(D0) {
     var o = load(), days = D0 || o.days, out = { v: 1, days: {} }, ks = Object.keys(days).sort().slice(-45);
-    ks.forEach(function (d) { var dd = days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { if (o.up[d + '|' + c + '|' + nm]) return; m[nm] = { n: dd[c][nm].n }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
+    ks.forEach(function (d) { var dd = days[d] || {}, keep = {}; Object.keys(dd).forEach(function (c) { var m = {}; Object.keys(dd[c] || {}).forEach(function (nm) { if (o.up[d + '|' + c + '|' + nm]) return; m[nm] = { n: dd[c][nm].n, t: dd[c][nm].t || term() }; }); if (Object.keys(m).length) keep[c] = m; }); if (Object.keys(keep).length) out.days[d] = keep; });
     return 'DURUS-PARTS:' + btoa(unescape(encodeURIComponent(JSON.stringify(out))));
   }
   function close() { panelOpen = false; edit = null; setup = false; justSent = false; if (R) R.innerHTML = ''; count(); }
@@ -479,7 +513,7 @@
     function linkHTML() {
       var l = link(), t = term(), q = l ? diff().length : 0, noT = 0;
       if (l && !t) Object.keys(dd).forEach(function (c) { noT += Object.keys(dd[c]).length; });
-      if (!l) return '<div class="lk"><b>🔗 النقل الآلي إلى سجل المتابعة غير مفعّل</b><button class="go go2" data-lk>تفعيل النقل الآلي</button></div>' +
+      if (!l) return '<div class="lk"><b>🔗 النقل الآلي إلى سجل المتابعة غير مفعّل</b><span>الفترة:</span><select data-tm><option value="">— اختر الفترة —</option>' + Object.keys(TERMS).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + TERMS[k] + '</option>'; }).join('') + '</select><button class="go go2" data-lk>تفعيل النقل الآلي</button></div>' +
         (setup ? '<div class="lk col"><span>من «سجل المتابعة» ← «📥 مشاركات الدروس» ← «🔗 الربط الآلي» انسخ <b>رمز الربط</b>، ثم الصقه هنا مرة واحدة فقط:</span><input data-li placeholder="DURUS-LINK:…" dir="ltr" autocomplete="off"><span data-lm></span></div>' : '');
       return '<div class="lk"><b>🔗 ترصد آليًّا في:</b><select data-tm><option value="">— اختر الفترة —</option>' + Object.keys(TERMS).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + TERMS[k] + '</option>'; }).join('') + '</select>' +
         (!t ? '<span class="pd">اختر الفترة ليبدأ النقل' + (noT ? ' (' + n(noT) + ' بانتظارك)' : '') + '</span>' : upState === 'key' ? '<span class="pd">رمز الربط لم يعد صالحًا: ألغِ الربط وأعد لصقه من السجل</span>' : upState === 'err' ? '<span class="pd">⚠ تعذّر الاتصال، ' + n(q) + ' محفوظة هنا وستُرسل تلقائيًّا</span><button class="go go2" data-ps>أرسل الآن</button>' : q ? '<span class="pd">⏳ جارٍ الإرسال: ' + n(q) + '</span>' : '<span class="pd ok">✓ كل المشاركات المعتمدة أُرسلت إلى السجل</span>') +
@@ -551,7 +585,7 @@
         o2.arch = { t: new Date().toLocaleString('ar-SA-u-ca-gregory-nu-arab', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }), days: o2.days, att: attLoad(), k: k, code: code };
         /* إن كان «سجل المتابعة» على الموقع نفسه يقرأ المشاركات مباشرة: نضعها في صندوق الوارد الخاص به قبل التصفير */
         try { var IB = 'st_part_inbox_v1', b = JSON.parse(localStorage.getItem(IB) || '{}') || {}; b.days = b.days || {};
-          Object.keys(o2.days).forEach(function (d) { Object.keys(o2.days[d] || {}).forEach(function (c) { var t = (b.days[d] = b.days[d] || {})[c] = b.days[d][c] || {}; Object.keys(o2.days[d][c] || {}).forEach(function (nm) { t[nm] = { n: o2.days[d][c][nm].n }; }); }); });
+          Object.keys(o2.days).forEach(function (d) { Object.keys(o2.days[d] || {}).forEach(function (c) { var t = (b.days[d] = b.days[d] || {})[c] = b.days[d][c] || {}; Object.keys(o2.days[d][c] || {}).forEach(function (nm) { t[nm] = { n: o2.days[d][c][nm].n, t: o2.days[d][c][nm].t || term() }; }); }); });
           localStorage.setItem(IB, JSON.stringify(b)); } catch (e) { }
         o2.days = {}; o2.sent = {}; o2.up = {}; o2.copied = ''; save(o2); justSent = true;
         try { localStorage.setItem(ATK, '{}'); } catch (e) { }
@@ -562,7 +596,7 @@
     var ud = $('[data-ud]'); if (ud) ud.onclick = function () {
       var o = load(), A = o.arch; if (!A) return;
       Object.keys(A.days || {}).forEach(function (d) { Object.keys(A.days[d] || {}).forEach(function (c) { Object.keys(A.days[d][c] || {}).forEach(function (nm) {
-        var t = ((o.days[d] = o.days[d] || {})[c] = o.days[d][c] || {}), e = A.days[d][c][nm], x = t[nm] || (t[nm] = { n: 0, l: {} }); x.n += e.n || 0; Object.keys(e.l || {}).forEach(function (l) { x.l[l] = 1; }); }); }); });
+        var t = ((o.days[d] = o.days[d] || {})[c] = o.days[d][c] || {}), e = A.days[d][c][nm], x = t[nm] || (t[nm] = { n: 0, l: {} }); x.n += e.n || 0; if (!x.t && e.t) x.t = e.t; Object.keys(e.l || {}).forEach(function (l) { x.l[l] = 1; }); }); }); });
       try { var at = attLoad(), aa = A.att || {}; Object.keys(aa).forEach(function (d) { Object.keys(aa[d] || {}).forEach(function (c) { Object.keys(aa[d][c] || {}).forEach(function (nm) { var z = ((at[d] = at[d] || {})[c] = at[d][c] || {}); z[nm] = (z[nm] || 0) + aa[d][c][nm]; }); }); }); localStorage.setItem(ATK, JSON.stringify(at)); } catch (e) { }
       delete o.arch; save(o); render(); count();
     };
