@@ -586,7 +586,8 @@ function abSteps(body) {
   body.className = 'body abs'; const EX = [6, 8, 11, 17];
   body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="kk"></div><div class="row ex">${EX.map(z => `<button class="btn alt" data-z="${z}">${EL[z][1]}</button>`).join('')}</div></div>
     ${[1, 2, 3, 4].map(i => `<div class="abst" data-s="${i}"><i>${i}</i><div></div></div>`).join('')}
-    <div class="row"><button class="btn orange nx">الخطوة التالية ◀</button><button class="btn alt rs">↺ من البداية</button></div></div>`;
+    <div class="row"><button class="btn orange nx">الخطوة التالية ◀</button><button class="btn alt rs">↺ من البداية</button><button class="btn navy mr">مستويات أكثر ◀</button></div></div>`;
+  body.querySelector('.mr').onclick = () => Lesson.go(Lesson.i + 1);
   const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); let z = 11, st = 0, lv = [], t = 0, cur = -1;
   const T = () => { const A = AB.A[z], sh = shells(z); return [
     ['اقرأ مفتاح العنصر', `العدد الذري = <b>${z}</b>، والعدد الكتلي = <b>${A}</b>`],
@@ -610,6 +611,108 @@ function abSteps(body) {
   const reset = k => { clearInterval(t); z = k || z; st = 0; lv = []; cur = -1; nx.disabled = false; nx.textContent = 'الخطوة التالية ◀'; draw(); };
   nx.onclick = () => { if (st >= 5) { reset(EX[(EX.indexOf(z) + 1) % EX.length]); return; } st++; if (st === 4) run(); else draw(); };
   body.querySelectorAll('.ex button').forEach(b => b.onclick = () => reset(+b.dataset.z)); body.querySelector('.rs').onclick = () => reset(); reset();
+}
+/* 2ب) أربعة مستويات فأكثر، ثم الدورة والمجموعة، ثم العناصر الانتقالية */
+const ABX = {
+  E: { 31: ['Ga', 'جاليوم'], 32: ['Ge', 'جرمانيوم'], 33: ['As', 'زرنيخ'], 34: ['Se', 'سيلينيوم'], 35: ['Br', 'بروم'], 36: ['Kr', 'كريبتون'], 37: ['Rb', 'روبيديوم'], 38: ['Sr', 'سترانشيوم'], 49: ['In', 'إنديوم'], 50: ['Sn', 'قصدير'], 51: ['Sb', 'أنتيمون'], 52: ['Te', 'تيلوريوم'], 53: ['I', 'يود'], 54: ['Xe', 'زينون'], 55: ['Cs', 'سيزيوم'], 56: ['Ba', 'باريوم'], 81: ['Tl', 'ثاليوم'], 82: ['Pb', 'رصاص'], 83: ['Bi', 'بزموت'], 86: ['Rn', 'رادون'], 88: ['Ra', 'راديوم'],
+    21: ['Sc', 'سكانديوم'], 22: ['Ti', 'تيتانيوم'], 23: ['V', 'فاناديوم'], 24: ['Cr', 'كروم'], 25: ['Mn', 'منجنيز'], 26: ['Fe', 'حديد'], 27: ['Co', 'كوبالت'], 28: ['Ni', 'نيكل'], 29: ['Cu', 'نحاس'], 30: ['Zn', 'زنك'] },
+  el(z) { return this.E[z] || EL[z]; },
+  /* العناصر الممثلة: الباقي 8 أو أقل يوضع كله، وإلا فأكبر عدد من 8 و18 و32 لا يزيد على الباقي ولا على سعة المستوى */
+  put(left, n) { return n === 1 ? Math.min(2, left) : left <= 8 ? left : Math.max(...[8, 18, 32].filter(x => x <= left && x <= 2 * n * n)); },
+  rep(z) { const o = []; while (z > 0) { const k = this.put(z, o.length + 1); o.push(k); z -= k; } return o; },
+  grp(lv) { const v = lv[lv.length - 1]; return lv.length === 1 && v === 2 ? 18 : v <= 2 ? v : v + 10; },
+  tr(z) { const s = z === 24 || z === 29 ? 1 : 2; return [2, 8, 8 + z - 18 - s, s]; },
+  atom(o) { // {z, lv, rings, cur, pop, last}
+    const N = o.rings, c = 225, u = 'ax' + (++AB.id), r0 = N > 5 ? 62 : 74, R = i => r0 + (205 - r0) * i / (N - 1), er = N > 6 ? 8.6 : N > 5 ? 9.6 : N > 4 ? 11 : 12.5, lr = Math.min(12, er + 1.5);
+    let s = `<svg viewBox="0 0 450 450" data-noanim width="100%" height="100%" style="display:block;min-height:0"><defs><radialGradient id="${u}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bfdbfe"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient><radialGradient id="${u}n" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffd2b0"/><stop offset=".6" stop-color="#f97316"/><stop offset="1" stop-color="#9a3412"/></radialGradient><radialGradient id="${u}c"><stop offset="0" stop-color="#bae6fd" stop-opacity=".6"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="222" fill="url(#${u}c)"/><circle cx="${c}" cy="${c}" r="${r0 - 24}" fill="url(#${u}n)"/><text x="${c}" y="${c + 9}" text-anchor="middle" font-size="25" fill="#fff">+${o.z}</text>`;
+    for (let i = 0; i < N; i++) {
+      const r = R(i), col = o.last && i === N - 1 ? '#15803d' : o.cur === i ? '#ea7a0c' : 0, x = c + r * .7071, y = c - r * .7071;
+      s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col || '#3b82c4'}" stroke-width="${col ? 4.5 : 2.4}"/><circle cx="${x}" cy="${y}" r="${lr}" fill="${col || '#0b1f3a'}"/><text x="${x}" y="${y + lr * .45}" text-anchor="middle" font-size="${lr * 1.3}" fill="#fff">${i + 1}</text>`;
+    }
+    (o.lv || []).forEach((n, i) => {
+      const r = R(i), gap = (lr + er + 3) / r * 180 / Math.PI, A = n > 8 ? Array.from({ length: n }, (_, k) => -45 + gap + (360 - 2 * gap) * k / (n - 1)) : n ? electronAngles(n, i === 0) : [];
+      A.forEach(a => { const x = c + r * Math.cos(a * Math.PI / 180), y = c + r * Math.sin(a * Math.PI / 180); s += `<g${o.pop === i ? ' class="abpop"' : ''} style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${er}" fill="url(#${u})"/><rect x="${x - er * .46}" y="${y - er * .13}" width="${er * .92}" height="${er * .26}" fill="#fff"/></g>`; });
+    });
+    return s + '</svg>';
+  }
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+.abrule{background:#fff7e6;border:2.5px solid var(--gold);border-radius:12px;padding:.35em .7em;line-height:1.5;color:#3b2a05}.abrule b{color:#9a3412}
+.abt{table-layout:fixed}.abt th:first-child,.abt td:first-child{width:4.6em;background:var(--accentL);color:var(--navy);font-weight:800}.abt td{padding:.12em .2em!important;height:1.6em;font-weight:700}.abt td.on{background:#ffedd5;color:#9a3412}.abt td.dn{background:var(--greenL);color:#14532d}.abt tr.pt td.dn{font-size:1.25em;font-weight:800}
+.abch{display:flex;gap:.35em;flex-wrap:wrap}.abch .btn{padding:.4em .75em}.abch.more{flex-wrap:nowrap}.abch.more .btn{flex:1;padding:.4em .2em;white-space:nowrap}.abch.sm{flex-wrap:nowrap}.abch.sm .btn{flex:1;padding:.4em 0}.abtr .abst{padding:.18em .6em;line-height:1.36}.abtr .abst .abd{font-size:1.12em}
+.abpk{display:grid;grid-template-columns:auto 1fr;gap:.5em .6em;align-items:center}.abpk .g{display:grid;gap:.3em}.abpk button{padding:.42em 0;background:#e2e8f0;color:var(--navy);border:3px solid transparent}.abpk button.on{background:var(--navy);color:#fff}.abpk button.r{background:var(--green);color:#fff}.abpk button.w{background:var(--redL);border-color:var(--red);color:var(--red)}
+</style>`);
+function abMore(body) {
+  body.className = 'body abs'; const EX = [19, 35, 53, 82, 88];
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="abch more">${EX.map(z => `<button class="btn alt" data-z="${z}">${ABX.el(z)[1]} ${z}</button>`).join('')}</div>
+    <div class="abrule"><b>القاعدة:</b> بعد وضع 2 في المستوى الأول، انظر إلى <b>الباقي</b>:<br>• <b>8 أو أقل</b>: ضعه كله، وهذا هو المستوى الأخير.<br>• <b>أكثر من 8</b>: ضع 8 أو 18 أو 32؛ الأكبر الذي تسمح به السعة والباقي.</div>
+    <table class="data abt"></table><div class="abm"></div><div class="row"><button class="btn orange nx"></button><button class="btn alt rs">↺ من البداية</button></div></div>`;
+  const v = body.querySelector('.abv'), m = body.querySelector('.abm'), nx = body.querySelector('.nx'); let z = EX[0], st = 0;
+  function draw() {
+    const all = ABX.rep(z), N = all.length, lv = all.slice(0, st), end = st >= N, sum = k => all.slice(0, k).reduce((a, b) => a + b, 0), k = st - 1;
+    v.innerHTML = ABX.atom({ z, lv, rings: N, cur: end ? -1 : k, pop: k, last: end });
+    body.querySelectorAll('.abch button').forEach(b => b.className = 'btn ' + (+b.dataset.z === z ? 'navy' : 'alt'));
+    const row = (t, f, c) => `<tr class="${c || ''}"><td>${t}</td>${all.map((_, i) => `<td class="${i === k && !end ? 'on' : i < st && c ? 'dn' : ''}">${f(i)}</td>`).join('')}</tr>`;
+    body.querySelector('.abt').innerHTML = row('المستوى', i => i + 1) + row('سعته 2ن²', i => 2 * (i + 1) ** 2) + row('وضعنا', i => i < st ? all[i] : '', 'pt') + row('الباقي', i => i < st ? z - sum(i + 1) : '');
+    m.className = 'abm' + (end ? ' g' : ''); const before = z - sum(k), put = all[k];
+    m.innerHTML = !st ? `لدينا <b>${z}</b> إلكترونًا. اضغط «المستوى التالي» لنبدأ من الأقرب إلى النواة.` : end ? `✔ الباقي <b>${before}</b>، فوضعناه كله في المستوى الأخير. التوزيع: ${AB.dist(all)}`
+      : k === 0 ? `المستوى الأول يتسع لـ <b>2</b> فقط. بقي <b>${z - 2}</b>.` : `المستوى ${st}: كان الباقي <b>${before}</b> (أكثر من 8)، وسعته <b>${2 * st * st}</b>، فنضع <b>${put}</b>. بقي <b>${before - put}</b>.`;
+    nx.textContent = end ? 'عنصر آخر ◀' : 'المستوى التالي ◀';
+  }
+  const set = x => { z = x; st = 0; draw(); };
+  nx.onclick = () => { if (st >= ABX.rep(z).length) return set(EX[(EX.indexOf(z) + 1) % EX.length]); st++; draw(); if (st === ABX.rep(z).length) beep(true); };
+  body.querySelectorAll('.abch button').forEach(b => b.onclick = () => set(+b.dataset.z)); body.querySelector('.rs').onclick = () => set(z); draw();
+}
+function abLocate(body) {
+  body.className = 'body abs'; const G = [1, 2, 13, 14, 15, 16, 17, 18];
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage>
+    <div class="abrule"><b>رقم الدورة</b> = عدد المستويات.<br><b>رقم المجموعة</b> من إلكترونات المستوى الأخير:<br>• <b>1 أو 2</b>: هو رقم المجموعة نفسه. &nbsp; • <b>من 3 إلى 8</b>: أضف إليه <b>10</b>.</div>
+    <div class="row" style="justify-content:space-between"><div class="big"><b>عنصر مجهول توزيعه:</b> <span class="ds"></span></div><span class="pill" style="background:var(--greenL);color:var(--green)">حُدّد موقعه: <b class="sc">0</b></span></div>
+    <div class="abpk"><b>الدورة</b><div class="g" data-k="p" style="grid-template-columns:repeat(7,1fr)">${[1, 2, 3, 4, 5, 6, 7].map(x => `<button data-x="${x}">${x}</button>`).join('')}</div><b>المجموعة</b><div class="g" data-k="g" style="grid-template-columns:repeat(8,1fr)">${G.map(x => `<button data-x="${x}">${x}</button>`).join('')}</div></div>
+    <div class="abm"></div><div class="row"><button class="btn orange nx">عنصر آخر ◀</button><button class="btn navy tonly so">الحل</button></div></div>`;
+  const v = body.querySelector('.abv'), m = body.querySelector('.abm'), mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  let q = [35, 20], z, lv, ok, n = 0, help;
+  const say = (t, c) => { m.className = 'abm ' + (c || ''); m.innerHTML = t; };
+  function done() {
+    const P = lv.length, g = ABX.grp(lv), last = lv[P - 1];
+    if (!help) { n++; body.querySelector('.sc').textContent = n; beep(true); }
+    say(`✔ <b>${ABX.el(z)[1]}</b> <bdi class="ltr">${ABX.el(z)[0]}</bdi>: ${P} مستويات ← الدورة <b>${P}</b>. في الأخير <b>${last}</b>${last > 2 ? ` + 10` : ''} ← المجموعة <b>${g}</b>.`.replace(/^(.*?): 2 مستويات/, '$1: مستويان'), 'g');
+  }
+  function mark(k, x) { body.querySelector(`[data-k="${k}"] [data-x="${x}"]`).classList.add('r'); ok[k] = 1; }
+  function press(k, b) {
+    if (ok[k]) return; const x = +b.dataset.x, last = lv[lv.length - 1];
+    if (x === (k === 'p' ? lv.length : ABX.grp(lv))) { body.querySelectorAll(`[data-k="${k}"] .w`).forEach(e => e.classList.remove('w')); mark(k, x); if (ok.p && ok.g) done(); else { beep(true); say(k === 'p' ? '✔ الدورة صحيحة. والآن: كم إلكترونًا في المستوى الأخير؟' : '✔ المجموعة صحيحة. والآن: كم عدد المستويات؟', 'g'); } }
+    else { b.classList.add('w'); beep(false); say(k === 'p' ? '✘ عُدّ المستويات حول النواة؛ عددها هو رقم الدورة.' : last > 2 ? `✘ في المستوى الأخير ${last} إلكترونات. أضف إليها 10.` : '✘ انظر إلى المستوى الأخير؛ عدد إلكتروناته هو رقم المجموعة نفسه.', 'b'); }
+  }
+  function next() {
+    if (!q.length) q = mix([3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 31, 32, 33, 34, 35, 36, 37, 38, 49, 50, 51, 52, 53, 54, 55, 56, 81, 82, 83, 86, 88]);
+    z = q.shift(); lv = ABX.rep(z); ok = {}; help = 0; v.innerHTML = ABX.atom({ z, lv, rings: lv.length, last: 1 }); body.querySelector('.ds').innerHTML = AB.dist(lv);
+    body.querySelectorAll('.abpk button').forEach(b => b.className = ''); say('عُدّ المستويات، ثم عُدّ إلكترونات المستوى الأخير (الأخضر)، واختر الدورة والمجموعة.');
+  }
+  body.querySelectorAll('.abpk .g').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => press(g.dataset.k, b)));
+  body.querySelector('.nx').onclick = next; body.querySelector('.so').onclick = () => { if (ok.p && ok.g) return; help = 1; body.querySelectorAll('.abpk .w').forEach(e => e.classList.remove('w')); mark('p', lv.length); mark('g', ABX.grp(lv)); done(); }; next();
+}
+function abTrans(body) {
+  body.className = 'body abs'; const EX = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr abtr" data-nopage><div class="abch sm">${EX.map(z => `<button class="btn alt ltr" data-z="${z}">${ABX.el(z)[0]}</button>`).join('')}</div>
+    ${[1, 2, 3, 4].map(i => `<div class="abst" data-s="${i}"><i>${i}</i><div></div></div>`).join('')}
+    <div class="row"><button class="btn orange nx"></button><button class="btn alt rs">↺ إعادة</button><b class="nm" style="margin-inline-start:auto;font-size:1.15em;color:var(--navy)"></b></div></div>`;
+  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); let z = 26, st = 0;
+  function draw() {
+    const f = ABX.tr(z), s = f[3], x = f[2] - 8, sp = s === 1;
+    const T = [['وزّع أول 18 إلكترونًا مثل الأرجون', `${AB.dist([2, 8, 8])} والباقي: <bdi class="ltr">${z} − 18 = <b>${z - 18}</b></bdi>`],
+      [`ضع ${sp ? '<b>1</b>' : '<b>2</b>'} في المستوى الرابع (الأخير)`, sp ? `<b>${ABX.el(z)[1]} حالة خاصة:</b> 1 بدلًا من 2؛ لأنه أكثر استقرارًا.` : `بقي <bdi class="ltr">${z - 18} − 2 = <b>${x}</b></bdi>`],
+      ['أضف الباقي إلى المستوى الثالث', `<bdi class="ltr">8 + ${x} = <b>${8 + x}</b></bdi> &nbsp; التوزيع: ${AB.dist(f)}`],
+      ['المجموعة = إلكترونات الأخير + ما أُضيف إلى الثالث', `<bdi class="ltr">${s} + ${x} = <b>${s + x}</b></bdi> ← <b>المجموعة ${s + x}</b>، و4 مستويات ← <b>الدورة 4</b>`]];
+    const lv = st === 0 ? [] : st === 1 ? [2, 8, 8] : st === 2 ? [2, 8, 8, s] : f;
+    v.innerHTML = ABX.atom({ z, lv, rings: 4, cur: st === 2 ? 3 : st === 3 ? 2 : -1, pop: st === 2 ? 3 : st === 3 ? 2 : -1, last: st === 4 }); body.querySelector('.nm').innerHTML = `${ABX.el(z)[1]} <bdi class="ltr">${ABX.el(z)[0]}</bdi> (${z})`;
+    body.querySelectorAll('.abch button').forEach(b => { b.classList.toggle('navy', +b.dataset.z === z); b.classList.toggle('alt', +b.dataset.z !== z); });
+    T.forEach((t, i) => { const e = body.querySelector(`[data-s="${i + 1}"]`); e.className = 'abst ' + (st > i + 1 || st === 4 ? 'dn' : st === i + 1 ? 'on' : ''); e.lastElementChild.innerHTML = `<b>${i === 1 && st < 2 ? 'ضع <b>2</b> في المستوى الرابع (الأخير)' : t[0]}</b>` + (st > i ? '<br>' + t[1] : ''); });
+    nx.textContent = st >= 4 ? 'عنصر آخر ◀' : 'الخطوة التالية ◀';
+  }
+  const set = k => { z = k; st = 0; draw(); };
+  nx.onclick = () => { if (st >= 4) return set(EX[(EX.indexOf(z) + 1) % EX.length]); st++; draw(); if (st === 4) beep(true); };
+  body.querySelectorAll('.abch button').forEach(b => b.onclick = () => set(+b.dataset.z)); body.querySelector('.rs').onclick = () => set(z); draw();
 }
 /* 3) المختبر: يبني الطالب الذرة بيده */
 function abWork(body) {
@@ -687,6 +790,9 @@ function abSpot(body) {
       <div class="pill" style="background:var(--accentL);color:var(--accent)">الأهمية: تحدث التفاعلات الكيميائية في كل مكان من حولنا</div></div>` },
     { title: 'جسيمات الذرة الثلاثة', tag: 'نموذج الذرة', phase: 'بناء المفهوم', init(b) { abParticles(b); } },
     { title: 'خطوات بناء الذرة وتوزيع إلكتروناتها', tag: 'مثال محلول', phase: 'بناء المفهوم', init(b) { abSteps(b); } },
+    { title: 'خطوات التوزيع على 4 مستويات فأكثر', tag: 'العناصر الممثلة', phase: 'بناء المفهوم', init(b) { abMore(b); } },
+    { title: 'حدّد موقع العنصر من توزيعه', tag: 'تطبيق القاعدة', phase: 'التطبيق', init(b) { abLocate(b); } },
+    { title: 'خطوات توزيع العناصر الانتقالية', tag: 'الدورة 4', phase: 'بناء المفهوم', init(b) { abTrans(b); } },
     { title: 'مختبر البناء الذري: ابنِ الذرة بيدك', tag: 'تدريب', phase: 'التطبيق', init(b) { abWork(b); } },
     { title: 'تحدّي النماذج: أيّها صحيح؟', tag: 'اكتشف الخطأ', phase: 'التطبيق', init(b) { abSpot(b); } },
     { title: 'لغز المنطاد', phase: 'إثارة الفضول', layout: 'cols-2-1',

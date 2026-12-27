@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""أوراق «طريقة البناء الذري» لدرس اتحاد الذرات (g9s2-c7-l1): ست أوراق نصف صفحة بعد ورقة الأهداف، مع نماذج حلها.
+"""أوراق «طريقة البناء الذري» لدرس اتحاد الذرات (g9s2-c7-l1): تسع أوراق نصف صفحة بعد ورقة الأهداف، مع نماذج حلها.
    التشغيل: python3 scripts/sheets/atombuild.py  (يُعيد البناء دون تكرار)"""
 import re, os, math, json, asyncio, html
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE)); LID = 'g9s2-c7-l1'
@@ -42,6 +42,18 @@ def sheets(sol):
         f = lambda v: f'<b>{ar(v)}</b>' if show == 1 else (f'<span class="an">{ar(v)}</span>' if sol else '<span class="dots" style="min-width:9mm"></span>'); on = show == 1 or sol
         return f'<div class="col box"><h4>{t}</h4><div>الذري: {ar(z)} &nbsp; الكتلي: {ar(m)}</div><div class="row" style="flex:none;align-items:center"><div style="flex:1;line-height:1.85;white-space:nowrap">البروتونات: {f(z)}<br>الإلكترونات: {f(z)}<br>النيوترونات: {"<bdi dir=ltr>" + ar(m) + " − " + ar(z) + "</bdi> = " if show == 1 else ""}{f(m - z)}<br>المستوى الأول: {f(lv[0])}<br>المستوى الثاني: {f(lv[1])}</div><div>{atom(lv if on else (), 2, "", "31mm", col="#111" if show == 1 else G)}</div></div></div>'
     out.append(('التعلم بالنمذجة', 'خطوات بناء الذرة وتوزيع إلكتروناتها', '<p class="ins"><b>ادرس المثال المحلول، ثم ابنِ ذرة الأكسجين بالطريقة نفسها:</b></p><div class="row" style="flex:none">' + ex('مثال محلول: الكربون', 6, 12, (2, 4), 1) + ex('دورك: الأكسجين', 8, 16, (2, 6), 0) + f'</div><p><b>التوزيع الإلكتروني:</b> الكربون: {dist((2, 4))} &nbsp;&nbsp; الأكسجين: {A(dist((2, 6)), "<span class=dots style=min-width:26mm></span>")}</p>'))
+    # أربعة مستويات فأكثر، ثم الموقع من التوزيع، ثم العناصر الانتقالية
+    R4 = [('بوتاسيوم K', 19, (2, 8, 8, 1)), ('كالسيوم Ca', 20, (2, 8, 8, 2)), ('بروم Br', 35, (2, 8, 18, 7)), ('كريبتون Kr', 36, (2, 8, 18, 8))]
+    out.append(('الترتيب والتسلسل', 'خطوات التوزيع على 4 مستويات فأكثر', f'<p class="ins"><b>أكمل القاعدة:</b></p><p>نضع في المستوى الأول {A("٢")}، ثم ننظر إلى الباقي في كل مستوى:</p><p>• إن كان الباقي {A("٨")} أو أقل وضعناه كله، وهذا هو المستوى {A("الأخير")}.</p><p>• إن كان أكثر من ٨ وضعنا أكبر عدد ممكن من ٨ أو {A("١٨")} أو ٣٢، حسب السعة.</p>'
+      '<p class="ins"><b>طبّق القاعدة على العناصر الآتية:</b></p><table class="t"><colgroup><col style="width:26%"></colgroup><tbody><tr><th>العنصر</th><th>إلكتروناته</th><th>المستوى ١</th><th>المستوى ٢</th><th>المستوى ٣</th><th>المستوى ٤</th></tr>' + ''.join(f'<tr><td style="height:2.2em"><b>{n}</b></td><td style="text-align:center">{ar(z)}</td>' + ''.join(td(ar(x)) for x in lv) + '</tr>' for n, z, lv in R4) + '</tbody></table>'))
+    L4 = [((2, 8, 5), 3, 5, 15), ((2, 8, 8, 1), 4, 1, 1), ((2, 8, 18, 7), 4, 7, 17), ((2, 8, 18, 8, 2), 5, 2, 2)]
+    out.append(('حل المشكلات', 'حدّد موقع العنصر من توزيعه', f'<p class="ins"><b>أكمل:</b> رقم الدورة = عدد {A("المستويات")}. &nbsp; ورقم المجموعة من إلكترونات المستوى {A("الأخير")}: (١ أو ٢) كما هو، و(٣ إلى ٨) نضيف إليه {A("١٠")}.</p>'
+      '<p class="ins"><b>اكتشف موقع كل عنصر ممثل من توزيعه:</b></p><table class="t"><tbody><tr><th>التوزيع</th><th>عدد المستويات</th><th>رقم الدورة</th><th>إلكترونات الأخير</th><th>رقم المجموعة</th></tr>' + ''.join(f'<tr><td style="text-align:center;height:2.3em"><b>{dist(d)}</b></td>{td(ar(p))}{td(ar(p))}{td(ar(e))}{td(ar(g))}</tr>' for d, p, e, g in L4) + '</tbody></table>'
+      f'<p><b>من أنا؟</b> عنصر ممثل في الدورة ٤ والمجموعة ١٦. توزيعي: {A(dist((2, 8, 18, 6)), "<span class=dots style=min-width:34mm></span>")}</p>'))
+    T4 = [('تيتانيوم Ti', 22, 4, 2, 2, (2, 8, 10, 2), 4), ('منجنيز Mn', 25, 7, 2, 5, (2, 8, 13, 2), 7), ('زنك Zn', 30, 12, 2, 10, (2, 8, 18, 2), 12), ('نحاس Cu *', 29, 11, 1, 10, (2, 8, 18, 1), 11)]
+    out.append(('الترتيب والتسلسل', 'خطوات توزيع العناصر الانتقالية', f'<p class="ins"><b>مثال محلول: الحديد (٢٦):</b> أول ١٨ مثل الأرجون {dist((2, 8, 8))}، والباقي ٨. نضع ٢ في الرابع، ونضيف ٦ إلى الثالث: ٨ + ٦ = ١٤. التوزيع: {dist((2, 8, 14, 2))}، والمجموعة: ٢ + ٦ = ٨.</p>'
+      '<p class="ins"><b>أكمل الجدول بالطريقة نفسها:</b></p><table class="t"><colgroup><col style="width:23%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:24%"><col style="width:14%"></colgroup><tbody><tr><th>العنصر</th><th>الباقي بعد ١٨</th><th>في الرابع</th><th>يضاف إلى الثالث</th><th>التوزيع</th><th>المجموعة</th></tr>' + ''.join(f'<tr><td style="height:2.3em"><b>{n}</b> ({ar(z)})</td>{td(ar(b))}{td(ar(s))}{td(ar(x))}{td(dist(d))}{td(ar(g))}</tr>' for n, z, b, s, x, d, g in T4) + '</tbody></table>'
+      f'<p><b>أكمل:</b> تُضاف إلكترونات العناصر الانتقالية إلى المستوى {A("قبل الأخير", "<span class=dots style=min-width:34mm></span>")}. &nbsp; (* حالة خاصة: ١ في الرابع)</p>'))
     # ٤ جدول المختبر
     E = [('نيتروجين N', 7, 14, (2, 5, 0)), ('فلور F', 9, 19, (2, 7, 0)), ('صوديوم Na', 11, 23, (2, 8, 1)), ('ألومنيوم Al', 13, 27, (2, 8, 3)), ('كلور Cl', 17, 35, (2, 8, 7))]
     out.append(('التعلم بالتجريب (المختبر الافتراضي)', 'مختبر البناء الذري: ابنِ الذرة بيدك', '<style>#shOv .ab5 th{font-size:.7em!important;padding:1mm .5mm!important}</style><p class="ins"><b>ابنِ كل ذرة في المختبر أو على الورق، ثم سجّل النتائج:</b></p><table class="t ab5"><colgroup><col style="width:20%"></colgroup><tbody><tr><th>العنصر</th><th>العدد الذري</th><th>العدد الكتلي</th><th>بروتونات</th><th>نيوترونات</th><th>إلكترونات</th><th>المستوى<br>١</th><th>المستوى<br>٢</th><th>المستوى<br>٣</th></tr>' +
@@ -65,11 +77,11 @@ async def main():
     F = f'{REPO}/sheets/{LID}'; st, bd = open(F + '.html', encoding='utf-8').read().split('</style>', 1); solst = open(f'{REPO}/sheets/g7s2-c7-l1-sol.html', encoding='utf-8').read().split('</style>', 1)[0]
     pgs = [p for p in re.split(r'(?=<div class="pg">)', re.sub(r'</div>\s*$', '', bd))[1:] if 'data-ab' not in p]; cut = '<div class="cut"></div>'
     S = sheets(0); new = ['<div class="pg">' + hs(*s, i + 2, 0) + cut + hs(*s, i + 2, 0) + '</div>' for i, s in enumerate(S)]
-    old = [re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', p) for k, p in zip([1] + list(range(8, 8 + len(pgs))), pgs)]
+    old = [re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', p) for k, p in zip([1] + list(range(len(S) + 2, len(S) + 2 + len(pgs))), pgs)]
     Z = [hs(*s, i + 2, 1) for i, s in enumerate(sheets(1))]
     # حلول بقية أوراق الدرس (من solve.py) تبقى، وتدخل بينها حلول الأوراق الست بالترقيم نفسه
     solst, sb = open(F + '-sol.html', encoding='utf-8').read().split('</style>', 1); END = 'نموذج إجابة للمعلم</b></span></div></div>'
-    os_ = [x.split(END)[0] + END for x in sb.split('<div class="hs"')[1:] if not x.startswith(' data-ab')]; os_ = ['<div class="hs"' + re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', x, count=1) for k, x in zip([1] + list(range(8, 8 + len(os_))), os_)]
+    os_ = [x.split(END)[0] + END for x in sb.split('<div class="hs"')[1:] if not x.startswith(' data-ab')]; os_ = ['<div class="hs"' + re.sub(r'· ورقة [٠-٩]+</div>', f'· ورقة {ar(k)}</div>', x, count=1) for k, x in zip([1] + list(range(len(S) + 2, len(S) + 2 + len(os_))), os_)]
     if len(os_) != len(pgs): sys.exit(f'عدد الحلول {len(os_)} لا يطابق الأوراق {len(pgs)}')
     Z = os_[:1] + Z + os_[1:] + ['']
     docs = [(F, st, ''.join(old[:1] + new + old[1:]), 0), (F + '-sol', solst, ''.join('<div class="pg">' + Z[i] + cut + Z[i + 1] + '</div>' for i in range(0, len(Z) - 1, 2)), 1)]
@@ -82,5 +94,5 @@ async def main():
             open(f + '.html', 'w', encoding='utf-8').write(s + '</style>' + await g.evaluate("document.querySelector('#shOv .shdoc').outerHTML"))
             await g.evaluate(EMO); await g.pdf(path=f + '.pdf', width='210mm', height='297mm', print_background=True); await g.close()
         await b.close()
-    ix = json.load(open(REPO + '/sheets/index.json')); ix[LID] = {'file': f'sheets/{LID}.pdf', 'n': len(old) + 6, 'sol': f'sheets/{LID}-sol.pdf'}; json.dump(ix, open(REPO + '/sheets/index.json', 'w'), ensure_ascii=False, indent=1)
+    ix = json.load(open(REPO + '/sheets/index.json')); ix[LID] = {'file': f'sheets/{LID}.pdf', 'n': len(old) + len(S), 'sol': f'sheets/{LID}-sol.pdf'}; json.dump(ix, open(REPO + '/sheets/index.json', 'w'), ensure_ascii=False, indent=1)
 if __name__ == '__main__': asyncio.run(main())
