@@ -584,32 +584,34 @@ function abParticles(body) {
 /* 2) خطوات البناء بمثال متحرك */
 function abSteps(body) {
   body.className = 'body abs'; const EX = [6, 8, 11, 17];
-  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="kk"></div><div class="row ex">${EX.map(z => `<button class="btn alt" data-z="${z}">${EL[z][1]}</button>`).join('')}</div></div>
+  body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr abtr ab3" data-nopage><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="kk"></div><div class="row ex">${EX.map(z => `<button class="btn alt" data-z="${z}">${EL[z][1]}</button>`).join('')}</div></div>
     ${[1, 2, 3, 4].map(i => `<div class="abst" data-s="${i}"><i>${i}</i><div></div></div>`).join('')}
-    <div class="row"><button class="btn orange nx">الخطوة التالية ◀</button><button class="btn alt rs">↺ من البداية</button><button class="btn navy mr">مستويات أكثر ◀</button></div></div>`;
+    <div class="row"><button class="btn orange nx">الخطوة التالية ◀</button><button class="btn alt un">↶ تراجع</button><button class="btn alt rs">↺ من البداية</button><button class="btn navy mr">مستويات أكثر ◀</button></div></div>`;
   body.querySelector('.mr').onclick = () => Lesson.go(Lesson.i + 1);
-  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); let z = 11, st = 0, lv = [], t = 0, cur = -1;
+  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'), un = body.querySelector('.un'); let z = 11, st = 0, lv = [], cur = -1, msg = '';
   const T = () => { const A = AB.A[z], sh = shells(z); return [
     ['اقرأ مفتاح العنصر', `العدد الذري = <b>${z}</b>، والعدد الكتلي = <b>${A}</b>`],
     ['احسب عدد الجسيمات', `البروتونات = <b>${z}</b>، الإلكترونات = <b>${z}</b>، النيوترونات = <bdi class="ltr">${A} − ${z} = <b>${A - z}</b></bdi>`],
     ['ابنِ النواة', `<b>${z}</b> بروتونًا مع <b>${A - z}</b> نيوترونًا في المركز`.replace(/<b>(\d+)<\/b> (بروتون|نيوترون)ًا/g, (a, n, w) => `<b>${n}</b> ${+n <= 10 ? w + 'ات' : w + 'ًا'}`)],
-    ['وزّع الإلكترونات من الأقرب إلى الأبعد', st > 4 ? `التوزيع: ${AB.dist(sh)}` : `الأول يتسع لـ <b>2</b>، والثاني لـ <b>8</b>، والباقي في الثالث`]]; };
+    ['وزّع الإلكترونات من الأقرب إلى الأبعد', st > 4 ? `التوزيع: ${AB.dist(sh)}` : msg || `👆 اضغط على المستوى في الرسم لتضع إلكترونًا. لدينا <b>${z}</b>`]]; };
   function draw(pop) {
-    v.innerHTML = AB.atom({ p: st >= 3 ? z : 0, n: st >= 3 ? AB.A[z] - z : 0, lv, rings: shells(z).length, vb: shells(z).length < 3 ? '62 62 326 326' : 0, cur, pop });
+    v.innerHTML = AB.atom({ p: st >= 3 ? z : 0, n: st >= 3 ? AB.A[z] - z : 0, lv, rings: shells(z).length, vb: shells(z).length < 3 ? '62 62 326 326' : 0, cur, pop, hit: st === 4 }); nx.hidden = st === 4; un.hidden = st !== 4; un.disabled = !lv.length; nx.textContent = st >= 5 ? 'عنصر آخر ◀' : 'الخطوة التالية ◀';
     body.querySelector('.kk').innerHTML = AB.key(z); body.querySelectorAll('.ex button').forEach(b => b.className = 'btn ' + (+b.dataset.z === z ? 'navy' : 'alt'));
     T().forEach((x, i) => { const e = body.querySelector(`[data-s="${i + 1}"]`), on = Math.min(st, 4) === i + 1 && st < 5; e.className = 'abst ' + (on ? 'on' : st > i + 1 || st > 4 ? 'dn' : ''); e.lastElementChild.innerHTML = `<b>${x[0]}</b>` + (st > i ? '<br>' + x[1] : ''); });
   }
-  function run() { // إلكترون بعد إلكترون
-    const sh = shells(z); let l = 0; lv = [0]; cur = 0; nx.disabled = true; draw();
-    const d = body.querySelector('[data-s="4"]').lastElementChild; clearInterval(t);
-    t = setInterval(() => {
-      if (lv[l] >= sh[l]) { if (l === sh.length - 1) { clearInterval(t); st = 5; cur = -1; nx.disabled = false; nx.textContent = 'عنصر آخر ◀'; draw(); beep(true); return; } l++; lv.push(0); cur = l; }
-      lv[l]++; draw([l]); const left = z - lv.reduce((a, b) => a + b, 0);
-      d.innerHTML = `<b>وزّع الإلكترونات من الأقرب إلى الأبعد</b><br>المستوى ${AB.ORD[l]}: <b>${lv[l]}</b>${lv[l] === AB.CAP[l] ? ' ✔ امتلأ' : ''} — بقي <b>${left}</b>`;
-    }, 480);
+  const sum = () => lv.reduce((a, b) => a + b, 0), state = l => `المستوى ${AB.ORD[l]}: <b>${lv[l]}</b>${lv[l] === AB.CAP[l] ? ' ✔ امتلأ' : ''} — بقي <b>${z - sum()}</b>`;
+  function put(l) { // المعلم يضع إلكترونًا في المستوى l
+    if (st !== 4) return; const low = [0, 1].find(i => i < l && (lv[i] || 0) < AB.CAP[i]), bad = t => { beep(false); msg = `<span class="abno">✘ ${t}</span>`; draw(); };
+    if (low !== undefined) return bad(`المستوى ${AB.ORD[low]} لم يمتلئ بعد؛ ابدأ بالأقرب إلى النواة.`);
+    if (l < 2 && (lv[l] || 0) >= AB.CAP[l]) return bad(`امتلأ المستوى ${AB.ORD[l]}؛ سعته ${AB.CAP[l]}. انتقل إلى الذي يليه.`);
+    while (lv.length <= l) lv.push(0); lv[l]++; cur = l;
+    if (sum() === z) { st = 5; cur = -1; msg = ''; draw([l]); beep(true); return; }
+    msg = state(l); draw([l]);
   }
-  const reset = k => { clearInterval(t); z = k || z; st = 0; lv = []; cur = -1; nx.disabled = false; nx.textContent = 'الخطوة التالية ◀'; draw(); };
-  nx.onclick = () => { if (st >= 5) { reset(EX[(EX.indexOf(z) + 1) % EX.length]); return; } st++; if (st === 4) run(); else draw(); };
+  un.onclick = () => { if (st !== 4 || !lv.length) return; if (!--lv[lv.length - 1]) lv.pop(); cur = lv.length - 1; msg = lv.length ? state(cur) : ''; draw(); };
+  v.onclick = e => { const g = e.target.closest('.hit'); if (g) put(+g.dataset.l); };
+  const reset = k => { z = k || z; st = 0; lv = []; cur = -1; msg = ''; draw(); };
+  nx.onclick = () => { if (st >= 5) { reset(EX[(EX.indexOf(z) + 1) % EX.length]); return; } st++; draw(); };
   body.querySelectorAll('.ex button').forEach(b => b.onclick = () => reset(+b.dataset.z)); body.querySelector('.rs').onclick = () => reset(); reset();
 }
 /* 2ب) أربعة مستويات فأكثر، ثم الدورة والمجموعة، ثم العناصر الانتقالية */
@@ -631,12 +633,14 @@ const ABX = {
     }
     (o.lv || []).forEach((n, i) => {
       const r = R(i), gap = (lr + er + 3) / r * 180 / Math.PI, A = n > 8 ? Array.from({ length: n }, (_, k) => -45 + gap + (360 - 2 * gap) * k / (n - 1)) : n ? electronAngles(n, i === 0) : [];
-      A.forEach(a => { const x = c + r * Math.cos(a * Math.PI / 180), y = c + r * Math.sin(a * Math.PI / 180); s += `<g${o.pop === i ? ' class="abpop"' : ''} style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${er}" fill="url(#${u})"/><rect x="${x - er * .46}" y="${y - er * .13}" width="${er * .92}" height="${er * .26}" fill="#fff"/></g>`; });
+      A.forEach((a, q) => { const x = c + r * Math.cos(a * Math.PI / 180), y = c + r * Math.sin(a * Math.PI / 180); s += `<g${o.pop === i && (!o.one || q === n - 1) ? ' class="abpop"' : ''} style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="${er}" fill="url(#${u})"/><rect x="${x - er * .46}" y="${y - er * .13}" width="${er * .92}" height="${er * .26}" fill="#fff"/></g>`; });
     });
+    if (o.hit) for (let i = 0; i < N; i++) s += `<circle class="hit" data-l="${i}" cx="${c}" cy="${c}" r="${R(i)}" fill="none" stroke="transparent" stroke-width="${(205 - r0) / (N - 1)}" style="cursor:pointer;pointer-events:stroke"/>`;
     return s + '</svg>';
   }
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
+.abno{color:#b91c1c}.ab3{gap:.3em}.ab3 .abkey{grid-template-columns:auto auto;column-gap:.5em;align-items:center;padding:.15em .6em}.ab3 .abkey b{grid-row:1/3;grid-column:2;font-size:1.9em}.ab3 .abkey span{grid-column:1}.ab3 .abkey span:last-child{grid-row:2}.ab3 .abkey em{grid-column:1/3}.ab3 .btn{padding:.4em .85em}.abr button[hidden],.abr [hidden]{display:none!important}.abput{display:flex;gap:.35em;align-items:center}.abput b{white-space:nowrap}.abput .btn{padding:.45em .3em;flex:1;white-space:nowrap}.abput .all{flex:2.1}
 .abrule{background:#fff7e6;border:2.5px solid var(--gold);border-radius:12px;padding:.35em .7em;line-height:1.5;color:#3b2a05}.abrule b{color:#9a3412}
 .abt{table-layout:fixed}.abt th:first-child,.abt td:first-child{width:4.6em;background:var(--accentL);color:var(--navy);font-weight:800}.abt td{padding:.12em .2em!important;height:1.6em;font-weight:700}.abt td.on{background:#ffedd5;color:#9a3412}.abt td.dn{background:var(--greenL);color:#14532d}.abt tr.pt td.dn{font-size:1.25em;font-weight:800}
 .abch{display:flex;gap:.35em;flex-wrap:wrap}.abch .btn{padding:.4em .75em}.abch.more{flex-wrap:nowrap}.abch.more .btn{flex:1;padding:.4em .2em;white-space:nowrap}.abch.sm{flex-wrap:nowrap}.abch.sm .btn{flex:1;padding:.4em 0}.abtr .abst{padding:.18em .6em;line-height:1.36}.abtr .abst .abd{font-size:1.12em}
@@ -646,21 +650,28 @@ function abMore(body) {
   body.className = 'body abs'; const EX = [19, 35, 53, 82, 88];
   body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr" data-nopage><div class="abch more">${EX.map(z => `<button class="btn alt" data-z="${z}">${ABX.el(z)[1]} ${z}</button>`).join('')}</div>
     <div class="abrule"><b>القاعدة:</b> بعد وضع 2 في المستوى الأول، انظر إلى <b>الباقي</b>:<br>• <b>8 أو أقل</b>: ضعه كله، وهذا هو المستوى الأخير.<br>• <b>أكثر من 8</b>: ضع 8 أو 18 أو 32؛ الأكبر الذي تسمح به السعة والباقي.</div>
-    <table class="data abt"></table><div class="abm"></div><div class="row"><button class="btn orange nx"></button><button class="btn alt rs">↺ من البداية</button></div></div>`;
+    <table class="data abt"></table><div class="abm"></div><div class="abput"><b></b>${[2, 8, 18, 32].map(x => `<button class="btn orange" data-x="${x}">${x}</button>`).join('')}<button class="btn orange all" data-x="0">الباقي كله</button><button class="btn alt un" aria-label="تراجع">↶</button></div><div class="row fin"><button class="btn orange nx">عنصر آخر ◀</button><button class="btn alt rs">↺ من البداية</button></div></div>`;
   const v = body.querySelector('.abv'), m = body.querySelector('.abm'), nx = body.querySelector('.nx'); let z = EX[0], st = 0;
   function draw() {
     const all = ABX.rep(z), N = all.length, lv = all.slice(0, st), end = st >= N, sum = k => all.slice(0, k).reduce((a, b) => a + b, 0), k = st - 1;
-    v.innerHTML = ABX.atom({ z, lv, rings: N, cur: end ? -1 : k, pop: k, last: end });
+    v.innerHTML = ABX.atom({ z, lv, rings: N, cur: end ? -1 : st, pop: k, last: end });
     body.querySelectorAll('.abch button').forEach(b => b.className = 'btn ' + (+b.dataset.z === z ? 'navy' : 'alt'));
-    const row = (t, f, c) => `<tr class="${c || ''}"><td>${t}</td>${all.map((_, i) => `<td class="${i === k && !end ? 'on' : i < st && c ? 'dn' : ''}">${f(i)}</td>`).join('')}</tr>`;
+    const row = (t, f, c) => `<tr class="${c || ''}"><td>${t}</td>${all.map((_, i) => `<td class="${i === st ? 'on' : i < st && c ? 'dn' : ''}">${f(i)}</td>`).join('')}</tr>`;
     body.querySelector('.abt').innerHTML = row('المستوى', i => i + 1) + row('سعته 2ن²', i => 2 * (i + 1) ** 2) + row('وضعنا', i => i < st ? all[i] : '', 'pt') + row('الباقي', i => i < st ? z - sum(i + 1) : '');
     m.className = 'abm' + (end ? ' g' : ''); const before = z - sum(k), put = all[k];
-    m.innerHTML = !st ? `لدينا <b>${z}</b> إلكترونًا. اضغط «المستوى التالي» لنبدأ من الأقرب إلى النواة.` : end ? `✔ الباقي <b>${before}</b>، فوضعناه كله في المستوى الأخير. التوزيع: ${AB.dist(all)}`
+    m.innerHTML = !st ? `لدينا <b>${z}</b> إلكترونًا. كم نضع في المستوى الأول؟` : end ? `✔ الباقي <b>${before}</b>، فوضعناه كله في المستوى الأخير. التوزيع: ${AB.dist(all)}`
       : k === 0 ? `المستوى الأول يتسع لـ <b>2</b> فقط. بقي <b>${z - 2}</b>.` : `المستوى ${st}: كان الباقي <b>${before}</b> (أكثر من 8)، وسعته <b>${2 * st * st}</b>، فنضع <b>${put}</b>. بقي <b>${before - put}</b>.`;
-    nx.textContent = end ? 'عنصر آخر ◀' : 'المستوى التالي ◀';
+    body.querySelector('.abput').hidden = end; body.querySelector('.fin').hidden = !end; body.querySelector('.abput b').textContent = `المستوى ${st + 1}:`; body.querySelector('.un').disabled = !st;
   }
   const set = x => { z = x; st = 0; draw(); };
-  nx.onclick = () => { if (st >= ABX.rep(z).length) return set(EX[(EX.indexOf(z) + 1) % EX.length]); st++; draw(); if (st === ABX.rep(z).length) beep(true); };
+  function put(x) { // المعلم يقرر عدد إلكترونات المستوى التالي
+    const all = ABX.rep(z), n = st + 1, left = z - all.slice(0, st).reduce((a, b) => a + b, 0), cap = 2 * n * n, want = all[st], val = x || left;
+    if (val === want) { st++; beep(true); draw(); return; }
+    beep(false); m.className = 'abm b';
+    m.innerHTML = '✘ ' + (n === 1 ? 'المستوى الأول يتسع لـ <b>2</b> فقط.' : left <= 8 ? `الباقي <b>${left}</b>، وهو 8 أو أقل: ضعه كله.` : val > cap ? `سعة المستوى ${n} هي <b>${cap}</b> فقط.` : !x ? `الباقي <b>${left}</b> أكثر من 8، فلا يكون كله في المستوى الأخير.` : val > left ? `الباقي <b>${left}</b> فقط.` : `الباقي <b>${left}</b>، والسعة <b>${cap}</b>: يمكن وضع عدد أكبر.`);
+  }
+  nx.onclick = () => set(EX[(EX.indexOf(z) + 1) % EX.length]); body.querySelector('.un').onclick = () => { if (st) { st--; draw(); } };
+  body.querySelectorAll('.abput [data-x]').forEach(b => b.onclick = () => put(+b.dataset.x));
   body.querySelectorAll('.abch button').forEach(b => b.onclick = () => set(+b.dataset.z)); body.querySelector('.rs').onclick = () => set(z); draw();
 }
 function abLocate(body) {
@@ -696,22 +707,33 @@ function abTrans(body) {
   body.className = 'body abs'; const EX = [21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
   body.innerHTML = `<div class="card abv" data-nopage></div><div class="card abr abtr" data-nopage><div class="abch sm">${EX.map(z => `<button class="btn alt ltr" data-z="${z}">${ABX.el(z)[0]}</button>`).join('')}</div>
     ${[1, 2, 3, 4].map(i => `<div class="abst" data-s="${i}"><i>${i}</i><div></div></div>`).join('')}
-    <div class="row"><button class="btn orange nx"></button><button class="btn alt rs">↺ إعادة</button><b class="nm" style="margin-inline-start:auto;font-size:1.15em;color:var(--navy)"></b></div></div>`;
-  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); let z = 26, st = 0;
+    <div class="row"><button class="btn orange nx"></button><button class="btn alt un">↶ تراجع</button><button class="btn alt rs">↺ إعادة</button><b class="nm" style="margin-inline-start:auto;font-size:1.15em;color:var(--navy)"></b></div></div>`;
+  const v = body.querySelector('.abv'), nx = body.querySelector('.nx'); un = body.querySelector('.un'); let z = 26, st = 0, a = 0, b3 = 0, msg = ''; // st: 0 البداية، 1 يملأ الرابع، 2 يملأ الثالث، 3 اكتمل التوزيع، 4 الموقع
   function draw() {
     const f = ABX.tr(z), s = f[3], x = f[2] - 8, sp = s === 1;
     const T = [['وزّع أول 18 إلكترونًا مثل الأرجون', `${AB.dist([2, 8, 8])} والباقي: <bdi class="ltr">${z} − 18 = <b>${z - 18}</b></bdi>`],
       [`ضع ${sp ? '<b>1</b>' : '<b>2</b>'} في المستوى الرابع (الأخير)`, sp ? `<b>${ABX.el(z)[1]} حالة خاصة:</b> 1 بدلًا من 2؛ لأنه أكثر استقرارًا.` : `بقي <bdi class="ltr">${z - 18} − 2 = <b>${x}</b></bdi>`],
       ['أضف الباقي إلى المستوى الثالث', `<bdi class="ltr">8 + ${x} = <b>${8 + x}</b></bdi> &nbsp; التوزيع: ${AB.dist(f)}`],
       ['المجموعة = إلكترونات الأخير + ما أُضيف إلى الثالث', `<bdi class="ltr">${s} + ${x} = <b>${s + x}</b></bdi> ← <b>المجموعة ${s + x}</b>، و4 مستويات ← <b>الدورة 4</b>`]];
-    const lv = st === 0 ? [] : st === 1 ? [2, 8, 8] : st === 2 ? [2, 8, 8, s] : f;
-    v.innerHTML = ABX.atom({ z, lv, rings: 4, cur: st === 2 ? 3 : st === 3 ? 2 : -1, pop: st === 2 ? 3 : st === 3 ? 2 : -1, last: st === 4 }); body.querySelector('.nm').innerHTML = `${ABX.el(z)[1]} <bdi class="ltr">${ABX.el(z)[0]}</bdi> (${z})`;
+    const lv = st ? [2, 8, 8 + b3, a] : [], act = st === 0 ? 0 : st < 3 ? st : 3;
+    v.innerHTML = ABX.atom({ z, lv, rings: 4, cur: st === 1 ? 3 : st === 2 ? 2 : -1, pop: b3 ? 2 : a ? 3 : -1, one: 1, last: st === 4, hit: st === 1 || st === 2 }); body.querySelector('.nm').innerHTML = `${ABX.el(z)[1]} <bdi class="ltr">${ABX.el(z)[0]}</bdi> (${z})`;
     body.querySelectorAll('.abch button').forEach(b => { b.classList.toggle('navy', +b.dataset.z === z); b.classList.toggle('alt', +b.dataset.z !== z); });
-    T.forEach((t, i) => { const e = body.querySelector(`[data-s="${i + 1}"]`); e.className = 'abst ' + (st > i + 1 || st === 4 ? 'dn' : st === i + 1 ? 'on' : ''); e.lastElementChild.innerHTML = `<b>${i === 1 && st < 2 ? 'ضع <b>2</b> في المستوى الرابع (الأخير)' : t[0]}</b>` + (st > i ? '<br>' + t[1] : ''); });
-    nx.textContent = st >= 4 ? 'عنصر آخر ◀' : 'الخطوة التالية ◀';
+    const hint = st === 1 ? `👆 اضغط على المستوى 4 في الرسم. بقي <b>${z - 18 - a}</b>` : `👆 اضغط على المستوى 3 في الرسم. بقي <b>${x - b3}</b>`;
+    T.forEach((t, i) => { const e = body.querySelector(`[data-s="${i + 1}"]`), dn = i < st || (st === 4); e.className = 'abst ' + (dn ? 'dn' : i === act ? 'on' : ''); e.lastElementChild.innerHTML = `<b>${i === 1 && st < 2 && !sp ? 'ضع <b>2</b> في المستوى الرابع (الأخير)' : t[0]}</b>` + (dn ? '<br>' + t[1] : i === act && (st === 1 || st === 2) ? '<br>' + (msg || hint) : ''); });
+    nx.hidden = st === 1 || st === 2; un.hidden = !nx.hidden; un.disabled = !a;
+    nx.textContent = st >= 4 ? 'عنصر آخر ◀' : st ? 'حدّد المجموعة ◀' : 'ضع أول 18 ◀';
   }
-  const set = k => { z = k; st = 0; draw(); };
-  nx.onclick = () => { if (st >= 4) return set(EX[(EX.indexOf(z) + 1) % EX.length]); st++; draw(); if (st === 4) beep(true); };
+  const set = k => { z = k; st = a = b3 = 0; msg = ''; draw(); };
+  function put(l) { // المعلم يضع إلكترونًا
+    const f = ABX.tr(z), no = t => { beep(false); msg = `<span class="abno">✘ ${t}</span>`; draw(); }; msg = '';
+    if (l < 2) return no(`المستوى ${l + 1} ممتلئ.`);
+    if (st === 1) { if (l !== 3) return no(`ابدأ بالمستوى 4، ثم أضف الباقي إلى المستوى 3.`); if (++a === f[3]) st = 2; }
+    else { if (l !== 2) return no(f[3] === 1 ? 'حالة خاصة: إلكترون واحد فقط في المستوى 4.' : 'يكفي 2 في المستوى 4. أضف الباقي إلى المستوى 3.'); if (++b3 === f[2] - 8) { st = 3; beep(true); } }
+    draw();
+  }
+  v.onclick = e => { const g = e.target.closest('.hit'); if (g) put(+g.dataset.l); };
+  un.onclick = () => { msg = ''; if (b3) b3--; else if (a) { a--; st = 1; } draw(); };
+  nx.onclick = () => { if (st >= 4) return set(EX[(EX.indexOf(z) + 1) % EX.length]); st = st ? 4 : 1; draw(); if (st === 4) beep(true); };
   body.querySelectorAll('.abch button').forEach(b => b.onclick = () => set(+b.dataset.z)); body.querySelector('.rs').onclick = () => set(z); draw();
 }
 /* 3) المختبر: يبني الطالب الذرة بيده */

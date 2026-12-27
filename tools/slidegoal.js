@@ -43,7 +43,7 @@
   }
   function slideText(el) {
     var c = el.cloneNode(true);
-    Array.prototype.forEach.call(c.querySelectorAll('.sgoal,.stgs,.qpbar,.gqb,.spotb,.toolsb,script,style,.k1sbar,nav,button.next,.nextbig'), function (x) { x.remove(); });
+    Array.prototype.forEach.call(c.querySelectorAll('.cineb,.sgoal,.stgs,.qpbar,.gqb,.spotb,.toolsb,script,style,.k1sbar,nav,button.next,.nextbig'), function (x) { x.remove(); });
     return c.textContent || '';
   }
   function score(text) {
@@ -68,7 +68,7 @@
   }
   function headKey(el) {
     var c = el.cloneNode(true);
-    Array.prototype.forEach.call(c.querySelectorAll('.sgoal,.stgs,.qpbar,.gqb,script,style,nav,button.next,.nextbig'), function (x) { x.remove(); });
+    Array.prototype.forEach.call(c.querySelectorAll('.cineb,.sgoal,.stgs,.qpbar,.gqb,script,style,nav,button.next,.nextbig'), function (x) { x.remove(); });
     var h = c.querySelector('h1,h2,h3'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
   }
   function keyOf(el) { var h = el.querySelector('h1,h2,h3'); return (h ? h.textContent : '').trim() + '|' + slideText(el).replace(/\s+/g, '').length; }
@@ -98,7 +98,7 @@
     if (ROW !== null && D.querySelector('.k1sbar')) return 0;
     var text = slideText(el), k = keyOf(el);
     if (mem[k] !== undefined) return mem[k];
-    var hd = el.querySelector('h1,h2,h3'), ht = hd ? hd.textContent : text.slice(0, 80);
+    var hd = el.querySelector('h1,h2,h3'), cb = hd && hd.querySelector('.cineb'), ht = hd ? (cb ? hd.textContent.replace(cb.textContent, '') : hd.textContent) : text.slice(0, 80); /* زر «المقدمة» ليس من العنوان */
     if (/(التقويم الختامي|تقويم ختامي|اختبر نفسك|تحديات|بطاقة الخروج|مراجعة الدرس|مراجعة الفصل|الخلاصة|ملخص|خريطة المفاهيم|قياس تحقق)/.test(ht)) return (mem[k] = GOALS.map(function (_, i) { return i + 1; }));
     if (/(تقويم قبلي|استرجاع|شريط الذكريات|لغز|تهيئة|الافتتاحية|مقدمة|قبل القراءة|أهداف الدرس|الأهداف والمفردات|المفردات|خطة الدرس|توجيه القراءة|المطوي)/.test(ht)) return (mem[k] = 0);
     var g = 0;

@@ -92,7 +92,7 @@
   }
   function title(el) { var h = el && el.querySelector('h1,h2'); return h ? (h.firstChild && h.firstChild.textContent || h.textContent).trim().slice(0, 40) : ''; }
   function mount() {
-    var s = slide(); if (!s) return; var k = title(s); if (!k) return; if (first === null) first = k;
+    var s = slide(); if (!s) return; var k = title(s); if (!k) return; if (first === null) first = title(D.querySelector('section.screen')) || k; /* الأولى في الدرس لا أول ما يُفتح */
     if (k !== first || s.querySelector('.cineb')) return;
     var h = s.querySelector('h1,h2'), b = D.createElement('button'); b.type = 'button'; b.className = 'cineb'; b.textContent = '🎬 المقدمة'; 
     b.onclick = function (e) { e.stopPropagation(); open(); };
