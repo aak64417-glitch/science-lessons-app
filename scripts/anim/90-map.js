@@ -49,11 +49,19 @@
   var F = window.ANIMFIG = {
     scenes: S, map: MAP,
     /* يُستدعى قبل محرك الدرس (أول وثاني متوسط) */
-    prep: function (L) { if (!L) return; Object.keys(M).forEach(function (k) { var q = k.split('.'), b = L.stages[q[0]] && L.stages[q[0]].blocks[q[1]]; if (b && b.t === 'text' && S[M[k]]) b.img = '@' + M[k] + '|' + (b.img || ''); }); },
-    html: function (src, cap) { var q = src.slice(1).split('|'), im = q[1] && (window.IMG && IMG[q[1]] || q[1]); return '<figure class="fig afig" style="margin:0">' + cv(q[0]) + (im ? '<img loading="lazy" decoding="async" src="' + im + '" alt="' + (cap || '') + '">' : '') + bar(im) + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; },
+    prep: function (L) { if (!L) return;
+      /* لوحة صور: بجانب النص القصير، وشريطًا فوق النص الطويل (الخلاصات) */
+      var I = ILLD[id] || {}; Object.keys(I).forEach(function (k) { var q = k.split('.'), hd = (ILLH[id] || {})[k], nh = function (x) { return String(x || '').replace(/<[^>]+>|[\d٠-٩()]/g, '').trim(); }, b = L.stages[q[0]] && L.stages[q[0]].blocks[q[1]];
+        if (hd && (!b || b.t !== 'text' || nh(b.h) !== hd)) { b = null; L.stages.forEach(function (st) { st.blocks.forEach(function (x) { if (!b && x.t === 'text' && nh(x.h) === hd) b = x; }); }); }
+        if (!b || b.t !== 'text' || b.img) return; if (((b.lead || '') + (b.html || '') + (b.list || []).join('')).replace(/<[^>]+>/g, '').length > 250 && I[k].length > 1 && I[k][0][0].slice(0, 5) !== 'fold:') b.html = illHtml(I[k], 'ilrow') + (b.html || ''); else b.img = '@@' + k; }); Object.keys(M).forEach(function (k) { var q = k.split('.'), b = L.stages[q[0]] && L.stages[q[0]].blocks[q[1]]; if (b && b.t === 'text' && S[M[k]]) b.img = '@' + M[k] + '|' + (b.img || ''); }); },
+    html: function (src, cap) { if (src.slice(0, 2) === '@@') return illHtml(ILLD[id][src.slice(2)]); var q = src.slice(1).split('|'), im = q[1] && (window.IMG && IMG[q[1]] || q[1]); return '<figure class="fig afig" style="margin:0">' + cv(q[0]) + (im ? '<img loading="lazy" decoding="async" src="' + im + '" alt="' + (cap || '') + '">' : '') + bar(im) + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; },
     /* ثالث متوسط: بعد بناء الشاشات */
 g9: function () {
       var sc = D.querySelectorAll('#stage>.screen');
+      var I = ILLD[id] || {}; Object.keys(I).forEach(function (k) {
+        var bd = sc[k] && sc[k].querySelector('.body'), cs = bd && [].filter.call(bd.querySelectorAll('.card'), function (x) { return !x.parentElement.closest('.card'); }); if (!bd || bd.__il) return; bd.__il = 1; bd.classList.add('ilb');
+        Object.keys(I[k]).forEach(function (c) { var t = c[0] === 'r' ? bd.children[+c.slice(1)] : cs[+c.slice(1)]; if (t) { t.classList.add('ilc'); if (c[0] === 'r') t.classList.add('ilh'); t.insertAdjacentHTML('beforeend', illHtml(I[k][c], 'in')); } else console.error('ill', id, k, c); });
+      });
       Object.keys(M).forEach(function (k) {
         var el = sc[k]; if (!el || !S[M[k]] || el.__an) return; el.__an = 1;
         var bd = el.querySelector('.body'), im = !BT[k] && bd.querySelector('img'), col = im;

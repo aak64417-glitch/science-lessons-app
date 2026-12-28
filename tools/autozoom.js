@@ -29,7 +29,7 @@
   var FLEX = [];
   /* دروس الفصل الدراسي الثاني: لا تنضغط الرسوم عند التكبير، ولا يُقص نص في بطاقة صغيرة */
   var S2 = /s2-c/.test(location.pathname), MED = [], ZN = 1;
-  function medScan(el) { MED = []; if (!S2) return; el.querySelectorAll('svg,canvas,img').forEach(function (e) { if (MED.length > 60 || e.closest('.afig') || !e.getClientRects().length || (e.parentElement && e.parentElement.closest('svg'))) return; var h = e.getBoundingClientRect().height; if (h > 24) MED.push([e, h]); }); }
+  function medScan(el) { MED = []; if (!S2) return; el.querySelectorAll('svg,canvas,img').forEach(function (e) { if (MED.length > 60 || e.closest('.afig,.ilg') || !e.getClientRects().length || (e.parentElement && e.parentElement.closest('svg'))) return; var h = e.getBoundingClientRect().height; if (h > 24) MED.push([e, h]); }); }
   function flexScan(el) {
     FLEX = [];
     var all = el.querySelectorAll('*'), n = Math.min(all.length, 900);

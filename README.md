@@ -31,3 +31,7 @@
 
 ## الصور المتحركة في دروس الفصل الدراسي الثاني
 المشاهد في `scripts/anim/*.js` (الخامات الواقعية في `01-real.js`)، والربط بين الدرس والمشهد في `scripts/anim/90-map.js`. بعد أي تعديل شغّل `bash scripts/anim/build.sh`.
+
+## الصور التوضيحية لبطاقات الشرح (الفصل الدراسي الثاني)
+عدّل `scripts/ill/spec.txt` ثم شغّل `python3 scripts/ill/build.py && bash scripts/anim/build.sh`.
+الرموز ثلاثية الأبعاد `assets/cine/e-*.webp` من Microsoft Fluent Emoji (رخصة MIT، © Microsoft Corporation).
