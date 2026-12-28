@@ -26,6 +26,7 @@
 - المقدمة المتحركة: سطر في `tools/cine/data.js` (المشهد من `tools/cine/scenes.js` ونصوص اللقطات والسؤال).
 - صور المقدمة الواقعية: سطر في `tools/cine/photo-data.js` (ثلاث لقطات من `assets/cine/` مع المؤثرات)؛ المحرك `tools/cine/photo.js`، والمشهد المرسوم بديل احتياطي.
 - أوراق الاستراتيجيات: `scripts/sheets/gen_all.py`، وتُسجَّل في `sheets/index.json`.
+- بطاقات الدرس (٨ بطاقات متنوعة، ورقتان A4 تُقصّان): أضف محتوى الدرس في `scripts/cards/hand.json` ثم `python3 scripts/cards/build.py <id>`، والنتيجة في `cards/`.
 - شرح جابر وطابور الصوت: `tools/narr/build_guides.py`.
 - ثم `python3 scripts/inject_plus.py` لربطها بالدروس (آمن للتكرار).
 
