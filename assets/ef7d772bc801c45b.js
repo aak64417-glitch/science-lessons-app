@@ -8,6 +8,63 @@ window.SIMS = (function () {
   function txt(x, s, X, Y, sz, col, al) { F(x, sz); x.fillStyle = col || '#fff'; x.textAlign = al || 'center'; x.direction = 'rtl'; x.fillText(s, X, Y); }
   var AR = '٠١٢٣٤٥٦٧٨٩'; function n(v) { return String(v).replace(/\d/g, function (d) { return AR[d]; }).replace('.', '٫'); }
 
+  // خصائص الهواء + طاقة الشمس = الطقس اليومي
+  S.airprops = function (c, b, U) {
+    var cv = mk(c, 1000, 460), x = cv.getContext('2d');
+    var ct = ctrl(c, '<div class="seg" role="group" aria-label="مكوّنات الطقس">' + [['s', '☀ طاقة الشمس'], ['h', '🌡 يخزّن الحرارة'], ['v', '💧 يحمل البخار'], ['p', '⬇ يولّد ضغطًا']].map(function (q) { return '<button type="button" data-k="' + q[0] + '" aria-pressed="false">' + q[1] + '</button>'; }).join('') + '</div><div class="read" id="apR" aria-live="polite"></div>');
+    var on = { s: 0, h: 0, v: 0, p: 0 }, lv = { s: 0, h: 0, v: 0, p: 0, cl: 0 }, R = ct.querySelector('#apR'), i;
+    var vap = [], rain = [], wind = [], warm = [];
+    for (i = 0; i < 40; i++) vap.push({ x: 40 + Math.random() * 380, p: Math.random() });
+    for (i = 0; i < 80; i++) rain.push({ x: Math.random(), p: Math.random() });
+    for (i = 0; i < 9; i++) wind.push({ y: 235 + (i % 5) * 26, p: i / 9 });
+    for (i = 0; i < 7; i++) warm.push({ x: 590 + i * 58, p: (i * 0.37) % 1 });
+    function say() {
+      var m, k = on.h + on.v + on.p;
+      if (!on.s) m = k ? 'خصائص الهواء موجودة، لكن <b>لا طاقة</b> تحرّكها. فعّل طاقة الشمس.' : 'ابدأ بتفعيل <b>طاقة الشمس</b>.';
+      else if (k === 3) m = '🎉 اكتمل <b>الطقس اليومي</b>: حرارة وغيوم وأمطار ورياح.';
+      else if (!k) m = 'وصلت الطاقة. أضف الآن <b>خصائص الهواء</b>.';
+      else m = [on.h ? 'خزّن الهواء الحرارة ← <b>ارتفعت حرارة الجو</b>.' : '', on.v ? 'حمل الهواء البخار ← <b>غيوم وأمطار</b>.' : '', on.p ? (on.h ? 'اختلف الضغط ← <b>هبّت الرياح</b>.' : 'للهواء ضغط، لكنه <b>متساوٍ</b> ما لم يسخن الهواء، فلا رياح.') : ''].filter(Boolean).join('<br>');
+      R.innerHTML = m;
+    }
+    ct.querySelectorAll('[data-k]').forEach(function (bt) { bt.onclick = function () { var k = bt.dataset.k; on[k] = on[k] ? 0 : 1; bt.setAttribute('aria-pressed', on[k] ? 'true' : 'false'); say(); }; });
+    say();
+    function mix(a, b2, f) { return 'rgb(' + a.map(function (v, j) { return Math.round(v + (b2[j] - v) * f); }).join(',') + ')'; }
+    function puff(X, Y, r, a, d) { var g = x.createRadialGradient(X - r * .25, Y - r * .35, r * .1, X, Y, r); g.addColorStop(0, 'rgba(' + d + ',' + a + ')'); g.addColorStop(.6, 'rgba(' + d + ',' + a * .75 + ')'); g.addColorStop(1, 'rgba(' + d + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r, 0, 6.3); x.fill(); }
+    function arrow(x1, y1, x2, y2, col, w) { var a = Math.atan2(y2 - y1, x2 - x1); x.strokeStyle = x.fillStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.beginPath(); x.moveTo(x2 + Math.cos(a) * w * 2.4, y2 + Math.sin(a) * w * 2.4); x.lineTo(x2 + Math.cos(a + 2.2) * w * 2.2, y2 + Math.sin(a + 2.2) * w * 2.2); x.lineTo(x2 + Math.cos(a - 2.2) * w * 2.2, y2 + Math.sin(a - 2.2) * w * 2.2); x.fill(); }
+    function pill(s, X, Y, col) { F(x, 24); x.direction = 'rtl'; var w = x.measureText(s).width + 30; x.fillStyle = 'rgba(8,20,40,.78)'; x.beginPath(); x.roundRect ? x.roundRect(X - w / 2, Y - 27, w, 40, 12) : x.rect(X - w / 2, Y - 27, w, 40); x.fill(); txt(x, s, X, Y + 2, 24, col); }
+    var t0 = 0;
+    return loop(function (tm) {
+      var dt = Math.min(.05, (tm - t0) / 1000); t0 = tm; var T = tm / 1000, g;
+      var go = { s: on.s, h: on.s && on.h, v: on.s && on.v, p: on.p, cl: on.s && on.v };
+      Object.keys(lv).forEach(function (k) { var sp = k === 'cl' ? .35 : 1.4; lv[k] += Math.max(-dt * 1.4, Math.min(dt * sp, go[k] - lv[k])); });
+      var blow = Math.min(lv.p, lv.h);
+      g = x.createLinearGradient(0, 0, 0, 340); g.addColorStop(0, mix([22, 34, 62], [52, 132, 205], lv.s)); g.addColorStop(1, mix([58, 72, 104], [200, 230, 248], lv.s)); x.fillStyle = g; x.fillRect(0, 0, 1000, 460);
+      if (lv.s > .02) { x.globalAlpha = lv.s; puff(880, 70, 150, .55, '255,226,130'); g = x.createRadialGradient(872, 62, 4, 880, 70, 44); g.addColorStop(0, '#FFFBE6'); g.addColorStop(1, '#FBBF24'); x.fillStyle = g; x.beginPath(); x.arc(880, 70, 44, 0, 6.3); x.fill();
+        for (i = 0; i < 4; i++) { var o = (T * .5 + i / 4) % 1; x.globalAlpha = lv.s * (1 - Math.abs(o - .5) * 1.6); arrow(850 - i * 62 - o * 34, 118 + o * 120, 838 - i * 62 - o * 34, 158 + o * 120, '#FDE047', 5); } x.globalAlpha = 1; }
+      // تلال ويابسة وبحر
+      x.fillStyle = mix([44, 56, 70], [126, 150, 140], lv.s); x.beginPath(); x.moveTo(470, 350); x.quadraticCurveTo(600, 235, 730, 320); x.quadraticCurveTo(850, 225, 1000, 300); x.lineTo(1000, 400); x.lineTo(470, 400); x.fill();
+      g = x.createLinearGradient(0, 340, 0, 460); g.addColorStop(0, mix([64, 60, 50], [214, 178, 112], lv.s)); g.addColorStop(1, mix([40, 36, 30], [150, 112, 62], lv.s)); x.fillStyle = g; x.beginPath(); x.moveTo(430, 460); x.quadraticCurveTo(480, 352, 600, 346); x.lineTo(1000, 338); x.lineTo(1000, 460); x.fill();
+      g = x.createLinearGradient(0, 350, 0, 460); g.addColorStop(0, mix([26, 48, 78], [44, 142, 190], lv.s)); g.addColorStop(1, mix([12, 24, 44], [10, 72, 120], lv.s)); x.fillStyle = g; x.beginPath(); x.moveTo(0, 460); x.lineTo(0, 358); for (i = 0; i <= 500; i += 10) x.lineTo(i, 358 + Math.sin(i / 26 + T * 1.6) * (2 + blow * 4)); x.quadraticCurveTo(470, 400, 440, 460); x.fill();
+      // نخلتان تميلان مع الرياح
+      [[700, 352, 92], [930, 346, 78]].forEach(function (q) { var bn = blow * (26 + Math.sin(T * 5 + q[0]) * 6), tx = q[0] + bn, ty = q[1] - q[2]; x.strokeStyle = '#6B4A2B'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(q[0], q[1]); x.quadraticCurveTo(q[0] + 2, q[1] - q[2] * .6, tx, ty); x.stroke(); x.strokeStyle = mix([28, 54, 40], [46, 125, 62], lv.s); x.lineWidth = 7; for (var j = 0; j < 7; j++) { var a = -2.9 + j * .45, ex = tx + Math.cos(a) * 46 + bn * .8, ey = ty + Math.sin(a) * 26 + 16; x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(tx + Math.cos(a) * 26 + bn * .3, ty + Math.sin(a) * 34 - 6, ex, ey); x.stroke(); } });
+      // الحرارة: هواء دافئ يصعد فوق اليابسة
+      if (lv.h > .02) { g = x.createLinearGradient(0, 200, 0, 350); g.addColorStop(0, 'rgba(249,115,22,0)'); g.addColorStop(1, 'rgba(249,115,22,' + .38 * lv.h + ')'); x.fillStyle = g; x.fillRect(560, 200, 440, 150);
+        warm.forEach(function (w) { var p = (w.p + T * .22) % 1, y = 335 - p * 130; x.globalAlpha = lv.h * Math.sin(p * 3.14); x.strokeStyle = '#EA580C'; x.lineWidth = 5; x.beginPath(); for (var j = 0; j <= 34; j += 4) x.lineTo(w.x + Math.sin(j / 7 + T * 3) * 6, y - j); x.stroke(); }); x.globalAlpha = 1; }
+      // البخار والغيمة والمطر
+      if (lv.v > .02) vap.forEach(function (d) { var p = (d.p + T * .13) % 1; x.globalAlpha = lv.v * Math.sin(p * 3.14) * .95; x.fillStyle = '#E0F2FE'; x.beginPath(); x.arc(d.x + (330 - d.x) * p * .5 + Math.sin(T * 2 + d.p * 9) * 6, 352 - p * 215, 5, 0, 6.3); x.fill(); }); x.globalAlpha = 1;
+      if (lv.cl > .02) { var sh = blow * 60, cl = lv.cl, dk = Math.max(0, cl - .6) * 2.2, col = [255 - 95 * dk, 255 - 88 * dk, 255 - 74 * dk].map(Math.round).join(',');
+        if (cl > .85) { x.strokeStyle = 'rgba(191,227,255,.9)'; x.lineWidth = 3; rain.forEach(function (r) { var p = (r.p + T * 1.1) % 1, X = 215 + sh + r.x * 260 + p * blow * 40, Y = 165 + p * 190; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + blow * 5, Y + 15); x.stroke(); }); }
+        [[230, 130, 62], [300, 100, 82], [385, 96, 86], [455, 128, 64], [340, 140, 74], [410, 142, 66], [275, 144, 60]].forEach(function (q) { puff(q[0] + sh, q[1], q[2] * (.45 + .6 * cl), Math.min(1, cl * 1.3), col); }); }
+      // الضغط والرياح
+      if (lv.p > .02) { x.globalAlpha = lv.p; if (blow < .5) { for (i = 0; i < 6; i++) arrow(90 + i * 165, 205 + Math.sin(T * 2 + i) * 5, 90 + i * 165, 250 + Math.sin(T * 2 + i) * 5, 'rgba(30,64,175,.85)', 7); pill('ضغط متساوٍ: لا رياح', 500, 300, '#FDE68A'); }
+        else { wind.forEach(function (w) { var p = (w.p + T * .3) % 1, X = 110 + p * 560; x.globalAlpha = blow * Math.sin(p * 3.14); arrow(X, w.y, X + 62, w.y - 3, '#1D4ED8', 6); }); x.globalAlpha = blow; pill('ضغط مرتفع', 95, 305, '#93C5FD'); pill('ضغط منخفض', 800, 300, '#FCA5A5'); } x.globalAlpha = 1; }
+      // مقياس الحرارة
+      x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(40, 172, 20, 0, 6.3); x.fill(); x.fillRect(29, 40, 22, 125); x.fillStyle = '#DC2626'; x.beginPath(); x.arc(40, 172, 13, 0, 6.3); x.fill(); var th = 22 + lv.s * 12 + lv.h * 66; x.fillRect(34, 165 - th, 12, th);
+      if (lv.s < .5) txt(x, 'لا توجد طاقة من الشمس', 500, 60, 30, '#FDE68A');
+      else if (blow > .8 && lv.cl > .85) pill('الطقس اليومي: حرارة + غيوم وأمطار + رياح', 500, 440, '#86EFAC');
+    });
+  };
+
   // ١) جزيئات الغاز والغشاء الصابوني
   S.gas = function (c, b, U) {
     var cv = mk(c, 1000, 460), x = cv.getContext('2d');

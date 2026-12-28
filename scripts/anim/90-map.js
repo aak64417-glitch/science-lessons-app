@@ -1,6 +1,6 @@
   /* ═════ الربط: الدرس ← «المحطة.البطاقة» (أول وثاني) أو رقم الشاشة (ثالث) ← المشهد ═════ */
   var MAP = {
-    'g7s2-c7-l1': '4.2 airmix|5.0 atm|5.4 ozone|6.2 wcycle|6.6 convect|6.7 press|7.2 humid|7.6 cloudform|7.8 hailup|7.10 windhl|7.12 coriolis',
+    'g7s2-c7-l1': '4.6 airmix|5.0 atm|5.4 ozone|6.2 wcycle|6.6 convect|6.7 press|7.2 humid|7.6 cloudform|7.8 hailup|7.10 windhl|7.12 coriolis',
     'g7s2-c7-l2': '5.0 coldf|5.1 warmf|5.3 statf|6.0 hilo|7.1 thunder|7.4 tornado|7.6 hurri',
     'g7s2-c8-l1': '4.0 daynight|4.3 seasons|6.1 moonorb|6.3 phases|7.0 solecl|7.3 lunecl|7.7 tides|8.5 inner|8.9 asteroid|8.11 outer|8.14 comet',
     'g7s2-c8-l2': '4.0 emlight|5.0 refr|5.5 radio|7.0 starcol|7.2 starlife|8.0 milky|8.5 expand',

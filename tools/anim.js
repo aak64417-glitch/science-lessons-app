@@ -382,7 +382,7 @@
   reg('levit', function () { bg('#eaf4ff', '#fff'); rr(250, 400, 400, 60, 12, '#334155'); rep(12, function (i) { var k = cyc(4, i / 12); op(sin(k * PI) * .6, function () { cloud(290 + i * 30, 390 - k * 20 + k * k * 90, 26, '#e0f2fe'); }); }); var y = 250 + 10 * sin(T * 2); at(450, y, .06 * sin(T), function () { rr(-90, -30, 180, 60, 10, '#dc2626'); rr(-90, 0, 180, 30, 10, '#2563eb'); }); rep(5, function (i) { cur([[380 + i * 35, y + 36], [370 + i * 40, 340], [330 + i * 60, 382]], 'rgba(100,116,139,.6)', 4); }); rep(9, function (i) { ball(260 + cyc(1.6, i / 9) * 380, 430, 9, '#38bdf8'); }); L('مغناطيس يطفو', 450, 130, '#fee2e2'); L('موصل فائق مبرَّد: تيار بلا مقاومة', 450, 515, '#dbeafe'); });
   /* ═════ الربط: الدرس ← «المحطة.البطاقة» (أول وثاني) أو رقم الشاشة (ثالث) ← المشهد ═════ */
   var MAP = {
-    'g7s2-c7-l1': '4.2 airmix|5.0 atm|5.4 ozone|6.2 wcycle|6.6 convect|6.7 press|7.2 humid|7.6 cloudform|7.8 hailup|7.10 windhl|7.12 coriolis',
+    'g7s2-c7-l1': '4.6 airmix|5.0 atm|5.4 ozone|6.2 wcycle|6.6 convect|6.7 press|7.2 humid|7.6 cloudform|7.8 hailup|7.10 windhl|7.12 coriolis',
     'g7s2-c7-l2': '5.0 coldf|5.1 warmf|5.3 statf|6.0 hilo|7.1 thunder|7.4 tornado|7.6 hurri',
     'g7s2-c8-l1': '4.0 daynight|4.3 seasons|6.1 moonorb|6.3 phases|7.0 solecl|7.3 lunecl|7.7 tides|8.5 inner|8.9 asteroid|8.11 outer|8.14 comet',
     'g7s2-c8-l2': '4.0 emlight|5.0 refr|5.5 radio|7.0 starcol|7.2 starlife|8.0 milky|8.5 expand',
